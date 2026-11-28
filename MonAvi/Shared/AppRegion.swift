@@ -53,9 +53,7 @@ enum AppCountry: String, Codable, CaseIterable, Identifiable, Hashable {
     /// idioma de la app); Colombia usa "$ 50.000".
     var formatLocale: Locale? {
         switch self {
-        // es_US: el dólar se escribe "$3,480.00". Con es_PA iOS lo muestra
-        // como "USD 3,480.00" (allá la moneda local es el balboa).
-        case .panama: return Locale(identifier: "es_US")
+        case .panama: return nil
         case .colombia: return Locale(identifier: "es_CO")
         }
     }

@@ -26,7 +26,7 @@ enum MovementType: String, Codable, CaseIterable, Identifiable, Hashable {
         switch self {
         case .ingreso: return L("Ingreso")
         case .gasto: return L("Gasto")
-        case .pagoProveedor: return "Pago a proveedor"
+        case .pagoProveedor: return L("Pago a proveedor")
         case .inversion: return L("Inversión")
         case .transferencia: return L("Transferencia")
         }

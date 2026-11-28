@@ -21,7 +21,7 @@ struct FinancialSnapshot {
 
         var title: String {
             switch self {
-            case .good: return "Vas bien"
+            case .good: return L("Vas bien")
             case .fair: return L("Vas bien, con cosas por ajustar")
             case .attention: return L("Hay que poner orden")
             }
@@ -138,7 +138,7 @@ struct FinancialSnapshot {
         var title: String {
             switch self {
             case .none: return L("Sin deudas")
-            case .healthy: return "Deuda sana"
+            case .healthy: return L("Deuda sana")
             case .caution: return L("Cuidado")
             case .high: return L("Te estás sobreendeudando")
             case .critical: return L("Sobreendeudado")

@@ -544,15 +544,15 @@ enum NotificationManager {
             identifier: recurringOtherAmountAction,
             title: L("Pagué otro monto"),
             options: [],
-            textInputButtonTitle: "Registrar",
-            textInputPlaceholder: "Monto, ej. 52.30"
+            textInputButtonTitle: L("Registrar"),
+            textInputPlaceholder: L("Monto, ej. 52.30")
         )
         let otherReceived = UNTextInputNotificationAction(
             identifier: recurringOtherAmountAction,
             title: L("Recibí otro monto"),
             options: [],
-            textInputButtonTitle: "Registrar",
-            textInputPlaceholder: "Monto, ej. 480"
+            textInputButtonTitle: L("Registrar"),
+            textInputPlaceholder: L("Monto, ej. 480")
         )
         let expense = UNNotificationCategory(
             identifier: recurringExpenseCategory,
@@ -574,8 +574,8 @@ enum NotificationManager {
                     identifier: suggestedOtherAction,
                     title: L("Sí, pero otro monto"),
                     options: [],
-                    textInputButtonTitle: "Registrar",
-                    textInputPlaceholder: "Monto, ej. 52.30"
+                    textInputButtonTitle: L("Registrar"),
+                    textInputPlaceholder: L("Monto, ej. 52.30")
                 ),
                 UNNotificationAction(identifier: suggestedNotYetAction, title: L("Aún no lo pago"), options: []),
                 UNNotificationAction(identifier: suggestedDismissAction, title: L("No es un gasto fijo"), options: [.destructive]),

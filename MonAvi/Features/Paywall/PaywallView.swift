@@ -17,7 +17,7 @@ struct PaywallView: View {
     ]
 
     private static let bottomChips = [
-        MarqueeChip(icon: "♾️", text: "Transacciones y cuentas ilimitadas"),
+        MarqueeChip(icon: "♾️", text: L("Transacciones y cuentas ilimitadas")),
         MarqueeChip(icon: "🤖", text: L("Análisis con IA de tus gastos")),
         MarqueeChip(icon: "🎙️", text: L("Anota gastos con tu voz")),
         MarqueeChip(icon: "🎯", text: L("Metas de ahorro que sí se cumplen")),
@@ -110,7 +110,7 @@ struct PaywallView: View {
             VStack(spacing: 14) {
                 HStack(spacing: 12) {
                     if let annual {
-                        planOption(plan: .annual, product: annual, badge: "Mejor precio")
+                        planOption(plan: .annual, product: annual, badge: L("Mejor precio"))
                     }
                     if let monthly {
                         planOption(plan: .monthly, product: monthly, badge: nil)
@@ -161,7 +161,7 @@ struct PaywallView: View {
                     .foregroundStyle(.white)
                     .opacity(badge == nil ? 0 : 1)
 
-                Text(plan == .annual ? "12 meses" : "Mensual")
+                Text(plan == .annual ? L("12 meses") : L("Mensual"))
                     .font(.system(.subheadline, design: MonAviBrand.fontDesign, weight: .semibold))
                     .foregroundStyle(.primary)
 

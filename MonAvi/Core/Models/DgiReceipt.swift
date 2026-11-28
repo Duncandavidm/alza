@@ -40,7 +40,7 @@ enum DgiCashbackStatus: String, Codable, CaseIterable, Hashable {
 
     var explanation: String {
         switch self {
-        case .acreditado: return "Cashback acreditado"
+        case .acreditado: return L("Cashback acreditado")
         case .sinIngreso: return L("Cashback pendiente: registra tus ingresos (o verifícalos si pasan del tope) para recibirlo")
         case .vencido: return L("Cashback vencido (sin ingresos registrados)")
         }

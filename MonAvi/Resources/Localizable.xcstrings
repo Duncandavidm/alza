@@ -1181,6 +1181,26 @@
         }
       }
     },
+    "10 facturas verificadas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 verified receipts."
+          }
+        }
+      }
+    },
+    "12 meses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 months"
+          }
+        }
+      }
+    },
     "12 semanas seguidas con un aporte que madura.": {
       "localizations": {
         "en": {
@@ -1871,6 +1891,16 @@
         }
       }
     },
+    "Ahorros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savings"
+          }
+        }
+      }
+    },
     "Ajustar saldo": {
       "localizations": {
         "en": {
@@ -1987,6 +2017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "High"
+          }
+        }
+      }
+    },
+    "Ambos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both"
           }
         }
       }
@@ -2147,6 +2187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Logging your %@..."
+          }
+        }
+      }
+    },
+    "Anotando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logging…"
           }
         }
       }
@@ -2387,6 +2437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Set aside %@ every payday. You’re %@ short."
+          }
+        }
+      }
+    },
+    "Aplicado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applied"
           }
         }
       }
@@ -3061,6 +3121,16 @@
         }
       }
     },
+    "Canjeando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeeming…"
+          }
+        }
+      }
+    },
     "Canjear": {
       "localizations": {
         "en": {
@@ -3187,6 +3257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cashback"
+          }
+        }
+      }
+    },
+    "Cashback acreditado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cashback credited"
           }
         }
       }
@@ -3441,6 +3521,16 @@
         }
       }
     },
+    "Comercio aliado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partner merchant"
+          }
+        }
+      }
+    },
     "Comercios": {
       "localizations": {
         "en": {
@@ -3587,6 +3677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Complete a goal using only matured contributions."
+          }
+        }
+      }
+    },
+    "Compra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase"
           }
         }
       }
@@ -3861,6 +3961,36 @@
         }
       }
     },
+    "Control constante": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steady control"
+          }
+        }
+      }
+    },
+    "Copiado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        }
+      }
+    },
+    "Copiar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }
+      }
+    },
     "Correo": {
       "localizations": {
         "en": {
@@ -3877,6 +4007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Email verified ✓"
+          }
+        }
+      }
+    },
+    "Correo y contraseña": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email and password"
           }
         }
       }
@@ -4207,6 +4347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Careful"
+          }
+        }
+      }
+    },
+    "Cumple 3 presupuestos mensuales.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stick to 3 monthly budgets."
           }
         }
       }
@@ -4691,12 +4841,32 @@
         }
       }
     },
+    "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many attempts. Wait a few minutes and try again."
+          }
+        }
+      }
+    },
     "Dependientes": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Dependents"
+          }
+        }
+      }
+    },
+    "Desbloquea MonAvi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock MonAvi"
           }
         }
       }
@@ -4727,6 +4897,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unlocked 🔓"
+          }
+        }
+      }
+    },
+    "Desbloqueando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocking…"
           }
         }
       }
@@ -4797,6 +4977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Description (optional)"
+          }
+        }
+      }
+    },
+    "Descuento": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discount"
           }
         }
       }
@@ -4971,6 +5161,16 @@
         }
       }
     },
+    "Deuda sana": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Healthy debt"
+          }
+        }
+      }
+    },
     "Deuda total activa": {
       "localizations": {
         "en": {
@@ -5031,6 +5231,26 @@
         }
       }
     },
+    "Dinero recibido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Money received"
+          }
+        }
+      }
+    },
+    "Disciplina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discipline"
+          }
+        }
+      }
+    },
     "Disponible %@ · usas el %@ del cupo": {
       "localizations": {
         "en": {
@@ -5057,6 +5277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Divorced"
+          }
+        }
+      }
+    },
+    "Doble cashback": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double cashback"
           }
         }
       }
@@ -6731,6 +6961,16 @@
         }
       }
     },
+    "Factura verificada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verified receipt"
+          }
+        }
+      }
+    },
     "Facturas escaneadas": {
       "localizations": {
         "en": {
@@ -6987,6 +7227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You spend an average of %@ a month: %@ of what comes in."
+          }
+        }
+      }
+    },
+    "Gastaste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You spent"
           }
         }
       }
@@ -7547,6 +7797,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign-in"
+          }
+        }
+      }
+    },
+    "Insignias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Badges"
           }
         }
       }
@@ -8351,6 +8611,16 @@
         }
       }
     },
+    "Mejor precio": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best price"
+          }
+        }
+      }
+    },
     "Menos de lo que cuesta un ☕ café a la semana.": {
       "localizations": {
         "en": {
@@ -8681,6 +8951,26 @@
         }
       }
     },
+    "Monto mensual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly amount"
+          }
+        }
+      }
+    },
+    "Monto objetivo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target amount"
+          }
+        }
+      }
+    },
     "Monto y categoría": {
       "localizations": {
         "en": {
@@ -8707,6 +8997,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Amount, e.g. %lld"
+          }
+        }
+      }
+    },
+    "Monto, ej. 480": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount, e.g. 480"
+          }
+        }
+      }
+    },
+    "Monto, ej. 52.30": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount, e.g. 52.30"
           }
         }
       }
@@ -10161,6 +10471,16 @@
         }
       }
     },
+    "Nombre (ej. BBVA cheques)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (e.g. BBVA checking)"
+          }
+        }
+      }
+    },
     "Nombre (ej. Carro nuevo)": {
       "localizations": {
         "en": {
@@ -10821,6 +11141,16 @@
         }
       }
     },
+    "Pago recibido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment received"
+          }
+        }
+      }
+    },
     "Pagos con Apple Pay": {
       "localizations": {
         "en": {
@@ -11061,6 +11391,16 @@
         }
       }
     },
+    "Pausar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        }
+      }
+    },
     "Pega aquí un aviso de tu banco": {
       "localizations": {
         "en": {
@@ -11117,6 +11457,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Period"
+          }
+        }
+      }
+    },
+    "Periodo anterior": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous period"
+          }
+        }
+      }
+    },
+    "Periodo siguiente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next period"
           }
         }
       }
@@ -11471,6 +11831,16 @@
         }
       }
     },
+    "Presupuesto cumplido": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget kept"
+          }
+        }
+      }
+    },
     "Presupuestos": {
       "localizations": {
         "en": {
@@ -11481,12 +11851,42 @@
         }
       }
     },
+    "Presupuestos cumplidos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budgets kept"
+          }
+        }
+      }
+    },
+    "Primer paso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First step"
+          }
+        }
+      }
+    },
     "Primera meta": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "First goal"
+          }
+        }
+      }
+    },
+    "Primera quincena": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First payday"
           }
         }
       }
@@ -11617,6 +12017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Test sound and vibration"
+          }
+        }
+      }
+    },
+    "Producto canjeado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeemed product"
           }
         }
       }
@@ -11771,6 +12181,16 @@
         }
       }
     },
+    "Punto decimal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decimal point"
+          }
+        }
+      }
+    },
     "Que los avisos de tu banco o Yappy se conviertan en movimientos por confirmar, anotar con doble toque atrás (aun con la pantalla bloqueada) y registrar tus pagos con Apple Pay sin abrir la app.": {
       "localizations": {
         "en": {
@@ -11901,6 +12321,16 @@
         }
       }
     },
+    "Reactivar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reactivate"
+          }
+        }
+      }
+    },
     "Rechazada": {
       "localizations": {
         "en": {
@@ -11937,6 +12367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Get promotions and gifts"
+          }
+        }
+      }
+    },
+    "Recibiste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You received"
           }
         }
       }
@@ -12361,6 +12801,16 @@
         }
       }
     },
+    "Revocada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoked"
+          }
+        }
+      }
+    },
     "Ropa": {
       "localizations": {
         "en": {
@@ -12387,6 +12837,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Salary / fixed income"
+          }
+        }
+      }
+    },
+    "Saldo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance"
+          }
+        }
+      }
+    },
+    "Saldo actual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current balance"
           }
         }
       }
@@ -12687,6 +13157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld will be imported into this account:"
+          }
+        }
+      }
+    },
+    "Segunda quincena": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Second payday"
           }
         }
       }
@@ -13337,6 +13817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "It also works with Siri: say “Hey Siri, log in MonAvi.”"
+          }
+        }
+      }
+    },
+    "Tarjeta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card"
           }
         }
       }
@@ -14291,6 +14781,16 @@
         }
       }
     },
+    "Transacciones y cuentas ilimitadas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited transactions and accounts"
+          }
+        }
+      }
+    },
     "Transferencia": {
       "localizations": {
         "en": {
@@ -15011,6 +15511,16 @@
         }
       }
     },
+    "Union libre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domestic partnership"
+          }
+        }
+      }
+    },
     "Usa %@ y los bonos para tu fondo.": {
       "localizations": {
         "en": {
@@ -15181,6 +15691,16 @@
         }
       }
     },
+    "Vas bien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're doing well"
+          }
+        }
+      }
+    },
     "Vas bien, con cosas por ajustar": {
       "localizations": {
         "en": {
@@ -15307,6 +15827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overdue"
+          }
+        }
+      }
+    },
+    "Vendiste / cobraste": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sold / collected"
           }
         }
       }

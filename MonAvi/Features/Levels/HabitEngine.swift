@@ -55,7 +55,7 @@ struct HabitEngine {
             switch self {
             case .logging: return L("Anotar tus movimientos")
             case .savings: return L("Ahorro constante")
-            case .budgets: return "Presupuestos cumplidos"
+            case .budgets: return L("Presupuestos cumplidos")
             }
         }
 
@@ -389,7 +389,7 @@ struct HabitEngine {
         }
 
         return [
-            HabitBadge(id: "first_step", emoji: "👣", title: "Primer paso",
+            HabitBadge(id: "first_step", emoji: "👣", title: L("Primer paso"),
                        detail: L("Anota tu primer movimiento."),
                        current: loggedDays.isEmpty ? 0 : 1, target: 1),
             HabitBadge(id: "streak_7", emoji: "🔥", title: L("Una semana seguida"),
@@ -413,17 +413,17 @@ struct HabitEngine {
             HabitBadge(id: "goal_done", emoji: "🏆", title: L("Meta cumplida"),
                        detail: L("Completa una meta solo con aportes maduros."),
                        current: completedGoal ? 1 : 0, target: 1),
-            HabitBadge(id: "budget_1", emoji: "✅", title: "Presupuesto cumplido",
+            HabitBadge(id: "budget_1", emoji: "✅", title: L("Presupuesto cumplido"),
                        detail: L("Termina un periodo sin pasarte de un presupuesto."),
                        current: budgetPeriodsMet.count, target: 1),
-            HabitBadge(id: "budget_3", emoji: "🧭", title: "Disciplina",
-                       detail: "Cumple 3 presupuestos mensuales.",
+            HabitBadge(id: "budget_3", emoji: "🧭", title: L("Disciplina"),
+                       detail: L("Cumple 3 presupuestos mensuales."),
                        current: monthlyBudgetsMet, target: 3),
-            HabitBadge(id: "receipt_1", emoji: "🧾", title: "Factura verificada",
+            HabitBadge(id: "receipt_1", emoji: "🧾", title: L("Factura verificada"),
                        detail: L("Escanea una factura que se verifique."),
                        current: input.verifiedReceiptDates.count, target: 1),
             HabitBadge(id: "receipt_10", emoji: "🔎", title: L("Cazador de facturas"),
-                       detail: "10 facturas verificadas.",
+                       detail: L("10 facturas verificadas."),
                        current: input.verifiedReceiptDates.count, target: 10),
         ]
     }

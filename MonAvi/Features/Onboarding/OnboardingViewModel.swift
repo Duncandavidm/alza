@@ -257,7 +257,7 @@ final class OnboardingViewModel: ObservableObject {
                 try await accountsViewModel.addAccount(
                     NewAccount(
                         userId: userId,
-                        name: savingsNote.isEmpty ? "Ahorros" : String(savingsNote.prefix(40)),
+                        name: savingsNote.isEmpty ? L("Ahorros") : String(savingsNote.prefix(40)),
                         type: .savings,
                         balance: savingsAmount,
                         currency: AppCountry.current.currencyCode,

@@ -23,7 +23,7 @@ struct DetectedMovement: Codable, Identifiable, Hashable {
     /// trae el nombre.
     var title: String {
         if let counterpart, !counterpart.isEmpty { return counterpart }
-        return isIncome ? "Dinero recibido" : "Compra"
+        return isIncome ? L("Dinero recibido") : L("Compra")
     }
 
     var signedAmount: Decimal { isIncome ? abs(amount) : -abs(amount) }

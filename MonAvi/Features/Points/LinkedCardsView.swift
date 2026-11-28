@@ -64,7 +64,7 @@ struct LinkedCardsView: View {
             Button {
                 Task { await viewModel.setStatus(card, to: card.status == .active ? .paused : .active) }
             } label: {
-                Label(card.status == .active ? "Pausar" : "Reactivar", systemImage: card.status == .active ? "pause.fill" : "play.fill")
+                Label(card.status == .active ? L("Pausar") : L("Reactivar"), systemImage: card.status == .active ? "pause.fill" : "play.fill")
             }
             .tint(.orange)
         }

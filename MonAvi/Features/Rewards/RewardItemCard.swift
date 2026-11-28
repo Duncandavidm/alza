@@ -102,7 +102,7 @@ struct RewardItemCard: View {
                 .tint(MonAviBrand.primary)
 
                 Button(action: onRedeem) {
-                    Label(item.isUnlockable ? "Desbloquear" : "Canjear",
+                    Label(item.isUnlockable ? L("Desbloquear") : L("Canjear"),
                           systemImage: item.isUnlockable ? "lock.open.fill" : "gift.fill")
                         .frame(maxWidth: .infinity)
                 }

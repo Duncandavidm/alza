@@ -157,7 +157,7 @@ struct AccountDetailView: View {
         Form {
             Section {
                 LabeledContent("Tipo", value: account.type.displayName)
-                LabeledContent(account.type == .creditCard ? "Debes" : "Saldo", value: (shownAmount ?? account.displayAmount).formatted(.currency(code: account.currency)))
+                LabeledContent(account.type == .creditCard ? L("Debes") : L("Saldo"), value: (shownAmount ?? account.displayAmount).formatted(.currency(code: account.currency)))
                 if isEditingBalance {
                     AmountField(placeholder: account.type == .creditCard ? L("Lo que debes hoy") : L("Saldo de hoy"), text: $balanceText)
                     Button(isSaving ? L("Guardando…") : L("Guardar saldo")) { Task { await saveBalance() } }

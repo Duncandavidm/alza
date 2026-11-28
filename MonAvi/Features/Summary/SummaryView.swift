@@ -114,7 +114,7 @@ struct SummaryView: View {
 
     private var periodNavigator: some View {
         HStack {
-            navigatorButton(systemImage: "chevron.left", label: "Periodo anterior") {
+            navigatorButton(systemImage: "chevron.left", label: L("Periodo anterior")) {
                 viewModel.goBack()
             }
             Spacer()
@@ -123,7 +123,7 @@ struct SummaryView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer()
-            navigatorButton(systemImage: "chevron.right", label: "Periodo siguiente") {
+            navigatorButton(systemImage: "chevron.right", label: L("Periodo siguiente")) {
                 viewModel.goForward()
             }
             .opacity(viewModel.canGoForward ? 1 : 0.3)
@@ -174,7 +174,7 @@ struct SummaryView: View {
             )
         }
         return HeadlineContent(
-            label: snapshot.kind == .expenses ? "Gastaste" : "Recibiste",
+            label: snapshot.kind == .expenses ? L("Gastaste") : L("Recibiste"),
             amount: snapshot.total,
             delta: snapshot.deltaPercent,
             deltaLabel: snapshot.comparisonLabel

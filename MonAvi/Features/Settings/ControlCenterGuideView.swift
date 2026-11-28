@@ -8,7 +8,7 @@ struct ControlCenterShowcase: View {
         VStack(spacing: 12) {
             HStack(spacing: 12) {
                 tile(symbol: "plus.circle.fill", title: L("Anotar gasto"), highlighted: true)
-                tile(symbol: "qrcode.viewfinder", title: "Escanear factura", highlighted: true)
+                tile(symbol: "qrcode.viewfinder", title: L("Escanear factura"), highlighted: true)
             }
             HStack(spacing: 12) {
                 ForEach(["wifi", "flashlight.on.fill", "camera.fill", "calculator"], id: \.self) { symbol in

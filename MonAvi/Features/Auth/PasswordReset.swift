@@ -59,7 +59,7 @@ enum PasswordResetLogic {
             return L("Tu cuenta tiene verificación en 2 pasos. Escribe el código de tu app de autenticación.")
         }
         if lower.contains("rate limit") || lower.contains("rate_limit") || lower.contains("too many") {
-            return "Demasiados intentos. Espera unos minutos y vuelve a intentarlo."
+            return L("Demasiados intentos. Espera unos minutos y vuelve a intentarlo.")
         }
         if lower.contains("nsurlerrordomain") || lower.contains("offline")
             || lower.contains("network connection") || lower.contains("internet") {

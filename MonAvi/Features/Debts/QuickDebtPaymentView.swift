@@ -43,7 +43,7 @@ struct QuickDebtPaymentView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     Section {
-                        Picker(selectedDebt?.isCard == true ? "Tarjeta" : "Deuda", selection: $selectedDebtId) {
+                        Picker(selectedDebt?.isCard == true ? L("Tarjeta") : L("Deuda"), selection: $selectedDebtId) {
                             ForEach(activeDebts) { debt in
                                 Text(debt.creditor).tag(Optional(debt.id))
                             }

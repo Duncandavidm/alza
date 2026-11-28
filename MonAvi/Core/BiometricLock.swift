@@ -84,7 +84,7 @@ final class BiometricLock: ObservableObject {
 
     func unlock() async {
         guard isLocked, !isAuthenticating else { return }
-        if await authenticate(reason: "Desbloquea MonAvi") {
+        if await authenticate(reason: L("Desbloquea MonAvi")) {
             isLocked = false
         }
     }

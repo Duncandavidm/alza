@@ -214,7 +214,7 @@ struct PrivacySettingsSection: View {
 
         Section {
             ConsentToggleRow(
-                title: "Recibir promociones y regalos",
+                title: L("Recibir promociones y regalos"),
                 purpose: .ofertas
             )
         } footer: {

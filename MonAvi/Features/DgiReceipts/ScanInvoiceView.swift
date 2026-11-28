@@ -28,7 +28,7 @@ struct ScanInvoiceView: View {
     @State private var didHandleInitialPayload = false
 
     @State private var isProcessing = false
-    @State private var progressText = "Validando..."
+    @State private var progressText = L("Validando...")
     @State private var invalidMessage: String?
     @State private var draft: ScanDraft?
     @State private var galleryItem: PhotosPickerItem?

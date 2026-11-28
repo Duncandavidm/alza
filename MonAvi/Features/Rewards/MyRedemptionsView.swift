@@ -102,7 +102,7 @@ struct MyRedemptionsView: View {
                 if redemption.isGift {
                     GiftBadge()
                 }
-                Text(redemption.item?.name ?? "Producto canjeado")
+                Text(redemption.item?.name ?? L("Producto canjeado"))
                     .font(.body.weight(.semibold))
                     .lineLimit(1)
                 Text(redemption.merchantName)

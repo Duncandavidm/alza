@@ -17,7 +17,7 @@ enum MaritalStatus: String, Codable, CaseIterable, Identifiable, Hashable {
         switch self {
         case .soltero: return L("Soltero/a")
         case .casado: return L("Casado/a")
-        case .unionLibre: return "Union libre"
+        case .unionLibre: return L("Union libre")
         case .divorciado: return L("Divorciado/a")
         case .viudo: return L("Viudo/a")
         }

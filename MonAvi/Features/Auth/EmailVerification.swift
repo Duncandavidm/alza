@@ -59,7 +59,7 @@ enum EmailVerificationLogic {
     static func verifyErrorMessage(forErrorText text: String) -> String {
         let lower = text.lowercased()
         if isRateLimit(lower) {
-            return "Demasiados intentos. Espera unos minutos y vuelve a intentarlo."
+            return L("Demasiados intentos. Espera unos minutos y vuelve a intentarlo.")
         }
         if isNetwork(lower) {
             return L("No hay conexión. Revisa tu internet e inténtalo de nuevo.")

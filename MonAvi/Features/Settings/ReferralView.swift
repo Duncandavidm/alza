@@ -139,7 +139,7 @@ struct ReferralView: View {
                     Button {
                         copy(summary.code)
                     } label: {
-                        Label(didCopy ? "Copiado" : "Copiar", systemImage: didCopy ? "checkmark" : "doc.on.doc")
+                        Label(didCopy ? L("Copiado") : L("Copiar"), systemImage: didCopy ? "checkmark" : "doc.on.doc")
                             .font(.system(.subheadline, design: MonAviBrand.fontDesign, weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)

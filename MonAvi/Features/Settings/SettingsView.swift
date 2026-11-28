@@ -267,7 +267,7 @@ struct SettingsView: View {
                 Section("Suscripción") {
                     switch appState.subscriptionStatus {
                     case .active(let expiresAt):
-                        LabeledContent("Estado", value: "Activa")
+                        LabeledContent("Estado", value: L("Activa"))
                         let periodEndDate = appState.subscriptionStore.currentPeriodEndDate ?? expiresAt
                         if appState.subscriptionStore.willAutoRenew == false {
                             if let periodEndDate {
@@ -281,9 +281,9 @@ struct SettingsView: View {
                     case .inGracePeriod:
                         LabeledContent("Estado", value: L("En periodo de gracia"))
                     case .expired:
-                        LabeledContent("Estado", value: "Expirada")
+                        LabeledContent("Estado", value: L("Expirada"))
                     case .revoked:
-                        LabeledContent("Estado", value: "Revocada")
+                        LabeledContent("Estado", value: L("Revocada"))
                     case .none, .unknown:
                         LabeledContent("Estado", value: L("Sin suscripción"))
                     }

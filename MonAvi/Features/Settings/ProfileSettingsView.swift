@@ -314,7 +314,7 @@ struct ProfileSettingsView: View {
               case let .string(provider)? = metadata["provider"] else { return nil }
         switch provider.lowercased() {
         case "apple": return "Apple"
-        case "email": return "Correo y contraseña"
+        case "email": return L("Correo y contraseña")
         case "google": return "Google"
         default: return nil
         }

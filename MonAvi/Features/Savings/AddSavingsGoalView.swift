@@ -54,7 +54,7 @@ struct AddSavingsGoalView: View {
                 }
 
                 Section("Meta") {
-                    AmountField(placeholder: "Monto objetivo", text: $targetAmountText)
+                    AmountField(placeholder: L("Monto objetivo"), text: $targetAmountText)
                     DatePicker("Fecha límite", selection: $targetDate, in: Date()..., displayedComponents: .date)
                 }
 

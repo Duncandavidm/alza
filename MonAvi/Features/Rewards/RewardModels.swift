@@ -161,7 +161,7 @@ struct RewardItem: Codable, Identifiable, Hashable {
         return L("¡Desbloqueaste %@ en %@!", "\(what)", "\(merchantName)")
     }
 
-    var merchantName: String { merchant?.name ?? "Comercio aliado" }
+    var merchantName: String { merchant?.name ?? L("Comercio aliado") }
 
     var kind: RewardKind { rewardType ?? .producto }
 
@@ -282,8 +282,8 @@ struct RewardRedemption: Codable, Identifiable, Hashable {
     /// Lo que se muestra como costo: "Gratis" en regalos y "Descuento" en
     /// los descuentos de aliados (no se cobran del cashback).
     var displayCostText: String {
-        if isBenefit { return "Descuento" }
-        return isGift ? "Gratis" : formattedCost
+        if isBenefit { return L("Descuento") }
+        return isGift ? L("Gratis") : formattedCost
     }
 
     /// Descuento o cupon (se "aplica" en caja en vez de "entregarse").
@@ -293,14 +293,14 @@ struct RewardRedemption: Codable, Identifiable, Hashable {
     /// descuentos y cupones.
     func statusText(now: Date = Date()) -> String {
         let status = effectiveStatus(now: now)
-        if status == .entregado && isDiscount { return "Aplicado" }
+        if status == .entregado && isDiscount { return L("Aplicado") }
         return status.displayName
     }
 
     /// Comercio a mostrar: el directo, o el que viene dentro del producto.
     var displayMerchant: PartnerMerchant? { merchant ?? item?.merchant }
 
-    var merchantName: String { displayMerchant?.name ?? "Comercio aliado" }
+    var merchantName: String { displayMerchant?.name ?? L("Comercio aliado") }
 
     var itemName: String { item?.name ?? L("tu producto") }
 

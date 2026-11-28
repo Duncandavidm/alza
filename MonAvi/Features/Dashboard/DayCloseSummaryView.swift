@@ -38,8 +38,8 @@ struct DayCloseSummaryView: View {
                 .padding(.horizontal, 24)
 
                 VStack(spacing: 12) {
-                    summaryRow(label: "Vendiste / cobraste", value: summary.income, color: .green)
-                    summaryRow(label: "Gastaste", value: -summary.expense, color: .red)
+                    summaryRow(label: L("Vendiste / cobraste"), value: summary.income, color: .green)
+                    summaryRow(label: L("Gastaste"), value: -summary.expense, color: .red)
                     Divider()
                     summaryRow(
                         label: L("Te quedo en el bolsillo"),

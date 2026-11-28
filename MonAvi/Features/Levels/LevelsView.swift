@@ -118,7 +118,7 @@ struct LevelsView: View {
     // MARK: - Insignias
 
     private func badgesSection(_ progress: HabitEngine.Progress) -> some View {
-        section(title: "Insignias") {
+        section(title: L("Insignias")) {
             LazyVGrid(columns: badgeColumns, spacing: 12) {
                 ForEach(progress.badges) { badge in
                     badgeCell(badge)

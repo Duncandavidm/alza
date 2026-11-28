@@ -170,8 +170,8 @@ struct OnboardingView: View {
                 case .monthly:
                     DayOfMonthField(label: L("Día de pago"), day: $viewModel.fixedIncomeDay)
                 case .biweekly:
-                    DayOfMonthField(label: "Primera quincena", day: $viewModel.fixedIncomeDay)
-                    DayOfMonthField(label: "Segunda quincena", day: $viewModel.fixedIncomeSecondDay)
+                    DayOfMonthField(label: L("Primera quincena"), day: $viewModel.fixedIncomeDay)
+                    DayOfMonthField(label: L("Segunda quincena"), day: $viewModel.fixedIncomeSecondDay)
                     Text("Si el mes tiene menos días, contamos el último día del mes.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -218,7 +218,7 @@ struct OnboardingView: View {
                             .labelsHidden()
                     }
                     if bill.isEnabled {
-                        AmountField(placeholder: "Monto mensual", text: $bill.amountText)
+                        AmountField(placeholder: L("Monto mensual"), text: $bill.amountText)
                         DayOfMonthField(label: L("Día aproximado"), day: $bill.dayOfMonth)
                     }
                 }
@@ -245,7 +245,7 @@ struct OnboardingView: View {
             ForEach($viewModel.subscriptions) { $item in
                 VStack(alignment: .leading, spacing: 6) {
                     TextField("Nombre (ej. Netflix)", text: $item.name)
-                    AmountField(placeholder: "Monto mensual", text: $item.amountText)
+                    AmountField(placeholder: L("Monto mensual"), text: $item.amountText)
                     DayOfMonthField(label: L("Día de cobro"), day: $item.dayOfMonth)
                 }
                 .padding(.vertical, 2)
@@ -269,7 +269,7 @@ struct OnboardingView: View {
             ForEach($viewModel.otherFixedItems) { $item in
                 VStack(alignment: .leading, spacing: 6) {
                     TextField("Nombre (ej. Colegio)", text: $item.name)
-                    AmountField(placeholder: "Monto mensual", text: $item.amountText)
+                    AmountField(placeholder: L("Monto mensual"), text: $item.amountText)
                     DayOfMonthField(label: L("Día de pago"), day: $item.dayOfMonth)
                 }
                 .padding(.vertical, 2)
@@ -325,7 +325,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     TextField("Acreedor (ej. Tarjeta de crédito)", text: $debt.creditor)
                     LabeledField(label: L("¿Cuánto debes hoy?")) {
-                        AmountField(placeholder: "Saldo actual", text: $debt.balanceText)
+                        AmountField(placeholder: L("Saldo actual"), text: $debt.balanceText)
                     }
                     LabeledField(label: L("Cupo total (si es tarjeta)")) {
                         AmountField(placeholder: "ej. 3000", text: $debt.creditLimitText)

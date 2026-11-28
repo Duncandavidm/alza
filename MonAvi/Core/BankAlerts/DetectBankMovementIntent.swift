@@ -263,9 +263,9 @@ enum DetectedMovementActions {
         UNNotificationCategory(
             identifier: notificationCategory,
             actions: [
-                UNNotificationAction(identifier: registerAction, title: "Registrar", options: []),
+                UNNotificationAction(identifier: registerAction, title: L("Registrar"), options: []),
                 UNNotificationAction(identifier: reviewAction, title: L("Revisar y editar"), options: [.foreground]),
-                UNNotificationAction(identifier: dismissAction, title: "Descartar", options: [.destructive]),
+                UNNotificationAction(identifier: dismissAction, title: L("Descartar"), options: [.destructive]),
             ],
             intentIdentifiers: [],
             options: []

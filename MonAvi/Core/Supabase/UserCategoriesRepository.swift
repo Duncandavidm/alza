@@ -13,7 +13,7 @@ enum UserCategoryKind: String, Codable, CaseIterable, Identifiable, Hashable {
         switch self {
         case .gasto: return L("Gasto")
         case .ingreso: return L("Ingreso")
-        case .ambos: return "Ambos"
+        case .ambos: return L("Ambos")
         }
     }
 

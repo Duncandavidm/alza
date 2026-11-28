@@ -135,7 +135,7 @@ enum BrandCampaignText {
         if let percent, percent > 0 {
             switch currency {
             case .cashback:
-                if abs(percent - 1) < 0.0001 { return "Doble cashback" }
+                if abs(percent - 1) < 0.0001 { return L("Doble cashback") }
                 return L("+%@¢ por cada $1", "\(number(percent))")
             case .puntos:
                 return L("+%@ pts por cada $1", "\(number(percent))")

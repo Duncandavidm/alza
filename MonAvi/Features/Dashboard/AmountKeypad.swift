@@ -81,7 +81,7 @@ struct AmountKeypad: View {
     private func accessibilityLabel(for key: Key) -> String {
         switch key {
         case .digit(let value): return "\(value)"
-        case .dot: return "Punto decimal"
+        case .dot: return L("Punto decimal")
         case .delete: return L("Borrar")
         }
     }

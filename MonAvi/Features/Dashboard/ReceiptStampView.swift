@@ -137,7 +137,7 @@ struct ReceiptStampView: View {
                 .frame(height: 1)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(description.isEmpty ? "Pago recibido" : description)
+                Text(description.isEmpty ? L("Pago recibido") : description)
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
                     .foregroundStyle(ink)
                     .lineLimit(2)

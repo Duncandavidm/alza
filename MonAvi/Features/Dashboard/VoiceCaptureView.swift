@@ -111,7 +111,7 @@ struct VoiceCaptureView: View {
     private var isBusy: Bool { recognizer.isProcessing || phase == .saving }
 
     private var listeningTitle: String {
-        if phase == .saving { return "Anotando…" }
+        if phase == .saving { return L("Anotando…") }
         if recognizer.isAnswering { return L("Buscando la respuesta…") }
         if recognizer.isProcessing { return L("Entendiendo lo que dijiste…") }
         if recognizer.isRecording { return recognizer.liveTranscript.isEmpty ? L("Te escucho…") : L("Sigue, te escucho…") }
@@ -304,7 +304,7 @@ struct VoiceCaptureView: View {
             iconColor: MonAviBrand.alert,
             title: L("Primero crea una cuenta"),
             message: L("Necesitas una cuenta para guardar movimientos. Créala en Ajustes > Cuentas y vuelve a intentarlo."),
-            primaryTitle: "Entendido",
+            primaryTitle: L("Entendido"),
             primaryIcon: nil,
             primaryAction: close
         )

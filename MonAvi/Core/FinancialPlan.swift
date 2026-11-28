@@ -173,7 +173,7 @@ struct FinancialPlan {
         let days = inputs.trackedDays30
         let done = days >= Self.trackedDaysGoal
         return Step(
-            number: 3, emoji: "📅", title: "Control constante",
+            number: 3, emoji: "📅", title: L("Control constante"),
             goal: L("Anotar tus movimientos casi todos los días."),
             status: done ? .done : .upcoming,
             progress: Double(min(days, Self.trackedDaysGoal)) / Double(Self.trackedDaysGoal),

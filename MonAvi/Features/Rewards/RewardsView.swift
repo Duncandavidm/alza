@@ -440,7 +440,7 @@ struct RewardsView: View {
             placeholderSymbol: entry.item.kind.placeholderSymbol,
             merchantName: entry.item.merchantName,
             title: entry.item.name,
-            costText: "Gratis",
+            costText: L("Gratis"),
             buttonTitle: button.title,
             buttonEnabled: button.enabled && !isRedeeming,
             progress: nil,
@@ -561,7 +561,7 @@ struct RewardsView: View {
     }
 
     private func merchantFilterChip(_ merchantId: UUID) -> some View {
-        let name = (viewModel.items + benefitItems).first { $0.merchantId == merchantId }?.merchantName ?? "Comercio"
+        let name = (viewModel.items + benefitItems).first { $0.merchantId == merchantId }?.merchantName ?? L("Comercio")
         return Button {
             withAnimation(.snappy) {
                 merchantFilter = nil
@@ -633,7 +633,7 @@ struct RewardsView: View {
         if isRedeeming {
             ZStack {
                 Color.black.opacity(0.15).ignoresSafeArea()
-                ProgressView(pendingItem?.isUnlockable == true ? "Desbloqueando…" : "Canjeando…")
+                ProgressView(pendingItem?.isUnlockable == true ? L("Desbloqueando…") : L("Canjeando…"))
                     .padding(20)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             }

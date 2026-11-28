@@ -43,7 +43,7 @@ extension View {
 
 enum TrialUnlockText {
     static func dayText(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "es_PA")))
+        date.formatted(.dateTime.day().month(.wide).locale(.monavi))
     }
 
     static func bannerDetail(endDate: Date?) -> String {

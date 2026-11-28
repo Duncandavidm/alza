@@ -39,10 +39,11 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         group?.string(forKey: groupKey).flatMap(AppLanguage.init(rawValue:)) ?? current
     }
 
-    /// Fechas, meses y números: español de Panamá o inglés (EE. UU.).
+    /// Fechas, meses y números: español o inglés (EE. UU.). es_US y no es_PA:
+    /// con es_PA iOS escribe el dólar como "USD" en vez de "$".
     var formattingLocale: Locale {
         switch self {
-        case .spanish: return Locale(identifier: "es_PA")
+        case .spanish: return Locale(identifier: "es_US")
         case .english: return Locale(identifier: "en_US")
         }
     }

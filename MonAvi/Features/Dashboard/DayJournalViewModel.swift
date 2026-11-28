@@ -276,7 +276,7 @@ final class DayJournalViewModel: ObservableObject {
         let pastNets = (try? await repository.fetchPastDailyNets(userId: userId, days: 7, before: yesterday)) ?? []
         let mood = Self.mood(for: income - expense, comparedTo: pastNets)
 
-        let label = yesterday.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "es_PA")))
+        let label = yesterday.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(.monavi))
         return DaySummary(
             income: income,
             expense: expense,

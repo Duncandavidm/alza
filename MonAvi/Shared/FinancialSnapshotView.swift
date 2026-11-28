@@ -234,7 +234,7 @@ private struct DebtVersusIncomeRows: View {
                     .font(.footnote)
                     ProgressView(value: min(payments / 0.6, 1))
                         .tint(levelColor)
-                    Text("Sano: menos de 20% · Cuidado: 20 a 36% · Sobreendeudado: más de 36%")
+                    Text("Sano: menos de 20% · Cuidado: 20 a 36% · Sobreendeudado: más de 36% de tus ingresos")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

@@ -3731,6 +3731,16 @@
         }
       }
     },
+    "Con el cupo calculamos cuánto usas de tu tarjeta. Lo ideal es menos del 30%.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We use your credit limit to calculate how much of your card you use. Ideally, stay under 30%."
+          }
+        }
+      }
+    },
     "Con este gasto llegas al %@%% de tu presupuesto del mes.": {
       "localizations": {
         "en": {
@@ -5711,6 +5721,16 @@
         }
       }
     },
+    "El gasto se registra de una vez. Verificamos tu factura al guardarla: si ya está publicada, tu cashback (1%) se suma enseguida; si no, la volvemos a revisar en 24 horas y queda pendiente hasta confirmarla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The expense is logged right away. We verify your receipt when you save it: if it's already published, your cashback (1%) is added immediately; if not, we check again in 24 hours and it stays pending until confirmed."
+          }
+        }
+      }
+    },
     "El monto tiene que ser mayor que cero.": {
       "localizations": {
         "en": {
@@ -6327,6 +6347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You already saved that receipt. Point at the next one."
+          }
+        }
+      }
+    },
+    "Escanea el QR de una factura electrónica y la registramos como gasto de una vez. Ganas 1% de cashback de cada factura verificada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the QR code on an e-invoice and we'll log it as an expense right away. You earn 1% cashback on every verified receipt."
           }
         }
       }
@@ -7197,6 +7227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You'll earn %@ in cashback when you log your first receipt and it's confirmed."
+          }
+        }
+      }
+    },
+    "Ganas 1% de cashback de cada factura que escaneas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You earn 1% cashback on every receipt you scan."
           }
         }
       }
@@ -8247,6 +8287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "We'll log it this month and save it as a recurring expense to remind you."
+          }
+        }
+      }
+    },
+    "Lo ideal es usar menos del 30% del cupo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideally, use less than 30% of your credit limit."
           }
         }
       }
@@ -12911,12 +12961,12 @@
         }
       }
     },
-    "Sano: menos de 20%% · Cuidado: 20 a 36%% · Sobreendeudado: más de 36%%": {
+    "Sano: menos de 20% · Cuidado: 20 a 36% · Sobreendeudado: más de 36% de tus ingresos": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Healthy: under 20%% · Caution: 20 to 36%% · Overindebted: over 36%%"
+            "value": "Healthy: under 20% · Caution: 20 to 36% · Overindebted: over 36% of your income"
           }
         }
       }

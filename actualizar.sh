@@ -12,6 +12,11 @@ BRANCH=$(git rev-parse --abbrev-ref HEAD)
 echo "==> Rama: $BRANCH"
 
 echo "==> Bajando cambios de GitHub..."
+# Xcode reescribe los catalogos de textos (.xcstrings) cada vez que compila,
+# y eso chocaba al bajar cambios. La version buena es la de GitHub: se
+# descartan los cambios locales de esos archivos (y cualquier choque viejo).
+git rebase --abort >/dev/null 2>&1 || true
+git ls-files -z '*.xcstrings' | xargs -0 git checkout HEAD -- 2>/dev/null || true
 git pull --rebase --autostash origin "$BRANCH"
 
 if [ -n "$(git log "origin/$BRANCH..HEAD" --oneline)" ]; then

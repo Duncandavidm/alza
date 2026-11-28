@@ -908,7 +908,7 @@ struct DayJournalView: View {
                 incomeNotice(
                     emoji: "🛡️",
                     title: L("Tu cashback está en revisión"),
-                    message: L("Revisamos algunos movimientos recientes. Lo nuevo queda pendiente hasta que terminemos; tu cuenta sigue igual."),
+                    message: L("Lo nuevo queda pendiente mientras revisamos."),
                     action: nil
                 )
                 .overlay(alignment: .topTrailing) { hideForNowButton("g-income") }
@@ -916,7 +916,7 @@ struct DayJournalView: View {
                 incomeNotice(
                     emoji: "✅",
                     title: L("Verifica tus ingresos"),
-                    message: L("Tus ingresos pasan de %@ al mes. Verifícalos para que cuenten completos para tu cashback.", incomeStatus.cap.formatted(.appCurrency)),
+                    message: L("Así cuentan completos en tu cashback."),
                     action: L("Verificar ahora")
                 )
                 .overlay(alignment: .topTrailing) { hideForNowButton("g-income") }

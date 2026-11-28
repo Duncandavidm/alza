@@ -2511,6 +2511,16 @@
         }
       }
     },
+    "Así cuentan completos en tu cashback.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So they fully count toward your cashback."
+          }
+        }
+      }
+    },
     "Así estuvo tu día de ayer": {
       "localizations": {
         "en": {
@@ -8001,6 +8011,16 @@
         }
       }
     },
+    "Lo nuevo queda pendiente mientras revisamos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New cashback stays pending while we review."
+          }
+        }
+      }
+    },
     "Lo pagaste %@ (%@). Si lo guardamos como fijo, te lo recordamos cada mes.": {
       "localizations": {
         "en": {
@@ -12311,16 +12331,6 @@
         }
       }
     },
-    "Revisamos algunos movimientos recientes. Lo nuevo queda pendiente hasta que terminemos; tu cuenta sigue igual.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We're reviewing some recent activity. New cashback stays pending until we finish; your account stays the same."
-          }
-        }
-      }
-    },
     "Revisando tu factura…": {
       "localizations": {
         "en": {
@@ -14807,16 +14817,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your spending, your savings and your rewards, all in one place."
-          }
-        }
-      }
-    },
-    "Tus ingresos pasan de %@ al mes. Verifícalos para que cuenten completos para tu cashback.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your income is above %@ a month. Verify it so it fully counts toward your cashback."
           }
         }
       }

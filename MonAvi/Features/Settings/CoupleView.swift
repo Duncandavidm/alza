@@ -228,13 +228,19 @@ struct CoupleView: View {
                     await viewModel.create(userId: userId)
                 }
             } label: {
-                Label("Crear nuestra pareja", systemImage: "person.2.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
+                HStack(spacing: 8) {
+                    Image(systemName: "person.2.fill")
+                    Text("Crear nuestra pareja")
+                }
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .background(Capsule().fill(MonAviBrand.primary))
             }
-            .buttonStyle(.borderedProminent)
-            .tint(MonAviBrand.primary)
+            .buttonStyle(.plain)
             .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
         }
 
         Section {
@@ -287,11 +293,18 @@ struct CoupleView: View {
                         .tracking(6)
                         .textSelection(.enabled)
                     ShareLink(item: L("Únete a nuestras finanzas en pareja en MonAvi: abre Ajustes > Finanzas en pareja y escribe el código %@", inviteCode)) {
-                        Label("Enviar invitación", systemImage: "square.and.arrow.up")
-                            .font(.headline)
+                        HStack(spacing: 8) {
+                            Image(systemName: "square.and.arrow.up")
+                            Text("Enviar invitación")
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 13)
+                        .background(Capsule().fill(MonAviBrand.primary))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(MonAviBrand.primary)
+                    .buttonStyle(.plain)
+                    .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)

@@ -158,6 +158,7 @@ struct CoupleView: View {
     @StateObject private var viewModel = CoupleViewModel()
     @State private var code = ""
     @State private var isConfirmingLeave = false
+    @FocusState private var isCodeFocused: Bool
 
     var body: some View {
         List {
@@ -244,23 +245,64 @@ struct CoupleView: View {
         }
 
         Section {
-            TextField("Código de 6 letras", text: $code)
+            VStack(spacing: 14) {
+                // El texto se limpia al escribir (mayúsculas, solo letras y
+                // números, máximo 6) desde el propio binding.
+                TextField("ABC234", text: Binding(
+                    get: { code },
+                    set: { newValue in
+                        code = String(newValue.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(6))
+                    }
+                ))
+                .focused($isCodeFocused)
+                .keyboardType(.asciiCapable)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
-                .font(.system(.title3, design: .monospaced, weight: .semibold))
-                .onChange(of: code) { _, newValue in
-                    let cleaned = String(newValue.uppercased().filter { $0.isLetter || $0.isNumber }.prefix(6))
-                    if cleaned != newValue { code = cleaned }
+                .submitLabel(.join)
+                .onSubmit { join() }
+                .multilineTextAlignment(.center)
+                .font(.system(size: 30, weight: .bold, design: .monospaced))
+                .tracking(6)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color(.tertiarySystemFill))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(isCodeFocused ? MonAviBrand.primary : Color.clear, lineWidth: 2)
+                )
+                .contentShape(Rectangle())
+                .onTapGesture { isCodeFocused = true }
+
+                Button(action: join) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "heart.fill")
+                        Text("Unirme a mi pareja")
+                    }
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .background(Capsule().fill(code.count == 6 ? MonAviBrand.primary : Color.gray.opacity(0.4)))
                 }
-            Button("Unirme") {
-                Task {
-                    guard let userId = appState.currentUserId else { return }
-                    await viewModel.join(code: code, userId: userId)
-                }
+                .buttonStyle(.plain)
+                .disabled(code.count != 6)
             }
-            .disabled(code.count != 6)
+            .padding(.vertical, 6)
         } header: {
             Text("¿Tu pareja ya te mandó un código?")
+        } footer: {
+            Text("Escribe las 6 letras y números que te mandó.")
+        }
+    }
+
+    private func join() {
+        guard code.count == 6 else { return }
+        isCodeFocused = false
+        Task {
+            guard let userId = appState.currentUserId else { return }
+            await viewModel.join(code: code, userId: userId)
         }
     }
 

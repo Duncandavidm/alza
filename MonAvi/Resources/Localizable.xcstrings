@@ -6941,6 +6941,16 @@
         }
       }
     },
+    "Escribe las 6 letras y números que te mandó.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the 6 letters and numbers they sent you."
+          }
+        }
+      }
+    },
     "Escribe lo que debes según tu banco. No se anota como gasto ni como pago.": {
       "localizations": {
         "en": {
@@ -16651,6 +16661,16 @@
         }
       }
     },
+    "Unirme a mi pareja": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join my partner"
+          }
+        }
+      }
+    },
     "Usa %@ y los bonos para tu fondo.": {
       "localizations": {
         "en": {
@@ -19387,6 +19407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "🛒 Groceries"
+          }
+        }
+      }
+    },
+    "ABC234": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ABC234"
           }
         }
       }

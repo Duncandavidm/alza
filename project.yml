@@ -109,6 +109,12 @@ targets:
         embed: true
       - target: MonAviNotificationService
         embed: true
+      # App del Apple Watch (1.1.0): va dentro de la app, en Watch/.
+      - target: MonAviWatch
+        embed: true
+        copy:
+          destination: productsDirectory
+          subpath: $(CONTENTS_FOLDER_PATH)/Watch
   MonAviWidget:
     type: app-extension
     platform: iOS
@@ -173,6 +179,39 @@ targets:
         MARKETING_VERSION: "1.1.0"
         CURRENT_PROJECT_VERSION: "43"
         CODE_SIGN_STYLE: Automatic
+  MonAviWatch:
+    # Anotar un gasto desde el Apple Watch: monto + categoria; el iPhone lo
+    # guarda (WatchBridge). App de un solo target (watchOS 10+).
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: MonAviWatch
+    info:
+      path: MonAviWatch/Info.plist
+      properties:
+        CFBundleDisplayName: MonAvi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: es
+        CFBundleLocalizations:
+          - es
+          - en
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: app.monavi
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.monavi.watchkitapp
+        PRODUCT_NAME: MonAviWatch
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "4"
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "43"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
   MonAviTests:
     type: bundle.unit-test
     platform: iOS

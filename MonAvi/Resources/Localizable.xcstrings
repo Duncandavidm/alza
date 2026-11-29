@@ -1351,6 +1351,16 @@
         }
       }
     },
+    "Abre MonAvi en tu iPhone e inicia sesión primero.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open MonAvi on your iPhone and sign in first."
+          }
+        }
+      }
+    },
     "Abre MonAvi escuchando: di un gasto o un ingreso (por ejemplo «gasté 12 dólares en almuerzo» o «me pagaron 500 de salario») y MonAvi lo anota solo.": {
       "localizations": {
         "en": {
@@ -2247,6 +2257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Logged: %@ in %@%@."
+          }
+        }
+      }
+    },
+    "Anotado: %@ en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved: %@ in %@."
           }
         }
       }
@@ -4327,6 +4347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create a budget"
+          }
+        }
+      }
+    },
+    "Crea una cuenta en MonAvi antes de anotar desde el reloj.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create an account in MonAvi before logging from your watch."
           }
         }
       }
@@ -10401,6 +10431,16 @@
         }
       }
     },
+    "No se pudo anotar. Revisa la conexión de tu iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save it. Check your iPhone connection."
+          }
+        }
+      }
+    },
     "No se pudo borrar la categoría: %@": {
       "localizations": {
         "en": {
@@ -10937,6 +10977,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't read the file."
+          }
+        }
+      }
+    },
+    "No se pudo leer el gasto. Intenta de nuevo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the expense. Try again."
           }
         }
       }
@@ -17327,6 +17377,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You already scanned this receipt."
+          }
+        }
+      }
+    },
+    "Ya estaba anotado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was already saved."
           }
         }
       }

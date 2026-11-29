@@ -183,18 +183,18 @@ struct ScanInvoiceView: View {
         Task {
             guard let userId = appState.currentUserId else { return }
             isProcessing = true
-            progressText = isFromFile ? L("Revisando tu factura…") : L("Validando...")
+            progressText = isFromFile ? L("Revisando tu factura…") : L("Leyendo tu factura…")
             invalidMessage = nil
             defer { isProcessing = false }
 
-            switch await viewModel.processScan(raw: trimmed, userId: userId) {
+            // Validacion y lectura de la factura completa (monto, comercio,
+            // productos) en paralelo; si la lectura falla o tarda, sigue el
+            // flujo manual.
+            switch await viewModel.scanAndLookup(raw: trimmed, userId: userId) {
             case .invalid(let message):
                 invalidMessage = message
             case .ready(let scanDraft):
-                // Intenta leer la factura completa (monto, comercio,
-                // productos); si no se puede, sigue el flujo manual.
-                progressText = L("Leyendo tu factura…")
-                var enriched = await viewModel.lookupInvoice(for: scanDraft)
+                var enriched = scanDraft
                 if let linkTo {
                     enriched.linkedTransaction = linkTo
                     enriched.splitByCategory = false

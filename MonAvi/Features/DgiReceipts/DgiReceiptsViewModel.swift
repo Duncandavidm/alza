@@ -200,11 +200,41 @@ final class DgiReceiptsViewModel: ObservableObject {
         return .ready(draft)
     }
 
+    /// Escaneo rapido: igual que `processScan` + `lookupInvoice`, pero la
+    /// consulta de la factura completa arranca apenas se sabe que la factura
+    /// es valida y nueva, al mismo tiempo que se busca el comercio (antes iba
+    /// una cosa despues de la otra). La duplicada se descarta antes, sin
+    /// consultar a la DGI.
+    func scanAndLookup(raw: String, userId: UUID) async -> ScanProcessResult {
+        guard case .success(let parsed) = CufeParser.parse(raw),
+              case .ok = DgiReceiptValidation.checkFreshness(fechaISO: parsed.fields.fechaISO),
+              !(await repository.isAlreadyScannedByMe(cufe: parsed.cufe, userId: userId))
+        else {
+            // Invalida, vieja o duplicada: processScan arma el mensaje.
+            return await processScan(raw: raw, userId: userId)
+        }
+        async let outcome = DgiInvoiceLookupService.lookup(cufe: parsed.cufe, timeoutSeconds: Self.lookupTimeout)
+        let merchant = await repository.merchant(forRUC: parsed.fields.ruc)
+        var draft = ScanDraft(parsed: parsed, merchant: merchant)
+        if case .ok(let tier) = DgiReceiptValidation.checkFreshness(fechaISO: parsed.fields.fechaISO) {
+            draft.cashbackTier = tier
+        }
+        if let categoryRaw = merchant?.category {
+            draft.category = TransactionCategory(rawValue: categoryRaw)
+        }
+        draft.apply(await outcome)
+        return .ready(draft)
+    }
+
+    /// Si la DGI tarda, no se hace esperar: la revision abre sin monto y el
+    /// servidor lo completa al verificar la factura.
+    static let lookupTimeout: Double = 8
+
     /// Lee la factura completa (monto, comercio, productos) para
     /// prellenar la revision. Nunca falla: si no se puede, el borrador
     /// queda igual y el usuario escribe el monto como siempre.
     func lookupInvoice(for draft: ScanDraft) async -> ScanDraft {
-        let outcome = await DgiInvoiceLookupService.lookup(cufe: draft.parsed.cufe)
+        let outcome = await DgiInvoiceLookupService.lookup(cufe: draft.parsed.cufe, timeoutSeconds: Self.lookupTimeout)
         var enriched = draft
         enriched.apply(outcome)
         return enriched

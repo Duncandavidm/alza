@@ -39,6 +39,7 @@ struct DayJournalView: View {
     @AppStorage("monavi.hideSavingsCardInHoy") private var hideSavingsCard = false
     /// El usuario cerro "Crea tu primer presupuesto" (se vuelve a mostrar en Ajustes).
     @AppStorage("monavi.hideBudgetInviteInHoy") private var hideBudgetInvite = false
+    @AppStorage("monavi.hideWelcomeMissionInHoy") private var hideWelcomeMission = false
     @State private var didLoadBudgets = false
     @State private var invoiceExpense: FinanceTransaction?
     @State private var editingTransaction: FinanceTransaction?
@@ -107,7 +108,7 @@ struct DayJournalView: View {
                         }
 
                         // Mision de bienvenida (cuentas nuevas): 3 tareas y un premio.
-                        if let mission = welcomeMission.status, mission.isVisible, viewModel.isViewingToday && !isSearching {
+                        if let mission = welcomeMission.status, mission.isVisible, !hideWelcomeMission, viewModel.isViewingToday && !isSearching {
                             WelcomeMissionCard(
                                 viewModel: welcomeMission,
                                 status: mission,
@@ -116,7 +117,10 @@ struct DayJournalView: View {
                                     invoiceExpense = nil
                                     startInvoiceScan()
                                 },
-                                onAddBudget: { isAddingBudget = true }
+                                onAddBudget: { isAddingBudget = true },
+                                onHide: {
+                                    withAnimation(.easeInOut(duration: 0.25)) { hideWelcomeMission = true }
+                                }
                             )
                         }
 

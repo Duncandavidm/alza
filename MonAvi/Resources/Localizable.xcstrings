@@ -9741,6 +9741,16 @@
         }
       }
     },
+    "Mostrar «Misión de bienvenida»": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show “Welcome mission”"
+          }
+        }
+      }
+    },
     "Mostrar «Tu ahorro» en Hoy": {
       "localizations": {
         "en": {
@@ -11527,6 +11537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hide password"
+          }
+        }
+      }
+    },
+    "Ocultar misión de bienvenida": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide welcome mission"
           }
         }
       }

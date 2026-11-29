@@ -10,6 +10,7 @@ struct SettingsView: View {
     /// Mismo valor que usa Hoy (DayJournalView) para ocultar "Tu ahorro".
     @AppStorage("monavi.hideSavingsCardInHoy") private var hideSavingsCardInHoy = false
     @AppStorage("monavi.hideBudgetInviteInHoy") private var hideBudgetInviteInHoy = false
+    @AppStorage("monavi.hideWelcomeMissionInHoy") private var hideWelcomeMissionInHoy = false
     @AppStorage(NotificationManager.reminderLeadDaysKey) private var reminderLeadDays = NotificationManager.defaultLeadDays
     @AppStorage(NotificationManager.dailyLogReminderKey) private var dailyLogReminder = true
     @AppStorage(NotificationManager.dailyLogTimeKey) private var dailyLogMinutes = NotificationManager.defaultDailyLogMinutes
@@ -81,6 +82,10 @@ struct SettingsView: View {
                     Toggle("Mostrar «Crea tu primer presupuesto»", isOn: Binding(
                         get: { !hideBudgetInviteInHoy },
                         set: { hideBudgetInviteInHoy = !$0 }
+                    ))
+                    Toggle("Mostrar «Misión de bienvenida»", isOn: Binding(
+                        get: { !hideWelcomeMissionInHoy },
+                        set: { hideWelcomeMissionInHoy = !$0 }
                     ))
                 } header: {
                     Text("Pantalla Hoy")

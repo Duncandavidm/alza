@@ -80,6 +80,8 @@ struct WelcomeMissionCard: View {
     var onAddExpense: () -> Void
     var onScanInvoice: () -> Void
     var onAddBudget: () -> Void
+    /// La X: oculta la tarjeta (se vuelve a mostrar en Ajustes > Pantalla Hoy).
+    var onHide: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -92,6 +94,15 @@ struct WelcomeMissionCard: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(MonAviBrand.primaryDark)
                     .monospacedDigit()
+                Button(action: onHide) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(Color(.systemBackground).opacity(0.7)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Ocultar misión de bienvenida")
             }
 
             GeometryReader { geometry in

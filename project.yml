@@ -97,7 +97,7 @@ targets:
         PRODUCT_NAME: MonAvi
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: "1.1.0"
+        MARKETING_VERSION: "1.1.1"
         CURRENT_PROJECT_VERSION: "44"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -149,7 +149,7 @@ targets:
         PRODUCT_NAME: MonAviWidget
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: "1.1.0"
+        MARKETING_VERSION: "1.1.1"
         CURRENT_PROJECT_VERSION: "44"
         CODE_SIGN_STYLE: Automatic
   MonAviNotificationService:
@@ -176,7 +176,7 @@ targets:
         PRODUCT_NAME: MonAviNotificationService
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
-        MARKETING_VERSION: "1.1.0"
+        MARKETING_VERSION: "1.1.1"
         CURRENT_PROJECT_VERSION: "44"
         CODE_SIGN_STYLE: Automatic
   MonAviWatch:
@@ -206,7 +206,7 @@ targets:
         PRODUCT_NAME: MonAviWatch
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "4"
-        MARKETING_VERSION: "1.1.0"
+        MARKETING_VERSION: "1.1.1"
         CURRENT_PROJECT_VERSION: "44"
         CODE_SIGN_STYLE: Automatic
         SKIP_INSTALL: YES

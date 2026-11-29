@@ -4,6 +4,7 @@ struct RootView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var lock = BiometricLock.shared
+    @ObservedObject private var celebrations = CelebrationCenter.shared
 
     /// Que pantalla toca mostrar. Todos los estados de "todavia no se
     /// sabe" caen en `.loading`, asi la misma BrandLoadingView se queda
@@ -89,6 +90,8 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.25), value: lock.isLocked)
+        // Fiestas (meta de ahorro, mes en presupuesto, mision cumplida).
+        .celebration($celebrations.event)
         .onChange(of: scenePhase) { _, phase in
             lock.handleScenePhase(phase)
         }

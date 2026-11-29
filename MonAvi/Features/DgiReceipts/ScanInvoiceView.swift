@@ -144,6 +144,8 @@ struct ScanInvoiceView: View {
     }
 
     private func handleSaved() {
+        // Momento feliz: primera factura guardada → reseña (una sola vez).
+        ReviewPrompter.happyMoment(.firstInvoice)
         if let pendingPayload { savedPayloads.insert(pendingPayload) }
         pendingPayload = nil
         if linkTo != nil || initialPayload != nil {

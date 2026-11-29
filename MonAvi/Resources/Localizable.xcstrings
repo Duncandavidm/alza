@@ -1861,6 +1861,16 @@
         }
       }
     },
+    "Ahorras %@ al año (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You save %@ a year (%@)"
+          }
+        }
+      }
+    },
     "Ahorras %@ por unidad frente a %@": {
       "localizations": {
         "en": {
@@ -3517,6 +3527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sign out"
+          }
+        }
+      }
+    },
+    "Cerraste %@ dentro de todos tus presupuestos. ¡Así se hace!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You closed %@ within all your budgets. Way to go!"
           }
         }
       }
@@ -6581,6 +6601,16 @@
         }
       }
     },
+    "Escanea tu primera factura y empieza a ganar cashback. Se une a este gasto, no se anota dos veces.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan your first receipt and start earning cashback. It is linked to this expense, so it is not logged twice."
+          }
+        }
+      }
+    },
     "Escanea tus facturas y gana cashback": {
       "localizations": {
         "en": {
@@ -6637,6 +6667,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan my receipt"
+          }
+        }
+      }
+    },
+    "Escanear mi primera factura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan my first receipt"
           }
         }
       }
@@ -8467,6 +8507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your bank's notification, text, or email arrives"
+          }
+        }
+      }
+    },
+    "Llegaste a tu meta «%@». Tu yo del futuro te lo agradece.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You reached your goal “%@”. Your future self thanks you."
           }
         }
       }
@@ -17631,6 +17681,16 @@
         }
       }
     },
+    "¡Genial!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awesome!"
+          }
+        }
+      }
+    },
     "¡Listo!": {
       "localizations": {
         "en": {
@@ -17677,6 +17737,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done! Your password was changed."
+          }
+        }
+      }
+    },
+    "¡Mes cumplido!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month nailed!"
+          }
+        }
+      }
+    },
+    "¡Meta cumplida!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal reached!"
           }
         }
       }

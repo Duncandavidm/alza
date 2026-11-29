@@ -72,6 +72,51 @@ final class BudgetsViewModel: ObservableObject {
             .reduce(Decimal(0)) { $0 + abs($1.amount) }
     }
 
+    /// Los primeros 10 dias del mes, una sola vez: si el mes pasado quedo
+    /// dentro de TODOS sus presupuestos mensuales, fiesta.
+    func celebrateLastMonthIfWithinBudget(userId: UUID, now: Date = Date()) async {
+        let calendar = Calendar.current
+        guard calendar.component(.day, from: now) <= 10,
+              let thisMonth = calendar.dateInterval(of: .month, for: now),
+              let lastMonthDay = calendar.date(byAdding: .day, value: -1, to: thisMonth.start),
+              let lastMonth = calendar.dateInterval(of: .month, for: lastMonthDay)
+        else { return }
+        let parts = calendar.dateComponents([.year, .month], from: lastMonth.start)
+        let key = "monavi.celebrated.budgetMonth.\(parts.year ?? 0)-\(parts.month ?? 0)"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+
+        // Solo los presupuestos mensuales que ya existian todo el mes pasado.
+        let budgets = progresses.map(\.budget).filter { $0.period == .monthly && $0.createdAt <= lastMonth.start }
+        guard !budgets.isEmpty else { return }
+        do {
+            let rows: [FinanceTransaction] = try await supabase
+                .from("transactions")
+                .select()
+                .eq("user_id", value: userId)
+                .gte("occurred_at", value: lastMonth.start)
+                .lt("occurred_at", value: lastMonth.end)
+                .execute()
+                .value
+            let allWithin = budgets.allSatisfy { budget in
+                let spent = rows
+                    .filter { $0.amount < 0 && $0.category == budget.category }
+                    .reduce(Decimal(0)) { $0 + abs($1.amount) }
+                return spent <= budget.limitAmount
+            }
+            UserDefaults.standard.set(true, forKey: key)
+            guard allWithin else { return }
+            let monthName = lastMonth.start.formatted(.dateTime.month(.wide).locale(Locale.monavi))
+            CelebrationCenter.shared.celebrate(CelebrationEvent(
+                emoji: "🎯",
+                title: L("¡Mes cumplido!"),
+                message: L("Cerraste %@ dentro de todos tus presupuestos. ¡Así se hace!", monthName)
+            ))
+            ReviewPrompter.happyMoment(.budgetMonth)
+        } catch {
+            // Sin conexion: se intenta en la proxima apertura.
+        }
+    }
+
     func addBudget(_ new: NewBudget) async throws {
         let created: Budget = try await supabase
             .from("budgets")

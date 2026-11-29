@@ -128,6 +128,17 @@ final class SavingsGoalsViewModel: ObservableObject {
             )
         }
 
+        // Llego a la meta con este aporte: fiesta.
+        if amount > 0, goal.targetAmount > 0, goal.currentAmount < goal.targetAmount,
+           updated.currentAmount >= updated.targetAmount {
+            CelebrationCenter.shared.celebrate(CelebrationEvent(
+                emoji: "🏆",
+                title: L("¡Meta cumplida!"),
+                message: L("Llegaste a tu meta «%@». Tu yo del futuro te lo agradece.", goal.name)
+            ))
+            ReviewPrompter.happyMoment(.savingsGoal)
+        }
+
         replace(updated)
     }
 

@@ -26,6 +26,10 @@ struct QuickAddView: View {
     var initialAccountId: UUID? = nil
     @AppStorage("monavi.askInvoiceAfterExpense") private var askInvoiceAfterExpense = true
     @State private var expenseAwaitingInvoice: FinanceTransaction?
+    /// Primer gasto anotado (y nunca ha escaneado una factura): en vez de la
+    /// pregunta chica, una hoja destacada que invita a escanear la primera.
+    @AppStorage("monavi.firstInvoiceOffered") private var firstInvoiceOffered = false
+    @State private var firstInvoiceOffer: FinanceTransaction?
     @StateObject private var voiceRecognizer = VoiceTransactionRecognizer()
     @StateObject private var budgetsViewModel = BudgetsViewModel()
     @Environment(\.dismiss) private var dismiss
@@ -254,6 +258,16 @@ struct QuickAddView: View {
                 }
             } message: {
                 Text("Escanéala y gana cashback. Se une a este gasto, no se anota dos veces.")
+            }
+            .sheet(item: $firstInvoiceOffer, onDismiss: { dismiss() }) { expense in
+                FirstInvoiceOfferSheet {
+                    onScanInvoice?(expense)
+                    firstInvoiceOffer = nil
+                } onLater: {
+                    firstInvoiceOffer = nil
+                }
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $showingAdvice, onDismiss: { dismiss() }) {
                 if let userId = appState.currentUserId {
@@ -822,6 +836,13 @@ struct QuickAddView: View {
                 return
             }
 
+            if movementType == .gasto, onScanInvoice != nil, !firstInvoiceOffered, !Self.hasScannedInvoiceBefore {
+                firstInvoiceOffered = true
+                showingSavingAnimation = false
+                firstInvoiceOffer = created
+                return
+            }
+
             if movementType == .gasto, askInvoiceAfterExpense, onScanInvoice != nil {
                 showingSavingAnimation = false
                 expenseAwaitingInvoice = created
@@ -833,6 +854,12 @@ struct QuickAddView: View {
             showingSavingAnimation = false
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Ya guardo una factura en este iPhone (lo recuerda ReviewPrompter).
+    private static var hasScannedInvoiceBefore: Bool {
+        (UserDefaults.standard.stringArray(forKey: "monavi.review.moments") ?? [])
+            .contains(ReviewPrompter.Moment.firstInvoice.rawValue)
     }
 
     private var isInvoicePromptShown: Binding<Bool> {
@@ -866,5 +893,47 @@ struct QuickAddView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+}
+
+/// Hoja de la primera factura: aparece una sola vez, justo despues del
+/// primer gasto anotado, para que escanee su factura y gane cashback.
+private struct FirstInvoiceOfferSheet: View {
+    let onScan: () -> Void
+    let onLater: () -> Void
+    @State private var bounce = false
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Text(verbatim: "🧾")
+                .font(.system(size: 64))
+                .scaleEffect(bounce ? 1.06 : 0.94)
+                .animation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: bounce)
+                .accessibilityHidden(true)
+                .padding(.top, 24)
+            Text("¿Te dieron factura?")
+                .font(.system(.title2, design: MonAviBrand.fontDesign, weight: .bold))
+            Text("Escanea tu primera factura y empieza a ganar cashback. Se une a este gasto, no se anota dos veces.")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button(action: onScan) {
+                Label("Escanear mi primera factura", systemImage: "qrcode.viewfinder")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(Capsule().fill(MonAviBrand.primary))
+            }
+            .buttonStyle(.plain)
+            Button("Ahora no", action: onLater)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 16)
+        .onAppear { bounce = true }
     }
 }

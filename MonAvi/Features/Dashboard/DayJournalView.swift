@@ -1404,6 +1404,7 @@ struct DayJournalView: View {
         guard let userId = appState.currentUserId else { return }
         await budgetsViewModel.refresh(userId: userId)
         didLoadBudgets = true
+        await budgetsViewModel.celebrateLastMonthIfWithinBudget(userId: userId)
     }
 
     /// Hoy sin presupuestos: invitacion a crear el primero, en el mismo

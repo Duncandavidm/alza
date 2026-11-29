@@ -7,7 +7,7 @@ export const PRO_ANNUAL_ID = "app.monavi.sub.pro.annual";
 const TRIAL_DAYS = 7;
 
 export type ProPrices = { monthly: number; annual: number; commissionPct: number };
-export const DEFAULT_PRO_PRICES: ProPrices = { monthly: 7.99, annual: 74.99, commissionPct: 15 };
+export const DEFAULT_PRO_PRICES: ProPrices = { monthly: 4.99, annual: 49.99, commissionPct: 15 };
 
 export type ProBreakdown = {
   monthly: number;

@@ -16,7 +16,7 @@ enum Config {
 
     /// MISMO grupo de suscripcion "MonAvi Pro" que `subscriptionProductId`
     /// (para que StoreKit los trate como planes intercambiables del mismo
-    /// Pro, no como dos suscripciones separadas). $74.99/año (~$6.25/mes).
+    /// Pro, no como dos suscripciones separadas). $49.99/año (~$4.17/mes).
     static let subscriptionProductIdAnnual = "app.monavi.sub.pro.annual"
 
     /// Privacidad y terminos (App Store Review Guideline 3.1.2), en el

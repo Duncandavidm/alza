@@ -19,8 +19,8 @@ export async function updateProPrices(_prev: ActionState, formData: FormData): P
   const monthly = price(formData, "monthly", 500);
   const annual = price(formData, "annual", 5000);
   const commission = price(formData, "commission", 100);
-  if (monthly === null) return { error: "El precio mensual debe ser un monto, por ejemplo 7.99." };
-  if (annual === null) return { error: "El precio anual debe ser un monto, por ejemplo 74.99." };
+  if (monthly === null) return { error: "El precio mensual debe ser un monto, por ejemplo 4.99." };
+  if (annual === null) return { error: "El precio anual debe ser un monto, por ejemplo 49.99." };
   if (commission === null) return { error: "La comisión de Apple debe ser un porcentaje entre 0 y 100 (15 o 30)." };
 
   const now = new Date().toISOString();

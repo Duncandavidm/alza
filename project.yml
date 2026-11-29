@@ -4,7 +4,7 @@ options:
   developmentLanguage: es
   # Marca el proyecto como revisado por este Xcode: asi no aparece el
   # aviso "Update to recommended settings" cada vez que se regenera.
-  xcodeVersion: "26.5"
+  xcodeVersion: "26.6"
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true

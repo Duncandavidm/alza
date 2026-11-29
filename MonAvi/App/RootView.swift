@@ -65,6 +65,16 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
+        // Idioma nuevo (Ajustes > Idioma): toda la app se vuelve a armar en
+        // ese idioma, como recien abierta.
+        .id(appState.languageRevision)
+        .overlay {
+            if appState.isRestartingForLanguage {
+                BrandLoadingView()
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: appState.isRestartingForLanguage)
         .animation(.easeInOut(duration: 0.35), value: screen)
         .overlay {
             // Bloqueo con Face ID (Ajustes > Seguridad). Nunca encima de la

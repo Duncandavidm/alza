@@ -269,6 +269,23 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Cambia de idioma "reiniciando" la app: pantalla de carga un momento y
+    /// todo se vuelve a armar desde cero en el idioma nuevo (iOS no deja que
+    /// una app se cierre y se abra sola). Ajustes > Idioma.
+    @Published private(set) var isRestartingForLanguage = false
+    @Published private(set) var languageRevision = 0
+
+    func switchLanguage(to language: AppLanguage) async {
+        guard language != AppLanguage.current else { return }
+        isRestartingForLanguage = true
+        AppLanguage.choose(language)
+        WidgetCenter.shared.reloadAllTimelines()
+        await saveLanguagePreference(language)
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        languageRevision += 1
+        isRestartingForLanguage = false
+    }
+
     /// Guarda el idioma en el perfil (profiles.language, 0098): la IA, las
     /// notificaciones del servidor y los correos responden en ese idioma.
     func saveLanguagePreference(_ language: AppLanguage) async {

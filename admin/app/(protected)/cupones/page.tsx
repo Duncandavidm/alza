@@ -7,6 +7,7 @@ import { createHabitCoupon, setHabitCouponStatus } from "./actions";
 import CouponTabs from "@/components/CouponTabs";
 import CouponSettlement from "@/components/CouponSettlement";
 import BonoSettlement from "@/components/BonoSettlement";
+import WelcomeMissionSettings from "@/components/WelcomeMissionSettings";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,8 @@ export default async function HabitCouponsPage() {
         caja como cualquier canje y abajo ves cuánto le debes a cada comercio. La salud financiera de cada persona está en{" "}
         <Link href="/clientes">Clientes</Link>.
       </p>
+
+      <WelcomeMissionSettings />
 
       <div className="card">
         <h3>Nuevo cupón automático</h3>

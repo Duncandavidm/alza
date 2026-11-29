@@ -21,6 +21,7 @@ struct DayJournalView: View {
     /// medianoche con la app abierta o en segundo plano.
     @State private var lastActiveDay = Calendar.current.startOfDay(for: Date())
     @StateObject private var budgetsViewModel = BudgetsViewModel()
+    @StateObject private var welcomeMission = WelcomeMissionViewModel()
     @StateObject private var recurringViewModel = RecurringTransactionsViewModel()
     @StateObject private var suggestionsModel = RecurringSuggestionsModel()
     @StateObject private var billsViewModel = BillsViewModel()
@@ -102,6 +103,20 @@ struct DayJournalView: View {
 
                         if viewModel.isViewingToday && !isSearching {
                             moneyGuardRows
+                        }
+
+                        // Mision de bienvenida (cuentas nuevas): 3 tareas y un premio.
+                        if let mission = welcomeMission.status, mission.isVisible, viewModel.isViewingToday && !isSearching {
+                            WelcomeMissionCard(
+                                viewModel: welcomeMission,
+                                status: mission,
+                                onAddExpense: { isQuickAdding = true },
+                                onScanInvoice: {
+                                    invoiceExpense = nil
+                                    startInvoiceScan()
+                                },
+                                onAddBudget: { isAddingBudget = true }
+                            )
                         }
 
                         if !viewModel.accounts.isEmpty && !isSearching {
@@ -1343,6 +1358,7 @@ struct DayJournalView: View {
     private func refresh() async {
         guard let userId = appState.currentUserId else { return }
         await viewModel.refresh(userId: userId)
+        await welcomeMission.refresh()
         pointsByTransaction = await CardPointsRepository.shared.pointsByTransaction(
             userId: userId, day: viewModel.selectedDate
         )

@@ -46,6 +46,8 @@ struct DaySummary {
 @MainActor
 final class DayJournalViewModel: ObservableObject {
     @Published private(set) var todayTransactions: [FinanceTransaction] = []
+    /// Lo que la pareja anoto hoy en cuentas compartidas (solo lectura).
+    @Published private(set) var partnerTransactions: [FinanceTransaction] = []
     @Published private(set) var accounts: [Account] = []
     /// Deudas y tarjetas (cupo, dia de pago): cupo disponible en Hoy y al
     /// anotar, y avisos del dia de pago.
@@ -115,16 +117,24 @@ final class DayJournalViewModel: ObservableObject {
 
         do {
             async let txTask = repository.fetchDay(userId: userId, date: selectedDate)
+            // Sin filtro de dueño: la base (RLS) devuelve las propias y las
+            // que la pareja comparte (0106).
             async let accountsTask: [Account] = supabase
                 .from("accounts")
                 .select()
-                .eq("user_id", value: userId)
                 .order("created_at", ascending: true)
                 .execute()
                 .value
 
             todayTransactions = try await txTask
-            accounts = try await accountsTask
+            // Primero las propias, despues las que comparte la pareja.
+            let loaded = try await accountsTask
+            accounts = loaded.filter { $0.userId == userId } + loaded.filter { $0.userId != userId }
+            if accounts.contains(where: \.isShared) {
+                partnerTransactions = (try? await repository.fetchPartnerDay(userId: userId, date: selectedDate)) ?? []
+            } else {
+                partnerTransactions = []
+            }
             debts = (try? await supabase
                 .from("debts")
                 .select()

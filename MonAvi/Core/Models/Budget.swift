@@ -39,6 +39,10 @@ struct Budget: Codable, Identifiable, Hashable {
     var color: String?
     let createdAt: Date
     let updatedAt: Date
+    /// Compartido con la pareja (0106): cuenta los gastos de los dos.
+    var householdId: UUID? = nil
+
+    var isShared: Bool { householdId != nil }
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -49,6 +53,7 @@ struct Budget: Codable, Identifiable, Hashable {
         case color
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case householdId = "household_id"
     }
 }
 

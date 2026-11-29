@@ -15,13 +15,14 @@ final class BudgetsViewModel: ObservableObject {
         defer { isLoading = false }
 
         do {
-            let budgets: [Budget] = try await supabase
+            // Propios y los que comparte la pareja (RLS, 0106).
+            let loaded: [Budget] = try await supabase
                 .from("budgets")
                 .select()
-                .eq("user_id", value: userId)
                 .order("created_at", ascending: true)
                 .execute()
                 .value
+            let budgets = loaded.filter { $0.userId == userId } + loaded.filter { $0.userId != userId }
 
             var results: [BudgetProgress] = []
             for budget in budgets {
@@ -57,10 +58,15 @@ final class BudgetsViewModel: ObservableObject {
     private func spent(for budget: Budget, userId: UUID) async throws -> Decimal {
         let range = budget.period.currentRange(containing: Date())
 
-        let rows: [FinanceTransaction] = try await supabase
+        // Compartido: cuenta lo de los dos (lo propio + lo que la pareja
+        // anota en cuentas compartidas, que es lo que la base deja ver).
+        var query = supabase
             .from("transactions")
             .select()
-            .eq("user_id", value: userId)
+        if !budget.isShared {
+            query = query.eq("user_id", value: userId)
+        }
+        let rows: [FinanceTransaction] = try await query
             .eq("category", value: budget.category)
             .gte("occurred_at", value: range.start)
             .lt("occurred_at", value: range.end)
@@ -86,7 +92,7 @@ final class BudgetsViewModel: ObservableObject {
         guard !UserDefaults.standard.bool(forKey: key) else { return }
 
         // Solo los presupuestos mensuales que ya existian todo el mes pasado.
-        let budgets = progresses.map(\.budget).filter { $0.period == .monthly && $0.createdAt <= lastMonth.start }
+        let budgets = progresses.map(\.budget).filter { $0.userId == userId && !$0.isShared && $0.period == .monthly && $0.createdAt <= lastMonth.start }
         guard !budgets.isEmpty else { return }
         do {
             let rows: [FinanceTransaction] = try await supabase

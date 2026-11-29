@@ -180,7 +180,7 @@ final class DgiInvoiceLookupTests: XCTestCase {
         let decoded = try JSONDecoder().decode([DgiCashbackStatus].self, from: Data(#"["acreditado","sin_ingreso","vencido"]"#.utf8))
         XCTAssertEqual(decoded, [.acreditado, .sinIngreso, .vencido])
         XCTAssertEqual(DgiCashbackStatus.acreditado.explanation, "Cashback acreditado")
-        XCTAssertEqual(DgiCashbackStatus.sinIngreso.explanation, "Cashback pendiente: registra tus ingresos para recibirlo")
+        XCTAssertEqual(DgiCashbackStatus.sinIngreso.explanation, "Cashback pendiente: registra tus ingresos (o verifícalos si pasan del tope) para recibirlo")
         XCTAssertEqual(DgiCashbackStatus.vencido.explanation, "Cashback vencido (sin ingresos registrados)")
     }
 }

@@ -1091,6 +1091,16 @@
         }
       }
     },
+    ", tus otras cuentas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", your other accounts"
+          }
+        }
+      }
+    },
     ". Nada se guarda hasta que toques Registrar.": {
       "localizations": {
         "en": {
@@ -1931,6 +1941,16 @@
         }
       }
     },
+    "Al invertir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When investing"
+          }
+        }
+      }
+    },
     "Al menos %@ caracteres, con letras y numeros.": {
       "localizations": {
         "en": {
@@ -1967,6 +1987,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "When you tap Start, we create your \"%lld\" account%@ and log your recurring payments to remind you%@."
+          }
+        }
+      }
+    },
+    "Al tocar Terminar creamos tu cuenta \"%@\"%@, y anotamos tus pagos fijos para recordártelos%@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you tap Finish we'll create your \"%@\" account%@, and add your fixed payments so we can remind you%@."
           }
         }
       }
@@ -2581,12 +2611,32 @@
         }
       }
     },
+    "Así empiezas. Ahora a mejorarla juntos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is where you start. Now let's improve it together."
+          }
+        }
+      }
+    },
     "Así estuvo tu día de ayer": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Here’s how your day went yesterday"
+          }
+        }
+      }
+    },
+    "Así te damos consejos para tu etapa de vida.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So we can give you advice for your stage of life."
           }
         }
       }
@@ -2602,6 +2652,16 @@
       }
     },
     "Atras": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "Atrás": {
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2781,6 +2841,16 @@
         }
       }
     },
+    "Banco": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank"
+          }
+        }
+      }
+    },
     "Barras": {
       "localizations": {
         "en": {
@@ -2807,6 +2877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Welcome"
+          }
+        }
+      }
+    },
+    "Bienvenido a MonAvi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to MonAvi"
           }
         }
       }
@@ -3321,6 +3401,16 @@
         }
       }
     },
+    "Cashback y beneficios con tus facturas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cashback and perks with your receipts"
+          }
+        }
+      }
+    },
     "Cashback y cupones": {
       "localizations": {
         "en": {
@@ -3497,6 +3587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your kids' school or tuition, allowance you give, loans — anything that repeats month to month."
+          }
+        }
+      }
+    },
+    "Colegio, mesada, préstamos…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "School, allowance, loans…"
           }
         }
       }
@@ -3941,6 +4041,16 @@
         }
       }
     },
+    "Consejos hechos para ti, no genéricos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advice made for you, not generic"
+          }
+        }
+      }
+    },
     "Constancia de la CSS": {
       "localizations": {
         "en": {
@@ -3957,6 +4067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contact"
+          }
+        }
+      }
+    },
+    "Continuar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
           }
         }
       }
@@ -4521,6 +4641,16 @@
         }
       }
     },
+    "Cuéntame un poco (opcional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell me a bit (optional)"
+          }
+        }
+      }
+    },
     "Código %@ · vence el %@": {
       "localizations": {
         "en": {
@@ -4887,6 +5017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unlock discounts of %@"
+          }
+        }
+      }
+    },
+    "Desbloquea descuentos y bonos en comercios aliados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock discounts and bonuses at partner stores"
           }
         }
       }
@@ -5321,6 +5461,16 @@
         }
       }
     },
+    "Donde entra y sale la mayoría de tu dinero. Mira tu app del banco o cuenta tu efectivo: así tu saldo en MonAvi empieza igual al real.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where most of your money comes in and goes out. Check your bank app or count your cash: that way your MonAvi balance starts out matching the real one."
+          }
+        }
+      }
+    },
     "Donde más compraste": {
       "localizations": {
         "en": {
@@ -5361,6 +5511,16 @@
         }
       }
     },
+    "Día %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %@"
+          }
+        }
+      }
+    },
     "Día aproximado": {
       "localizations": {
         "en": {
@@ -5387,6 +5547,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Payday"
+          }
+        }
+      }
+    },
+    "Día de pago (opcional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payment day (optional)"
           }
         }
       }
@@ -5781,6 +5951,16 @@
         }
       }
     },
+    "Elegir": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
+          }
+        }
+      }
+    },
     "Elegir PDF": {
       "localizations": {
         "en": {
@@ -5997,6 +6177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Get started"
+          }
+        }
+      }
+    },
+    "Empezar a ganar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start earning"
           }
         }
       }
@@ -6387,6 +6577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan your first receipt to use it"
+          }
+        }
+      }
+    },
+    "Escanea tus facturas y gana cashback": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan your receipts and earn cashback"
           }
         }
       }
@@ -6901,6 +7101,16 @@
         }
       }
     },
+    "Estás a punto de empezar a ganar premios.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're about to start earning rewards."
+          }
+        }
+      }
+    },
     "Estás gastando más de lo que ganas": {
       "localizations": {
         "en": {
@@ -7217,6 +7427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Earn coupons"
+          }
+        }
+      }
+    },
+    "Gana cupones por tus buenos hábitos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earn coupons for your good habits"
           }
         }
       }
@@ -7821,6 +8041,16 @@
         }
       }
     },
+    "Ingresos extra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra income"
+          }
+        }
+      }
+    },
     "Iniciar sesión": {
       "localizations": {
         "en": {
@@ -8381,6 +8611,36 @@
         }
       }
     },
+    "Lo que quieres lograr en 5 años o más.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you want to achieve in 5 years or more."
+          }
+        }
+      }
+    },
+    "Lo que quieres lograr este año.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you want to achieve this year."
+          }
+        }
+      }
+    },
+    "Lo que se cobra solo cada mes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What gets charged automatically every month."
+          }
+        }
+      }
+    },
     "Lo que tienes guardado no alcanza para un mes de pagos fijos: todavía no tienes colchón para imprevistos.": {
       "localizations": {
         "en": {
@@ -8397,6 +8657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "What we see"
+          }
+        }
+      }
+    },
+    "Lo que ya tienes guardado o invertido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you already have saved or invested."
           }
         }
       }
@@ -8427,6 +8697,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your bank alerts and Apple Pay payments are ready to confirm."
+          }
+        }
+      }
+    },
+    "Los avisos de tu banco y tus pagos con tarjeta quedan listos para confirmar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your bank alerts and card payments are ready for you to confirm."
           }
         }
       }
@@ -8497,6 +8777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Electricity"
+          }
+        }
+      }
+    },
+    "Luz, agua, alquiler… te los recordamos a tiempo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power, water, rent… we remind you on time."
           }
         }
       }
@@ -8761,6 +9051,26 @@
         }
       }
     },
+    "Metas a corto plazo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short-term goals"
+          }
+        }
+      }
+    },
+    "Metas a largo plazo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long-term goals"
+          }
+        }
+      }
+    },
     "Metas de ahorro": {
       "localizations": {
         "en": {
@@ -8887,6 +9197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "MonAvi"
+          }
+        }
+      }
+    },
+    "MonAvi anota contigo, aun sin abrir la app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MonAvi tracks with you, even without opening the app."
           }
         }
       }
@@ -9547,6 +9867,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No transactions that day."
+          }
+        }
+      }
+    },
+    "No lo sé": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't know"
           }
         }
       }
@@ -10581,6 +10911,16 @@
         }
       }
     },
+    "Nombre (ej. Streaming)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (e.g. Streaming)"
+          }
+        }
+      }
+    },
     "Nombre (ej. Visa Banco General)": {
       "localizations": {
         "en": {
@@ -10607,6 +10947,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Account name"
+          }
+        }
+      }
+    },
+    "Nombre de la deuda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debt name"
           }
         }
       }
@@ -10901,6 +11251,16 @@
         }
       }
     },
+    "Organiza tu dinero y gana mientras lo haces.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organize your money and earn while you do it."
+          }
+        }
+      }
+    },
     "Originalmente %@": {
       "localizations": {
         "en": {
@@ -10921,6 +11281,16 @@
         }
       }
     },
+    "Otra cuenta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another account"
+          }
+        }
+      }
+    },
     "Otro": {
       "localizations": {
         "en": {
@@ -10931,12 +11301,32 @@
         }
       }
     },
+    "Otro banco, el efectivo o tus ahorros. Puedes agregar más después en Ajustes > Cuentas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another bank, your cash or your savings. You can add more later in Settings > Accounts."
+          }
+        }
+      }
+    },
     "Otro documento": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Other document"
+          }
+        }
+      }
+    },
+    "Otros pagos fijos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other fixed payments"
           }
         }
       }
@@ -11231,6 +11621,16 @@
         }
       }
     },
+    "Pagos del mes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly bills"
+          }
+        }
+      }
+    },
     "Pagué otro monto": {
       "localizations": {
         "en": {
@@ -11417,6 +11817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move everything (%@)"
+          }
+        }
+      }
+    },
+    "Paso %@ de %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %@ of %@"
           }
         }
       }
@@ -12277,6 +12687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Biweekly"
+          }
+        }
+      }
+    },
+    "Quitar esta cuenta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this account"
           }
         }
       }
@@ -13631,6 +14051,16 @@
         }
       }
     },
+    "Sobre ti": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About you"
+          }
+        }
+      }
+    },
     "Sobreendeudado": {
       "localizations": {
         "en": {
@@ -13677,6 +14107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Single"
+          }
+        }
+      }
+    },
+    "Streaming, música, gimnasio, apps — lo que se cobre solo cada mes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streaming, music, gym, apps — whatever gets charged automatically every month."
           }
         }
       }
@@ -13997,6 +14437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "We'll let you know about offers from merchants and brands, and you can receive gifts like cashback or free products. You can turn it off anytime."
+          }
+        }
+      }
+    },
+    "Te decimos cuál conviene pagar primero.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We tell you which one to pay first."
           }
         }
       }
@@ -14377,6 +14827,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finish a period without going over a budget."
+          }
+        }
+      }
+    },
+    "Terminar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish"
           }
         }
       }
@@ -15091,12 +15551,32 @@
         }
       }
     },
+    "Tu foto financiera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your financial snapshot"
+          }
+        }
+      }
+    },
     "Tu gasto se registra igual. Para recibir el cashback de esta factura, registra tus ingresos del mes: el cashback se respalda con lo que ganas.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Your expense is logged anyway. To get cashback on this receipt, log your income for the month: cashback is backed by what you earn."
+          }
+        }
+      }
+    },
+    "Tu ingreso fijo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your fixed income"
           }
         }
       }
@@ -15161,6 +15641,16 @@
         }
       }
     },
+    "Tu salario o lo que recibes siempre igual.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your salary or what you always receive the same."
+          }
+        }
+      }
+    },
     "Tu salud financiera": {
       "localizations": {
         "en": {
@@ -15217,6 +15707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your subscription won't renew. It ends on %@ — until then you keep full access."
+          }
+        }
+      }
+    },
+    "Tus ahorros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your savings"
           }
         }
       }
@@ -15291,6 +15791,16 @@
         }
       }
     },
+    "Tus deudas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your debts"
+          }
+        }
+      }
+    },
     "Tus deudas frente a tus ingresos": {
       "localizations": {
         "en": {
@@ -15357,6 +15867,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your fixed expenses add up to %@ a month."
+          }
+        }
+      }
+    },
+    "Tus gastos, ingresos y deudas en un solo lugar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your expenses, income and debts in one place"
           }
         }
       }
@@ -15541,6 +16061,16 @@
         }
       }
     },
+    "Un límite al mes para lo que más gastas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A monthly limit for what you spend the most on."
+          }
+        }
+      }
+    },
     "Una meta": {
       "localizations": {
         "en": {
@@ -15557,6 +16087,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "A full week in a row"
+          }
+        }
+      }
+    },
+    "Unas preguntas cortas y tu dinero queda organizado desde hoy.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A few quick questions and your money is organized starting today."
           }
         }
       }
@@ -15887,6 +16427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sold / collected"
+          }
+        }
+      }
+    },
+    "Ventas, comisiones o trabajos por tu cuenta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales, commissions or freelance work."
           }
         }
       }
@@ -16541,6 +17091,26 @@
         }
       }
     },
+    "ej. Efectivo, Ahorros": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Cash, Savings"
+          }
+        }
+      }
+    },
+    "ej. Tarjeta de crédito, préstamo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Credit card, loan"
+          }
+        }
+      }
+    },
     "ej. ¿Cuánto gasté en comida este mes?": {
       "localizations": {
         "en": {
@@ -17151,6 +17721,26 @@
         }
       }
     },
+    "¡Todo listo!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All set!"
+          }
+        }
+      }
+    },
+    "¡Todo listo, %@!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All set, %@!"
+          }
+        }
+      }
+    },
     "¡Ya lo ganaste!": {
       "localizations": {
         "en": {
@@ -17381,6 +17971,16 @@
         }
       }
     },
+    "¿Cuánto riesgo te sientes cómodo tomando?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much risk are you comfortable taking?"
+          }
+        }
+      }
+    },
     "¿Cuánto te pagan al mes?": {
       "localizations": {
         "en": {
@@ -17517,6 +18117,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Where do you keep it? (e.g. Banco General Savings)"
+          }
+        }
+      }
+    },
+    "¿Dónde lo tienes? (ej. Cuenta de ahorros, plazo fijo)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where do you keep it? (e.g. Savings account, time deposit)"
+          }
+        }
+      }
+    },
+    "¿Dónde tienes tu dinero hoy?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where is your money today?"
           }
         }
       }

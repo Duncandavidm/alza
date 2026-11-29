@@ -1,5 +1,17 @@
 import Foundation
 
+/// Otra cuenta ademas de la principal (otro banco, efectivo, ahorros):
+/// el paso de cuentas deja agregar varias.
+struct AccountDraft: Identifiable {
+    let id = UUID()
+    var name: String = ""
+    var balanceText: String = ""
+    var type: AccountType = .cash
+
+    /// Tipos que se ofrecen al empezar.
+    static let types: [AccountType] = [.checking, .cash, .savings]
+}
+
 /// Cuenta fija comun (luz, alquiler, agua...) que el usuario activa y le
 /// pone monto/dia si aplica a su caso.
 struct CommonBillDraft: Identifiable {

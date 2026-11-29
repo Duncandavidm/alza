@@ -34,49 +34,126 @@ struct PercentField: View {
     }
 }
 
-/// Dia del mes (1-31): se escribe directo con el teclado numerico, en una
-/// cajita a la derecha. Antes tenia botones +/- y habia que tocarlos uno
-/// por uno (del 1 al 25 eran 24 toques). En meses mas cortos, 29/30/31
-/// cuentan como el ultimo dia del mes.
+/// Dia del mes (1-31): se toca la cajita y debajo se abre la rueda de
+/// numeros de iOS para elegirlo (sin escribir). En meses mas cortos,
+/// 29/30/31 cuentan como el ultimo dia del mes.
 struct DayOfMonthField: View {
     let label: String
     @Binding var day: Int
-    @State private var text = ""
-    @FocusState private var focused: Bool
+    @State private var isExpanded = false
 
     var body: some View {
-        HStack {
-            Text(label)
-            Spacer()
-            HStack(spacing: 4) {
-                Text("Día")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                TextField("15", text: $text)
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.center)
-                    .font(.body.weight(.semibold))
-                    .focused($focused)
-                    .frame(width: 44)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(label)
+                Spacer()
+                DayChip(text: L("Día %@", "\(day)"), isPlaceholder: false, isExpanded: isExpanded) {
+                    withAnimation(.snappy) { isExpanded.toggle() }
+                }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color(.tertiarySystemFill)))
-            .onTapGesture { focused = true }
+            if isExpanded {
+                Picker(label, selection: $day) {
+                    ForEach(1...31, id: \.self) { value in
+                        Text(L("Día %@", "\(value)")).tag(value)
+                    }
+                }
+                .pickerStyle(.wheel)
+                .labelsHidden()
+                .frame(height: 140)
+                .clipped()
+                if day > 28 {
+                    Text("Si el mes tiene menos días, contamos el último día del mes.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
-        .onAppear { text = String(day) }
-        .onChange(of: text) { _, newValue in
-            let digits = String(newValue.filter(\.isNumber).prefix(2))
-            if digits != newValue { text = digits; return }
-            if let value = Int(digits), value > 0 { day = min(value, 31) }
+    }
+}
+
+/// Igual, pero el dia es opcional ("" = no lo sabe): para el dia de pago
+/// de una deuda. La rueda trae "No lo sé" arriba.
+struct OptionalDayOfMonthField: View {
+    let label: String
+    @Binding var text: String
+    @State private var isExpanded = false
+
+    /// 0 = no lo sabe.
+    private var day: Binding<Int> {
+        Binding(
+            get: { Int(text.filter(\.isNumber)).flatMap { (1...31).contains($0) ? $0 : nil } ?? 0 },
+            set: { text = $0 == 0 ? "" : String($0) }
+        )
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(label)
+                Spacer()
+                DayChip(
+                    text: day.wrappedValue == 0 ? L("Elegir") : L("Día %@", "\(day.wrappedValue)"),
+                    isPlaceholder: day.wrappedValue == 0,
+                    isExpanded: isExpanded
+                ) {
+                    withAnimation(.snappy) { isExpanded.toggle() }
+                }
+            }
+            if isExpanded {
+                Picker(label, selection: day) {
+                    Text("No lo sé").tag(0)
+                    ForEach(1...31, id: \.self) { value in
+                        Text(L("Día %@", "\(value)")).tag(value)
+                    }
+                }
+                .pickerStyle(.wheel)
+                .labelsHidden()
+                .frame(height: 140)
+                .clipped()
+            }
         }
-        .onChange(of: focused) { _, isFocused in
-            // Al salir: si quedo vacio o fuera de rango, se muestra el dia valido.
-            if !isFocused { text = String(day) }
+    }
+}
+
+/// La cajita "Día 15" que abre y cierra la rueda.
+private struct DayChip: View {
+    let text: String
+    let isPlaceholder: Bool
+    let isExpanded: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Text(text)
+                    .font(.body.weight(.semibold))
+                    .monospacedDigit()
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.up.chevron.down")
+                    .font(.caption2.weight(.bold))
+            }
+            .foregroundStyle(isPlaceholder ? Color.secondary : MonAviBrand.primaryDark)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(MonAviBrand.primary.opacity(isExpanded ? 0.18 : 0.1)))
         }
-        .onChange(of: day) { _, newValue in
-            if !focused { text = String(newValue) }
-        }
+        .buttonStyle(.plain)
+    }
+}
+
+extension View {
+    /// Campo con fondo propio (para que se vea que ahi se escribe): el
+    /// onboarding lo usa en todos sus campos de texto y montos.
+    func onboardingInput() -> some View {
+        padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color(.tertiarySystemFill))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(MonAviBrand.primary.opacity(0.18), lineWidth: 1)
+            )
     }
 }
 

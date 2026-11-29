@@ -69,7 +69,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 /// esta subclase y cada búsqueda de texto va al paquete del idioma nuevo
 /// (en.lproj). El español es el idioma de origen: si no hay es.lproj, la
 /// llave misma es el texto.
-private final class LanguageBundle: Bundle {
+private final class LanguageBundle: Bundle, @unchecked Sendable {
     private static var languageBundle: Bundle?
     private static var language: AppLanguage?
     private static var isInstalled = false

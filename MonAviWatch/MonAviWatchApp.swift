@@ -26,7 +26,7 @@ enum WatchBrand {
 }
 
 /// Mismas categorías (y textos guardados) que la app.
-struct WatchCategory: Identifiable, Hashable {
+struct WatchCategory: Identifiable {
     let rawValue: String
     let emoji: String
     let label: LocalizedStringKey

@@ -11,7 +11,8 @@ on:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  # No se cancela la que esta corriendo: la mas nueva espera su turno.
+  cancel-in-progress: false
 
 jobs:
   build:

@@ -3065,3 +3065,24 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .pp-lockup-brand { max-width: 38vw; }
   .pp-tabs button { padding: 7px 9px; font-size: 12px; }
 }
+
+/* Campañas para marcas (/campanas): planes con precio. */
+.al-plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; align-items: stretch; }
+.al-plan { position: relative; display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid var(--l-border, #E4E9E7); border-radius: 24px; padding: 26px 22px; box-shadow: 0 12px 30px rgba(14,22,20,.06); }
+.al-plan.featured { border: 2px solid var(--al-teal); box-shadow: 0 18px 44px rgba(0,165,133,.18); }
+.al-plan h3 { margin: 0; font-size: 20px; }
+.al-plan-badge { position: absolute; top: -12px; left: 22px; background: var(--al-teal); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 5px 12px; }
+.al-plan-price { margin: 6px 0 0; font-size: 38px; font-weight: 800; color: var(--al-ink); line-height: 1.1; }
+.al-plan-price small { display: block; font-size: 14px; font-weight: 600; color: #5b6462; margin-top: 4px; }
+.al-plan-note { margin: 0; font-size: 14px; font-weight: 700; color: var(--al-teal-d); }
+.al-plan .al-checks { margin: 14px 0 18px; flex: 1; }
+.al-plan .al-checks li { color: var(--al-ink); font-size: 15px; }
+.al-plan .al-btn.ghost { background: #fff; color: var(--al-teal-d) !important; border: 1.5px solid var(--al-teal); }
+.al-bundle { margin-top: 22px; display: flex; gap: 20px; align-items: center; justify-content: space-between; background: var(--al-ink); color: #F2F5F4; border-radius: 24px; padding: 26px 28px; }
+.al-bundle h3 { margin: 0 0 6px; font-size: 22px; color: #fff; }
+.al-bundle p { margin: 0; color: rgba(242,245,244,.85); max-width: 640px; }
+.al-bundle .al-kicker { color: var(--al-glow); }
+@media (max-width: 900px) {
+  .al-plans { grid-template-columns: 1fr; }
+  .al-bundle { flex-direction: column; align-items: flex-start; }
+}

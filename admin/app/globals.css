@@ -2609,9 +2609,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 .caja-scan-line {
   position: absolute; left: 10px; right: 10px; height: 3px; border-radius: 3px; top: 14px;
-  background: #5df2c4; box-shadow: 0 0 10px #5df2c4; animation: caja-sweep 1.8s ease-in-out infinite;
+  background: #5df2c4; box-shadow: 0 0 10px #5df2c4; animation: caja-icon-sweep 1.8s ease-in-out infinite;
 }
-@keyframes caja-sweep { 0%, 100% { top: 14px; } 50% { top: 55px; } }
+/* Nombre propio: antes se llamaba caja-sweep y pisaba la animación del
+   escáner, que se quedaba en la parte de arriba del recuadro. */
+@keyframes caja-icon-sweep { 0%, 100% { top: 14px; } 50% { top: 55px; } }
 @keyframes caja-pulse { 70% { box-shadow: 0 0 0 14px rgba(2, 122, 100, 0); } 100% { box-shadow: 0 0 0 0 rgba(2, 122, 100, 0); } }
 .caja-scan-text { display: flex; flex-direction: column; gap: 3px; }
 .caja-scan-text strong { font-size: 21px; font-weight: 800; color: var(--primary); }

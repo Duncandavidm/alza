@@ -34,10 +34,10 @@ final class DashboardViewModel: ObservableObject {
         defer { isLoading = false }
 
         do {
+            // Propias y compartidas por la pareja (RLS, 0106).
             async let accountsTask: [Account] = supabase
                 .from("accounts")
                 .select()
-                .eq("user_id", value: userId)
                 .order("created_at", ascending: true)
                 .execute()
                 .value

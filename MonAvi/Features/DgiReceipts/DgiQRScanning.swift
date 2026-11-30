@@ -7,6 +7,13 @@ import UIKit
 /// QR nativo, el mas rapido): camara a 1080p con enfoque continuo de cerca y
 /// un poco de zoom para los QR densos de la DGI, deteccion en un hilo aparte
 /// y vibracion al leer. Encima, un marco con una linea verde que sube y baja.
+///
+/// Para que lea al instante (1.1.0):
+/// - la camara arranca apenas se crea la pantalla, sin esperar la animacion;
+/// - en los iPhone Pro usa la camara virtual, que pasa sola al macro cuando
+///   la factura esta muy cerca (la normal no enfoca a menos de ~20 cm);
+/// - enfoque rapido (sin el enfoque "suave" de video) y mas luz automatica;
+/// - solo busca alrededor del marco, no en toda la imagen.
 struct DgiQRScannerView: UIViewControllerRepresentable {
     var onScan: (String) -> Void
     var onError: (String) -> Void
@@ -25,6 +32,8 @@ final class AVFoundationQRScannerViewController: UIViewController, AVCaptureMeta
     private let sessionQueue = DispatchQueue(label: "monavi.qr.session")
     private let metadataQueue = DispatchQueue(label: "monavi.qr.metadata")
     private var previewLayer: AVCaptureVideoPreviewLayer?
+    private let metadataOutput = AVCaptureMetadataOutput()
+    private var device: AVCaptureDevice?
     /// Ultimo QR leido: si el mismo codigo se ve de nuevo en menos de 3 s
     /// se ignora; si era invalido, se puede intentar con otro sin reabrir.
     private var lastPayload: String?
@@ -53,14 +62,31 @@ final class AVFoundationQRScannerViewController: UIViewController, AVCaptureMeta
         view.backgroundColor = .black
         configureSession()
         configureOverlay()
+        startSession()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         startScanLineAnimation()
-        sessionQueue.async { [session] in
-            if !session.isRunning { session.startRunning() }
+        startSession()
+    }
+
+    private func startSession() {
+        sessionQueue.async { [weak self] in
+            guard let self, !self.session.isRunning, !self.session.inputs.isEmpty else { return }
+            self.session.startRunning()
+            DispatchQueue.main.async { self.updateRectOfInterest() }
         }
+    }
+
+    /// Camara virtual si existe (Pro: triple o doble con gran angular, que
+    /// cambia sola al macro de cerca); si no, la normal.
+    private static func bestDevice() -> AVCaptureDevice? {
+        let types: [AVCaptureDevice.DeviceType] = [.builtInTripleCamera, .builtInDualWideCamera, .builtInWideAngleCamera]
+        for type in types {
+            if let device = AVCaptureDevice.default(type, for: .video, position: .back) { return device }
+        }
+        return AVCaptureDevice.default(for: .video)
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -74,12 +100,24 @@ final class AVFoundationQRScannerViewController: UIViewController, AVCaptureMeta
         super.viewDidLayoutSubviews()
         previewLayer?.frame = view.bounds
         layoutOverlay()
+        updateRectOfInterest()
+    }
+
+    /// Solo se busca el QR alrededor del marco (con margen generoso): menos
+    /// imagen que revisar = lectura mas rapida.
+    private func updateRectOfInterest() {
+        guard let previewLayer, session.isRunning, view.bounds.width > 0 else { return }
+        let box = boxRect
+        let area = box.insetBy(dx: -box.width * 0.25, dy: -box.height * 0.25).intersection(view.bounds)
+        let rect = previewLayer.metadataOutputRectConverted(fromLayerRect: area)
+        sessionQueue.async { [metadataOutput] in
+            metadataOutput.rectOfInterest = rect
+        }
     }
 
     private func configureSession() {
         guard
-            let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
-                ?? AVCaptureDevice.default(for: .video),
+            let device = Self.bestDevice(),
             let input = try? AVCaptureDeviceInput(device: device)
         else {
             onError(L("No se pudo acceder a la cámara."))
@@ -96,8 +134,9 @@ final class AVFoundationQRScannerViewController: UIViewController, AVCaptureMeta
             return
         }
         session.addInput(input)
+        self.device = device
 
-        let output = AVCaptureMetadataOutput()
+        let output = metadataOutput
         guard session.canAddOutput(output) else {
             session.commitConfiguration()
             onError(L("No se pudo configurar el escaneo."))
@@ -120,7 +159,19 @@ final class AVFoundationQRScannerViewController: UIViewController, AVCaptureMeta
             if device.isExposureModeSupported(.continuousAutoExposure) {
                 device.exposureMode = .continuousAutoExposure
             }
-            device.videoZoomFactor = min(1.6, device.activeFormat.videoMaxZoomFactor)
+            // El enfoque "suave" es para video; para leer un codigo es mejor
+            // que enfoque de golpe.
+            if device.isSmoothAutoFocusSupported {
+                device.isSmoothAutoFocusEnabled = false
+            }
+            if device.isLowLightBoostSupported {
+                device.automaticallyEnablesLowLightBoostWhenAvailable = true
+            }
+            // En la camara virtual el zoom 1 es el gran angular: se parte del
+            // cambio a la camara normal (normalmente 2x) y encima un poco de
+            // zoom para el QR denso de la DGI.
+            let base = device.virtualDeviceSwitchOverVideoZoomFactors.first.map { CGFloat(truncating: $0) } ?? 1
+            device.videoZoomFactor = min(base * 1.4, device.activeFormat.videoMaxZoomFactor)
             device.unlockForConfiguration()
         }
 

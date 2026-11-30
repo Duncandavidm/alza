@@ -11,7 +11,7 @@ struct ControlCenterShowcase: View {
                 tile(symbol: "qrcode.viewfinder", title: L("Escanear factura"), highlighted: true)
             }
             HStack(spacing: 12) {
-                ForEach(["wifi", "flashlight.on.fill", "camera.fill", "calculator"], id: \.self) { symbol in
+                ForEach(["wifi", "flashlight.on.fill", "camera.fill", "plus.forwardslash.minus"], id: \.self) { symbol in
                     Image(systemName: symbol)
                         .font(.system(size: 18, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.75))

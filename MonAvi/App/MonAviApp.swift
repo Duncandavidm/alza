@@ -9,6 +9,8 @@ struct MonAviApp: App {
 
     init() {
         NotificationPresenter.shared.install()
+        // Gastos anotados en el Apple Watch.
+        WatchBridge.shared.activate()
     }
 
     var body: some Scene {

@@ -26,6 +26,10 @@ final class PointsViewModel: ObservableObject {
         async let offersTask: [PartnerOffer] = (try? await repository.fetchActiveOffers()) ?? []
 
         balance = await balanceTask
+        // Momento feliz: ya tiene cashback confirmado → reseña (una sola vez).
+        if balance.confirmedPoints > 0 {
+            ReviewPrompter.happyMoment(.firstCashback)
+        }
         linkedCards = await cardsTask
         offers = await offersTask
     }

@@ -21,6 +21,7 @@ struct DayJournalView: View {
     /// medianoche con la app abierta o en segundo plano.
     @State private var lastActiveDay = Calendar.current.startOfDay(for: Date())
     @StateObject private var budgetsViewModel = BudgetsViewModel()
+    @StateObject private var welcomeMission = WelcomeMissionViewModel()
     @StateObject private var recurringViewModel = RecurringTransactionsViewModel()
     @StateObject private var suggestionsModel = RecurringSuggestionsModel()
     @StateObject private var billsViewModel = BillsViewModel()
@@ -38,11 +39,13 @@ struct DayJournalView: View {
     @AppStorage("monavi.hideSavingsCardInHoy") private var hideSavingsCard = false
     /// El usuario cerro "Crea tu primer presupuesto" (se vuelve a mostrar en Ajustes).
     @AppStorage("monavi.hideBudgetInviteInHoy") private var hideBudgetInvite = false
+    @AppStorage("monavi.hideWelcomeMissionInHoy") private var hideWelcomeMission = false
     @State private var didLoadBudgets = false
     @State private var invoiceExpense: FinanceTransaction?
     @State private var editingTransaction: FinanceTransaction?
     /// Deslizar a la izquierda (o "Eliminar"): se confirma antes de borrar.
     @State private var pendingDeletion: FinanceTransaction?
+    @State private var isShowingPartnerNotice = false
     /// Tocar un movimiento con factura: aviso de que no se edita.
     @State private var lockedInvoiceTransaction: FinanceTransaction?
     @State private var daySummary: DaySummary?
@@ -102,6 +105,23 @@ struct DayJournalView: View {
 
                         if viewModel.isViewingToday && !isSearching {
                             moneyGuardRows
+                        }
+
+                        // Mision de bienvenida (cuentas nuevas): 3 tareas y un premio.
+                        if let mission = welcomeMission.status, mission.isVisible, !hideWelcomeMission, viewModel.isViewingToday && !isSearching {
+                            WelcomeMissionCard(
+                                viewModel: welcomeMission,
+                                status: mission,
+                                onAddExpense: { isQuickAdding = true },
+                                onScanInvoice: {
+                                    invoiceExpense = nil
+                                    startInvoiceScan()
+                                },
+                                onAddBudget: { isAddingBudget = true },
+                                onHide: {
+                                    withAnimation(.easeInOut(duration: 0.25)) { hideWelcomeMission = true }
+                                }
+                            )
                         }
 
                         if !viewModel.accounts.isEmpty && !isSearching {
@@ -388,6 +408,11 @@ struct DayJournalView: View {
                 Button("Entendido", role: .cancel) {}
             } message: {
                 Text(TransactionRowText.lockedMessage)
+            }
+            .alert("Lo anotó tu pareja", isPresented: $isShowingPartnerNotice) {
+                Button("Entendido", role: .cancel) {}
+            } message: {
+                Text("Está en una cuenta compartida. Solo quien lo anotó puede editarlo o eliminarlo.")
             }
             .sheet(isPresented: $isRecordingDebtPayment) {
                 QuickDebtPaymentView(accounts: viewModel.accounts)
@@ -1147,6 +1172,20 @@ struct DayJournalView: View {
                         Divider()
                     }
                 }
+
+                if !viewModel.partnerTransactions.isEmpty {
+                    Label("Anotó tu pareja", systemImage: "person.2.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 14)
+                    ForEach(viewModel.partnerTransactions) { transaction in
+                        // Solo lectura: cada quien edita o borra lo suyo.
+                        journalRowContent(transaction)
+                            .contentShape(Rectangle())
+                            .onTapGesture { isShowingPartnerNotice = true }
+                        Divider()
+                    }
+                }
             }
         }
     }
@@ -1343,6 +1382,7 @@ struct DayJournalView: View {
     private func refresh() async {
         guard let userId = appState.currentUserId else { return }
         await viewModel.refresh(userId: userId)
+        await welcomeMission.refresh()
         pointsByTransaction = await CardPointsRepository.shared.pointsByTransaction(
             userId: userId, day: viewModel.selectedDate
         )
@@ -1404,6 +1444,7 @@ struct DayJournalView: View {
         guard let userId = appState.currentUserId else { return }
         await budgetsViewModel.refresh(userId: userId)
         didLoadBudgets = true
+        await budgetsViewModel.celebrateLastMonthIfWithinBudget(userId: userId)
     }
 
     /// Hoy sin presupuestos: invitacion a crear el primero, en el mismo
@@ -1568,6 +1609,12 @@ private struct AccountBalanceChip: View {
                 Text(account.name)
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
+                if account.isShared {
+                    Image(systemName: "person.2.fill")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Compartida con tu pareja")
+                }
             }
             Text(account.displayAmount, format: .currency(code: account.currency))
                 .font(.headline)

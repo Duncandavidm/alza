@@ -4,6 +4,7 @@ struct RootView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var lock = BiometricLock.shared
+    @ObservedObject private var celebrations = CelebrationCenter.shared
 
     /// Que pantalla toca mostrar. Todos los estados de "todavia no se
     /// sabe" caen en `.loading`, asi la misma BrandLoadingView se queda
@@ -65,6 +66,16 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
+        // Idioma nuevo (Ajustes > Idioma): toda la app se vuelve a armar en
+        // ese idioma, como recien abierta.
+        .id(appState.languageRevision)
+        .overlay {
+            if appState.isRestartingForLanguage {
+                BrandLoadingView()
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: appState.isRestartingForLanguage)
         .animation(.easeInOut(duration: 0.35), value: screen)
         .overlay {
             // Bloqueo con Face ID (Ajustes > Seguridad). Nunca encima de la
@@ -79,6 +90,8 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.25), value: lock.isLocked)
+        // Fiestas (meta de ahorro, mes en presupuesto, mision cumplida).
+        .celebration($celebrations.event)
         .onChange(of: scenePhase) { _, phase in
             lock.handleScenePhase(phase)
         }

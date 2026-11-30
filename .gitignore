@@ -3,6 +3,7 @@
 *.xcworkspace/
 MonAvi/Resources/Info.plist
 MonAviWidget/Info.plist
+MonAviWatch/Info.plist
 MonAvi/Resources/MonAvi.entitlements
 MonAviWidget/MonAviWidget.entitlements
 

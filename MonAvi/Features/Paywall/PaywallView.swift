@@ -110,12 +110,15 @@ struct PaywallView: View {
             VStack(spacing: 14) {
                 HStack(spacing: 12) {
                     if let annual {
-                        planOption(plan: .annual, product: annual, badge: L("Mejor precio"))
+                        planOption(plan: .annual, product: annual, badge: L("Mejor precio"),
+                                   savings: monthly.flatMap { Self.annualSavingsText(annual: annual, monthly: $0) })
                     }
                     if let monthly {
-                        planOption(plan: .monthly, product: monthly, badge: nil)
+                        planOption(plan: .monthly, product: monthly, badge: nil, savings: nil)
                     }
                 }
+                // Las dos tarjetas del mismo alto aunque el anual traiga el ahorro.
+                .fixedSize(horizontal: false, vertical: true)
 
                 commitmentCaption
             }
@@ -140,7 +143,16 @@ struct PaywallView: View {
     /// esta elegido. El precio del anual se muestra como equivalente
     /// mensual (total / 12) para que se compare directo con el mensual,
     /// con el total real aparte en `commitmentCaption`.
-    private func planOption(plan: SubscriptionPlan, product: Product, badge: String?) -> some View {
+    /// "Ahorras $9.89 al año (17%)": el anual contra pagar 12 meses sueltos.
+    static func annualSavingsText(annual: Product, monthly: Product) -> String? {
+        let twelveMonths = monthly.price * 12
+        let saved = twelveMonths - annual.price
+        guard saved > 0, twelveMonths > 0 else { return nil }
+        let percent = Int((NSDecimalNumber(decimal: saved / twelveMonths).doubleValue * 100).rounded())
+        return L("Ahorras %@ al año (%@)", saved.formatted(annual.priceFormatStyle), "\(percent)%")
+    }
+
+    private func planOption(plan: SubscriptionPlan, product: Product, badge: String?, savings: String?) -> some View {
         let isSelected = subscriptionStore.selectedPlan == plan
         let priceText = subscriptionStore.monthlyEquivalentPrice(for: product) ?? subscriptionStore.formattedPrice(product)
 
@@ -175,8 +187,19 @@ struct PaywallView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
+
+                if let savings {
+                    Text(savings)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(MonAviBrand.primaryDark)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(MonAviBrand.primary.opacity(0.14)))
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 18)

@@ -24,6 +24,13 @@ final class OnboardingViewModel: ObservableObject {
     @Published var accountName = L("Cuenta principal")
     /// Cuanto tiene hoy en esa cuenta: la cuenta ya no arranca en $0.
     @Published var accountBalanceText = ""
+    /// Mas cuentas (otro banco, efectivo, ahorros) con su saldo de hoy.
+    @Published var extraAccounts: [AccountDraft] = []
+
+    /// Las cuentas extra que tienen nombre (las vacias no se crean).
+    var namedExtraAccounts: [AccountDraft] {
+        extraAccounts.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+    }
 
     // Paso 3: ingreso fijo
     @Published var hasFixedIncome = false
@@ -114,7 +121,8 @@ final class OnboardingViewModel: ObservableObject {
                     isOverdue: debt.isOverdue
                 )
             },
-            cash: max(Self.amount(accountBalanceText) ?? 0, 0),
+            cash: max(Self.amount(accountBalanceText) ?? 0, 0)
+                + namedExtraAccounts.filter { $0.type != .savings }.reduce(Decimal(0)) { $0 + max(Self.amount($1.balanceText) ?? 0, 0) },
             savings: hasSavings ? max(Self.amount(savingsAmountText) ?? 0, 0) : 0,
             firstGoal: shortTermGoals.map { $0.text.trimmingCharacters(in: .whitespaces) }.first { !$0.isEmpty },
             hasVariableIncome: hasVariableIncome
@@ -178,6 +186,18 @@ final class OnboardingViewModel: ObservableObject {
             guard let accountId = accountsViewModel.accounts.first?.id else {
                 errorMessage = L("No se pudo crear tu cuenta principal.")
                 return false
+            }
+
+            for extra in namedExtraAccounts {
+                try await accountsViewModel.addAccount(
+                    NewAccount(
+                        userId: userId,
+                        name: String(extra.name.trimmingCharacters(in: .whitespaces).prefix(40)),
+                        type: extra.type,
+                        balance: Self.amount(extra.balanceText) ?? 0,
+                        currency: AppCountry.current.currencyCode
+                    )
+                )
             }
 
             let recurringViewModel = RecurringTransactionsViewModel()

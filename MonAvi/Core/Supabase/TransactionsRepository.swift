@@ -37,6 +37,24 @@ final class TransactionsRepository {
             .value
     }
 
+    /// Finanzas en pareja (0106): lo que la pareja anoto ese dia en las
+    /// cuentas compartidas. Se muestra aparte y no se edita ni se borra.
+    func fetchPartnerDay(userId: UUID, date: Date) async throws -> [FinanceTransaction] {
+        let start = Calendar.current.startOfDay(for: date)
+        guard let end = Calendar.current.date(byAdding: .day, value: 1, to: start) else { return [] }
+        let iso = ISO8601DateFormatter()
+        let from = iso.string(from: start)
+        let to = iso.string(from: end)
+        return try await supabase
+            .from("transactions")
+            .select()
+            .neq("user_id", value: userId)
+            .or("and(occurred_at.gte.\(from),occurred_at.lt.\(to)),and(created_at.gte.\(from),created_at.lt.\(to))")
+            .order("created_at", ascending: false)
+            .execute()
+            .value
+    }
+
     /// Todos los movimientos del usuario, sin limite — para exportar a CSV.
     func fetchAll(userId: UUID) async throws -> [FinanceTransaction] {
         try await supabase
@@ -191,8 +209,19 @@ final class TransactionsRepository {
         return updated
     }
 
+    private struct DeletedRow: Decodable { let id: UUID }
+
     func delete(_ transaction: FinanceTransaction) async throws {
-        try await supabase.from("transactions").delete().eq("id", value: transaction.id).execute()
+        // Solo se devuelve el monto al saldo si de verdad se borro (si la
+        // base lo bloquea, ej. un movimiento de la pareja, no se toca nada).
+        let deleted: [DeletedRow] = try await supabase
+            .from("transactions")
+            .delete()
+            .eq("id", value: transaction.id)
+            .select("id")
+            .execute()
+            .value
+        guard !deleted.isEmpty else { return }
         try await applyToAccountBalance(accountId: transaction.accountId, delta: -transaction.amount)
     }
 

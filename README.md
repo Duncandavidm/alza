@@ -106,10 +106,10 @@ Providers):
   MISMO grupo (para que StoreKit los trate como planes intercambiables del
   mismo Pro, no como dos suscripciones separadas — el usuario puede pasar
   de uno a otro sin perder el historial):
-  - **Mensual**: `app.monavi.sub.pro`, **$7.99/mes**. El Product ID tiene que
+  - **Mensual**: `app.monavi.sub.pro`, **$4.99/mes** (desde el 1 de diciembre de 2026). El Product ID tiene que
     coincidir exactamente con `Config.subscriptionProductId`.
-  - **Anual**: `app.monavi.sub.pro.annual` — **$74.99/año** (equivale a
-    ~$6.25/mes, ~22% de descuento vs el mensual). Debe coincidir con
+  - **Anual**: `app.monavi.sub.pro.annual` — **$49.99/año** (equivale a
+    ~$4.17/mes, ~17% de descuento vs el mensual). Debe coincidir con
     `Config.subscriptionProductIdAnnual`.
   - **Importante**: el Product ID de un producto NUNCA se puede editar una
     vez creado en App Store Connect. Si te equivocas, borra el producto (si
@@ -538,8 +538,8 @@ encabezado de cada funcion:
   / Importar): exporta todos tus movimientos y recurrentes a un CSV
   (compartible por cualquier medio), o importa uno de vuelta a una cuenta
   que elijas.
-- Paywall: 2 planes personales del mismo Pro — Mensual ($7.99) y Anual
-  (~$6.25/mes, $74.99 facturados una vez al año), sin Apple Family Sharing,
+- Paywall: 2 planes personales del mismo Pro — Mensual ($4.99) y Anual
+  (~$4.17/mes, $49.99 facturados una vez al año), sin Apple Family Sharing,
   mas "Restaurar compras" y "Administrar suscripcion".
 - Cerrar sesion (en Ajustes y en el Paywall) muestra un spinner y se
   deshabilita mientras corre, para que quede claro que esta funcionando.

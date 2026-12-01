@@ -573,17 +573,19 @@ struct VoiceCaptureView: View {
             return
         }
 
-        // Con varias cuentas se pregunta de cuál salió (la principal viene
-        // marcada); con una sola, se guarda ahí directo (1.1.2).
+        // Gasto con varias cuentas: se pregunta de cuál salió (la principal
+        // viene marcada). Ingreso, o una sola cuenta: se guarda directo en la
+        // principal, sin preguntar (1.1.2).
         let options = accountOptions(for: rawParsed)
+        let isInflow = parsed.movementType.isInflow
         let accountId: UUID
         if let chosenId {
             accountId = chosenId
-        } else if options.count >= 2 {
+        } else if !isInflow, options.count >= 2 {
             chosenAccountId = PrimaryAccount.defaultAccount(in: options)?.id ?? options.first?.id
             phase = .chooseAccount(rawParsed)
             return
-        } else if let only = options.first?.id ?? viewModel.defaultAccountId {
+        } else if let only = PrimaryAccount.defaultAccount(in: options)?.id ?? viewModel.defaultAccountId {
             accountId = only
         } else {
             phase = .noAccount

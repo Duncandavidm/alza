@@ -79,6 +79,7 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         let rows: [Row] = (try? await supabase
             .from("accounts")
             .select("id, type")
+            .eq("user_id", value: userId)
             .order("created_at", ascending: true)
             .execute()
             .value) ?? []

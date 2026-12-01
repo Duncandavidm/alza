@@ -100,33 +100,19 @@ struct BudgetDetailSheet: View {
                         .foregroundStyle(MonAviBrand.alert)
                 }
 
-                if isPartnerBudget {
-                    Label("Lo creó tu pareja: solo quien lo creó puede cambiarlo o eliminarlo.", systemImage: "person.2.fill")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else if progress.budget.isShared {
-                    Label("Compartido con tu pareja: cuenta los gastos de los dos.", systemImage: "person.2.fill")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-
                 Spacer()
 
-                if !isPartnerBudget {
-                    Button(role: .destructive) {
-                        Task { await delete() }
-                    } label: {
-                        Text("Eliminar presupuesto")
-                            .font(.system(.headline, design: MonAviBrand.fontDesign))
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 50)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(MonAviBrand.alert)
-                    .pressable()
+                Button(role: .destructive) {
+                    Task { await delete() }
+                } label: {
+                    Text("Eliminar presupuesto")
+                        .font(.system(.headline, design: MonAviBrand.fontDesign))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
                 }
+                .buttonStyle(.bordered)
+                .tint(MonAviBrand.alert)
+                .pressable()
             }
 
             .padding(24)
@@ -152,7 +138,7 @@ struct BudgetDetailSheet: View {
                         }
                     }
                     .accessibilityLabel("Guardar")
-                    .disabled(limitText.isEmpty || isSaving || isPartnerBudget)
+                    .disabled(limitText.isEmpty || isSaving)
                 }
             }
             // El promedio y el plan a la vez, para que el consejo salga rápido.
@@ -165,15 +151,10 @@ struct BudgetDetailSheet: View {
         }
     }
 
-    /// Presupuesto compartido por la pareja: se ve, pero no se cambia.
-    private var isPartnerBudget: Bool {
-        guard let userId = appState.currentUserId else { return false }
-        return progress.budget.userId != userId
-    }
 
     /// Consejo según el límite que está escribiendo (reparto recomendado).
     private var advice: BudgetAdvice? {
-        guard !isPartnerBudget, let newLimit = AppCountry.parseAmount(limitText) else { return nil }
+        guard let newLimit = AppCountry.parseAmount(limitText) else { return nil }
         let others = viewModel.progresses
             .map(\.budget)
             .filter { $0.id != progress.budget.id && $0.userId == progress.budget.userId }

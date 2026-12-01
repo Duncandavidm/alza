@@ -39,8 +39,6 @@ struct Account: Codable, Identifiable, Hashable {
     /// Dinero bloqueado hasta esta fecha ("yyyy-MM-dd", 0082): plazo fijo,
     /// ahorro navideño... nil = siempre disponible.
     var availableOn: String?
-    /// Compartida con la pareja (0106). nil = solo de quien la creo.
-    var householdId: UUID? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -53,7 +51,6 @@ struct Account: Codable, Identifiable, Hashable {
         case updatedAt = "updated_at"
         case debtId = "debt_id"
         case availableOn = "available_on"
-        case householdId = "household_id"
     }
 }
 
@@ -101,7 +98,6 @@ extension AccountType {
 }
 
 extension Account {
-    var isShared: Bool { householdId != nil }
 
     /// Lo que se ve como saldo: en una tarjeta, cuanto se debe (en
     /// positivo); en el resto, el saldo tal cual. La tarjeta guarda su

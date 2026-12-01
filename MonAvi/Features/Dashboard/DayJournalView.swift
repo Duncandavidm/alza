@@ -51,7 +51,6 @@ struct DayJournalView: View {
     @State private var editingTransaction: FinanceTransaction?
     /// Deslizar a la izquierda (o "Eliminar"): se confirma antes de borrar.
     @State private var pendingDeletion: FinanceTransaction?
-    @State private var isShowingPartnerNotice = false
     /// Tocar un movimiento con factura: aviso de que no se edita.
     @State private var lockedInvoiceTransaction: FinanceTransaction?
     @State private var daySummary: DaySummary?
@@ -424,11 +423,6 @@ struct DayJournalView: View {
                 Button("Entendido", role: .cancel) {}
             } message: {
                 Text(TransactionRowText.lockedMessage)
-            }
-            .alert("Lo anotó tu pareja", isPresented: $isShowingPartnerNotice) {
-                Button("Entendido", role: .cancel) {}
-            } message: {
-                Text("Está en una cuenta compartida. Solo quien lo anotó puede editarlo o eliminarlo.")
             }
             .sheet(isPresented: $isRecordingDebtPayment) {
                 QuickDebtPaymentView(accounts: viewModel.accounts)
@@ -1257,20 +1251,6 @@ struct DayJournalView: View {
                         Divider()
                     }
                 }
-
-                if !viewModel.partnerTransactions.isEmpty {
-                    Label("Anotó tu pareja", systemImage: "person.2.fill")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 14)
-                    ForEach(viewModel.partnerTransactions) { transaction in
-                        // Solo lectura: cada quien edita o borra lo suyo.
-                        journalRowContent(transaction)
-                            .contentShape(Rectangle())
-                            .onTapGesture { isShowingPartnerNotice = true }
-                        Divider()
-                    }
-                }
             }
         }
     }
@@ -1701,12 +1681,6 @@ private struct AccountBalanceChip: View {
                         .font(.caption2)
                         .foregroundStyle(.yellow)
                         .accessibilityLabel("Cuenta principal")
-                }
-                if account.isShared {
-                    Image(systemName: "person.2.fill")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel("Compartida con tu pareja")
                 }
             }
             Text(account.displayAmount, format: .currency(code: account.currency))

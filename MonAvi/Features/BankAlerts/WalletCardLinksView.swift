@@ -60,10 +60,11 @@ struct WalletCardLinksView: View {
 
     private func loadAccounts() async {
         defer { isLoading = false }
-        // Sin filtro de dueño: RLS incluye las cuentas compartidas.
+        guard let session = try? await SupabaseManager.shared.client.auth.session else { return }
         accounts = (try? await SupabaseManager.shared.client
             .from("accounts")
             .select()
+            .eq("user_id", value: session.user.id)
             .order("created_at", ascending: true)
             .execute()
             .value) ?? []

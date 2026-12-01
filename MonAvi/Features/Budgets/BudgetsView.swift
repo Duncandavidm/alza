@@ -43,7 +43,6 @@ struct BudgetsView: View {
                         .listRowBackground(
                             BudgetColorPalette.color(for: progress.budget, index: index).opacity(0.14)
                         )
-                        .deleteDisabled(progress.budget.userId != appState.currentUserId)
                 }
                 .onDelete { indexSet in
                     Task { await delete(at: indexSet) }
@@ -225,8 +224,6 @@ struct BudgetsView: View {
     private func delete(at indexSet: IndexSet) async {
         for index in indexSet {
             let progress = viewModel.progresses[index]
-            // Los de la pareja se ven, pero no se borran desde aquí.
-            guard progress.budget.userId == appState.currentUserId else { continue }
             try? await viewModel.deleteBudget(progress.budget)
         }
     }

@@ -124,12 +124,12 @@ struct MonAviAccountQuery: EntityQuery {
 
     private static func fetchAccounts() async throws -> [Account] {
         let supabase = SupabaseManager.shared.client
-        guard (try? await supabase.auth.session) != nil else { return [] }
+        guard let session = try? await supabase.auth.session else { return [] }
 
-        // Sin filtro de dueño: RLS incluye las cuentas que comparte la pareja.
         return try await supabase
             .from("accounts")
             .select()
+            .eq("user_id", value: session.user.id)
             .order("created_at", ascending: true)
             .execute()
             .value

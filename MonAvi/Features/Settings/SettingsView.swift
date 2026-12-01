@@ -95,16 +95,6 @@ struct SettingsView: View {
 
                 Section {
                     NavigationLink {
-                        CoupleView()
-                    } label: {
-                        Label("Finanzas en pareja", systemImage: "person.2.fill")
-                    }
-                } footer: {
-                    Text("Compartan cuentas y presupuestos: los dos ven saldos y gastos al momento.")
-                }
-
-                Section {
-                    NavigationLink {
                         BankAlertsGuideView()
                     } label: {
                         Label("Movimientos del banco, solos", systemImage: "bell.badge.fill")

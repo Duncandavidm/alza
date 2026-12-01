@@ -6,7 +6,7 @@ import Supabase
 /// Resultado de parse-voice-transaction: los campos con los que se
 /// pre-llena el formulario de "Anotar movimiento" para que el usuario los
 /// revise (no se guarda automaticamente).
-struct ParsedVoiceTransaction: Decodable {
+struct ParsedVoiceTransaction: Decodable, Equatable {
     let amount: Double
     let description: String
     let movementType: MovementType

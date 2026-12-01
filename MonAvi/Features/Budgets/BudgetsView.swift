@@ -86,7 +86,7 @@ struct BudgetsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Arma tu presupuesto recomendado")
                     .font(.headline)
-                Text("Te proponemos cuánto gastar en cada categoría según tus ingresos, con la regla 50/30/20. Tú decides si lo usas.")
+                Text("Te proponemos cuánto gastar en cada categoría según tus ingresos. Es solo una sugerencia: si no te sirve, no la usas.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

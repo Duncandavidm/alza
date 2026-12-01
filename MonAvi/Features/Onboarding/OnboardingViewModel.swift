@@ -99,8 +99,8 @@ final class OnboardingViewModel: ObservableObject {
         }
     }
 
-    /// «Usar el recomendado» (1.1.2): llena los presupuestos con la regla
-    /// 50/30/20 sobre el ingreso fijo, respetando los pagos fijos y los
+    /// «Usar el recomendado» (1.1.2): llena los presupuestos con el método
+    /// de Celia Rubio sobre el ingreso fijo, respetando los pagos fijos y los
     /// mínimos de las deudas que puso en los pasos anteriores.
     func fillRecommendedBudgets() {
         var fixed: [String: Decimal] = [:]

@@ -23,6 +23,9 @@ struct VoiceCaptureView: View {
         /// Fue una pregunta ("¿cuánto gasté en súper?"): se muestra la respuesta.
         case answered(VoiceAnswer)
         case noAccount
+        /// Varias cuentas (1.1.2): «¿De qué cuenta salió?», con la principal
+        /// ya marcada. Un toque en Guardar si fue la principal.
+        case chooseAccount(ParsedVoiceTransaction)
         case failed(String)
     }
 
@@ -35,6 +38,8 @@ struct VoiceCaptureView: View {
     @State private var pulse = false
     /// "Pagué la tarjeta $100" (1.1.2): se abre "Pagar tarjeta" con todo listo.
     @State private var debtPayment: VoiceDebtPayment?
+    /// Cuenta elegida en «¿De qué cuenta salió?».
+    @State private var chosenAccountId: UUID?
 
     /// Tras este silencio (sin palabras nuevas) se corta y se interpreta
     /// solo, como en QuickAddView.scheduleAutoStop.
@@ -57,6 +62,8 @@ struct VoiceCaptureView: View {
                     )
                 case .noAccount:
                     noAccountContent
+                case .chooseAccount(let parsed):
+                    chooseAccountContent(parsed)
                 case .failed(let message):
                     failedContent(message)
                 }
@@ -311,6 +318,92 @@ struct VoiceCaptureView: View {
 
     // MARK: - Sin cuenta / error
 
+    /// «¿De qué cuenta salió?»: la principal viene marcada; si fue otra
+    /// (otra cuenta o la tarjeta), se toca y se guarda ahí.
+    private func chooseAccountContent(_ parsed: ParsedVoiceTransaction) -> some View {
+        let options = accountOptions(for: parsed)
+        let isInflow = parsed.normalizedForQuickAdd().movementType.isInflow
+        return VStack(spacing: 14) {
+            Spacer(minLength: 24)
+            Text(isInflow ? "💰" : "💸")
+                .font(.system(size: 44))
+            Text(Decimal(parsed.amount), format: .appCurrency)
+                .font(.system(size: 40, weight: .bold, design: .rounded))
+            if !parsed.description.isEmpty {
+                Text(parsed.description)
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            Text(isInflow ? L("¿A qué cuenta entró?") : L("¿De qué cuenta salió?"))
+                .font(.headline)
+                .padding(.top, 8)
+            ScrollView {
+                VStack(spacing: 8) {
+                    ForEach(options) { account in
+                        Button {
+                            chosenAccountId = account.id
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: AccountIcon.symbol(for: account.type))
+                                    .foregroundStyle(MonAviBrand.primary)
+                                    .frame(width: 24)
+                                Text(account.name)
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                if account.id == PrimaryAccount.id {
+                                    Text("Principal")
+                                        .font(.caption2.weight(.semibold))
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(Capsule().fill(Color.yellow.opacity(0.3)))
+                                }
+                                Spacer()
+                                Image(systemName: chosenAccountId == account.id ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(chosenAccountId == account.id ? MonAviBrand.primary : Color.secondary)
+                            }
+                            .padding(12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(chosenAccountId == account.id ? MonAviBrand.primary.opacity(0.12) : Color(.secondarySystemBackground))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 24)
+            }
+            .frame(maxHeight: 280)
+            Button {
+                Task { await save(parsed, accountId: chosenAccountId) }
+            } label: {
+                Text("Guardar")
+                    .bold()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(MonAviBrand.primary)
+            .padding(.horizontal, 24)
+            .disabled(chosenAccountId == nil)
+            Text("Tu cuenta principal viene marcada. Si pagaste con otra cuenta o con tu tarjeta, tócala antes de guardar.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+            Spacer(minLength: 24)
+        }
+    }
+
+    /// Cuentas que se ofrecen: para un gasto, todas menos préstamos (la
+    /// tarjeta de crédito sí); para un ingreso, ni tarjetas ni préstamos.
+    /// La principal primero.
+    private func accountOptions(for parsed: ParsedVoiceTransaction) -> [Account] {
+        let isInflow = parsed.normalizedForQuickAdd().movementType.isInflow
+        let list = viewModel.accounts.filter { isInflow ? !$0.type.isLiability : $0.type != .loan }
+        return PrimaryAccount.sorted(list)
+    }
+
     private var noAccountContent: some View {
         messageScreen(
             icon: "creditcard.trianglebadge.exclamationmark",
@@ -450,7 +543,7 @@ struct VoiceCaptureView: View {
         await save(parsed)
     }
 
-    private func save(_ rawParsed: ParsedVoiceTransaction) async {
+    private func save(_ rawParsed: ParsedVoiceTransaction, accountId chosenId: UUID? = nil) async {
         // pago_proveedor / transferencia → gasto + Proveedores / Transferencias.
         let parsed = rawParsed.normalizedForQuickAdd()
         guard parsed.amount > 0 else {
@@ -474,14 +567,25 @@ struct VoiceCaptureView: View {
         // "Pagué la tarjeta $100": no es un gasto nuevo (las compras ya se
         // contaron). Si tiene tarjetas o deudas anotadas, se registra como
         // pago desde "Pagar tarjeta"; si no, se guarda como antes.
-        if rawParsed.debtPayment == true,
+        if chosenId == nil, rawParsed.debtPayment == true,
            let debt = VoiceDebtMatcher.match(rawParsed.debtName, in: viewModel.debts) {
             debtPayment = VoiceDebtPayment(amount: Decimal(parsed.amount), debtId: debt.id)
             return
         }
 
-        // La cuenta principal (1.1.2).
-        guard let accountId = viewModel.defaultAccountId else {
+        // Con varias cuentas se pregunta de cuál salió (la principal viene
+        // marcada); con una sola, se guarda ahí directo (1.1.2).
+        let options = accountOptions(for: rawParsed)
+        let accountId: UUID
+        if let chosenId {
+            accountId = chosenId
+        } else if options.count >= 2 {
+            chosenAccountId = PrimaryAccount.defaultAccount(in: options)?.id ?? options.first?.id
+            phase = .chooseAccount(rawParsed)
+            return
+        } else if let only = options.first?.id ?? viewModel.defaultAccountId {
+            accountId = only
+        } else {
             phase = .noAccount
             return
         }

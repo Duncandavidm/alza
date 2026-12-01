@@ -1951,6 +1951,16 @@
         }
       }
     },
+    "Ahorro e inversión": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving and investing"
+          }
+        }
+      }
+    },
     "Ahorro y deudas": {
       "localizations": {
         "en": {
@@ -2647,6 +2657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Learn the basic options (fixed-term deposits, bonds, funds) and compare risk, term, and fees before choosing."
+          }
+        }
+      }
+    },
+    "Apártalo apenas te paguen, antes de gastar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set it aside as soon as you get paid, before you spend."
           }
         }
       }
@@ -3781,6 +3801,16 @@
         }
       }
     },
+    "Comer fuera, salir, ropa, compras y entretenimiento.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eating out, going out, clothes, shopping and entertainment."
+          }
+        }
+      }
+    },
     "Comercio": {
       "localizations": {
         "en": {
@@ -4877,6 +4907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Coupons and gifts from MonAvi: they cost you nothing. Tap one to see its code and show it at checkout."
+          }
+        }
+      }
+    },
+    "Cursos, libros y todo lo que te haga crecer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courses, books and anything that helps you grow."
           }
         }
       }
@@ -7751,6 +7791,16 @@
         }
       }
     },
+    "Formación": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learning"
+          }
+        }
+      }
+    },
     "Formas de pago": {
       "localizations": {
         "en": {
@@ -7967,6 +8017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Expenses"
+          }
+        }
+      }
+    },
+    "Gastos básicos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basics"
           }
         }
       }
@@ -9131,6 +9191,16 @@
         }
       }
     },
+    "Lo que pagas cada mes a tus tarjetas y préstamos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you pay each month on your cards and loans"
+          }
+        }
+      }
+    },
     "Lo que quieres lograr en 5 años o más.": {
       "localizations": {
         "en": {
@@ -9287,6 +9357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The minimum payments on your debts (%@ a month) take up %@ of your income%@."
+          }
+        }
+      }
+    },
+    "Lujos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treats"
           }
         }
       }
@@ -12301,6 +12381,16 @@
         }
       }
     },
+    "Pagos mínimos de deudas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum debt payments"
+          }
+        }
+      }
+    },
     "Pagué otro monto": {
       "localizations": {
         "en": {
@@ -13117,6 +13207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finish paying off %@ first: it charges you %@ a year and no safe investment pays that."
+          }
+        }
+      }
+    },
+    "Principal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Main"
           }
         }
       }
@@ -14421,6 +14521,26 @@
         }
       }
     },
+    "Según el método de Celia Rubio («Hazlo bien con tu dinero»): máximo 60 % para lo básico, 10 % para lujos, 10 % para formación, 10 % para ahorro y 10 % para invertir. Si hoy no te alcanza, empieza con un 5 % de ahorro y súbelo poco a poco.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on Celia Rubio's method (“Hazlo bien con tu dinero”): no more than 60% for basics, 10% for treats, 10% for learning, 10% for saving and 10% for investing. If it doesn't fit today, start with 5% savings and raise it little by little."
+          }
+        }
+      }
+    },
+    "Según el método de Celia Rubio («Hazlo bien con tu dinero»): máximo 60 %% para lo básico, 10 %% para lujos, 10 %% para formación, 10 %% para ahorro y 10 %% para invertir. Si hoy no te alcanza, empieza con un 5 %% de ahorro y súbelo poco a poco.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on Celia Rubio's method (“Hazlo bien con tu dinero”): no more than 60%% for basics, 10%% for treats, 10%% for learning, 10%% for saving and 10%% for investing. If it doesn't fit today, start with 5%% savings and raise it little by little."
+          }
+        }
+      }
+    },
     "Según tus pagos fijos": {
       "localizations": {
         "en": {
@@ -15461,6 +15581,16 @@
         }
       }
     },
+    "Te proponemos cuánto gastar en cada categoría según tus ingresos. Es solo una sugerencia: si no te sirve, no la usas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We suggest how much to spend in each category based on your income. It's just a suggestion: if it doesn't work for you, don't use it."
+          }
+        }
+      }
+    },
     "Te queda 1 pregunta %@": {
       "localizations": {
         "en": {
@@ -16271,6 +16401,16 @@
         }
       }
     },
+    "Tu cuenta principal viene marcada. Si pagaste con otra cuenta o con tu tarjeta, tócala antes de guardar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your main account is already selected. If you paid with another account or your card, tap it before saving."
+          }
+        }
+      }
+    },
     "Tu cuenta tiene verificación en 2 pasos. Escribe el código de tu app de autenticación.": {
       "localizations": {
         "en": {
@@ -16521,6 +16661,16 @@
         }
       }
     },
+    "Tu plan recomendado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your recommended plan"
+          }
+        }
+      }
+    },
     "Tu salario o lo que recibes siempre igual.": {
       "localizations": {
         "en": {
@@ -16717,6 +16867,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your verified receipts: merchant, products, amount, payment method, date and time. Also your age and gender, if you gave them to us."
+          }
+        }
+      }
+    },
+    "Tus gastos básicos se llevan el %@ de tus ingresos (lo ideal es máximo el 60 %%); por eso lo demás queda más bajo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your basics take %@ of your income (ideally no more than 60%%), so everything else is lower."
+          }
+        }
+      }
+    },
+    "Tus gastos básicos y deudas pasan de lo que te entra. Revisa si puedes bajar algún pago fijo o anotar algún ingreso que falte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your basics and debts are more than what comes in. See if you can lower a recurring payment, or log any income that's missing."
           }
         }
       }
@@ -17767,6 +17937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Housing, groceries, utilities, transportation and health."
+          }
+        }
+      }
+    },
+    "Vivienda, súper, servicios, transporte, salud y pagos de deudas. Lo ideal: máximo el 60 % de lo que te entra.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Housing, groceries, utilities, transportation, health and debt payments. Ideally, no more than 60% of what comes in."
           }
         }
       }
@@ -18891,6 +19071,16 @@
         }
       }
     },
+    "¿A qué cuenta entró?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which account did it go into?"
+          }
+        }
+      }
+    },
     "¿A qué sucursal vas?": {
       "localizations": {
         "en": {
@@ -19167,6 +19357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "From whom?"
+          }
+        }
+      }
+    },
+    "¿De qué cuenta salió?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which account did it come from?"
           }
         }
       }

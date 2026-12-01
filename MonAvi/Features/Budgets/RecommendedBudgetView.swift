@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// «Arma tu presupuesto recomendado» (1.1.2): propone cuánto gastar en cada
-/// categoría según los ingresos (regla 50/30/20, ver BudgetRecommender).
+/// categoría según los ingresos (método de Celia Rubio, ver BudgetRecommender).
 /// La persona puede cambiar el ingreso, cada monto y qué categorías usar.
 /// Nada se guarda hasta tocar «Usar este presupuesto».
 struct RecommendedBudgetView: View {
@@ -133,9 +133,9 @@ struct RecommendedBudgetView: View {
                     .foregroundStyle(.orange)
             }
         } header: {
-            Text("Tu plan 50/30/20")
+            Text("Tu plan recomendado")
         } footer: {
-            Text("La regla más usada en finanzas personales: la mitad para lo necesario, un 30 % para tus gustos y un 20 % para ahorrar o pagar deudas.")
+            Text("Según el método de Celia Rubio («Hazlo bien con tu dinero»): máximo 60 % para lo básico, 10 % para lujos, 10 % para formación, 10 % para ahorro y 10 % para invertir. Si hoy no te alcanza, empieza con un 5 % de ahorro y súbelo poco a poco.")
         }
     }
 
@@ -159,16 +159,16 @@ struct RecommendedBudgetView: View {
             Text(line.emoji)
             VStack(alignment: .leading, spacing: 1) {
                 Text(line.label)
-                if line.isFixed {
+                if line.id == "_debts" {
+                    Text("Lo que pagas cada mes a tus tarjetas y préstamos")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                } else if line.isFixed {
                     Text("Según tus pagos fijos")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
-                } else if line.id == "_savings" {
+                } else if line.id == "_savings" || line.id == "_invest" {
                     Text("Es una meta, no un límite")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                } else if line.id == "_debts" {
-                    Text("Incluye los pagos mínimos")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }

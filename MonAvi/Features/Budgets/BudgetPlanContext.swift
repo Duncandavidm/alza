@@ -24,6 +24,7 @@ struct BudgetPlanContext: Equatable {
 
     /// - Parameter preferSaved: false para recalcular el ingreso aunque haya
     ///   uno guardado (la pantalla del recomendado lo muestra para corregirlo).
+    @MainActor
     static func load(userId: UUID, preferSaved: Bool = true) async -> BudgetPlanContext {
         let supabase = SupabaseManager.shared.client
         let since = Calendar.current.date(byAdding: .day, value: -92, to: Date()) ?? Date()
@@ -52,7 +53,9 @@ struct BudgetPlanContext: Equatable {
         let saved = preferSaved ? savedIncome(userId: userId) : nil
 
         var fixed: [String: Decimal] = [:]
-        for item in recurring where !item.movementType.isInflow {
+        // Solo gastos: inversiones y transferencias no se presupuestan, y los
+        // pagos de tarjetas ya van en los mínimos de deudas.
+        for item in recurring where item.movementType == .gasto {
             let key = item.category ?? TransactionCategory.other.rawValue
             fixed[key, default: 0] += FinancialHealthInputs.monthly(item)
         }

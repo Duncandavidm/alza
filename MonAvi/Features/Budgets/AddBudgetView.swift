@@ -78,7 +78,7 @@ struct AddBudgetView: View {
             .navigationTitle("Nuevo presupuesto")
             .task {
                 await UserCategoriesStore.shared.refresh()
-                if viewModel.plan.income == 0, let userId = appState.currentUserId {
+                if let userId = appState.currentUserId {
                     await viewModel.loadPlan(userId: userId)
                 }
             }
@@ -100,7 +100,8 @@ struct AddBudgetView: View {
         guard let monthly = BudgetAdvisor.recommendedMonthly(for: category, plan: viewModel.plan, existing: existing) else {
             return nil
         }
-        return period == .weekly ? (monthly * 12 / 52).roundedTo(0) : monthly
+        // Semanal: hacia abajo, para que «Usar» no pase del límite del grupo.
+        return period == .weekly ? BudgetAdvisor.round(monthly * 12 / 52, .down) : monthly
     }
 
     private var advice: BudgetAdvice? {
@@ -112,7 +113,7 @@ struct AddBudgetView: View {
             oldLimit: 0,
             newLimit: limit,
             others: others,
-            income: viewModel.plan.income
+            plan: viewModel.plan
         )
     }
 

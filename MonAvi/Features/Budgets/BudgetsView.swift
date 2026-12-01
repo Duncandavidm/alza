@@ -24,7 +24,7 @@ struct BudgetsView: View {
                     } header: {
                         Text("Tu reparto")
                     } footer: {
-                        Text("Según el método de Celia Rubio, sobre lo que te entra al mes. Lo que no presupuestas queda para ahorrar e invertir.")
+                        Text("Según el método de Celia Rubio, sobre lo que te entra al mes. Cuenta también tus pagos fijos y los mínimos de tus deudas. Lo que no presupuestas queda para ahorrar e invertir.")
                     }
                 }
 
@@ -43,6 +43,7 @@ struct BudgetsView: View {
                         .listRowBackground(
                             BudgetColorPalette.color(for: progress.budget, index: index).opacity(0.14)
                         )
+                        .deleteDisabled(progress.budget.userId != appState.currentUserId)
                 }
                 .onDelete { indexSet in
                     Task { await delete(at: indexSet) }
@@ -95,10 +96,12 @@ struct BudgetsView: View {
     private var planSummary: some View {
         let income = viewModel.plan.income
         let budgets = viewModel.progresses.map(\.budget).filter { $0.userId == appState.currentUserId }
+        // Mínimos de deudas y pagos fijos sin presupuesto también cuentan.
+        let committed = BudgetAdvisor.committed(plan: viewModel.plan, budgetCategories: Set(budgets.map(\.category)))
         ForEach([BudgetRecommender.Group.basics, .luxuries, .education]) { group in
             let total = budgets
                 .filter { BudgetRecommender.group(forCategory: $0.category) == group }
-                .reduce(Decimal(0)) { $0 + BudgetAdvisor.monthly($1) }
+                .reduce(Decimal(0)) { $0 + BudgetAdvisor.monthly($1) } + (committed[group] ?? 0)
             let cap = BudgetRecommender.cap(for: group, income: income)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
@@ -119,6 +122,7 @@ struct BudgetsView: View {
         let budgeted = budgets
             .filter { BudgetRecommender.group(forCategory: $0.category) != nil }
             .reduce(Decimal(0)) { $0 + BudgetAdvisor.monthly($1) }
+            + committed.values.reduce(Decimal(0), +)
         let toSave = income - budgeted
         let goal = BudgetRecommender.cap(for: .savings, income: income)
         HStack(alignment: .top, spacing: 8) {
@@ -221,6 +225,8 @@ struct BudgetsView: View {
     private func delete(at indexSet: IndexSet) async {
         for index in indexSet {
             let progress = viewModel.progresses[index]
+            // Los de la pareja se ven, pero no se borran desde aquí.
+            guard progress.budget.userId == appState.currentUserId else { continue }
             try? await viewModel.deleteBudget(progress.budget)
         }
     }

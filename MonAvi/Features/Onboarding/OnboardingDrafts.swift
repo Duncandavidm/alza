@@ -24,11 +24,11 @@ struct CommonBillDraft: Identifiable {
 
     static func defaults() -> [CommonBillDraft] {
         [
-            CommonBillDraft(name: L("Luz"), category: .housing),
+            CommonBillDraft(name: L("Luz"), category: .utilities),
             CommonBillDraft(name: L("Alquiler / Renta"), category: .housing),
-            CommonBillDraft(name: L("Agua"), category: .housing),
-            CommonBillDraft(name: L("Teléfono"), category: .other),
-            CommonBillDraft(name: "Internet", category: .other),
+            CommonBillDraft(name: L("Agua"), category: .utilities),
+            CommonBillDraft(name: L("Teléfono"), category: .utilities),
+            CommonBillDraft(name: "Internet", category: .utilities),
         ]
     }
 }

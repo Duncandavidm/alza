@@ -113,7 +113,11 @@ final class OnboardingViewModel: ObservableObject {
         for item in otherFixedItems where !item.name.isEmpty {
             if let amount = Self.amount(item.amountText) { fixed[TransactionCategory.other.rawValue, default: 0] += amount }
         }
-        let minimums = debts.compactMap { Self.amount($0.minimumPaymentText) }.reduce(Decimal(0), +)
+        // Sin mínimo escrito, el 3 % del saldo (igual que en el resto de la app).
+        let minimums = debts.compactMap { debt -> Decimal? in
+            if let minimum = Self.amount(debt.minimumPaymentText), minimum > 0 { return minimum }
+            return Self.amount(debt.balanceText).map { ($0 * 3 / 100).roundedTo(0) }
+        }.reduce(Decimal(0), +)
         let recommendation = BudgetRecommender.recommend(
             income: monthlyFixedIncome,
             fixedByCategory: fixed,
@@ -121,9 +125,12 @@ final class OnboardingViewModel: ObservableObject {
             wholeUnit: country == .colombia ? 10_000 : 5
         )
         for index in budgets.indices {
-            guard let category = budgets[index].builtIn,
-                  let line = recommendation.lines.first(where: { $0.id == category.rawValue })
-            else { continue }
+            guard let category = budgets[index].builtIn else { continue }
+            guard let line = recommendation.lines.first(where: { $0.id == category.rawValue }) else {
+                // Esa categoría no entra este mes (se recortó): sin monto.
+                budgets[index].limitText = ""
+                continue
+            }
             budgets[index].limitText = NSDecimalNumber(decimal: line.amount.roundedTo(2)).stringValue
         }
     }
@@ -261,7 +268,7 @@ final class OnboardingViewModel: ObservableObject {
                         name: item.name,
                         amount: amount,
                         movementType: .gasto,
-                        category: TransactionCategory.entertainment.rawValue,
+                        category: TransactionCategory.subscriptions.rawValue,
                         dayOfMonth: item.dayOfMonth
                     )
                 )

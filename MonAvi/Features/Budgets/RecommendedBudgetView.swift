@@ -132,6 +132,11 @@ struct RecommendedBudgetView: View {
                     .font(.footnote)
                     .foregroundStyle(.orange)
             }
+            if (lines.first { $0.id == "_savings" }?.amount ?? 0) + editedSavingsGap < 0 {
+                Text("Con estos montos gastas más de lo que te entra. Baja alguno para que te quede algo para ahorrar.")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+            }
         } header: {
             Text("Tu plan recomendado")
         } footer: {
@@ -172,6 +177,11 @@ struct RecommendedBudgetView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
+                if line.isBudget && weeklyCategories.contains(line.id) {
+                    Text("Ya tienes uno semanal; no se cambia")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                }
             }
             Spacer()
             if line.isBudget {
@@ -183,7 +193,7 @@ struct RecommendedBudgetView: View {
                     .disabled(!included.contains(line.id))
                     .opacity(included.contains(line.id) ? 1 : 0.4)
             } else {
-                Text(line.amount, format: .appCurrency)
+                Text(amount(of: line), format: .appCurrency)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
@@ -201,8 +211,27 @@ struct RecommendedBudgetView: View {
 
     /// Monto de una línea con lo que la persona haya cambiado.
     private func amount(of line: BudgetRecommender.Line) -> Decimal {
+        if line.id == "_savings" { return max(line.amount + editedSavingsGap, 0) }
         guard line.isBudget else { return line.amount }
         return AppCountry.parseAmount(amountTexts[line.id] ?? "") ?? 0
+    }
+
+    /// Lo que la persona bajó (positivo) o subió (negativo) frente al
+    /// recomendado: lo que baja se suma al ahorro; si sube de más, avisa.
+    private var editedSavingsGap: Decimal {
+        let recommended = lines.filter(\.isBudget).reduce(Decimal(0)) { $0 + $1.amount }
+        let current = lines
+            .filter { $0.isBudget && included.contains($0.id) }
+            .reduce(Decimal(0)) { $0 + amount(of: $1) }
+        return recommended - current
+    }
+
+    /// Categorías con un presupuesto semanal propio (esas no se tocan).
+    private var weeklyCategories: Set<String> {
+        let userId = appState.currentUserId
+        return Set(viewModel.progresses
+            .filter { $0.budget.period == .weekly && $0.budget.userId == userId }
+            .map(\.budget.category))
     }
 
     private func total(_ group: BudgetRecommender.Group) -> Decimal {
@@ -280,7 +309,9 @@ struct RecommendedBudgetView: View {
     }
 
     private func applyTapped() {
+        guard !isSaving else { return }
         if conflicts.isEmpty {
+            isSaving = true  // evita un doble toque antes de que arranque
             Task { await apply(replaceExisting: true) }
         } else {
             isConfirmingReplace = true
@@ -292,7 +323,7 @@ struct RecommendedBudgetView: View {
         isSaving = true
         errorMessage = nil
         defer { isSaving = false }
-        let weeklyCategories = Set(viewModel.progresses.filter { $0.budget.period == .weekly }.map(\.budget.category))
+        let weeklyCategories = weeklyCategories
         let existing = existingMonthly
         do {
             for line in selectedLines {

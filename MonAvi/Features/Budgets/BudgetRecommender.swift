@@ -82,21 +82,25 @@ enum BudgetRecommender {
         }
     }
 
+    /// Porcentajes exactos (en milésimas, sin pasar por Double).
+    private static func perMille(_ value: Int) -> Decimal { Decimal(value) / 1000 }
+
     static let basicsShares: [(TransactionCategory, Decimal)] = [
-        (.housing, 0.30), (.groceries, 0.12), (.utilities, 0.07), (.transport, 0.07), (.health, 0.04),
+        (.housing, perMille(300)), (.groceries, perMille(120)), (.utilities, perMille(70)),
+        (.transport, perMille(70)), (.health, perMille(40)),
     ]
     static let luxuriesShares: [(TransactionCategory, Decimal)] = [
-        (.food, 0.03), (.goingOut, 0.02), (.shopping, 0.01), (.clothing, 0.01),
-        (.entertainment, 0.01), (.subscriptions, 0.01), (.travel, 0.005), (.gifts, 0.005),
+        (.food, perMille(30)), (.goingOut, perMille(20)), (.shopping, perMille(10)), (.clothing, perMille(10)),
+        (.entertainment, perMille(10)), (.subscriptions, perMille(10)), (.travel, perMille(5)), (.gifts, perMille(5)),
     ]
-    static let educationShare: Decimal = 0.10
-    static let savingsShare: Decimal = 0.10
-    static let investShare: Decimal = 0.10
+    static let educationShare: Decimal = perMille(100)
+    static let savingsShare: Decimal = perMille(100)
+    static let investShare: Decimal = perMille(100)
     /// Lo mínimo que se intenta apartar aunque los básicos sean altos.
-    static let savingsFloorShare: Decimal = 0.05
+    static let savingsFloorShare: Decimal = perMille(50)
 
     /// Pagos fijos que no son gasto del mes (no se presupuestan).
-    private static let notBudgeted: Set<String> = [
+    static let notBudgeted: Set<String> = [
         TransactionCategory.income.rawValue, TransactionCategory.transfers.rawValue,
         TransactionCategory.savings.rawValue, TransactionCategory.suppliers.rawValue,
     ]
@@ -126,6 +130,7 @@ enum BudgetRecommender {
         }
         let fixed = fixedByCategory.filter { $0.value > 0 && !notBudgeted.contains($0.key) }
         let educationKey = TransactionCategory.education.rawValue
+        let basicsKeys = Set(basicsShares.map(\.0.rawValue))
         let luxuryKeys = Set(luxuriesShares.map(\.0.rawValue))
 
         // 1. Gastos básicos: el pago fijo real o el porcentaje.
@@ -135,10 +140,25 @@ enum BudgetRecommender {
             }
             return Line(id: category.rawValue, group: .basics, amount: nice(income * share), isFixed: false)
         }
-        // Pagos fijos de otras categorías (Mascotas, Otro…): también son básicos.
-        let known = Set(basicsShares.map(\.0.rawValue)).union(luxuryKeys).union([educationKey])
-        for (key, amount) in fixed.sorted(by: { $0.key < $1.key }) where !known.contains(key) {
-            basics.append(Line(id: key, group: .basics, amount: amount.roundedTo(2), isFixed: true))
+        // Pagos fijos de otras categorías (Mascotas, Otro, propias): van al
+        // grupo que les toca; si no se sabe, a los básicos.
+        var extraLuxuries: [Line] = []
+        var educationLines: [Line] = []
+        if let amount = fixed[educationKey] {
+            educationLines.append(Line(id: educationKey, group: .education, amount: amount.roundedTo(2), isFixed: true))
+        }
+        for (key, amount) in fixed.sorted(by: { $0.key < $1.key })
+        where !basicsKeys.contains(key) && !luxuryKeys.contains(key) && key != educationKey {
+            // Sin grupo (una categoría propia de ahorro o inversión): no es gasto.
+            guard let keyGroup = group(forCategory: key) else { continue }
+            switch keyGroup {
+            case .luxuries:
+                extraLuxuries.append(Line(id: key, group: .luxuries, amount: amount.roundedTo(2), isFixed: true))
+            case .education:
+                educationLines.append(Line(id: key, group: .education, amount: amount.roundedTo(2), isFixed: true))
+            case .basics, .savings:
+                basics.append(Line(id: key, group: .basics, amount: amount.roundedTo(2), isFixed: true))
+            }
         }
         // Los pagos mínimos de deudas son parte de los básicos.
         if debtMinimums > 0 {
@@ -146,18 +166,30 @@ enum BudgetRecommender {
         }
         let basicsTotal = basics.reduce(Decimal(0)) { $0 + $1.amount }
 
-        // 2. Lo demás, con sus porcentajes.
-        let luxuriesDefault = luxuriesShares.reduce(Decimal(0)) { $0 + nice(income * $1.1) }
-        let educationFixed = fixed[educationKey]
-        var luxuries = luxuriesDefault
-        var education = educationFixed ?? nice(income * educationShare)
+        // 2. Lujos: los gustos fijos (una suscripción) cuentan dentro del 10 %;
+        // lo que queda se reparte entre los demás.
+        var fixedLuxuries = extraLuxuries.reduce(Decimal(0)) { $0 + $1.amount }
+        var flexibleDefault = Decimal(0)
+        for (category, share) in luxuriesShares {
+            if let amount = fixed[category.rawValue] {
+                fixedLuxuries += amount.roundedTo(2)
+            } else {
+                flexibleDefault += nice(income * share)
+            }
+        }
+        let luxuriesDefault = nice(income * luxuriesShares.reduce(Decimal(0)) { $0 + $1.1 })
+        var luxuries = max(min(flexibleDefault, luxuriesDefault - fixedLuxuries), 0)
+
+        // Formación: si ya paga algo fijo, cuenta dentro del 10 %.
+        let educationFixed = educationLines.reduce(Decimal(0)) { $0 + $1.amount }
+        var education = fixed[educationKey] != nil ? 0 : max(nice(income * educationShare) - educationFixed, 0)
         var invest = nice(income * investShare)
         var savings = nice(income * savingsShare)
         let savingsFloor = nice(income * savingsFloorShare)
 
-        // 3. Si los básicos pasan del 60 %, se recorta en orden: lujos,
-        // inversión, formación (si no es un pago fijo) y el ahorro hasta el 5 %.
-        var room = income - basicsTotal - luxuries - education - invest - savings
+        // 3. Si no alcanza, se recorta en orden: lujos, inversión, formación
+        // (lo que no es pago fijo) y el ahorro, primero hasta el 5 %.
+        var room = income - basicsTotal - fixedLuxuries - educationFixed - luxuries - education - invest - savings
         func cut(_ value: inout Decimal, downTo floor: Decimal = 0) {
             guard room < 0, value > floor else { return }
             let amount = min(value - floor, -room)
@@ -166,64 +198,58 @@ enum BudgetRecommender {
         }
         cut(&luxuries)
         cut(&invest)
-        if educationFixed == nil { cut(&education) }
+        cut(&education)
         cut(&savings, downTo: savingsFloor)
         cut(&savings)
         let overspent = room < 0
+        invest = floorToUnit(invest)
+        education = floorToUnit(education)
 
-        // 4. Lujos repartidos por categoría (un gusto fijo, como una
-        // suscripción, cuenta con su monto real).
-        let scale: Decimal = luxuriesDefault > 0 && luxuries < luxuriesDefault ? luxuries / luxuriesDefault : 1
-        var luxuryLines: [Line] = luxuriesShares.map { category, share in
-            let base = nice(income * share * scale)
-            if let amount = fixed[category.rawValue], amount > base {
+        // 4. Lujos por categoría: los fijos con su monto real; los demás,
+        // proporcionales a lo que quedó (sin pasarse).
+        let scale: Decimal = flexibleDefault > 0 ? luxuries / flexibleDefault : 0
+        let flexibleShares = luxuriesShares.filter { fixed[$0.0.rawValue] == nil }
+        var flexibleAmounts: [TransactionCategory: Decimal] = [:]
+        for (category, share) in flexibleShares {
+            flexibleAmounts[category] = scale >= 1 ? nice(income * share) : floorToUnit(income * share * scale)
+        }
+        // Lo que se perdió al redondear hacia abajo se reparte de a una unidad
+        // entre las que quedaron más lejos de su parte.
+        var remainder = luxuries - flexibleAmounts.values.reduce(Decimal(0), +)
+        while remainder >= wholeUnit,
+              let neediest = flexibleShares.max(by: {
+                  income * $0.1 * scale - (flexibleAmounts[$0.0] ?? 0) < income * $1.1 * scale - (flexibleAmounts[$1.0] ?? 0)
+              }) {
+            flexibleAmounts[neediest.0, default: 0] += wholeUnit
+            remainder -= wholeUnit
+        }
+        var luxuryLines: [Line] = luxuriesShares.map { category, _ in
+            if let amount = fixed[category.rawValue] {
                 return Line(id: category.rawValue, group: .luxuries, amount: amount.roundedTo(2), isFixed: true)
             }
-            return Line(id: category.rawValue, group: .luxuries, amount: base, isFixed: false)
+            return Line(id: category.rawValue, group: .luxuries, amount: flexibleAmounts[category] ?? 0, isFixed: false)
         }
-
-        // 5. Que no pase del ingreso (gustos fijos altos o redondeo): se
-        // recorta la inversión, el ahorro hasta el 5 % y los lujos más grandes.
-        var over = basicsTotal + luxuryLines.reduce(Decimal(0)) { $0 + $1.amount } + education + invest + savings - income
-        if over > 0 {
-            let fromInvest = min(invest, over)
-            invest -= fromInvest
-            over -= fromInvest
-        }
-        if over > 0, savings > savingsFloor {
-            let fromSavings = min(savings - savingsFloor, over)
-            savings -= fromSavings
-            over -= fromSavings
-        }
-        while over > 0,
-              let index = luxuryLines.indices
-                .filter({ !luxuryLines[$0].isFixed && luxuryLines[$0].amount > 0 })
-                .max(by: { luxuryLines[$0].amount < luxuryLines[$1].amount }) {
-            var units = over / wholeUnit
-            var ceiled = Decimal()
-            NSDecimalRound(&ceiled, &units, 0, .up)
-            let amount = min(luxuryLines[index].amount, ceiled * wholeUnit)
-            luxuryLines[index].amount -= amount
-            over -= amount
-        }
+        luxuryLines += extraLuxuries
         luxuryLines.removeAll { $0.amount <= 0 }
         let luxuriesTotal = luxuryLines.reduce(Decimal(0)) { $0 + $1.amount }
 
-        // 6. Si los básicos quedaron por debajo del 60 %, lo que sobra va al ahorro.
-        let leftover = income - basicsTotal - luxuriesTotal - education - invest - savings
-        savings += floorToUnit(leftover)
+        if education > 0 {
+            educationLines.insert(Line(id: educationKey, group: .education, amount: education, isFixed: false), at: 0)
+        }
+        let educationTotal = educationLines.reduce(Decimal(0)) { $0 + $1.amount }
+
+        // 5. Lo que sobra (básicos bajo el 60 %, redondeos) va al ahorro.
+        let leftover = income - basicsTotal - luxuriesTotal - educationTotal - invest - savings
+        if leftover > 0 { savings += floorToUnit(leftover) }
 
         var note: String?
         if overspent {
-            note = L("Tus gastos básicos y deudas pasan de lo que te entra. Revisa si puedes bajar algún pago fijo o anotar algún ingreso que falte.")
-        } else if basicsTotal > income * Decimal(string: "0.6")! {
+            note = L("Tus pagos fijos, gastos básicos y deudas pasan de lo que te entra. Revisa si puedes bajar algún pago fijo o anotar algún ingreso que falte.")
+        } else if basicsTotal > income * perMille(600) {
             note = L("Tus gastos básicos se llevan el %@ de tus ingresos (lo ideal es máximo el 60 %%); por eso lo demás queda más bajo.", percentText(basicsTotal / income))
         }
 
-        var lines = basics + luxuryLines
-        if education > 0 {
-            lines.append(Line(id: educationKey, group: .education, amount: education, isFixed: educationFixed != nil))
-        }
+        var lines = basics + luxuryLines + educationLines
         if savings > 0 { lines.append(Line(id: "_savings", group: .savings, amount: savings, isFixed: false)) }
         if invest > 0 { lines.append(Line(id: "_invest", group: .savings, amount: invest, isFixed: false)) }
         return Recommendation(income: income, lines: lines, note: note)
@@ -239,13 +265,14 @@ enum BudgetRecommender {
 extension BudgetRecommender {
     /// Supervivencia (máximo 60 %): casa, coche y transporte, comida del
     /// súper, servicios (luz, agua, internet), salud y seguros, mascotas.
+    /// «Otro» también: casi siempre son pagos (teléfono, colegio, cuotas).
     static let basicsCategories: Set<TransactionCategory> = [
-        .housing, .groceries, .utilities, .transport, .health, .pets,
+        .housing, .groceries, .utilities, .transport, .health, .pets, .other,
     ]
     /// Lujos (10 %): restaurantes, salidas, cine y ocio, ropa, compras,
     /// viajes, regalos y los gastos hormiga (suscripciones).
     static let luxuriesCategories: Set<TransactionCategory> = [
-        .food, .goingOut, .entertainment, .clothing, .shopping, .travel, .gifts, .subscriptions, .other,
+        .food, .goingOut, .entertainment, .clothing, .shopping, .travel, .gifts, .subscriptions,
     ]
 
     private static let basicsWords = [
@@ -257,9 +284,10 @@ extension BudgetRecommender {
         "pharmacy", "fuel", "loan",
     ]
     private static let educationWords = [
-        "curso", "libro", "clase", "idioma", "formacion", "capacitacion", "taller", "diplomado",
+        "curso", "libro", "clase", "idioma", "formacion", "capacitacion", "diplomado",
         "maestria", "universidad", "certificacion", "course", "book", "class", "tuition", "training",
     ]
+    private static let savingsWords = ["ahorro", "inversion", "invertir", "saving", "invest", "fondo"]
 
     /// El grupo de una categoría (fija o propia). nil para lo que no es un
     /// gasto del mes (ingresos, ahorro, proveedores, transferencias).
@@ -271,16 +299,22 @@ extension BudgetRecommender {
             return nil
         }
         // Categoría propia: por las palabras de su nombre; si no se sabe, lujo.
-        let folded = key.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
-        if educationWords.contains(where: { folded.contains($0) }) { return .education }
-        if basicsWords.contains(where: { folded.contains($0) }) { return .basics }
+        // Se compara el comienzo de cada palabra («facebook» no es «book»).
+        let words = key.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+            .lowercased()
+            .split(whereSeparator: { !$0.isLetter })
+            .map(String.init)
+        func has(_ list: [String]) -> Bool { words.contains { word in list.contains { word.hasPrefix($0) } } }
+        if has(savingsWords) { return nil }
+        if has(educationWords) { return .education }
+        if has(basicsWords) { return .basics }
         return .luxuries
     }
 
     /// Lo máximo recomendado para un grupo cada mes.
     static func cap(for group: Group, income: Decimal) -> Decimal {
         switch group {
-        case .basics: return income * Decimal(string: "0.60")!
+        case .basics: return income * perMille(600)
         case .luxuries: return income * luxuriesShares.reduce(Decimal(0)) { $0 + $1.1 }
         case .education: return income * educationShare
         case .savings: return income * (savingsShare + investShare)
@@ -311,12 +345,36 @@ struct BudgetAdvice: Equatable {
 }
 
 enum BudgetAdvisor {
+    static var unit: Decimal { AppCountry.current == .colombia ? 10_000 : 5 }
+
     static func monthly(_ amount: Decimal, period: BudgetPeriod) -> Decimal {
         period == .weekly ? (amount * 52 / 12).roundedTo(2) : amount
     }
 
     static func monthly(_ budget: Budget) -> Decimal {
         monthly(budget.limitAmount, period: budget.period)
+    }
+
+    /// Redondea a la unidad entera (5, o 10 000 en Colombia).
+    static func round(_ value: Decimal, _ mode: NSDecimalNumber.RoundingMode) -> Decimal {
+        guard value > 0 else { return 0 }
+        var units = value / unit
+        var result = Decimal()
+        NSDecimalRound(&result, &units, 0, mode)
+        return result * unit
+    }
+
+    /// Lo que ya está comprometido cada mes sin tener presupuesto: los
+    /// mínimos de deudas y los pagos fijos de categorías sin presupuesto.
+    static func committed(plan: BudgetPlanContext, budgetCategories: Set<String>) -> [BudgetRecommender.Group: Decimal] {
+        var result: [BudgetRecommender.Group: Decimal] = [:]
+        if plan.debtMinimums > 0 { result[.basics, default: 0] += plan.debtMinimums }
+        for (key, amount) in plan.fixedByCategory
+        where amount > 0 && !budgetCategories.contains(key) && !BudgetRecommender.notBudgeted.contains(key) {
+            guard let group = BudgetRecommender.group(forCategory: key) else { continue }
+            result[group, default: 0] += amount
+        }
+        return result
     }
 
     /// - Parameters:
@@ -328,17 +386,20 @@ enum BudgetAdvisor {
         oldLimit: Decimal,
         newLimit: Decimal,
         others: [Budget],
-        income: Decimal
+        plan: BudgetPlanContext
     ) -> BudgetAdvice? {
+        let income = plan.income
         guard income > 0, newLimit > 0, let group = BudgetRecommender.group(forCategory: category) else { return nil }
         let newMonthly = monthly(newLimit, period: period)
         let oldMonthly = monthly(oldLimit, period: period)
+        let committed = committed(plan: plan, budgetCategories: Set(others.map(\.category) + [category]))
         let sameGroup = others.filter { BudgetRecommender.group(forCategory: $0.category) == group }
-        let groupTotal = sameGroup.reduce(Decimal(0)) { $0 + monthly($1) } + newMonthly
+        let groupTotal = sameGroup.reduce(Decimal(0)) { $0 + monthly($1) } + newMonthly + (committed[group] ?? 0)
         let cap = BudgetRecommender.cap(for: group, income: income)
         let budgeted = others
             .filter { BudgetRecommender.group(forCategory: $0.category) != nil }
             .reduce(Decimal(0)) { $0 + monthly($1) } + newMonthly
+            + committed.values.reduce(Decimal(0), +)
         let toSave = income - budgeted
         let saveShare = toSave / income
         let money: (Decimal) -> String = { $0.formatted(.appCurrency) }
@@ -347,17 +408,25 @@ enum BudgetAdvisor {
         if newMonthly > oldMonthly {
             if groupTotal > cap {
                 let excess = groupTotal - cap
-                if let biggest = sameGroup.filter({ monthly($0) > 0 }).max(by: { monthly($0) < monthly($1) }) {
-                    let byMonthly = min(excess, monthly(biggest))
-                    let byInPeriod = biggest.period == .weekly ? (byMonthly * 12 / 52).roundedTo(2) : byMonthly.roundedTo(2)
-                    return BudgetAdvice(
-                        tone: .caution,
-                        message: L("Con este cambio, «%@» suma %@ al mes, más del %@ recomendado (%@). Para cuidar tus finanzas, baja %@ en %@.",
-                                   group.title, money(groupTotal), BudgetRecommender.capPercent(for: group), money(cap),
-                                   money(byInPeriod), CategoryDisplay.label(for: biggest.category)),
-                        lowerBudgetId: biggest.id,
-                        lowerBy: byInPeriod
-                    )
+                // Se sugiere bajar el más grande que no sea un pago fijo (no
+                // se le pide bajar el alquiler) y sin dejarlo en cero.
+                let candidates = sameGroup.filter {
+                    monthly($0) > unit && (plan.fixedByCategory[$0.category] ?? 0) == 0
+                }
+                if let biggest = candidates.max(by: { monthly($0) < monthly($1) }) {
+                    let byMonthly = min(excess, monthly(biggest) - unit)
+                    let inPeriod = biggest.period == .weekly ? byMonthly * 12 / 52 : byMonthly
+                    let byInPeriod = min(round(inPeriod, .up), biggest.limitAmount - unit)
+                    if byInPeriod > 0 {
+                        return BudgetAdvice(
+                            tone: .caution,
+                            message: L("Con este cambio, «%@» suma %@ al mes, más del %@ recomendado (%@). Para cuidar tus finanzas, baja %@ en %@.",
+                                       group.title, money(groupTotal), BudgetRecommender.capPercent(for: group), money(cap),
+                                       money(byInPeriod), CategoryDisplay.label(for: biggest.category)),
+                            lowerBudgetId: biggest.id,
+                            lowerBy: byInPeriod
+                        )
+                    }
                 }
                 return BudgetAdvice(
                     tone: .caution,
@@ -375,7 +444,7 @@ enum BudgetAdvisor {
                     lowerBy: 0
                 )
             }
-            if saveShare < Decimal(string: "0.20")! {
+            if saveShare < BudgetRecommender.savingsShare + BudgetRecommender.investShare {
                 return BudgetAdvice(
                     tone: .caution,
                     message: L("Sigues dentro de lo recomendado para «%@», pero para ahorrar e invertir te quedan %@ al mes (%@). Lo ideal es apartar el 20 %%.",
@@ -406,30 +475,28 @@ enum BudgetAdvisor {
     }
 
     /// Cuánto conviene ponerle a una categoría nueva (al mes): el monto del
-    /// presupuesto recomendado si es una categoría fija; si es propia, lo
-    /// que le queda libre a su grupo.
+    /// presupuesto recomendado si es una categoría fija, sin pasar de lo que
+    /// le queda libre a su grupo; si es propia, lo que le queda libre.
     static func recommendedMonthly(for category: String, plan: BudgetPlanContext, existing: [Budget]) -> Decimal? {
         guard plan.income > 0, let group = BudgetRecommender.group(forCategory: category) else { return nil }
+        let others = existing.filter { $0.category != category }
+        let committed = committed(plan: plan, budgetCategories: Set(others.map(\.category) + [category]))
+        let used = others
+            .filter { BudgetRecommender.group(forCategory: $0.category) == group }
+            .reduce(Decimal(0)) { $0 + monthly($1) } + (committed[group] ?? 0)
+        let room = round(BudgetRecommender.cap(for: group, income: plan.income) - used, .down)
+        guard room > 0 else { return nil }
         if TransactionCategory(rawValue: category) != nil {
             let recommendation = BudgetRecommender.recommend(
                 income: plan.income,
                 fixedByCategory: plan.fixedByCategory,
                 debtMinimums: plan.debtMinimums,
-                wholeUnit: AppCountry.current == .colombia ? 10_000 : 5
+                wholeUnit: unit
             )
             if let line = recommendation.lines.first(where: { $0.id == category }), line.amount > 0 {
-                return line.amount
+                return min(line.amount, room)
             }
         }
-        let used = existing
-            .filter { BudgetRecommender.group(forCategory: $0.category) == group }
-            .reduce(Decimal(0)) { $0 + monthly($1) }
-        let room = BudgetRecommender.cap(for: group, income: plan.income) - used
-        guard room > 0 else { return nil }
-        let unit: Decimal = AppCountry.current == .colombia ? 10_000 : 5
-        var units = room / unit
-        var floored = Decimal()
-        NSDecimalRound(&floored, &units, 0, .down)
-        return floored > 0 ? floored * unit : nil
+        return room
     }
 }

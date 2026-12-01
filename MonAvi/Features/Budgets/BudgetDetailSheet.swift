@@ -130,7 +130,7 @@ struct BudgetDetailSheet: View {
             }
 
             .padding(24)
-            .navigationTitle(progress.budget.category)
+            .navigationTitle(CategoryDisplay.label(for: progress.budget.category))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -155,9 +155,10 @@ struct BudgetDetailSheet: View {
                     .disabled(limitText.isEmpty || isSaving || isPartnerBudget)
                 }
             }
+            // El promedio y el plan a la vez, para que el consejo salga rápido.
+            .task { await loadAverage() }
             .task {
-                await loadAverage()
-                if viewModel.plan.income == 0, let userId = appState.currentUserId {
+                if let userId = appState.currentUserId {
                     await viewModel.loadPlan(userId: userId)
                 }
             }
@@ -182,7 +183,7 @@ struct BudgetDetailSheet: View {
             oldLimit: progress.budget.limitAmount,
             newLimit: newLimit,
             others: others,
-            income: viewModel.plan.income
+            plan: viewModel.plan
         )
     }
 
@@ -190,7 +191,8 @@ struct BudgetDetailSheet: View {
         guard let id = advice.lowerBudgetId,
               let other = viewModel.progresses.first(where: { $0.id == id })?.budget
         else { return nil }
-        let newLimit = max(other.limitAmount - advice.lowerBy, 0)
+        let newLimit = other.limitAmount - advice.lowerBy
+        guard newLimit > 0 else { return nil }
         return L("Bajar %@ a %@", CategoryDisplay.label(for: other.category), newLimit.formatted(.appCurrency))
     }
 

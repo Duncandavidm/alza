@@ -216,10 +216,12 @@ enum BudgetRecommender {
         // Lo que se perdió al redondear hacia abajo se reparte de a una unidad
         // entre las que quedaron más lejos de su parte.
         var remainder = luxuries - flexibleAmounts.values.reduce(Decimal(0), +)
+        func gap(_ item: (TransactionCategory, Decimal)) -> Decimal {
+            let target: Decimal = income * item.1 * scale
+            return target - (flexibleAmounts[item.0] ?? 0)
+        }
         while remainder >= wholeUnit,
-              let neediest = flexibleShares.max(by: {
-                  income * $0.1 * scale - (flexibleAmounts[$0.0] ?? 0) < income * $1.1 * scale - (flexibleAmounts[$1.0] ?? 0)
-              }) {
+              let neediest = flexibleShares.max(by: { gap($0) < gap($1) }) {
             flexibleAmounts[neediest.0, default: 0] += wholeUnit
             remainder -= wholeUnit
         }
@@ -392,14 +394,14 @@ enum BudgetAdvisor {
         guard income > 0, newLimit > 0, let group = BudgetRecommender.group(forCategory: category) else { return nil }
         let newMonthly = monthly(newLimit, period: period)
         let oldMonthly = monthly(oldLimit, period: period)
-        let committed = committed(plan: plan, budgetCategories: Set(others.map(\.category) + [category]))
+        let committedByGroup = committed(plan: plan, budgetCategories: Set(others.map(\.category) + [category]))
         let sameGroup = others.filter { BudgetRecommender.group(forCategory: $0.category) == group }
-        let groupTotal = sameGroup.reduce(Decimal(0)) { $0 + monthly($1) } + newMonthly + (committed[group] ?? 0)
+        let groupTotal = sameGroup.reduce(Decimal(0)) { $0 + monthly($1) } + newMonthly + (committedByGroup[group] ?? 0)
         let cap = BudgetRecommender.cap(for: group, income: income)
         let budgeted = others
             .filter { BudgetRecommender.group(forCategory: $0.category) != nil }
             .reduce(Decimal(0)) { $0 + monthly($1) } + newMonthly
-            + committed.values.reduce(Decimal(0), +)
+            + committedByGroup.values.reduce(Decimal(0), +)
         let toSave = income - budgeted
         let saveShare = toSave / income
         let money: (Decimal) -> String = { $0.formatted(.appCurrency) }
@@ -480,10 +482,10 @@ enum BudgetAdvisor {
     static func recommendedMonthly(for category: String, plan: BudgetPlanContext, existing: [Budget]) -> Decimal? {
         guard plan.income > 0, let group = BudgetRecommender.group(forCategory: category) else { return nil }
         let others = existing.filter { $0.category != category }
-        let committed = committed(plan: plan, budgetCategories: Set(others.map(\.category) + [category]))
+        let committedByGroup = committed(plan: plan, budgetCategories: Set(others.map(\.category) + [category]))
         let used = others
             .filter { BudgetRecommender.group(forCategory: $0.category) == group }
-            .reduce(Decimal(0)) { $0 + monthly($1) } + (committed[group] ?? 0)
+            .reduce(Decimal(0)) { $0 + monthly($1) } + (committedByGroup[group] ?? 0)
         let room = round(BudgetRecommender.cap(for: group, income: plan.income) - used, .down)
         guard room > 0 else { return nil }
         if TransactionCategory(rawValue: category) != nil {

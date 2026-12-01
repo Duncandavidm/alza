@@ -323,7 +323,7 @@ struct RecommendedBudgetView: View {
         isSaving = true
         errorMessage = nil
         defer { isSaving = false }
-        let weeklyCategories = weeklyCategories
+        let weeklyCategories = self.weeklyCategories
         let existing = existingMonthly
         do {
             for line in selectedLines {

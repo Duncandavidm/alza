@@ -24,7 +24,7 @@ struct BudgetsView: View {
                     } header: {
                         Text("Tu reparto")
                     } footer: {
-                        Text("Según el método de Celia Rubio, sobre lo que te entra al mes. Cuenta también tus pagos fijos y los mínimos de tus deudas. Lo que no presupuestas queda para ahorrar e invertir.")
+                        Text("Según el reparto recomendado, sobre lo que te entra al mes. Cuenta también tus pagos fijos y los mínimos de tus deudas. Lo que no presupuestas queda para ahorrar e invertir.")
                     }
                 }
 
@@ -91,7 +91,7 @@ struct BudgetsView: View {
     }
 
     /// «Tu reparto» (1.1.2): cuánto llevas presupuestado en cada grupo de
-    /// Celia Rubio frente a lo recomendado, y lo que queda para ahorrar.
+    /// del reparto frente a lo recomendado, y lo que queda para ahorrar.
     @ViewBuilder
     private var planSummary: some View {
         let income = viewModel.plan.income

@@ -4,7 +4,7 @@ import Supabase
 import UserNotifications
 
 /// "Detectar movimiento del banco": la llama una automatizacion de Atajos
-/// (disparador Notificación de la app del banco o de Yappy, Mensaje o
+/// (disparador Notificación de la app del banco o de pagos, Mensaje o
 /// Correo) con el texto del aviso. MonAvi lo lee en el dispositivo y, si es
 /// un movimiento, lo deja por confirmar y avisa "Movimiento detectado…
 /// Toca para registrar". Nunca guarda sin que el usuario confirme.
@@ -20,7 +20,7 @@ struct DetectBankMovementIntent: AppIntent {
     @Parameter(title: "Aviso", description: "El texto de la notificación, el SMS o el correo del banco.")
     var text: String
 
-    @Parameter(title: "App o banco (opcional)", description: "Ej. Yappy, Banco General. Solo para mostrarlo.")
+    @Parameter(title: "App o banco (opcional)", description: "Ej. el nombre de tu banco o de tu app de pagos. Solo para mostrarlo.")
     var source: String?
 
     static var parameterSummary: some ParameterSummary {

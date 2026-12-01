@@ -40,7 +40,7 @@ struct RecordByVoiceIntent: AppIntent {
 ///
 /// Esto NO le da a MonAvi acceso directo a Apple Pay/Wallet en si — expone un
 /// App Intent que CUALQUIER Atajo puede llamar. Armar la automatizacion
-/// "cuando pague con mi tarjeta, corre este atajo" es algo que David
+/// "cuando pague con mi tarjeta, corre este atajo" es algo que el usuario
 /// configura a mano en la app Atajos; ver el README y, dentro de la app,
 /// "Conecta tus pagos con Wallet" (WalletAutomationGuideView).
 ///
@@ -62,7 +62,7 @@ struct AddMonAviExpenseIntent: AppIntent {
     var merchant: String
 
     /// Opcional: si no se elige, cae en la primera cuenta del usuario
-    /// (mismo comportamiento de antes) — pero si David arma una cuenta
+    /// (mismo comportamiento de antes) — pero si el usuario arma una cuenta
     /// tipo "Tarjeta debito" y la selecciona aqui al armar el Atajo, cada
     /// automatizacion puede apuntar a una cuenta distinta.
     @Parameter(title: "Cuenta (opcional)")

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// "Buzon" de sugerencias: el cliente escribe que le gustaria ver en MonAvi,
 /// se guarda en Supabase y queda aqui mismo como historial de lo que ya
-/// mando. David lo revisa directo en el dashboard de Supabase.
+/// mando. El equipo lo revisa directo en el dashboard de Supabase.
 struct FeedbackView: View {
     @EnvironmentObject private var appState: AppState
     @StateObject private var viewModel = FeedbackViewModel()

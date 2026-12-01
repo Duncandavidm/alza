@@ -369,7 +369,7 @@ enum NotificationManager {
 
     private static let cardPaymentIdsKey = "monavi.cardPaymentReminderIds"
 
-    /// "Tu Visa vence el 15: debes $1,600 (mínimo $80)". 3 dias antes y el
+    /// "Tu tarjeta vence el 15: debes $1,600 (mínimo $80)". 3 dias antes y el
     /// mismo dia a las 9. Al tocarlo se abre "Pagar tarjeta" para elegir de
     /// que cuenta sale el pago. No se avisa si ese pago ya se registro.
     static func scheduleCardPayments(_ debts: [Debt], now: Date = Date()) {

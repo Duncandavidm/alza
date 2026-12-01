@@ -25,7 +25,7 @@ struct BankAlertsGuideView: View {
                         .foregroundStyle(MonAviBrand.primary)
                     Text("Tus movimientos del banco, solos")
                         .font(.system(.title2, design: MonAviBrand.fontDesign, weight: .bold))
-                    Text("Cuando llega el aviso de tu banco o de Yappy, MonAvi lo detecta y te pregunta si quieres registrarlo. Nada se guarda sin que lo confirmes.")
+                    Text("Cuando llega el aviso de tu banco o de tu app de pagos, MonAvi lo detecta y te pregunta si quieres registrarlo. Nada se guarda sin que lo confirmes.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -113,7 +113,7 @@ struct BankAlertsGuideView: View {
         case .notification:
             return [
                 L("Abre **Atajos**, ve a **Automatización** y toca **+**."),
-                L("Elige **Notificación** y escoge la app de tu banco o **Yappy**."),
+                L("Elige **Notificación** y escoge la app de tu banco o de pagos."),
                 L("Opcional: filtra por palabras como **compra**, **pagaste** o **recibiste**."),
             ] + common
         case .sms:

@@ -1,7 +1,7 @@
 import XCTest
 @testable import MonAvi
 
-/// Presupuesto recomendado (método de Celia Rubio) y sus consejos (1.1.2).
+/// Presupuesto recomendado (reparto 60/10/10/10/10) y sus consejos (1.1.2).
 /// Lo más importante: el plan nunca reparte más de lo que entra (salvo que
 /// los pagos fijos ya pasen del ingreso, y entonces avisa) y los consejos
 /// cuentan deudas y pagos fijos.

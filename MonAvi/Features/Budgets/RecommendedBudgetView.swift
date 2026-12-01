@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// «Arma tu presupuesto recomendado» (1.1.2): propone cuánto gastar en cada
-/// categoría según los ingresos (método de Celia Rubio, ver BudgetRecommender).
+/// categoría según los ingresos (reparto 60/10/10/10/10, ver BudgetRecommender).
 /// La persona puede cambiar el ingreso, cada monto y qué categorías usar.
 /// Nada se guarda hasta tocar «Usar este presupuesto».
 struct RecommendedBudgetView: View {
@@ -140,7 +140,7 @@ struct RecommendedBudgetView: View {
         } header: {
             Text("Tu plan recomendado")
         } footer: {
-            Text("Según el método de Celia Rubio («Hazlo bien con tu dinero»): máximo 60 % para lo básico, 10 % para lujos, 10 % para formación, 10 % para ahorro y 10 % para invertir. Si hoy no te alcanza, empieza con un 5 % de ahorro y súbelo poco a poco.")
+            Text("Reparto recomendado: máximo 60 % para lo básico, 10 % para lujos, 10 % para formación, 10 % para ahorro y 10 % para invertir. Si hoy no te alcanza, empieza con un 5 % de ahorro y súbelo poco a poco.")
         }
     }
 

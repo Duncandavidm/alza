@@ -844,7 +844,7 @@ struct DayJournalView: View {
         .buttonStyle(.plain)
     }
 
-    /// "Tu Visa vence el 15 (en 3 días): debes $1,600 · mínimo $80" con el
+    /// "Tu tarjeta vence el 15 (en 3 días): debes $1,600 · mínimo $80" con el
     /// boton para registrar el pago y de que cuenta salio.
     @ViewBuilder
     private var cardDueRows: some View {

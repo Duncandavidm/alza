@@ -1,11 +1,11 @@
 import Foundation
 
 /// Compara el nombre de comercio que llega de Wallet/Atajos ("SUPER 99
-/// VIA ESPAÑA") con los nombres de los comercios aliados ("Super 99"),
+/// VIA ESPAÑA") con los nombres de los comercios aliados ("Super Ejemplo"),
 /// sin importar mayusculas ni tildes. Logica pura (testeable).
 enum PartnerMerchantMatcher {
     /// Nombres de comercio mas cortos que esto no se comparan — evita que
-    /// un aliado "Rey" calce con cualquier cosa que contenga "rey".
+    /// un aliado de nombre corto calce con cualquier cosa que contenga esas letras.
     static let minimumLength = 3
 
     static func normalized(_ text: String) -> String {

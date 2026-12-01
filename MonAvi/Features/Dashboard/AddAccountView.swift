@@ -24,7 +24,7 @@ struct AddAccountView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField(type == .creditCard ? L("Nombre (ej. Visa Banco General)") : L("Nombre (ej. BBVA cheques)"), text: $name)
+                TextField(type == .creditCard ? L("Nombre (ej. Tarjeta del banco)") : L("Nombre (ej. Cuenta corriente)"), text: $name)
 
                 Picker("Tipo", selection: $type) {
                     ForEach(AccountType.allCases) { type in

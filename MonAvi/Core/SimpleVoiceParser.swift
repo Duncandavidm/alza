@@ -37,7 +37,7 @@ enum SimpleVoiceParser {
         "pase", "pasamos", "pasaron", "mande", "mandaron", "envie", "enviaron", "yappy",
         "debo", "debe", "debemos", "deben", "deuda", "deudas", "fiado", "fie",
         "cuota", "cuotas", "tarjeta", "credito",
-        // Nombres de tarjetas: "pagué la Visa 100" es un pago de tarjeta (1.1.2).
+        // Nombres de tarjetas: "pagué la tarjeta 100" es un pago de tarjeta (1.1.2).
         "visa", "master", "mastercard", "amex", "clave", "minimo",
         "proveedor", "proveedores", "inversion", "inversiones",
         "retire", "retiro", "cajero", "factura", "facturas",

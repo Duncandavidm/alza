@@ -24,7 +24,7 @@ struct AddDebtView: View {
     var body: some View {
         Form {
             Section("Deuda") {
-                TextField("Nombre (ej. Visa Banco General)", text: $creditor)
+                TextField("Nombre (ej. Tarjeta del banco)", text: $creditor)
             }
 
             CreditCardFieldsSections(draft: $card, limitIsOptional: true)

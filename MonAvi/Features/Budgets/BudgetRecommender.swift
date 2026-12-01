@@ -1,8 +1,7 @@
 import Foundation
 
-/// Presupuesto recomendado (1.1.2) con el reparto de Celia Rubio («Hazlo
-/// bien con tu dinero», la misma base del Método MonAvi), sobre el ingreso
-/// neto del mes:
+/// Presupuesto recomendado (1.1.2) con el reparto 60/10/10/10/10 (la misma
+/// base del Método MonAvi), sobre el ingreso neto del mes:
 ///   - Gastos básicos, máximo 60 %: Vivienda 30, Supermercado 12,
 ///     Servicios 7, Transporte 7, Salud 4 (y los pagos mínimos de deudas).
 ///   - Lujos 10 %: Comida fuera 3, Salir 2, Compras 1, Ropa 1,
@@ -262,7 +261,7 @@ enum BudgetRecommender {
     }
 }
 
-// MARK: - En qué grupo de Celia Rubio entra cada categoría
+// MARK: - En qué grupo del reparto entra cada categoría
 
 extension BudgetRecommender {
     /// Supervivencia (máximo 60 %): casa, coche y transporte, comida del
@@ -432,7 +431,7 @@ enum BudgetAdvisor {
                 }
                 return BudgetAdvice(
                     tone: .caution,
-                    message: L("Con este presupuesto, «%@» pasa del %@ recomendado (%@ al mes). Celia Rubio recomienda mantenerlo dentro de ese límite y ahorrar la diferencia.",
+                    message: L("Con este presupuesto, «%@» pasa del %@ recomendado (%@ al mes). Lo recomendado es mantenerlo dentro de ese límite y ahorrar la diferencia.",
                                group.title, BudgetRecommender.capPercent(for: group), money(cap)),
                     lowerBudgetId: nil,
                     lowerBy: 0

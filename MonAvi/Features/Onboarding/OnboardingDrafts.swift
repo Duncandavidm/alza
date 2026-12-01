@@ -33,7 +33,7 @@ struct CommonBillDraft: Identifiable {
     }
 }
 
-/// Item de lista abierta: suscripciones (Netflix, gym...) u otras cuentas
+/// Item de lista abierta: suscripciones (streaming, gym...) u otras cuentas
 /// fijas (colegio, mesada...) que el usuario agrega el mismo.
 struct CustomFixedItemDraft: Identifiable {
     let id = UUID()

@@ -9,7 +9,7 @@ enum RecurrenceFrequency: String, Codable, CaseIterable, Hashable {
     case daily
 }
 
-/// Movimiento fijo que se repite (renta, Netflix, gimnasio, salario...).
+/// Movimiento fijo que se repite (renta, streaming, gimnasio, salario...).
 /// Inspirado en "Crea transacciones recurrentes para que nunca olvides
 /// nada" — muy cercano al gastos_fijos_config del plan original de MonAvi.
 struct RecurringTransaction: Codable, Identifiable, Hashable {

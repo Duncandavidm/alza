@@ -171,7 +171,7 @@ struct BudgetDetailSheet: View {
         return progress.budget.userId != userId
     }
 
-    /// Consejo según el límite que está escribiendo (método de Celia Rubio).
+    /// Consejo según el límite que está escribiendo (reparto recomendado).
     private var advice: BudgetAdvice? {
         guard !isPartnerBudget, let newLimit = AppCountry.parseAmount(limitText) else { return nil }
         let others = viewModel.progresses

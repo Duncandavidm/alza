@@ -65,7 +65,7 @@ struct DashboardTabView: View {
         .sheet(item: $router.destination) { destination in
             destinationView(destination)
         }
-        // "Hoy vence tu Visa": tocar el aviso abre el pago de esa tarjeta.
+        // "Hoy vence tu tarjeta": tocar el aviso abre el pago de esa tarjeta.
         .sheet(item: $router.cardPayment) { request in
             QuickDebtPaymentView(preselectedDebtId: request.debtId)
         }

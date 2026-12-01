@@ -699,7 +699,7 @@ struct VoiceDebtPayment: Identifiable {
     let debtId: UUID?
 }
 
-/// Qué tarjeta o deuda se nombró ("la Visa", "el préstamo del carro"). Sin
+/// Qué tarjeta o deuda se nombró ("la tarjeta azul", "el préstamo del carro"). Sin
 /// nombre claro: la tarjeta (si hay), si no la primera deuda activa.
 enum VoiceDebtMatcher {
     static func match(_ hint: String?, in debts: [Debt]) -> Debt? {

@@ -24,7 +24,7 @@ struct BudgetWidgetSnapshot: Codable {
     let items: [Item]
     let updatedAt: Date
 
-    /// TODO(David): si cambias este identifier, tiene que coincidir EXACTO
+    /// Ojo: si cambias este identifier, tiene que coincidir EXACTO
     /// con el App Group que actives en Signing & Capabilities para los
     /// targets MonAvi y MonAviWidget en Xcode (y que exista en tu cuenta de
     /// Apple Developer — con "Automatically manage signing" deberia

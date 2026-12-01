@@ -247,7 +247,7 @@ enum DgiInvoiceLookupLogic {
         return best
     }
 
-    /// Descripcion de cada gasto separado: "Super 99 · Supermercado".
+    /// Descripcion de cada gasto separado: "Super Ejemplo · Supermercado".
     static func splitDescription(merchant: String, categoryName: String) -> String {
         "\(merchant) · \(categoryName)"
     }

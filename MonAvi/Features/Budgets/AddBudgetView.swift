@@ -40,7 +40,7 @@ struct AddBudgetView: View {
                 TextField("Límite", text: $limitText)
                     .keyboardType(.decimalPad)
 
-                // Recomendación según el método de Celia Rubio (1.1.2).
+                // Recomendación según el reparto recomendado (1.1.2).
                 if let group = BudgetRecommender.group(forCategory: category) {
                     Section {
                         Text(L("Entra en «%@»: lo recomendado para ese grupo es el %@ de tus ingresos.", group.title, BudgetRecommender.capPercent(for: group)))

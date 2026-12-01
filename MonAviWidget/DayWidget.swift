@@ -39,7 +39,7 @@ struct DayTimelineProvider: TimelineProvider {
             .init(id: "1", title: "Café La Esquina", emoji: "☕", amount: 4.50, isIncome: false),
             .init(id: "2", title: "Supermercado", emoji: "🛒", amount: 18.00, isIncome: false),
             .init(id: "3", title: "Salario", emoji: "💰", amount: 1100, isIncome: true),
-            .init(id: "4", title: "Netflix", emoji: "📺", amount: 9.99, isIncome: false),
+            .init(id: "4", title: "Streaming", emoji: "📺", amount: 9.99, isIncome: false),
             .init(id: "5", title: "Gasolina", emoji: "🚗", amount: 30, isIncome: false),
         ],
         updatedAt: Date()

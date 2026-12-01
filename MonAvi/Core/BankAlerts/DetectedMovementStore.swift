@@ -9,7 +9,7 @@ struct DetectedMovement: Codable, Identifiable, Hashable {
     var isIncome: Bool
     var counterpart: String?
     var last4: String?
-    /// App o banco de donde vino el aviso, si el atajo lo manda (ej. "Yappy").
+    /// App o banco de donde vino el aviso, si el atajo lo manda (ej. su app de pagos).
     var source: String?
     let detectedAt: Date
     /// Ya habia un movimiento igual (mismo monto, pocos minutos antes).
@@ -19,14 +19,14 @@ struct DetectedMovement: Codable, Identifiable, Hashable {
     /// Comercio aliado donde se pago (para recordar escanear la factura).
     var partnerName: String? = nil
     /// Tarjeta de Wallet con la que se pagó (la variable «Tarjeta o pase»
-    /// de la automatización), ej. "Visa BAC". 1.1.2.
+    /// de la automatización), ej. "Tarjeta azul". 1.1.2.
     var cardName: String? = nil
 
     /// Con qué se recuerda la cuenta de esta tarjeta: los 4 dígitos (avisos
     /// del banco) o el nombre de la tarjeta de Wallet.
     var cardKey: String? { DetectedMovementStore.cardKey(last4: last4, cardName: cardName) }
 
-    /// "•4021" o "Visa BAC", para mostrar.
+    /// "•4021" o "Tarjeta azul", para mostrar.
     var cardLabel: String? {
         if let last4 { return "•\(last4)" }
         let name = cardName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -69,7 +69,7 @@ final class DetectedMovementStore: ObservableObject {
 
     private static let storageKey = "monavi.detectedMovements"
     private static let cardAccountsKey = "monavi.detectedMovements.cardAccounts"
-    /// Nombre visible de cada tarjeta recordada (clave → "Visa BAC").
+    /// Nombre visible de cada tarjeta recordada (clave → "Tarjeta azul").
     private static let cardNamesKey = "monavi.detectedMovements.cardNames"
     /// Los que nadie confirmo en dos semanas se descartan solos.
     static let maxAge: TimeInterval = 14 * 24 * 3600

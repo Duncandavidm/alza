@@ -103,7 +103,7 @@ private struct AddLinkedCardView: View {
                             last4 = String(newValue.filter(\.isNumber).prefix(4))
                         }
 
-                    TextField("Alias (ej. \"Visa del banco\")", text: $alias)
+                    TextField("Alias (ej. \"Tarjeta del banco\")", text: $alias)
                 } footer: {
                     Text("Nunca pedimos el número completo, el CVV ni la fecha de vencimiento — con esto basta para identificar tus compras.")
                 }

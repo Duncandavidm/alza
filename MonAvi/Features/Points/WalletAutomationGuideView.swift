@@ -3,7 +3,7 @@ import SwiftUI
 /// "Conecta tus pagos con Wallet": paso a paso para armar una
 /// automatizacion personal en la app Atajos (disparador "Transacción" de
 /// Wallet, iOS 17+) que llama a `AddMonAviExpenseIntent`. No hay
-/// integracion con Visa/Mastercard: el bono por pagar con tarjeta en un
+/// integracion con las redes de tarjetas: el bono por pagar con tarjeta en un
 /// comercio aliado se valida con la factura DGI escaneada (que dice la
 /// forma de pago), asi nadie puede inventar compras.
 ///
@@ -95,7 +95,7 @@ struct WalletAutomationGuideView: View {
             } header: {
                 Text("Pagar con tarjeta en comercios aliados")
             } footer: {
-                Text("MonAvi no se conecta a tu banco ni a Visa o Mastercard: solo recibe el monto y el comercio que Atajos le pasa.")
+                Text("MonAvi no se conecta a tu banco ni a las redes de tarjetas: solo recibe el monto y el comercio que Atajos le pasa.")
             }
         }
         .navigationTitle("Pagos con Wallet")

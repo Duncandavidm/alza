@@ -18,7 +18,7 @@ struct AddRecurringTransactionView: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Nombre (ej. Netflix, Alquiler)", text: $name)
+                TextField("Nombre (ej. Streaming, Alquiler)", text: $name)
 
                 Section {
                     MovementTypePicker(selection: $movementType)

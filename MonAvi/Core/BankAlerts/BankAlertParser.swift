@@ -1,7 +1,7 @@
 import Foundation
 
 /// Un movimiento leido de un aviso del banco (notificacion de la app del
-/// banco o de Yappy, SMS o correo) que llega por una automatizacion de
+/// banco o de su app de pagos, SMS o correo) que llega por una automatizacion de
 /// Atajos (ver DetectBankMovementIntent).
 struct ParsedBankMovement: Equatable {
     var amount: Decimal

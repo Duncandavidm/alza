@@ -127,7 +127,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Automatizaciones")
                 } footer: {
-                    Text("Que los avisos de tu banco o Yappy se conviertan en movimientos por confirmar, anotar con doble toque atrás (aun con la pantalla bloqueada) y registrar tus pagos con Apple Pay sin abrir la app.")
+                    Text("Que los avisos de tu banco o de tu app de pagos se conviertan en movimientos por confirmar, anotar con doble toque atrás (aun con la pantalla bloqueada) y registrar tus pagos con Apple Pay sin abrir la app.")
                 }
 
                 Section {

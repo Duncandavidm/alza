@@ -3,7 +3,7 @@ import Supabase
 
 /// Lo que se sube a `app_diagnostics` — el payload es el JSON nativo que
 /// entrega MetricKit (`MXMetricPayload`/`MXDiagnosticPayload`.jsonRepresentation()),
-/// sin reinterpretarlo: David lo revisa directo en el dashboard de Supabase.
+/// sin reinterpretarlo: el equipo lo revisa directo en el dashboard de Supabase.
 struct NewAppDiagnosticReport: Encodable {
     let userId: UUID
     let kind: String

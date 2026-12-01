@@ -1,7 +1,7 @@
 import Foundation
 
 /// Sugerencia u mejora que el cliente escribe desde Ajustes. Se guarda en
-/// Supabase y David la revisa directo en el dashboard — no hace falta una
+/// Supabase y el equipo la revisa directo en el dashboard — no hace falta una
 /// pantalla de admin dentro de la app para esto.
 struct FeedbackSuggestion: Codable, Identifiable, Hashable {
     let id: UUID

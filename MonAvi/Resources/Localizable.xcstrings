@@ -2131,12 +2131,12 @@
         }
       }
     },
-    "Alias (ej. \"Visa del banco\")": {
+    "Alias (ej. \"Tarjeta del banco\")": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nickname (e.g., \"Bank Visa\")"
+            "value": "Nickname (e.g., \"Bank card\")"
           }
         }
       }
@@ -4161,12 +4161,12 @@
         }
       }
     },
-    "Con este presupuesto, «%@» pasa del %@ recomendado (%@ al mes). Celia Rubio recomienda mantenerlo dentro de ese límite y ahorrar la diferencia.": {
+    "Con este presupuesto, «%@» pasa del %@ recomendado (%@ al mes). Lo recomendado es mantenerlo dentro de ese límite y ahorrar la diferencia.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "With this budget, “%@” goes over the recommended %@ (%@ a month). Celia Rubio recommends staying within that limit and saving the difference."
+            "value": "With this budget, “%@” goes over the recommended %@ (%@ a month). It’s best to stay within that limit and save the difference."
           }
         }
       }
@@ -4671,12 +4671,12 @@
         }
       }
     },
-    "Cuando llega el aviso de tu banco o de Yappy, MonAvi lo detecta y te pregunta si quieres registrarlo. Nada se guarda sin que lo confirmes.": {
+    "Cuando llega el aviso de tu banco o de tu app de pagos, MonAvi lo detecta y te pregunta si quieres registrarlo. Nada se guarda sin que lo confirmes.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When a notification arrives from your bank or Yappy, MonAvi detects it and asks if you want to record it. Nothing is saved unless you confirm."
+            "value": "When a notification arrives from your bank or payment app, MonAvi detects it and asks if you want to record it. Nothing is saved unless you confirm."
           }
         }
       }
@@ -6141,16 +6141,6 @@
         }
       }
     },
-    "Ej. Yappy, Banco General. Solo para mostrarlo.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "E.g. Yappy, Banco General. For display only."
-          }
-        }
-      }
-    },
     "Ej. crear un fondo de emergencia, liquidar una deuda, organizar el presupuesto.": {
       "localizations": {
         "en": {
@@ -6167,6 +6157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "E.g. family education, investing in real estate, financial independence."
+          }
+        }
+      }
+    },
+    "Ej. el nombre de tu banco o de tu app de pagos. Solo para mostrarlo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. the name of your bank or payment app. For display only."
           }
         }
       }
@@ -6441,12 +6441,12 @@
         }
       }
     },
-    "Elige **Notificación** y escoge la app de tu banco o **Yappy**.": {
+    "Elige **Notificación** y escoge la app de tu banco o de pagos.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose **Notification** and pick your bank's app or **Yappy**."
+            "value": "Choose **Notification** and pick your bank's app or your payment app."
           }
         }
       }
@@ -10031,12 +10031,12 @@
         }
       }
     },
-    "MonAvi no se conecta a tu banco ni a Visa o Mastercard: solo recibe el monto y el comercio que Atajos le pasa.": {
+    "MonAvi no se conecta a tu banco ni a las redes de tarjetas: solo recibe el monto y el comercio que Atajos le pasa.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MonAvi doesn't connect to your bank or to Visa or Mastercard. It only receives the amount and merchant that Shortcuts passes to it."
+            "value": "MonAvi doesn't connect to your bank or to card networks. It only receives the amount and merchant that Shortcuts passes to it."
           }
         }
       }
@@ -10487,16 +10487,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "You need an account to save transactions. Create one in Settings > Accounts and try again."
-          }
-        }
-      }
-    },
-    "Netflix, Spotify, gimnasio, software — lo que pagues seguido.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Netflix, Spotify, gym, software — whatever you pay regularly."
           }
         }
       }
@@ -11751,16 +11741,6 @@
         }
       }
     },
-    "Nombre (ej. BBVA cheques)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name (e.g. BBVA checking)"
-          }
-        }
-      }
-    },
     "Nombre (ej. Carro nuevo)": {
       "localizations": {
         "en": {
@@ -11781,22 +11761,12 @@
         }
       }
     },
-    "Nombre (ej. Netflix)": {
+    "Nombre (ej. Cuenta corriente)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name (e.g. Netflix)"
-          }
-        }
-      }
-    },
-    "Nombre (ej. Netflix, Alquiler)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name (e.g. Netflix, Rent)"
+            "value": "Name (e.g. Checking account)"
           }
         }
       }
@@ -11821,12 +11791,22 @@
         }
       }
     },
-    "Nombre (ej. Visa Banco General)": {
+    "Nombre (ej. Streaming, Alquiler)": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Name (e.g. Visa Banco General)"
+            "value": "Name (e.g. Streaming, Rent)"
+          }
+        }
+      }
+    },
+    "Nombre (ej. Tarjeta del banco)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (e.g. Bank card)"
           }
         }
       }
@@ -13681,12 +13661,12 @@
         }
       }
     },
-    "Que los avisos de tu banco o Yappy se conviertan en movimientos por confirmar, anotar con doble toque atrás (aun con la pantalla bloqueada) y registrar tus pagos con Apple Pay sin abrir la app.": {
+    "Que los avisos de tu banco o de tu app de pagos se conviertan en movimientos por confirmar, anotar con doble toque atrás (aun con la pantalla bloqueada) y registrar tus pagos con Apple Pay sin abrir la app.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn your bank or Yappy notices into transactions to confirm, log with a double tap on the back (even with the screen locked), and record your Apple Pay payments without opening the app."
+            "value": "Turn your bank or payment app notices into transactions to confirm, log with a double tap on the back (even with the screen locked), and record your Apple Pay payments without opening the app."
           }
         }
       }
@@ -14167,6 +14147,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Renews"
+          }
+        }
+      }
+    },
+    "Reparto recomendado: máximo 60 % para lo básico, 10 % para lujos, 10 % para formación, 10 % para ahorro y 10 % para invertir. Si hoy no te alcanza, empieza con un 5 % de ahorro y súbelo poco a poco.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended split: no more than 60% for basics, 10% for treats, 10% for learning, 10% for saving and 10% for investing. If it doesn't fit today, start with 5% savings and raise it little by little."
+          }
+        }
+      }
+    },
+    "Reparto recomendado: máximo 60 %% para lo básico, 10 %% para lujos, 10 %% para formación, 10 %% para ahorro y 10 %% para invertir. Si hoy no te alcanza, empieza con un 5 %% de ahorro y súbelo poco a poco.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended split: no more than 60%% for basics, 10%% for treats, 10%% for learning, 10%% for saving and 10%% for investing. If it doesn't fit today, start with 5%% savings and raise it little by little."
           }
         }
       }
@@ -14731,42 +14731,12 @@
         }
       }
     },
-    "Según el método de Celia Rubio («Hazlo bien con tu dinero»): máximo 60 % para lo básico, 10 % para lujos, 10 % para formación, 10 % para ahorro y 10 % para invertir. Si hoy no te alcanza, empieza con un 5 % de ahorro y súbelo poco a poco.": {
+    "Según el reparto recomendado, sobre lo que te entra al mes. Cuenta también tus pagos fijos y los mínimos de tus deudas. Lo que no presupuestas queda para ahorrar e invertir.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Based on Celia Rubio's method (“Hazlo bien con tu dinero”): no more than 60% for basics, 10% for treats, 10% for learning, 10% for saving and 10% for investing. If it doesn't fit today, start with 5% savings and raise it little by little."
-          }
-        }
-      }
-    },
-    "Según el método de Celia Rubio («Hazlo bien con tu dinero»): máximo 60 %% para lo básico, 10 %% para lujos, 10 %% para formación, 10 %% para ahorro y 10 %% para invertir. Si hoy no te alcanza, empieza con un 5 %% de ahorro y súbelo poco a poco.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Based on Celia Rubio's method (“Hazlo bien con tu dinero”): no more than 60%% for basics, 10%% for treats, 10%% for learning, 10%% for saving and 10%% for investing. If it doesn't fit today, start with 5%% savings and raise it little by little."
-          }
-        }
-      }
-    },
-    "Según el método de Celia Rubio, sobre lo que te entra al mes. Cuenta también tus pagos fijos y los mínimos de tus deudas. Lo que no presupuestas queda para ahorrar e invertir.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Based on Celia Rubio’s method, on what you bring in each month. It also counts your fixed payments and your debt minimums. Whatever you don’t budget is left to save and invest."
-          }
-        }
-      }
-    },
-    "Según el método de Celia Rubio, sobre lo que te entra al mes. Lo que no presupuestas queda para ahorrar e invertir.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Based on Celia Rubio's method, using what comes in each month. What you don't budget is left to save and invest."
+            "value": "Based on the recommended split, on what you bring in each month. It also counts your fixed payments and your debt minimums. Whatever you don’t budget is left to save and invest."
           }
         }
       }
@@ -19767,16 +19737,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unlock %@ at %@ for %@ in cashback? You use it at checkout within the next %@ days."
-          }
-        }
-      }
-    },
-    "¿Dónde lo tienes? (ej. Ahorros Banco General)": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Where do you keep it? (e.g. Banco General Savings)"
           }
         }
       }

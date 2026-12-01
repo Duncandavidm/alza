@@ -68,8 +68,15 @@ struct AddMonAviExpenseIntent: AppIntent {
     @Parameter(title: "Cuenta (opcional)")
     var account: MonAviAccountEntity?
 
+    /// La variable «Tarjeta o pase» de Wallet (1.1.2): con una sola
+    /// automatización para todas las tarjetas, cada una cae en la cuenta
+    /// que se le enlazó en MonAvi (se elige la primera vez que se revisa).
+    @Parameter(title: "Tarjeta (opcional)")
+    var card: String?
+
     static var parameterSummary: some ParameterSummary {
         Summary("Anotar \(\.$amount) de \(\.$merchant) en MonAvi") {
+            \.$card
             \.$account
         }
     }
@@ -83,7 +90,8 @@ struct AddMonAviExpenseIntent: AppIntent {
         _ = await DetectedMovementActions.detectPayment(
             amount: Decimal(amount),
             merchant: merchant,
-            accountId: account?.id
+            accountId: account?.id,
+            cardName: card
         )
         return .result()
     }
@@ -116,12 +124,12 @@ struct MonAviAccountQuery: EntityQuery {
 
     private static func fetchAccounts() async throws -> [Account] {
         let supabase = SupabaseManager.shared.client
-        guard let session = try? await supabase.auth.session else { return [] }
+        guard (try? await supabase.auth.session) != nil else { return [] }
 
+        // Sin filtro de dueño: RLS incluye las cuentas que comparte la pareja.
         return try await supabase
             .from("accounts")
             .select()
-            .eq("user_id", value: session.user.id)
             .order("created_at", ascending: true)
             .execute()
             .value

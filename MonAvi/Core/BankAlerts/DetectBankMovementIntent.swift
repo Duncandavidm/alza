@@ -77,7 +77,13 @@ enum DetectedMovementActions {
     /// AddMonAviExpenseIntent): queda por confirmar igual que un aviso del
     /// banco, con la cuenta que se eligio en la automatizacion.
     @discardableResult
-    static func detectPayment(amount: Decimal, merchant: String, accountId: UUID?, now: Date = Date()) async -> DetectedMovement? {
+    static func detectPayment(
+        amount: Decimal,
+        merchant: String,
+        accountId: UUID?,
+        cardName: String? = nil,
+        now: Date = Date()
+    ) async -> DetectedMovement? {
         guard amount > 0, let session = try? await SupabaseManager.shared.client.auth.session else { return nil }
         let name = merchant.trimmingCharacters(in: .whitespacesAndNewlines)
         var partner: String?
@@ -92,7 +98,8 @@ enum DetectedMovementActions {
             detectedAt: now,
             possibleDuplicate: false,
             accountId: accountId,
-            partnerName: partner
+            partnerName: partner,
+            cardName: cardName?.trimmingCharacters(in: .whitespacesAndNewlines)
         )
         return await keepForConfirmation(movement, userId: session.user.id, now: now)
     }
@@ -128,14 +135,15 @@ enum DetectedMovementActions {
 
     // MARK: - Registrar
 
-    /// La cuenta sugerida: la que el usuario eligio antes para esa tarjeta;
-    /// si no, la principal; si no, la primera de uso diario (no tarjeta de
-    /// credito, prestamo, ahorro ni inversion); si no, la primera.
+    /// La cuenta sugerida: la elegida en la automatización; si no, la
+    /// enlazada a esa tarjeta (4 dígitos o tarjeta de Wallet); si no, la
+    /// principal; si no, la primera de uso diario (no tarjeta de credito,
+    /// prestamo, ahorro ni inversion); si no, la primera.
     static func suggestedAccountId(for movement: DetectedMovement, accounts: [Account]) -> UUID? {
         if let chosen = movement.accountId, accounts.contains(where: { $0.id == chosen }) {
             return chosen
         }
-        if let remembered = DetectedMovementStore.shared.accountId(forLast4: movement.last4),
+        if let remembered = DetectedMovementStore.shared.accountId(forCard: movement.cardKey),
            accounts.contains(where: { $0.id == remembered }) {
             return remembered
         }
@@ -182,7 +190,9 @@ enum DetectedMovementActions {
                 occurredAt: movement.detectedAt
             )
         )
-        if rememberCard { DetectedMovementStore.shared.remember(last4: movement.last4, accountId: accountId) }
+        if rememberCard {
+            DetectedMovementStore.shared.remember(card: movement.cardKey, label: movement.cardLabel, accountId: accountId)
+        }
         DetectedMovementStore.shared.remove(id: movement.id)
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [notificationId(movement.id)])
         // Pago en un comercio aliado: recordar escanear la factura (cashback).

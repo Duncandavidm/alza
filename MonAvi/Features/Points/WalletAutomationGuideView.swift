@@ -20,10 +20,11 @@ struct WalletAutomationGuideView: View {
         Step(id: 2, text: L("Toca **Nueva automatización** (o el botón **+**).")),
         Step(id: 3, text: L("Elige **Transacción** (Wallet).")),
         Step(id: 4, text: L("Elige las tarjetas de Wallet con las que pagas.")),
-        Step(id: 5, text: "Marca **Ejecutar inmediatamente** y toca **Siguiente**."),
+        Step(id: 5, text: L("Marca **Ejecutar inmediatamente** y toca **Siguiente**.")),
         Step(id: 6, text: L("Toca **Nueva automatización en blanco**, busca **MonAvi** y elige la acción **Anotar un gasto en MonAvi**.")),
-        Step(id: 7, text: L("En **Monto**, elige la variable **Cantidad** (o Monto) de la transacción; en **Comercio**, elige **Comercio**. Si quieres, elige también la cuenta.")),
-        Step(id: 8, text: L("Toca **Listo**. Cada vez que pagues te llegará «Pago detectado»: tócalo para revisarlo y agregarlo."))
+        Step(id: 7, text: L("En **Monto**, elige la variable **Cantidad** (o Monto) de la transacción; en **Comercio**, elige **Comercio**.")),
+        Step(id: 8, text: L("Toca la flecha de la acción y, en **Tarjeta (opcional)**, elige la variable **Tarjeta o pase**. Así cada tarjeta cae en su cuenta.")),
+        Step(id: 9, text: L("Toca **Listo**. Cada vez que pagues te llegará «Pago detectado»: tócalo, elige la cuenta de esa tarjeta la primera vez y queda enlazada."))
     ]
 
     var body: some View {
@@ -66,6 +67,16 @@ struct WalletAutomationGuideView: View {
                 Text("Paso a paso")
             } footer: {
                 Text("Necesitas iOS 17 o más y tus tarjetas en Wallet.")
+            }
+
+            Section {
+                NavigationLink {
+                    WalletCardLinksView()
+                } label: {
+                    Label("Tus tarjetas y sus cuentas", systemImage: "creditcard.and.123")
+                }
+            } footer: {
+                Text("Mira o cambia a qué cuenta va cada tarjeta.")
             }
 
             Section {

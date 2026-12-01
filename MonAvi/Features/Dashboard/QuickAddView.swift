@@ -419,9 +419,9 @@ struct QuickAddView: View {
         let money = account.displayAmount.formatted(.currency(code: account.currency))
         guard account.type == .creditCard else { return "\(account.name) · \(money)" }
         if let available = viewModel.availableCredit(for: account) {
-            return "\(account.name) · disponible \(available.formatted(.currency(code: account.currency)))"
+            return L("%@ · disponible %@", account.name, available.formatted(.currency(code: account.currency)))
         }
-        return "\(account.name) · debes \(money)"
+        return L("%@ · debes %@", account.name, money)
     }
 
     /// Con la tarjeta elegida: cuanto cupo queda, y aviso si el gasto se

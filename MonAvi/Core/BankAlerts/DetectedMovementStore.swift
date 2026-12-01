@@ -18,6 +18,20 @@ struct DetectedMovement: Codable, Identifiable, Hashable {
     var accountId: UUID? = nil
     /// Comercio aliado donde se pago (para recordar escanear la factura).
     var partnerName: String? = nil
+    /// Tarjeta de Wallet con la que se pagó (la variable «Tarjeta o pase»
+    /// de la automatización), ej. "Visa BAC". 1.1.2.
+    var cardName: String? = nil
+
+    /// Con qué se recuerda la cuenta de esta tarjeta: los 4 dígitos (avisos
+    /// del banco) o el nombre de la tarjeta de Wallet.
+    var cardKey: String? { DetectedMovementStore.cardKey(last4: last4, cardName: cardName) }
+
+    /// "•4021" o "Visa BAC", para mostrar.
+    var cardLabel: String? {
+        if let last4 { return "•\(last4)" }
+        let name = cardName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return name.isEmpty ? nil : name
+    }
 
     /// "Café La Esquina", o "Compra" / "Dinero recibido" si el aviso no
     /// trae el nombre.
@@ -38,7 +52,7 @@ struct DetectedMovement: Codable, Identifiable, Hashable {
     /// "Café La Esquina · $12.40 (•4021)".
     var notificationBody: String {
         var body = "\(title) · \(abs(amount).formatted(.appCurrency))"
-        if let last4 { body += " (•\(last4))" }
+        if let cardLabel { body += " (\(cardLabel))" }
         return body
     }
 
@@ -55,6 +69,8 @@ final class DetectedMovementStore: ObservableObject {
 
     private static let storageKey = "monavi.detectedMovements"
     private static let cardAccountsKey = "monavi.detectedMovements.cardAccounts"
+    /// Nombre visible de cada tarjeta recordada (clave → "Visa BAC").
+    private static let cardNamesKey = "monavi.detectedMovements.cardNames"
     /// Los que nadie confirmo en dos semanas se descartan solos.
     static let maxAge: TimeInterval = 14 * 24 * 3600
     static let maxCount = 50
@@ -94,7 +110,7 @@ final class DetectedMovementStore: ObservableObject {
         load()
         let isRepeat = pending.contains {
             $0.amount == movement.amount && $0.isIncome == movement.isIncome
-                && ($0.last4 == nil || movement.last4 == nil || $0.last4 == movement.last4)
+                && ($0.cardKey == nil || movement.cardKey == nil || $0.cardKey == movement.cardKey)
                 && abs($0.detectedAt.timeIntervalSince(movement.detectedAt)) < Self.sameAlertWindow
         }
         guard !isRepeat else { return false }
@@ -123,23 +139,71 @@ final class DetectedMovementStore: ObservableObject {
         pending = []
         defaults.removeObject(forKey: Self.storageKey)
         defaults.removeObject(forKey: Self.cardAccountsKey)
+        defaults.removeObject(forKey: Self.cardNamesKey)
         NotificationCenter.default.post(name: .detectedMovementsChanged, object: nil)
     }
 
     // MARK: - Tarjeta → cuenta
 
-    /// La cuenta que el usuario eligio la ultima vez para esos 4 digitos.
-    func accountId(forLast4 last4: String?) -> UUID? {
-        guard let last4 else { return nil }
-        let map = defaults.dictionary(forKey: Self.cardAccountsKey) as? [String: String] ?? [:]
-        return map[last4].flatMap(UUID.init(uuidString:))
+    /// Los 4 dígitos tal cual (como antes); una tarjeta de Wallet, por su
+    /// nombre sin mayúsculas ni tildes ("wallet:visa bac").
+    nonisolated static func cardKey(last4: String?, cardName: String?) -> String? {
+        if let last4, !last4.isEmpty { return last4 }
+        let name = (cardName ?? "")
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+            .lowercased()
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+        return name.isEmpty ? nil : "wallet:" + name
     }
 
-    func remember(last4: String?, accountId: UUID) {
-        guard let last4 else { return }
+    /// La cuenta enlazada a esa tarjeta (la que eligió la última vez).
+    func accountId(forCard key: String?) -> UUID? {
+        guard let key else { return nil }
+        let map = defaults.dictionary(forKey: Self.cardAccountsKey) as? [String: String] ?? [:]
+        return map[key].flatMap(UUID.init(uuidString:))
+    }
+
+    func remember(card key: String?, label: String?, accountId: UUID) {
+        guard let key else { return }
         var map = defaults.dictionary(forKey: Self.cardAccountsKey) as? [String: String] ?? [:]
-        map[last4] = accountId.uuidString
+        map[key] = accountId.uuidString
         defaults.set(map, forKey: Self.cardAccountsKey)
+        if let label, !label.isEmpty {
+            var names = defaults.dictionary(forKey: Self.cardNamesKey) as? [String: String] ?? [:]
+            names[key] = label
+            defaults.set(names, forKey: Self.cardNamesKey)
+        }
+        objectWillChange.send()
+    }
+
+    func forget(card key: String) {
+        var map = defaults.dictionary(forKey: Self.cardAccountsKey) as? [String: String] ?? [:]
+        map[key] = nil
+        defaults.set(map, forKey: Self.cardAccountsKey)
+        var names = defaults.dictionary(forKey: Self.cardNamesKey) as? [String: String] ?? [:]
+        names[key] = nil
+        defaults.set(names, forKey: Self.cardNamesKey)
+        objectWillChange.send()
+    }
+
+    struct CardLink: Identifiable, Hashable {
+        let key: String
+        let label: String
+        let accountId: UUID
+        var id: String { key }
+    }
+
+    /// Las tarjetas enlazadas, para verlas y cambiarlas en Ajustes.
+    var cardLinks: [CardLink] {
+        let map = defaults.dictionary(forKey: Self.cardAccountsKey) as? [String: String] ?? [:]
+        let names = defaults.dictionary(forKey: Self.cardNamesKey) as? [String: String] ?? [:]
+        return map.compactMap { key, value in
+            guard let id = UUID(uuidString: value) else { return nil }
+            let label = names[key] ?? (key.hasPrefix("wallet:") ? String(key.dropFirst(7)).capitalized : "•\(key)")
+            return CardLink(key: key, label: label, accountId: id)
+        }
+        .sorted { $0.label.localizedCaseInsensitiveCompare($1.label) == .orderedAscending }
     }
 }
 

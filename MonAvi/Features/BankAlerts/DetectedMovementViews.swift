@@ -84,7 +84,7 @@ struct DetectedMovementsCard: View {
     private func subtitle(_ movement: DetectedMovement) -> String {
         var parts: [String] = []
         if let source = movement.source { parts.append(source) }
-        if let last4 = movement.last4 { parts.append("•\(last4)") }
+        if let card = movement.cardLabel { parts.append(card) }
         parts.append(movement.detectedAt.formatted(date: .abbreviated, time: .shortened))
         return parts.joined(separator: " · ")
     }
@@ -192,7 +192,7 @@ struct DetectedMovementReviewView: View {
                     Picker("Categoría", selection: $category) {
                         Text("Sin categoría").tag(TransactionCategory?.none)
                         ForEach(categories) { item in
-                            Text("\(item.emoji) \(item.rawValue)").tag(TransactionCategory?.some(item))
+                            Text("\(item.emoji) \(item.displayName)").tag(TransactionCategory?.some(item))
                         }
                     }
                 }
@@ -209,8 +209,8 @@ struct DetectedMovementReviewView: View {
                                 Text(account.name).tag(UUID?.some(account.id))
                             }
                         }
-                        if let last4 = movement.last4 {
-                            Toggle("Usar siempre esta cuenta para •\(last4)", isOn: $rememberCard)
+                        if let card = movement.cardLabel {
+                            Toggle(L("Usar siempre esta cuenta para %@", card), isOn: $rememberCard)
                         }
                     }
                 }

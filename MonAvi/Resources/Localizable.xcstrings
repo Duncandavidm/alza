@@ -621,6 +621,16 @@
         }
       }
     },
+    "%@ · debes %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · you owe %2$@"
+          }
+        }
+      }
+    },
     "%@ · disponible %@": {
       "localizations": {
         "en": {
@@ -1287,6 +1297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sometimes iOS doesn't run the automation for every notification. If a transaction is missing, log it by hand."
+          }
+        }
+      }
+    },
+    "A:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To:"
           }
         }
       }
@@ -2321,6 +2341,16 @@
         }
       }
     },
+    "Anotado: %@ · %@ (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logged: %1$@ · %2$@ (%3$@)"
+          }
+        }
+      }
+    },
     "Anotando tu %@...": {
       "localizations": {
         "en": {
@@ -3207,6 +3237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Each receipt can only be registered once in the whole app, even if someone else scans it."
+          }
+        }
+      }
+    },
+    "Cada pago con esa tarjeta llega a esta cuenta. Desliza para quitar un enlace.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every payment with that card goes to this account. Swipe to remove a link."
           }
         }
       }
@@ -4131,6 +4171,16 @@
         }
       }
     },
+    "Con estos montos gastas más de lo que te entra. Baja alguno para que te quede algo para ahorrar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With these amounts you spend more than you bring in. Lower one so you have something left to save."
+          }
+        }
+      }
+    },
     "Con factura": {
       "localizations": {
         "en": {
@@ -4667,6 +4717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Account (optional)"
+          }
+        }
+      }
+    },
+    "Cuenta borrada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted account"
           }
         }
       }
@@ -5751,6 +5811,16 @@
         }
       }
     },
+    "Disponible desde": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available from"
+          }
+        }
+      }
+    },
     "Divorciado/a": {
       "localizations": {
         "en": {
@@ -6647,6 +6717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In **Notice**, choose the **Shortcut Input** variable. If you want, type your bank's name in **App or bank**. Tap **Done**."
+          }
+        }
+      }
+    },
+    "En **Monto**, elige la variable **Cantidad** (o Monto) de la transacción; en **Comercio**, elige **Comercio**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For **Amount**, choose the transaction’s **Amount** variable; for **Merchant**, choose **Merchant**."
           }
         }
       }
@@ -9541,6 +9621,16 @@
         }
       }
     },
+    "Marca **Ejecutar inmediatamente** y toca **Siguiente**.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select **Run Immediately** and tap **Next**."
+          }
+        }
+      }
+    },
     "Marca las que apliquen, cambia el nombre si no coincide, y pon cuánto pagas. Si te falta alguna, agrégala abajo.": {
       "localizations": {
         "en": {
@@ -9807,6 +9897,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check out MonAvi, the app I use to organize my finances and earn cashback with my receipts:"
+          }
+        }
+      }
+    },
+    "Mira o cambia a qué cuenta va cada tarjeta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See or change which account each card goes to."
           }
         }
       }
@@ -12571,6 +12671,16 @@
         }
       }
     },
+    "Para que MonAvi sepa con qué tarjeta pagaste, en la automatización de Atajos elige la variable **Tarjeta o pase** en «Tarjeta (opcional)».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So MonAvi knows which card you paid with, choose the **Card or Pass** variable for “Card (optional)” in your Shortcuts automation."
+          }
+        }
+      }
+    },
     "Para que tu ahorro cuente": {
       "localizations": {
         "en": {
@@ -14641,6 +14751,16 @@
         }
       }
     },
+    "Según el método de Celia Rubio, sobre lo que te entra al mes. Cuenta también tus pagos fijos y los mínimos de tus deudas. Lo que no presupuestas queda para ahorrar e invertir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on Celia Rubio’s method, on what you bring in each month. It also counts your fixed payments and your debt minimums. Whatever you don’t budget is left to save and invest."
+          }
+        }
+      }
+    },
     "Según el método de Celia Rubio, sobre lo que te entra al mes. Lo que no presupuestas queda para ahorrar e invertir.": {
       "localizations": {
         "en": {
@@ -15357,6 +15477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Card"
+          }
+        }
+      }
+    },
+    "Tarjeta (opcional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card (optional)"
           }
         }
       }
@@ -16111,6 +16241,16 @@
         }
       }
     },
+    "Toca **Listo**. Cada vez que pagues te llegará «Pago detectado»: tócalo, elige la cuenta de esa tarjeta la primera vez y queda enlazada.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap **Done**. Every time you pay you’ll get “Payment detected”: tap it, pick that card’s account the first time, and it stays linked."
+          }
+        }
+      }
+    },
     "Toca **Nueva automatización en blanco**, busca **MonAvi** y elige **Detectar movimiento del banco**.": {
       "localizations": {
         "en": {
@@ -16187,6 +16327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Double-tap the back of your iPhone and say it with your voice, even with the screen locked."
+          }
+        }
+      }
+    },
+    "Toca la flecha de la acción y, en **Tarjeta (opcional)**, elige la variable **Tarjeta o pase**. Así cada tarjeta cae en su cuenta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the action’s arrow and, for **Card (optional)**, choose the **Card or Pass** variable. That way each card goes to its own account."
           }
         }
       }
@@ -16277,6 +16427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No products yet"
+          }
+        }
+      }
+    },
+    "Todavía no hay tarjetas enlazadas. Cuando revises el primer «Pago detectado» de una tarjeta, elige su cuenta y deja activado «Usar siempre esta cuenta».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No linked cards yet. When you review a card’s first “Payment detected”, pick its account and leave “Always use this account” on."
           }
         }
       }
@@ -17181,6 +17341,16 @@
         }
       }
     },
+    "Tus pagos fijos, gastos básicos y deudas pasan de lo que te entra. Revisa si puedes bajar algún pago fijo o anotar algún ingreso que falte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your fixed payments, basic expenses and debts are more than you bring in. See if you can lower a fixed payment or add any income that is missing."
+          }
+        }
+      }
+    },
     "Tus presupuestos del mes": {
       "localizations": {
         "en": {
@@ -17217,6 +17387,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your submitted suggestions"
+          }
+        }
+      }
+    },
+    "Tus tarjetas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your cards"
+          }
+        }
+      }
+    },
+    "Tus tarjetas y sus cuentas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your cards and their accounts"
           }
         }
       }
@@ -17467,6 +17657,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Use AI features"
+          }
+        }
+      }
+    },
+    "Usar siempre esta cuenta para %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always use this account for %@"
           }
         }
       }
@@ -18297,6 +18497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You already have an identical one to confirm in Today (same amount, a few minutes ago)."
+          }
+        }
+      }
+    },
+    "Ya tienes uno semanal; no se cambia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have a weekly one; it won’t change"
           }
         }
       }

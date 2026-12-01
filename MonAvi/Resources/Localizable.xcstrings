@@ -14491,6 +14491,16 @@
         }
       }
     },
+    "Según tus ingresos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on your income."
+          }
+        }
+      }
+    },
     "Según tus pagos fijos": {
       "localizations": {
         "en": {
@@ -15547,16 +15557,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "We suggest how much to spend in each category based on your income, using the 50/30/20 rule. You decide whether to use it."
-          }
-        }
-      }
-    },
-    "Te proponemos cuánto gastar en cada categoría según tus ingresos. Es solo una sugerencia: si no te sirve, no la usas.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We suggest how much to spend in each category based on your income. It's just a suggestion: if it doesn't work for you, don't use it."
           }
         }
       }

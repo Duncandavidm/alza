@@ -151,10 +151,34 @@ struct AccountDetailView: View {
     @State private var isDeleting = false
     @State private var actionMessage: String?
 
+    // Cuenta principal (1.1.2)
+    @State private var isPrimary = false
+    @State private var isSavingPrimary = false
+    @State private var primaryMessage: String?
+
     private var name: String { shownName ?? account.name }
 
     var body: some View {
         Form {
+            Section {
+                if isPrimary {
+                    Label("Es tu cuenta principal", systemImage: "star.fill")
+                        .foregroundStyle(MonAviBrand.primary)
+                } else {
+                    Button {
+                        Task { await markAsPrimary() }
+                    } label: {
+                        Label(isSavingPrimary ? L("Guardando…") : L("Marcar como principal"), systemImage: "star")
+                    }
+                    .disabled(isSavingPrimary)
+                }
+                if let primaryMessage {
+                    Text(primaryMessage).font(.footnote).foregroundStyle(MonAviBrand.alert)
+                }
+            } footer: {
+                Text("La cuenta principal es la que más usas: ahí se anota lo que dices por voz, lo de Anotar rápido y los atajos, y de ahí sale el pago de tus tarjetas, a menos que elijas otra.")
+            }
+
             Section {
                 LabeledContent("Tipo", value: account.type.displayName)
                 LabeledContent(account.type == .creditCard ? L("Debes") : L("Saldo"), value: (shownAmount ?? account.displayAmount).formatted(.currency(code: account.currency)))
@@ -230,6 +254,7 @@ struct AccountDetailView: View {
             }
         }
         .navigationTitle(name)
+        .onAppear { isPrimary = PrimaryAccount.id == account.id }
         .task { await loadDeleteContext() }
         .alert("Cambiar nombre", isPresented: $isRenaming) {
             TextField("Nombre de la cuenta", text: $renameText)
@@ -287,6 +312,19 @@ struct AccountDetailView: View {
         enum CodingKeys: String, CodingKey {
             case pAccountId = "p_account_id"
             case pMoveTo = "p_move_to"
+        }
+    }
+
+    private func markAsPrimary() async {
+        isSavingPrimary = true
+        primaryMessage = nil
+        defer { isSavingPrimary = false }
+        do {
+            try await PrimaryAccount.set(account.id)
+            isPrimary = true
+            onChange?()
+        } catch {
+            primaryMessage = L("No se pudo marcar como principal. Revisa tu conexión e inténtalo de nuevo.")
         }
     }
 

@@ -571,6 +571,14 @@ struct OnboardingView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(MonAviBrand.primary)
             }
+            if viewModel.monthlyFixedIncome > 0 {
+                Button {
+                    withAnimation { viewModel.fillRecommendedBudgets() }
+                } label: {
+                    Label("Usar el recomendado según mis ingresos", systemImage: "wand.and.stars")
+                        .font(.subheadline.weight(.semibold))
+                }
+            }
             ForEach($viewModel.budgets) { $budget in
                 HStack(spacing: 8) {
                     Text(budget.emoji)

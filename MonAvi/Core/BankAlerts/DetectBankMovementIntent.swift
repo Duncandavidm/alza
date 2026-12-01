@@ -129,8 +129,8 @@ enum DetectedMovementActions {
     // MARK: - Registrar
 
     /// La cuenta sugerida: la que el usuario eligio antes para esa tarjeta;
-    /// si no, la primera de uso diario (no tarjeta de credito, prestamo,
-    /// ahorro ni inversion); si no, la primera.
+    /// si no, la principal; si no, la primera de uso diario (no tarjeta de
+    /// credito, prestamo, ahorro ni inversion); si no, la primera.
     static func suggestedAccountId(for movement: DetectedMovement, accounts: [Account]) -> UUID? {
         if let chosen = movement.accountId, accounts.contains(where: { $0.id == chosen }) {
             return chosen
@@ -138,6 +138,10 @@ enum DetectedMovementActions {
         if let remembered = DetectedMovementStore.shared.accountId(forLast4: movement.last4),
            accounts.contains(where: { $0.id == remembered }) {
             return remembered
+        }
+        // La cuenta principal (1.1.2), si no es tarjeta ni préstamo.
+        if let primary = accounts.first(where: { $0.id == PrimaryAccount.id }), ![.creditCard, .loan].contains(primary.type) {
+            return primary.id
         }
         let everyday = accounts.first { ![.creditCard, .loan, .savings, .investment].contains($0.type) }
         return (everyday ?? accounts.first)?.id

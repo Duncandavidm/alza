@@ -94,8 +94,8 @@ struct QuickExpenseIntent: AppIntent {
         if let account {
             accountId = account.id
         } else {
-            // La primera cuenta de uso diario (no tarjeta, prestamo ni ahorro);
-            // si no hay, la primera que exista.
+            // La principal; si no, la primera de uso diario (no tarjeta,
+            // prestamo ni ahorro); si no hay, la primera que exista.
             struct Row: Decodable { let id: UUID; let type: String }
             let rows: [Row] = (try? await supabase
                 .from("accounts")
@@ -104,8 +104,10 @@ struct QuickExpenseIntent: AppIntent {
                 .order("created_at", ascending: true)
                 .execute()
                 .value) ?? []
+            // La cuenta principal (1.1.2) si sigue existiendo.
+            let primary = rows.first { $0.id == PrimaryAccount.id }
             let everyday = rows.first { !["credit_card", "loan", "savings", "investment"].contains($0.type) }
-            guard let first = (everyday ?? rows.first)?.id else {
+            guard let first = (primary ?? everyday ?? rows.first)?.id else {
                 return .result(dialog: "Crea al menos una cuenta en MonAvi antes de anotar con el atajo.")
             }
             accountId = first

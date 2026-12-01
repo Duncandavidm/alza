@@ -68,19 +68,33 @@ final class DayJournalViewModel: ObservableObject {
     private let repository = TransactionsRepository.shared
     private let supabase = SupabaseManager.shared.client
 
-    /// Cuenta a usar por default en el ingreso ultra-rapido: la ultima que
-    /// se uso hoy, o la principal si todavia no hay movimientos.
-    /// `todayTransactions` va de lo mas nuevo a lo mas viejo, asi que la
-    /// ultima usada es `.first`. Ahorros e inversiones no quedan como
-    /// default aunque se hayan usado (se eligen a mano en "De: ..."), y la
-    /// tarjeta de credito solo si fue la ultima usada hoy.
+    /// Cuenta a usar por default al anotar (voz, Anotar rápido): siempre la
+    /// principal (1.1.2). Si se elige otra en "De: ...", vale solo para ese
+    /// movimiento. Sin principal: la primera del día a día.
     var defaultAccountId: UUID? {
-        let dayToDay = accounts.filter { !$0.type.isReserve && !$0.type.isLiability }
-        if let last = todayTransactions.first?.accountId,
-           accounts.contains(where: { $0.id == last && !$0.type.isReserve }) {
-            return last
+        PrimaryAccount.defaultAccount(in: accounts)?.id
+    }
+
+    /// La cuenta del día a día con más movimientos en los últimos 30 días:
+    /// la sugerencia de cuenta principal (1.1.2).
+    func mostUsedAccountId(userId: UUID) async -> UUID? {
+        struct Row: Decodable {
+            let accountId: UUID
+            enum CodingKeys: String, CodingKey { case accountId = "account_id" }
         }
-        return dayToDay.first?.id ?? accounts.first?.id
+        let since = Calendar.current.date(byAdding: .day, value: -30, to: Date()) ?? Date()
+        let rows: [Row] = (try? await supabase
+            .from("transactions")
+            .select("account_id")
+            .eq("user_id", value: userId)
+            .gte("occurred_at", value: since.ISO8601Format())
+            .limit(1000)
+            .execute()
+            .value) ?? []
+        let everyday = Set(accounts.filter { !$0.type.isReserve && !$0.type.isLiability }.map(\.id))
+        let counts = Dictionary(grouping: rows.filter { everyday.contains($0.accountId) }, by: \.accountId)
+            .mapValues(\.count)
+        return counts.max { $0.value < $1.value }?.key
     }
 
     /// Deuda vinculada a una cuenta de tarjeta.

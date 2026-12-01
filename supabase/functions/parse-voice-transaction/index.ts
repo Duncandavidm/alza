@@ -111,6 +111,11 @@ interface ParsedTransaction {
   description: string;
   movementType: (typeof MOVEMENT_TYPES)[number];
   category: string | null;
+  // 1.1.2: pago de una tarjeta o deuda ("pague la tarjeta $100"). Las
+  // versiones viejas ignoran estos campos y lo guardan como gasto, igual
+  // que antes; la nueva abre "Pagar tarjeta" con el monto y la cuenta.
+  debtPayment: boolean;
+  debtName: string | null;
 }
 
 Deno.serve(async (req) => {
@@ -184,13 +189,17 @@ Responde UNICAMENTE con un JSON (sin texto extra, sin markdown) con esta forma:
   "amount": <numero positivo, ${currencyRule}>,
   "description": <descripcion corta, 3-6 palabras, ${english ? "en ingles (US English)" : "en espanol"}>,
   "movementType": <uno de: ${MOVEMENT_TYPES.join(", ")}>,
-  "category": <uno de: ${CATEGORIES.join(", ")}, o null si no aplica claramente>
+  "category": <uno de: ${CATEGORIES.join(", ")}, o null si no aplica claramente>,
+  "debtPayment": <true o false>,
+  "debtName": <nombre de la tarjeta o deuda que se menciona, o null>
 }
 
 Reglas:
 - Si la frase describe dinero que entra (salario, quincena, una venta, un cobro, un pago que te hicieron), movementType es "ingreso".
 - Si describe invertir dinero (acciones, plazo fijo, equipo o mejora que va a durar), movementType es "inversion".
 - Cualquier otra salida de dinero es "gasto": si es un pago a un proveedor de insumos o mercancia, category "Proveedores"; si es una transferencia o envio de dinero (${transferApps}, a otra persona), category "Transferencias".
+- Si la frase es un PAGO a una tarjeta de credito o a una deuda o prestamo (ej. "pague la tarjeta", "abono a la Visa", "pague el minimo de la tarjeta", "cuota del prestamo del carro", "I paid my credit card"), debtPayment es true, movementType "gasto" y category "Transferencias". debtName es el nombre que se dice de la tarjeta o deuda ("Visa", "tarjeta del Banco General", "prestamo del carro"), o null si solo dice "la tarjeta". Comprar algo CON la tarjeta NO es un pago de tarjeta: ahi debtPayment es false.
+- En cualquier otro caso debtPayment es false y debtName null.
 - Si no se menciona un monto claro, usa 0.
 - movementType y category van SIEMPRE con los valores exactos de las listas (en espanol), aunque la frase este en ingles.`;
 
@@ -212,6 +221,10 @@ Reglas:
       description: parsed.description.slice(0, 200),
       movementType: parsed.movementType,
       category: CATEGORIES.includes(parsed.category) ? parsed.category : null,
+      debtPayment: parsed.debtPayment === true,
+      debtName: parsed.debtPayment === true && typeof parsed.debtName === "string" && parsed.debtName.trim()
+        ? parsed.debtName.trim().slice(0, 60)
+        : null,
     };
   } catch (error) {
     console.error("parse-voice-transaction: no se pudo interpretar la respuesta", String(error));

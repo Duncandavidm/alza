@@ -33,6 +33,8 @@ struct VoiceCaptureView: View {
     @State private var isUndoing = false
     @State private var undoError: String?
     @State private var pulse = false
+    /// "Pagué la tarjeta $100" (1.1.2): se abre "Pagar tarjeta" con todo listo.
+    @State private var debtPayment: VoiceDebtPayment?
 
     /// Tras este silencio (sin palabras nuevas) se corta y se interpreta
     /// solo, como en QuickAddView.scheduleAutoStop.
@@ -98,6 +100,17 @@ struct VoiceCaptureView: View {
         }
         .sheet(item: $editingTransaction, onDismiss: refreshSavedTransaction) { transaction in
             QuickAddView(viewModel: viewModel, existingTransaction: transaction)
+        }
+        .background {
+            // Hoja aparte (en el fondo) para no chocar con la de Editar.
+            Color.clear
+                .sheet(item: $debtPayment, onDismiss: close) { request in
+                    QuickDebtPaymentView(
+                        accounts: viewModel.accounts,
+                        preselectedDebtId: request.debtId,
+                        prefilledAmount: request.amount
+                    )
+                }
         }
     }
 
@@ -458,7 +471,16 @@ struct VoiceCaptureView: View {
                 return
             }
         }
-        // La cuenta de siempre: la ultima usada hoy o la principal.
+        // "Pagué la tarjeta $100": no es un gasto nuevo (las compras ya se
+        // contaron). Si tiene tarjetas o deudas anotadas, se registra como
+        // pago desde "Pagar tarjeta"; si no, se guarda como antes.
+        if rawParsed.debtPayment == true,
+           let debt = VoiceDebtMatcher.match(rawParsed.debtName, in: viewModel.debts) {
+            debtPayment = VoiceDebtPayment(amount: Decimal(parsed.amount), debtId: debt.id)
+            return
+        }
+
+        // La cuenta principal (1.1.2).
         guard let accountId = viewModel.defaultAccountId else {
             phase = .noAccount
             return
@@ -517,5 +539,52 @@ struct VoiceCaptureView: View {
         silenceTask = nil
         recognizer.cancel()
         dismiss()
+    }
+}
+
+/// Pago de tarjeta dicho por voz, listo para "Pagar tarjeta".
+private struct VoiceDebtPayment: Identifiable {
+    let id = UUID()
+    let amount: Decimal
+    let debtId: UUID?
+}
+
+/// Qué tarjeta o deuda se nombró ("la Visa", "el préstamo del carro"). Sin
+/// nombre claro: la tarjeta (si hay), si no la primera deuda activa.
+enum VoiceDebtMatcher {
+    static func match(_ hint: String?, in debts: [Debt]) -> Debt? {
+        let active = debts.filter { $0.status != .paidOff && $0.balance > 0 }
+        guard !active.isEmpty else { return nil }
+        func fold(_ text: String) -> String {
+            text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+        }
+        let generic: Set<String> = [
+            "tarjeta", "credito", "del", "las", "los", "mis", "prestamo", "banco", "deuda",
+            "card", "credit", "the", "loan", "debt", "my",
+        ]
+        if let hint, !hint.trimmingCharacters(in: .whitespaces).isEmpty {
+            let folded = fold(hint)
+            if let exact = active.first(where: {
+                let creditor = fold($0.creditor)
+                return !creditor.isEmpty && (creditor.contains(folded) || folded.contains(creditor))
+            }) {
+                return exact
+            }
+            let words = folded
+                .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+                .map(String.init)
+                .filter { $0.count >= 3 && !generic.contains($0) }
+            if let byWord = active.first(where: { debt in
+                let creditor = fold(debt.creditor)
+                return words.contains { creditor.contains($0) }
+            }) {
+                return byWord
+            }
+            if folded.contains("prestamo") || folded.contains("loan"),
+               let loan = active.first(where: { !$0.isCard }) {
+                return loan
+            }
+        }
+        return active.first(where: \.isCard) ?? active.first
     }
 }

@@ -13,6 +13,8 @@ struct QuickDebtPaymentView: View {
     /// Vacío = las carga ella misma (al abrirse desde una notificación).
     var accounts: [Account] = []
     var preselectedDebtId: UUID? = nil
+    /// Monto ya dicho por voz ("pagué la tarjeta $100", 1.1.2).
+    var prefilledAmount: Decimal? = nil
     @Environment(\.dismiss) private var dismiss
 
     @State private var loadedAccounts: [Account] = []
@@ -134,9 +136,15 @@ struct QuickDebtPaymentView: View {
         selectedDebtId = selectedDebtId
             ?? activeDebts.first { $0.id == preselectedDebtId }?.id
             ?? activeDebts.first?.id
+        // Sale de la cuenta principal (1.1.2) si puede pagar; si no, de la
+        // primera del día a día.
         selectedAccountId = selectedAccountId
+            ?? sourceAccounts.first { $0.id == PrimaryAccount.id }?.id
             ?? sourceAccounts.first { !$0.type.isReserve }?.id
             ?? sourceAccounts.first?.id
+        if amountText.isEmpty, let prefilledAmount, prefilledAmount > 0 {
+            amountText = NSDecimalNumber(decimal: prefilledAmount.roundedTo(2)).stringValue
+        }
     }
 
     private func save() async {

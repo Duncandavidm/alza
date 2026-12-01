@@ -1291,6 +1291,16 @@
         }
       }
     },
+    "ABC234": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ABC234"
+          }
+        }
+      }
+    },
     "Abona extra a %@ primero: es tu deuda más cara (%@%% al mes).": {
       "localizations": {
         "en": {
@@ -1671,6 +1681,16 @@
         }
       }
     },
+    "Agregar al presupuesto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to budget"
+          }
+        }
+      }
+    },
     "Agregar aporte": {
       "localizations": {
         "en": {
@@ -1931,12 +1951,32 @@
         }
       }
     },
+    "Ahorro y deudas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savings and debts"
+          }
+        }
+      }
+    },
     "Ahorros": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Savings"
+          }
+        }
+      }
+    },
+    "Ahí se anota lo que dices por voz y lo de Anotar rápido. Puedes cambiarla cuando quieras.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's where what you say by voice and Quick Log go. You can change it anytime."
           }
         }
       }
@@ -2611,12 +2651,32 @@
         }
       }
     },
+    "Apártalo apenas te paguen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set it aside as soon as you get paid."
+          }
+        }
+      }
+    },
     "Aquí verás los descuentos que te dan los comercios aliados por ser de MonAvi.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Here you'll see the discounts partner merchants give you for being a MonAvi member."
+          }
+        }
+      }
+    },
+    "Arma tu presupuesto recomendado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build your recommended budget"
           }
         }
       }
@@ -2637,6 +2697,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Building your plan…"
+          }
+        }
+      }
+    },
+    "Armando tu presupuesto…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Building your budget…"
           }
         }
       }
@@ -3211,6 +3281,16 @@
         }
       }
     },
+    "Cambiarlos por los recomendados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace them with the recommended ones"
+          }
+        }
+      }
+    },
     "Cancelado": {
       "localizations": {
         "en": {
@@ -3687,6 +3767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Budget color"
+          }
+        }
+      }
+    },
+    "Comer fuera, salir, compras y entretenimiento.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eating out, going out, shopping and entertainment."
           }
         }
       }
@@ -6181,6 +6271,16 @@
         }
       }
     },
+    "Elegir otra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another"
+          }
+        }
+      }
+    },
     "Elige **Correo**. En **Remitente**, escribe el correo de avisos de tu banco.": {
       "localizations": {
         "en": {
@@ -6237,6 +6337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choose which accounts and budgets you want to share."
+          }
+        }
+      }
+    },
+    "Elige tu cuenta principal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your main account"
           }
         }
       }
@@ -6721,6 +6831,26 @@
         }
       }
     },
+    "Es tu cuenta principal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is your main account"
+          }
+        }
+      }
+    },
+    "Es una meta, no un límite": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a goal, not a limit"
+          }
+        }
+      }
+    },
     "Esa contraseña es muy común o apareció en filtraciones de otros sitios. Elige otra (por ejemplo, una frase con números).": {
       "localizations": {
         "en": {
@@ -6897,6 +7027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type DELETE to confirm"
+          }
+        }
+      }
+    },
+    "Escribe cuánto te entra al mes y te proponemos cuánto gastar en cada categoría.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter how much comes in each month and we'll suggest how much to spend in each category."
           }
         }
       }
@@ -7991,6 +8131,16 @@
         }
       }
     },
+    "Gustos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wants"
+          }
+        }
+      }
+    },
     "Género": {
       "localizations": {
         "en": {
@@ -8211,6 +8361,16 @@
         }
       }
     },
+    "Incluye los pagos mínimos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes the minimum payments"
+          }
+        }
+      }
+    },
     "Ingresa el monto": {
       "localizations": {
         "en": {
@@ -8227,6 +8387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Income"
+          }
+        }
+      }
+    },
+    "Ingreso del mes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly income"
           }
         }
       }
@@ -8531,12 +8701,42 @@
         }
       }
     },
+    "La cuenta principal es la que más usas: ahí se anota lo que dices por voz, lo de Anotar rápido y los atajos, y de ahí sale el pago de tus tarjetas, a menos que elijas otra.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your main account is the one you use most: what you say by voice, Quick Log and shortcuts go there, and your card payments come out of it, unless you choose another."
+          }
+        }
+      }
+    },
     "La nueva contraseña debe ser distinta a la anterior.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The new password must be different from the old one."
+          }
+        }
+      }
+    },
+    "La regla más usada en finanzas personales: la mitad para lo necesario, un 30 % para tus gustos y un 20 % para ahorrar o pagar deudas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The most widely used rule in personal finance: half for what you need, 30% for your wants and 20% to save or pay off debt."
+          }
+        }
+      }
+    },
+    "La regla más usada en finanzas personales: la mitad para lo necesario, un 30 %% para tus gustos y un 20 %% para ahorrar o pagar deudas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The most widely used rule in personal finance: half for what you need, 30%% for your wants and 20%% to save or pay off debt."
           }
         }
       }
@@ -8807,6 +9007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your partner logged this"
+          }
+        }
+      }
+    },
+    "Lo calculamos con tus ingresos fijos y lo que anotaste. Cámbialo si no es correcto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We calculated it from your fixed income and what you've logged. Change it if it's not right."
           }
         }
       }
@@ -9187,6 +9397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mark as paid"
+          }
+        }
+      }
+    },
+    "Marcar como principal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set as main account"
           }
         }
       }
@@ -9927,6 +10147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nothing there."
+          }
+        }
+      }
+    },
+    "Necesidades": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs"
           }
         }
       }
@@ -10891,6 +11121,16 @@
         }
       }
     },
+    "No se pudo guardar todo el presupuesto: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save the whole budget: %@"
+          }
+        }
+      }
+    },
     "No se pudo guardar tu confirmación: %@": {
       "localizations": {
         "en": {
@@ -11037,6 +11277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't read the QR code signature."
+          }
+        }
+      }
+    },
+    "No se pudo marcar como principal. Revisa tu conexión e inténtalo de nuevo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't set it as your main account. Check your connection and try again."
           }
         }
       }
@@ -11521,6 +11771,16 @@
         }
       }
     },
+    "Ocultar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide"
+          }
+        }
+      }
+    },
     "Ocultar Crea tu primer presupuesto": {
       "localizations": {
         "en": {
@@ -11937,6 +12197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Debt payment"
+          }
+        }
+      }
+    },
+    "Pago de deudas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debt payments"
           }
         }
       }
@@ -12731,6 +13001,16 @@
         }
       }
     },
+    "Presupuesto recomendado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommended budget"
+          }
+        }
+      }
+    },
     "Presupuestos": {
       "localizations": {
         "en": {
@@ -13127,6 +13407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Biweekly"
+          }
+        }
+      }
+    },
+    "Quitar del presupuesto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from budget"
           }
         }
       }
@@ -13851,6 +14141,16 @@
         }
       }
     },
+    "Sano: menos de 20%% · Cuidado: 20 a 36%% · Sobreendeudado: más de 36%% de tus ingresos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Healthy: under 20%% · Caution: 20 to 36%% · Overindebted: over 36%% of your income"
+          }
+        }
+      }
+    },
     "Se borra de tus movimientos y su monto vuelve al saldo de la cuenta.": {
       "localizations": {
         "en": {
@@ -13947,6 +14247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Converted from %lld to %lld when saved."
+          }
+        }
+      }
+    },
+    "Se crean como presupuestos mensuales. Puedes cambiarlos cuando quieras en Presupuestos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They're created as monthly budgets. You can change them anytime in Budgets."
           }
         }
       }
@@ -14107,6 +14417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Security"
+          }
+        }
+      }
+    },
+    "Según tus pagos fijos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on your recurring payments"
           }
         }
       }
@@ -14531,6 +14851,16 @@
         }
       }
     },
+    "Solo agregar los nuevos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only add the new ones"
+          }
+        }
+      }
+    },
     "Solo en estudios agregados y anónimos de al menos 5 personas. Nunca tu nombre, tu correo ni tus compras individuales. Los comercios y marcas ven tendencias, no personas.": {
       "localizations": {
         "en": {
@@ -14677,6 +15007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yes, the same amount"
+          }
+        }
+      }
+    },
+    "Sí, es esa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, that one"
           }
         }
       }
@@ -15107,6 +15447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "We'll ask you every day in Today whether you've received it, without sending you notifications."
+          }
+        }
+      }
+    },
+    "Te proponemos cuánto gastar en cada categoría según tus ingresos, con la regla 50/30/20. Tú decides si lo usas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We suggest how much to spend in each category based on your income, using the 50/30/20 rule. You decide whether to use it."
           }
         }
       }
@@ -16151,6 +16501,16 @@
         }
       }
     },
+    "Tu plan 50/30/20": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your 50/30/20 plan"
+          }
+        }
+      }
+    },
     "Tu plan en 7 pasos": {
       "localizations": {
         "en": {
@@ -16481,12 +16841,32 @@
         }
       }
     },
+    "Tus necesidades se llevan el %@ de tus ingresos; por eso los gustos quedan más bajos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your needs take %@ of your income, so your wants are lower."
+          }
+        }
+      }
+    },
     "Tus pagos fijos y de deudas superan tu ingreso por %@ al mes.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Your recurring and debt payments exceed your income by %@ a month."
+          }
+        }
+      }
+    },
+    "Tus pagos fijos y deudas pasan de lo que te entra. Revisa si puedes bajar algún pago fijo o anotar algún ingreso que falte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your recurring payments and debts are more than what comes in. See if you can lower a recurring payment, or log any income that's missing."
           }
         }
       }
@@ -16737,6 +17117,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Use code"
+          }
+        }
+      }
+    },
+    "Usar el recomendado según mis ingresos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the recommended one for my income"
+          }
+        }
+      }
+    },
+    "Usar este presupuesto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this budget"
           }
         }
       }
@@ -17071,6 +17471,16 @@
         }
       }
     },
+    "Ver mi presupuesto recomendado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See my recommended budget"
+          }
+        }
+      }
+    },
     "Ver otro día": {
       "localizations": {
         "en": {
@@ -17351,6 +17761,16 @@
         }
       }
     },
+    "Vivienda, súper, servicios, transporte y salud.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Housing, groceries, utilities, transportation and health."
+          }
+        }
+      }
+    },
     "Volver a hoy": {
       "localizations": {
         "en": {
@@ -17497,6 +17917,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "We just sent you a code. Wait a moment before asking for another."
+          }
+        }
+      }
+    },
+    "Ya tienes algunos de estos presupuestos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have some of these budgets"
           }
         }
       }
@@ -18441,6 +18871,16 @@
         }
       }
     },
+    "¿%@ es tu cuenta principal?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is %@ your main account?"
+          }
+        }
+      }
+    },
     "¿%@ es un gasto fijo?": {
       "localizations": {
         "en": {
@@ -18597,6 +19037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "How much risk are you comfortable taking?"
+          }
+        }
+      }
+    },
+    "¿Cuánto te entra al mes?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much comes in each month?"
           }
         }
       }
@@ -19407,16 +19857,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "🛒 Groceries"
-          }
-        }
-      }
-    },
-    "ABC234": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ABC234"
           }
         }
       }

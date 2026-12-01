@@ -122,7 +122,7 @@ struct MoneyGuard {
 
     /// Cuenta principal del día a día, para «Anotar el ingreso».
     private var mainAccountId: UUID? {
-        accounts.first { !$0.type.isReserve && !$0.type.isLiability }?.id ?? accounts.first?.id
+        PrimaryAccount.defaultAccount(in: accounts)?.id
     }
 
     var monthBalanceWarnings: [Warning] {

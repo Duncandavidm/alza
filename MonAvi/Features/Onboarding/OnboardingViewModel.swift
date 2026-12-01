@@ -99,6 +99,35 @@ final class OnboardingViewModel: ObservableObject {
         }
     }
 
+    /// «Usar el recomendado» (1.1.2): llena los presupuestos con la regla
+    /// 50/30/20 sobre el ingreso fijo, respetando los pagos fijos y los
+    /// mínimos de las deudas que puso en los pasos anteriores.
+    func fillRecommendedBudgets() {
+        var fixed: [String: Decimal] = [:]
+        for bill in commonBills where bill.isEnabled {
+            if let amount = Self.amount(bill.amountText) { fixed[bill.category.rawValue, default: 0] += amount }
+        }
+        for item in subscriptions where !item.name.isEmpty {
+            if let amount = Self.amount(item.amountText) { fixed[TransactionCategory.subscriptions.rawValue, default: 0] += amount }
+        }
+        for item in otherFixedItems where !item.name.isEmpty {
+            if let amount = Self.amount(item.amountText) { fixed[TransactionCategory.other.rawValue, default: 0] += amount }
+        }
+        let minimums = debts.compactMap { Self.amount($0.minimumPaymentText) }.reduce(Decimal(0), +)
+        let recommendation = BudgetRecommender.recommend(
+            income: monthlyFixedIncome,
+            fixedByCategory: fixed,
+            debtMinimums: minimums,
+            wholeUnit: country == .colombia ? 10_000 : 5
+        )
+        for index in budgets.indices {
+            guard let category = budgets[index].builtIn,
+                  let line = recommendation.lines.first(where: { $0.id == category.rawValue })
+            else { continue }
+            budgets[index].limitText = NSDecimalNumber(decimal: line.amount.roundedTo(2)).stringValue
+        }
+    }
+
     var monthlyFixedExpenses: Decimal {
         let bills = commonBills.filter(\.isEnabled).compactMap { Self.amount($0.amountText) }
         let others = (subscriptions + otherFixedItems).filter { !$0.name.isEmpty }.compactMap { Self.amount($0.amountText) }

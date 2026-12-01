@@ -14,6 +14,12 @@ struct DayJournalView: View {
     /// "¿Ya pagaste…?" ocultas con la X: solo por ahora. Al volver a abrir
     /// la app aparecen de nuevo hasta que la persona responda.
     @State private var hiddenForNow: Set<String> = []
+    /// Sube al cambiar la cuenta principal: «Tus cuentas» se reordena.
+    @State private var primaryRevision = 0
+    /// Sugerencia de cuenta principal (la más usada en 30 días).
+    @State private var suggestedPrimaryId: UUID?
+    @State private var isChoosingPrimary = false
+    @AppStorage("monavi.primaryPromptDismissed") private var primaryPromptDismissed = false
     /// Para repintar emojis de categorias propias cuando terminan de cargar.
     @ObservedObject private var userCategories = UserCategoriesStore.shared
     @Environment(\.scenePhase) private var scenePhase
@@ -928,6 +934,7 @@ struct DayJournalView: View {
     /// la X las oculta solo por ahora.
     @ViewBuilder
     private var moneyGuardRows: some View {
+        primaryAccountPrompt
         if let incomeStatus, !hiddenForNow.contains("g-income") {
             if incomeStatus.inReview {
                 incomeNotice(
@@ -979,6 +986,69 @@ struct DayJournalView: View {
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 14).fill(tint.opacity(warning.severity == .danger ? 0.1 : 0.12)))
+    }
+
+    /// «¿X es tu cuenta principal?» (1.1.2): solo si nunca eligió una y
+    /// tiene más de una cuenta del día a día. La X la oculta para siempre.
+    @ViewBuilder
+    private var primaryAccountPrompt: some View {
+        let _ = primaryRevision
+        let everyday = viewModel.accounts.filter { !$0.type.isReserve && !$0.type.isLiability }
+        if PrimaryAccount.id == nil, !primaryPromptDismissed, everyday.count >= 2,
+           let suggested = viewModel.accounts.first(where: { $0.id == suggestedPrimaryId }) ?? everyday.first {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top, spacing: 10) {
+                    Text("⭐")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("¿%@ es tu cuenta principal?", suggested.name))
+                            .font(.subheadline.weight(.semibold))
+                        Text("Ahí se anota lo que dices por voz y lo de Anotar rápido. Puedes cambiarla cuando quieras.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 24)
+                }
+                HStack(spacing: 8) {
+                    Button(L("Sí, es esa")) {
+                        Task { try? await PrimaryAccount.set(suggested.id) }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(MonAviBrand.primary)
+                    Button(L("Elegir otra")) { isChoosingPrimary = true }
+                        .buttonStyle(.bordered)
+                }
+                .font(.footnote.weight(.semibold))
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.1)))
+            .overlay(alignment: .topTrailing) {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { primaryPromptDismissed = true }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .padding(10)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Ocultar")
+            }
+            .confirmationDialog("Elige tu cuenta principal", isPresented: $isChoosingPrimary, titleVisibility: .visible) {
+                ForEach(viewModel.accounts) { account in
+                    Button(account.name) {
+                        Task { try? await PrimaryAccount.set(account.id) }
+                    }
+                }
+                Button("Cancelar", role: .cancel) {}
+            }
+            .task(id: viewModel.accounts.count) {
+                guard suggestedPrimaryId == nil, let userId = appState.currentUserId else { return }
+                suggestedPrimaryId = await viewModel.mostUsedAccountId(userId: userId)
+            }
+        }
     }
 
     private func incomeNotice(emoji: String, title: String, message: String, action: String?) -> some View {
@@ -1065,12 +1135,13 @@ struct DayJournalView: View {
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
-                    ForEach(viewModel.accounts) { account in
+                    ForEach(PrimaryAccount.sorted(viewModel.accounts)) { account in
                         NavigationLink {
                             DashboardView()
                         } label: {
                             AccountBalanceChip(
                                 account: account,
+                                isPrimary: viewModel.accounts.count > 1 && account.id == PrimaryAccount.id,
                                 available: viewModel.availableCredit(for: account),
                                 lockedUntil: SavingsAvailability.isLocked(account) ? SavingsAvailability.label(account.availableOn) : nil
                             )
@@ -1078,7 +1149,11 @@ struct DayJournalView: View {
                         .buttonStyle(.plain)
                     }
                 }
+                .id(primaryRevision)
             }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .primaryAccountChanged)) { _ in
+            primaryRevision += 1
         }
     }
 
@@ -1597,6 +1672,8 @@ extension DaySummary: Identifiable {
 /// credito: lo que debes y el cupo que te queda.
 private struct AccountBalanceChip: View {
     let account: Account
+    /// Cuenta principal (1.1.2): estrella junto al nombre.
+    var isPrimary: Bool = false
     var available: Decimal? = nil
     /// "1 de diciembre" si el dinero sigue bloqueado.
     var lockedUntil: String? = nil
@@ -1609,6 +1686,12 @@ private struct AccountBalanceChip: View {
                 Text(account.name)
                     .font(.footnote.weight(.semibold))
                     .lineLimit(1)
+                if isPrimary {
+                    Image(systemName: "star.fill")
+                        .font(.caption2)
+                        .foregroundStyle(.yellow)
+                        .accessibilityLabel("Cuenta principal")
+                }
                 if account.isShared {
                     Image(systemName: "person.2.fill")
                         .font(.caption2)

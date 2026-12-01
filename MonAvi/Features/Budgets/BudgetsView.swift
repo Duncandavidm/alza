@@ -5,10 +5,19 @@ struct BudgetsView: View {
     @StateObject private var viewModel = BudgetsViewModel()
     @State private var isAdding = false
     @State private var selectedProgress: BudgetProgress?
+    /// Presupuesto recomendado según los ingresos (1.1.2).
+    @State private var isRecommending = false
+    @AppStorage("monavi.recommendedBudgetCardHidden") private var recommendedCardHidden = false
 
     var body: some View {
         NavigationStack {
             List {
+                if !recommendedCardHidden || viewModel.progresses.isEmpty {
+                    Section {
+                        recommendedCard
+                    }
+                }
+
                 if viewModel.progresses.isEmpty && !viewModel.isLoading {
                     ContentUnavailableView(
                         "Sin presupuestos todavía",
@@ -31,6 +40,14 @@ struct BudgetsView: View {
             }
             .navigationTitle("Presupuestos")
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        isRecommending = true
+                    } label: {
+                        Image(systemName: "wand.and.stars")
+                    }
+                    .accessibilityLabel("Presupuesto recomendado")
+                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         isAdding = true
@@ -45,6 +62,9 @@ struct BudgetsView: View {
             .sheet(isPresented: $isAdding) {
                 AddBudgetView(viewModel: viewModel)
             }
+            .sheet(isPresented: $isRecommending, onDismiss: { Task { await refresh() } }) {
+                RecommendedBudgetView(viewModel: viewModel)
+            }
             .sheet(item: $selectedProgress) { progress in
                 BudgetDetailSheet(viewModel: viewModel, progress: progress)
             }
@@ -54,6 +74,42 @@ struct BudgetsView: View {
                 Text(viewModel.errorMessage ?? "")
             }
         }
+    }
+
+    /// «Arma tu presupuesto recomendado»: siempre visible si no tiene
+    /// presupuestos; si ya tiene, se puede cerrar (queda la varita arriba).
+    private var recommendedCard: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "wand.and.stars")
+                .font(.title2)
+                .foregroundStyle(MonAviBrand.primary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Arma tu presupuesto recomendado")
+                    .font(.headline)
+                Text("Te proponemos cuánto gastar en cada categoría según tus ingresos, con la regla 50/30/20. Tú decides si lo usas.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Ver mi presupuesto recomendado") { isRecommending = true }
+                    .buttonStyle(.borderedProminent)
+                    .tint(MonAviBrand.primary)
+                    .font(.footnote.weight(.semibold))
+                    .padding(.top, 4)
+            }
+            Spacer(minLength: 0)
+            if !viewModel.progresses.isEmpty {
+                Button {
+                    withAnimation { recommendedCardHidden = true }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Ocultar")
+            }
+        }
+        .padding(.vertical, 4)
     }
 
     @ViewBuilder

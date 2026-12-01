@@ -127,6 +127,7 @@ final class AppState: ObservableObject {
     /// por confirmar. Se borra al cerrar sesion o eliminar la cuenta.
     private func clearLocalAccountData() {
         AppCountry.reset()
+        PrimaryAccount.cache(nil)
         country = AppCountry.current
         DayWidgetSnapshot.clear()
         BudgetWidgetSnapshot.clear()
@@ -225,10 +226,12 @@ final class AppState: ObservableObject {
             let onboardingCompletedAt: Date?
             let country: String?
             let language: String?
+            let primaryAccountId: UUID?
             enum CodingKeys: String, CodingKey {
                 case onboardingCompletedAt = "onboarding_completed_at"
                 case country
                 case language
+                case primaryAccountId = "primary_account_id"
             }
         }
         do {
@@ -237,7 +240,7 @@ final class AppState: ObservableObject {
             // con la cuenta por trigger y se borra en cascada con ella).
             let rows: [Row] = try await supabase
                 .from("profiles")
-                .select("onboarding_completed_at, country, language")
+                .select("onboarding_completed_at, country, language, primary_account_id")
                 .eq("id", value: userId)
                 .limit(1)
                 .execute()
@@ -250,6 +253,8 @@ final class AppState: ObservableObject {
                 applyCountry(saved)
             }
             onboardingStatus = row.onboardingCompletedAt != nil ? .completed : .pending
+            // Cuenta principal (0107): la del servidor manda.
+            if row.primaryAccountId != PrimaryAccount.id { PrimaryAccount.cache(row.primaryAccountId) }
             // Revisión de muchas cuentas en el mismo iPhone (0100).
             if !didRegisterDevice {
                 didRegisterDevice = true

@@ -11,6 +11,10 @@ struct ParsedVoiceTransaction: Decodable {
     let description: String
     let movementType: MovementType
     let category: String?
+    /// 1.1.2: "pagué la tarjeta $100". La app abre "Pagar tarjeta" en vez de
+    /// guardarlo como gasto. Opcionales: el servidor viejo no los manda.
+    var debtPayment: Bool? = nil
+    var debtName: String? = nil
 }
 
 extension ParsedVoiceTransaction {

@@ -70,7 +70,8 @@ struct BudgetDraft: Identifiable {
     var limitText: String = ""
 
     init(category: TransactionCategory) {
-        name = category.rawValue
+        // En el idioma de la app (1.1.2); al guardar se usa el rawValue.
+        name = category.displayName
         emoji = category.emoji
     }
 
@@ -82,7 +83,10 @@ struct BudgetDraft: Identifiable {
     var trimmedName: String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)) }
 
     /// La categoria fija con ese nombre, o nil si es propia.
-    var builtIn: TransactionCategory? { TransactionCategory(rawValue: trimmedName) }
+    var builtIn: TransactionCategory? {
+        TransactionCategory(rawValue: trimmedName)
+            ?? TransactionCategory.allCases.first { $0.displayName.caseInsensitiveCompare(trimmedName) == .orderedSame }
+    }
 
     /// Las categorias donde mas se suele gastar dia a dia.
     static func defaults() -> [BudgetDraft] {

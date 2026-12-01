@@ -593,9 +593,9 @@ struct OnboardingView: View {
 
             Menu {
                 ForEach(BudgetDraft.addable.filter { category in
-                    !viewModel.budgets.contains { $0.trimmedName == category.rawValue }
+                    !viewModel.budgets.contains { $0.builtIn == category }
                 }) { category in
-                    Button("\(category.emoji) \(category.rawValue)") {
+                    Button("\(category.emoji) \(category.displayName)") {
                         viewModel.budgets.append(BudgetDraft(category: category))
                     }
                 }

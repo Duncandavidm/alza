@@ -7,6 +7,13 @@ final class BudgetsViewModel: ObservableObject {
     @Published private(set) var progresses: [BudgetProgress] = []
     @Published private(set) var isLoading = false
     @Published var errorMessage: String?
+    /// Ingreso, pagos fijos y mínimos de deudas para el presupuesto
+    /// recomendado y sus consejos (1.1.2).
+    @Published var plan: BudgetPlanContext = .empty
+
+    func loadPlan(userId: UUID) async {
+        plan = await BudgetPlanContext.load(userId: userId)
+    }
 
     private let supabase = SupabaseManager.shared.client
 

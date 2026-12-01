@@ -2981,6 +2981,16 @@
         }
       }
     },
+    "Bajar %@ a %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower %@ to %@"
+          }
+        }
+      }
+    },
     "Balance actual": {
       "localizations": {
         "en": {
@@ -4081,6 +4091,16 @@
         }
       }
     },
+    "Con este cambio, «%@» suma %@ al mes, más del %@ recomendado (%@). Para cuidar tus finanzas, baja %@ en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With this change, “%1$@” adds up to %2$@ a month, more than the recommended %3$@ (%4$@). To protect your finances, lower %6$@ by %5$@."
+          }
+        }
+      }
+    },
     "Con este gasto llegas al %@%% de tu presupuesto del mes.": {
       "localizations": {
         "en": {
@@ -4097,6 +4117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "This expense puts you over your monthly budget."
+          }
+        }
+      }
+    },
+    "Con este presupuesto, «%@» pasa del %@ recomendado (%@ al mes). Celia Rubio recomienda mantenerlo dentro de ese límite y ahorrar la diferencia.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With this budget, “%@” goes over the recommended %@ (%@ a month). Celia Rubio recommends staying within that limit and saving the difference."
           }
         }
       }
@@ -6721,6 +6751,16 @@
         }
       }
     },
+    "Entra en «%@»: lo recomendado para ese grupo es el %@ de tus ingresos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It belongs to “%@”: the recommendation for that group is %@ of your income."
+          }
+        }
+      }
+    },
     "Entregado": {
       "localizations": {
         "en": {
@@ -6887,6 +6927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "It's a goal, not a limit"
+          }
+        }
+      }
+    },
+    "Es una sugerencia: pon el monto que quieras.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a suggestion: set any amount you want."
           }
         }
       }
@@ -8881,6 +8931,16 @@
         }
       }
     },
+    "Liberaste %@ al mes. Mándalos a tu ahorro apenas te paguen: así apartas %@ al mes (%@ de lo que te entra).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You freed up %@ a month. Send it to your savings as soon as you get paid: that way you set aside %@ a month (%@ of what comes in)."
+          }
+        }
+      }
+    },
     "Libre el %@": {
       "localizations": {
         "en": {
@@ -8927,6 +8987,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done ✓"
+          }
+        }
+      }
+    },
+    "Listo: %@ quedó en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done: %@ is now %@."
           }
         }
       }
@@ -9087,6 +9157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your partner created this: only they can change or delete it."
+          }
+        }
+      }
+    },
+    "Lo ideal es %@ (20 %%). Baja algún presupuesto de lujos para acercarte.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ideally it's %@ (20%%). Lower a treats budget to get closer."
           }
         }
       }
@@ -11471,6 +11551,16 @@
         }
       }
     },
+    "No se puede bajar %@ a cero: mejor elimina ese presupuesto o pon un monto más bajo aquí.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ can't go down to zero: delete that budget instead, or set a lower amount here."
+          }
+        }
+      }
+    },
     "No se puede eliminar": {
       "localizations": {
         "en": {
@@ -12417,6 +12507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Today screen"
+          }
+        }
+      }
+    },
+    "Para ahorrar e invertir: %@ al mes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To save and invest: %@ a month"
           }
         }
       }
@@ -14541,6 +14641,16 @@
         }
       }
     },
+    "Según el método de Celia Rubio, sobre lo que te entra al mes. Lo que no presupuestas queda para ahorrar e invertir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on Celia Rubio's method, using what comes in each month. What you don't budget is left to save and invest."
+          }
+        }
+      }
+    },
     "Según tus pagos fijos": {
       "localizations": {
         "en": {
@@ -14697,6 +14807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep going, I'm listening…"
+          }
+        }
+      }
+    },
+    "Sigues dentro de lo recomendado para «%@», pero para ahorrar e invertir te quedan %@ al mes (%@). Lo ideal es apartar el 20 %%.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're still within the recommendation for “%@”, but you have %@ a month left to save and invest (%@). Ideally, set aside 20%%."
           }
         }
       }
@@ -15701,6 +15821,16 @@
         }
       }
     },
+    "Te recomendamos %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We recommend %@"
+          }
+        }
+      }
+    },
     "Te recordaremos %@ el día %@ de cada mes. Cuando lo pagues, regístralo con un toque.": {
       "localizations": {
         "en": {
@@ -16671,6 +16801,16 @@
         }
       }
     },
+    "Tu reparto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your split"
+          }
+        }
+      }
+    },
     "Tu salario o lo que recibes siempre igual.": {
       "localizations": {
         "en": {
@@ -17051,6 +17191,16 @@
         }
       }
     },
+    "Tus presupuestos ya suman más de lo que te entra (%@ al mes). Baja alguno para que te quede algo para ahorrar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your budgets already add up to more than what comes in (%@ a month). Lower one so you have something left to save."
+          }
+        }
+      }
+    },
     "Tus puntos se ganan con buenos hábitos y se canjean en los comercios aliados que aceptan puntos. El cashback viene de tus facturas.": {
       "localizations": {
         "en": {
@@ -17427,6 +17577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You're doing well, with a few things to adjust"
+          }
+        }
+      }
+    },
+    "Vas bien: «%@» suma %@ de %@ recomendados, y te quedan %@ al mes para ahorrar e invertir.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're doing well: “%@” adds up to %@ of the recommended %@, and you have %@ a month left to save and invest."
           }
         }
       }
@@ -18731,6 +18891,16 @@
         }
       }
     },
+    "¡Bien! Llegas al 20 % recomendado. Apártalo apenas te paguen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Great! You reach the recommended 20%. Set it aside as soon as you get paid."
+          }
+        }
+      }
+    },
     "¡Bienvenido a MonAvi!": {
       "localizations": {
         "en": {
@@ -19027,6 +19197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” has %@ and this expense is %@: it would go to -%@. You can't spend money that isn't there. Where did it come from?"
+          }
+        }
+      }
+    },
+    "«%@» ya tiene todo su presupuesto repartido. Si agregas esta categoría, baja otra del mismo grupo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is already fully budgeted. If you add this category, lower another one in the same group."
           }
         }
       }

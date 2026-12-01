@@ -233,3 +233,203 @@ enum BudgetRecommender {
         "\(Int((NSDecimalNumber(decimal: ratio).doubleValue * 100).rounded()))%"
     }
 }
+
+// MARK: - En qué grupo de Celia Rubio entra cada categoría
+
+extension BudgetRecommender {
+    /// Supervivencia (máximo 60 %): casa, coche y transporte, comida del
+    /// súper, servicios (luz, agua, internet), salud y seguros, mascotas.
+    static let basicsCategories: Set<TransactionCategory> = [
+        .housing, .groceries, .utilities, .transport, .health, .pets,
+    ]
+    /// Lujos (10 %): restaurantes, salidas, cine y ocio, ropa, compras,
+    /// viajes, regalos y los gastos hormiga (suscripciones).
+    static let luxuriesCategories: Set<TransactionCategory> = [
+        .food, .goingOut, .entertainment, .clothing, .shopping, .travel, .gifts, .subscriptions, .other,
+    ]
+
+    private static let basicsWords = [
+        "alquiler", "renta", "hipoteca", "casa", "hogar", "luz", "agua", "internet", "telefono",
+        "celular", "seguro", "colegio", "escuela", "guarderia", "medic", "farmacia", "doctor", "hospital",
+        "gasolina", "combustible", "autobus", "metro", "taxi", "pasaje", "peaje", "estacionamiento", "parking",
+        "deuda", "prestamo", "cuota", "mascota", "perro", "gato", "veterin", "condominio", "mantenimiento",
+        "donacion", "iglesia", "diezmo", "bebe", "panal", "mortgage", "insurance", "school",
+        "pharmacy", "fuel", "loan",
+    ]
+    private static let educationWords = [
+        "curso", "libro", "clase", "idioma", "formacion", "capacitacion", "taller", "diplomado",
+        "maestria", "universidad", "certificacion", "course", "book", "class", "tuition", "training",
+    ]
+
+    /// El grupo de una categoría (fija o propia). nil para lo que no es un
+    /// gasto del mes (ingresos, ahorro, proveedores, transferencias).
+    static func group(forCategory key: String) -> Group? {
+        if let category = TransactionCategory(rawValue: key) {
+            if basicsCategories.contains(category) { return .basics }
+            if luxuriesCategories.contains(category) { return .luxuries }
+            if category == .education { return .education }
+            return nil
+        }
+        // Categoría propia: por las palabras de su nombre; si no se sabe, lujo.
+        let folded = key.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
+        if educationWords.contains(where: { folded.contains($0) }) { return .education }
+        if basicsWords.contains(where: { folded.contains($0) }) { return .basics }
+        return .luxuries
+    }
+
+    /// Lo máximo recomendado para un grupo cada mes.
+    static func cap(for group: Group, income: Decimal) -> Decimal {
+        switch group {
+        case .basics: return income * Decimal(string: "0.60")!
+        case .luxuries: return income * luxuriesShares.reduce(Decimal(0)) { $0 + $1.1 }
+        case .education: return income * educationShare
+        case .savings: return income * (savingsShare + investShare)
+        }
+    }
+
+    static func capPercent(for group: Group) -> String {
+        switch group {
+        case .basics: return "60%"
+        case .luxuries, .education: return "10%"
+        case .savings: return "20%"
+        }
+    }
+}
+
+// MARK: - Consejos al crear o cambiar un presupuesto
+
+/// Al subir un presupuesto, si el grupo pasa de lo recomendado, sugiere
+/// bajar otro del mismo grupo; al bajarlo, impulsa a mandar la diferencia al
+/// ahorro. Nunca obliga: la persona guarda lo que quiera.
+struct BudgetAdvice: Equatable {
+    enum Tone: Equatable { case good, caution, save }
+    let tone: Tone
+    let message: String
+    /// Otro presupuesto del mismo grupo que conviene bajar, y cuánto (en su periodo).
+    let lowerBudgetId: UUID?
+    let lowerBy: Decimal
+}
+
+enum BudgetAdvisor {
+    static func monthly(_ amount: Decimal, period: BudgetPeriod) -> Decimal {
+        period == .weekly ? (amount * 52 / 12).roundedTo(2) : amount
+    }
+
+    static func monthly(_ budget: Budget) -> Decimal {
+        monthly(budget.limitAmount, period: budget.period)
+    }
+
+    /// - Parameters:
+    ///   - others: los demás presupuestos de la persona (sin el que se edita).
+    ///   - oldLimit: 0 si es un presupuesto nuevo.
+    static func advice(
+        category: String,
+        period: BudgetPeriod,
+        oldLimit: Decimal,
+        newLimit: Decimal,
+        others: [Budget],
+        income: Decimal
+    ) -> BudgetAdvice? {
+        guard income > 0, newLimit > 0, let group = BudgetRecommender.group(forCategory: category) else { return nil }
+        let newMonthly = monthly(newLimit, period: period)
+        let oldMonthly = monthly(oldLimit, period: period)
+        let sameGroup = others.filter { BudgetRecommender.group(forCategory: $0.category) == group }
+        let groupTotal = sameGroup.reduce(Decimal(0)) { $0 + monthly($1) } + newMonthly
+        let cap = BudgetRecommender.cap(for: group, income: income)
+        let budgeted = others
+            .filter { BudgetRecommender.group(forCategory: $0.category) != nil }
+            .reduce(Decimal(0)) { $0 + monthly($1) } + newMonthly
+        let toSave = income - budgeted
+        let saveShare = toSave / income
+        let money: (Decimal) -> String = { $0.formatted(.appCurrency) }
+        let pct = BudgetRecommender.percentText
+
+        if newMonthly > oldMonthly {
+            if groupTotal > cap {
+                let excess = groupTotal - cap
+                if let biggest = sameGroup.filter({ monthly($0) > 0 }).max(by: { monthly($0) < monthly($1) }) {
+                    let byMonthly = min(excess, monthly(biggest))
+                    let byInPeriod = biggest.period == .weekly ? (byMonthly * 12 / 52).roundedTo(2) : byMonthly.roundedTo(2)
+                    return BudgetAdvice(
+                        tone: .caution,
+                        message: L("Con este cambio, «%@» suma %@ al mes, más del %@ recomendado (%@). Para cuidar tus finanzas, baja %@ en %@.",
+                                   group.title, money(groupTotal), BudgetRecommender.capPercent(for: group), money(cap),
+                                   money(byInPeriod), CategoryDisplay.label(for: biggest.category)),
+                        lowerBudgetId: biggest.id,
+                        lowerBy: byInPeriod
+                    )
+                }
+                return BudgetAdvice(
+                    tone: .caution,
+                    message: L("Con este presupuesto, «%@» pasa del %@ recomendado (%@ al mes). Celia Rubio recomienda mantenerlo dentro de ese límite y ahorrar la diferencia.",
+                               group.title, BudgetRecommender.capPercent(for: group), money(cap)),
+                    lowerBudgetId: nil,
+                    lowerBy: 0
+                )
+            }
+            if toSave < 0 {
+                return BudgetAdvice(
+                    tone: .caution,
+                    message: L("Tus presupuestos ya suman más de lo que te entra (%@ al mes). Baja alguno para que te quede algo para ahorrar.", money(income)),
+                    lowerBudgetId: nil,
+                    lowerBy: 0
+                )
+            }
+            if saveShare < Decimal(string: "0.20")! {
+                return BudgetAdvice(
+                    tone: .caution,
+                    message: L("Sigues dentro de lo recomendado para «%@», pero para ahorrar e invertir te quedan %@ al mes (%@). Lo ideal es apartar el 20 %%.",
+                               group.title, money(toSave), pct(saveShare)),
+                    lowerBudgetId: nil,
+                    lowerBy: 0
+                )
+            }
+            return BudgetAdvice(
+                tone: .good,
+                message: L("Vas bien: «%@» suma %@ de %@ recomendados, y te quedan %@ al mes para ahorrar e invertir.",
+                           group.title, money(groupTotal), money(cap), money(toSave)),
+                lowerBudgetId: nil,
+                lowerBy: 0
+            )
+        }
+        if newMonthly < oldMonthly {
+            let freed = oldMonthly - newMonthly
+            return BudgetAdvice(
+                tone: .save,
+                message: L("Liberaste %@ al mes. Mándalos a tu ahorro apenas te paguen: así apartas %@ al mes (%@ de lo que te entra).",
+                           money(freed), money(max(toSave, 0)), pct(max(saveShare, 0))),
+                lowerBudgetId: nil,
+                lowerBy: 0
+            )
+        }
+        return nil
+    }
+
+    /// Cuánto conviene ponerle a una categoría nueva (al mes): el monto del
+    /// presupuesto recomendado si es una categoría fija; si es propia, lo
+    /// que le queda libre a su grupo.
+    static func recommendedMonthly(for category: String, plan: BudgetPlanContext, existing: [Budget]) -> Decimal? {
+        guard plan.income > 0, let group = BudgetRecommender.group(forCategory: category) else { return nil }
+        if TransactionCategory(rawValue: category) != nil {
+            let recommendation = BudgetRecommender.recommend(
+                income: plan.income,
+                fixedByCategory: plan.fixedByCategory,
+                debtMinimums: plan.debtMinimums,
+                wholeUnit: AppCountry.current == .colombia ? 10_000 : 5
+            )
+            if let line = recommendation.lines.first(where: { $0.id == category }), line.amount > 0 {
+                return line.amount
+            }
+        }
+        let used = existing
+            .filter { BudgetRecommender.group(forCategory: $0.category) == group }
+            .reduce(Decimal(0)) { $0 + monthly($1) }
+        let room = BudgetRecommender.cap(for: group, income: plan.income) - used
+        guard room > 0 else { return nil }
+        let unit: Decimal = AppCountry.current == .colombia ? 10_000 : 5
+        var units = room / unit
+        var floored = Decimal()
+        NSDecimalRound(&floored, &units, 0, .down)
+        return floored > 0 ? floored * unit : nil
+    }
+}

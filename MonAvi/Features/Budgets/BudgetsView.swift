@@ -18,6 +18,16 @@ struct BudgetsView: View {
                     }
                 }
 
+                if viewModel.plan.income > 0 && !viewModel.progresses.isEmpty {
+                    Section {
+                        planSummary
+                    } header: {
+                        Text("Tu reparto")
+                    } footer: {
+                        Text("Según el método de Celia Rubio, sobre lo que te entra al mes. Lo que no presupuestas queda para ahorrar e invertir.")
+                    }
+                }
+
                 if viewModel.progresses.isEmpty && !viewModel.isLoading {
                     ContentUnavailableView(
                         "Sin presupuestos todavía",
@@ -58,7 +68,10 @@ struct BudgetsView: View {
                 }
             }
             .refreshable { await refresh() }
-            .task { await refresh() }
+            .task {
+                await refresh()
+                if let userId = appState.currentUserId { await viewModel.loadPlan(userId: userId) }
+            }
             .sheet(isPresented: $isAdding) {
                 AddBudgetView(viewModel: viewModel)
             }
@@ -72,6 +85,52 @@ struct BudgetsView: View {
                 Button("OK") { viewModel.errorMessage = nil }
             } message: {
                 Text(viewModel.errorMessage ?? "")
+            }
+        }
+    }
+
+    /// «Tu reparto» (1.1.2): cuánto llevas presupuestado en cada grupo de
+    /// Celia Rubio frente a lo recomendado, y lo que queda para ahorrar.
+    @ViewBuilder
+    private var planSummary: some View {
+        let income = viewModel.plan.income
+        let budgets = viewModel.progresses.map(\.budget).filter { $0.userId == appState.currentUserId }
+        ForEach([BudgetRecommender.Group.basics, .luxuries, .education]) { group in
+            let total = budgets
+                .filter { BudgetRecommender.group(forCategory: $0.category) == group }
+                .reduce(Decimal(0)) { $0 + BudgetAdvisor.monthly($1) }
+            let cap = BudgetRecommender.cap(for: group, income: income)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(group.title).font(.subheadline.weight(.semibold))
+                    Text(BudgetRecommender.capPercent(for: group))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Text(L("%@ de %@", total.formatted(.appCurrency), cap.formatted(.appCurrency)))
+                        .font(.caption)
+                        .foregroundStyle(total > cap ? Color.orange : Color.secondary)
+                        .monospacedDigit()
+                }
+                ProgressView(value: cap > 0 ? min(NSDecimalNumber(decimal: total / cap).doubleValue, 1) : 0)
+                    .tint(total > cap ? Color.orange : MonAviBrand.primary)
+            }
+        }
+        let budgeted = budgets
+            .filter { BudgetRecommender.group(forCategory: $0.category) != nil }
+            .reduce(Decimal(0)) { $0 + BudgetAdvisor.monthly($1) }
+        let toSave = income - budgeted
+        let goal = BudgetRecommender.cap(for: .savings, income: income)
+        HStack(alignment: .top, spacing: 8) {
+            Text("🐷")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L("Para ahorrar e invertir: %@ al mes", max(toSave, 0).formatted(.appCurrency)))
+                    .font(.subheadline.weight(.semibold))
+                Text(toSave >= goal
+                     ? L("¡Bien! Llegas al 20 % recomendado. Apártalo apenas te paguen.")
+                     : L("Lo ideal es %@ (20 %%). Baja algún presupuesto de lujos para acercarte.", goal.formatted(.appCurrency)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }

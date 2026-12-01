@@ -13,6 +13,9 @@ struct BudgetDetailSheet: View {
     @State private var averageMonthly: Decimal?
     @State private var isSaving = false
     @State private var errorMessage: String?
+    /// Consejo al cambiar el límite (1.1.2): bajar otro del mismo grupo.
+    @State private var isAdjusting = false
+    @State private var adjustedMessage: String?
 
     init(viewModel: BudgetsViewModel, progress: BudgetProgress) {
         self.viewModel = viewModel
@@ -76,6 +79,21 @@ struct BudgetDetailSheet: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
+                if let advice {
+                    BudgetAdviceCard(
+                        advice: advice,
+                        actionTitle: lowerActionTitle(for: advice),
+                        isWorking: isAdjusting,
+                        action: advice.lowerBudgetId == nil ? nil : { Task { await lowerOther(advice) } }
+                    )
+                }
+                if let adjustedMessage {
+                    Label(adjustedMessage, systemImage: "checkmark.circle.fill")
+                        .font(.footnote)
+                        .foregroundStyle(MonAviBrand.primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
                 if let errorMessage {
                     Text(errorMessage)
                         .font(.footnote)
@@ -137,7 +155,12 @@ struct BudgetDetailSheet: View {
                     .disabled(limitText.isEmpty || isSaving || isPartnerBudget)
                 }
             }
-            .task { await loadAverage() }
+            .task {
+                await loadAverage()
+                if viewModel.plan.income == 0, let userId = appState.currentUserId {
+                    await viewModel.loadPlan(userId: userId)
+                }
+            }
         }
     }
 
@@ -145,6 +168,52 @@ struct BudgetDetailSheet: View {
     private var isPartnerBudget: Bool {
         guard let userId = appState.currentUserId else { return false }
         return progress.budget.userId != userId
+    }
+
+    /// Consejo según el límite que está escribiendo (método de Celia Rubio).
+    private var advice: BudgetAdvice? {
+        guard !isPartnerBudget, let newLimit = AppCountry.parseAmount(limitText) else { return nil }
+        let others = viewModel.progresses
+            .map(\.budget)
+            .filter { $0.id != progress.budget.id && $0.userId == progress.budget.userId }
+        return BudgetAdvisor.advice(
+            category: progress.budget.category,
+            period: progress.budget.period,
+            oldLimit: progress.budget.limitAmount,
+            newLimit: newLimit,
+            others: others,
+            income: viewModel.plan.income
+        )
+    }
+
+    private func lowerActionTitle(for advice: BudgetAdvice) -> String? {
+        guard let id = advice.lowerBudgetId,
+              let other = viewModel.progresses.first(where: { $0.id == id })?.budget
+        else { return nil }
+        let newLimit = max(other.limitAmount - advice.lowerBy, 0)
+        return L("Bajar %@ a %@", CategoryDisplay.label(for: other.category), newLimit.formatted(.appCurrency))
+    }
+
+    /// Baja el otro presupuesto del mismo grupo (lo que sugirió el consejo).
+    private func lowerOther(_ advice: BudgetAdvice) async {
+        guard let id = advice.lowerBudgetId,
+              let other = viewModel.progresses.first(where: { $0.id == id })?.budget
+        else { return }
+        let newLimit = max(other.limitAmount - advice.lowerBy, 0)
+        guard newLimit > 0 else {
+            adjustedMessage = nil
+            errorMessage = L("No se puede bajar %@ a cero: mejor elimina ese presupuesto o pon un monto más bajo aquí.", CategoryDisplay.label(for: other.category))
+            return
+        }
+        isAdjusting = true
+        defer { isAdjusting = false }
+        do {
+            try await viewModel.updateBudget(other, limitAmount: newLimit, color: other.color)
+            errorMessage = nil
+            adjustedMessage = L("Listo: %@ quedó en %@.", CategoryDisplay.label(for: other.category), newLimit.formatted(.appCurrency))
+        } catch {
+            errorMessage = L("No se pudo guardar: %@", "\(error.localizedDescription)")
+        }
     }
 
     private var categoryEmoji: String {

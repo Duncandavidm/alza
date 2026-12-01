@@ -40,12 +40,48 @@ struct AddBudgetView: View {
                 TextField("Límite", text: $limitText)
                     .keyboardType(.decimalPad)
 
+                // Recomendación según el método de Celia Rubio (1.1.2).
+                if let group = BudgetRecommender.group(forCategory: category) {
+                    Section {
+                        Text(L("Entra en «%@»: lo recomendado para ese grupo es el %@ de tus ingresos.", group.title, BudgetRecommender.capPercent(for: group)))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        if let recommended {
+                            HStack {
+                                Text(L("Te recomendamos %@", recommended.formatted(.appCurrency)))
+                                    .font(.subheadline.weight(.semibold))
+                                Spacer()
+                                Button(L("Usar")) {
+                                    limitText = NSDecimalNumber(decimal: recommended.roundedTo(2)).stringValue
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(MonAviBrand.primary)
+                            }
+                        } else if viewModel.plan.income > 0 {
+                            Text(L("«%@» ya tiene todo su presupuesto repartido. Si agregas esta categoría, baja otra del mismo grupo.", group.title))
+                                .font(.footnote)
+                                .foregroundStyle(.orange)
+                        }
+                        if let advice {
+                            BudgetAdviceCard(advice: advice)
+                                .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                        }
+                    } footer: {
+                        Text("Es una sugerencia: pon el monto que quieras.")
+                    }
+                }
+
                 if let errorMessage {
                     Text(errorMessage).foregroundStyle(.red)
                 }
             }
             .navigationTitle("Nuevo presupuesto")
-            .task { await UserCategoriesStore.shared.refresh() }
+            .task {
+                await UserCategoriesStore.shared.refresh()
+                if viewModel.plan.income == 0, let userId = appState.currentUserId {
+                    await viewModel.loadPlan(userId: userId)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") { dismiss() }
@@ -56,6 +92,28 @@ struct AddBudgetView: View {
                 }
             }
         }
+    }
+
+    /// Monto recomendado para la categoría elegida, en el periodo elegido.
+    private var recommended: Decimal? {
+        let existing = viewModel.progresses.map(\.budget).filter { $0.userId == appState.currentUserId }
+        guard let monthly = BudgetAdvisor.recommendedMonthly(for: category, plan: viewModel.plan, existing: existing) else {
+            return nil
+        }
+        return period == .weekly ? (monthly * 12 / 52).roundedTo(0) : monthly
+    }
+
+    private var advice: BudgetAdvice? {
+        guard let limit = AppCountry.parseAmount(limitText) else { return nil }
+        let others = viewModel.progresses.map(\.budget).filter { $0.userId == appState.currentUserId }
+        return BudgetAdvisor.advice(
+            category: category,
+            period: period,
+            oldLimit: 0,
+            newLimit: limit,
+            others: others,
+            income: viewModel.plan.income
+        )
     }
 
     private func save() async {

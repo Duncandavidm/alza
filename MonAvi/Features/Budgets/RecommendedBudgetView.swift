@@ -270,43 +270,11 @@ struct RecommendedBudgetView: View {
     private func load() async {
         defer { isLoading = false }
         guard let userId = appState.currentUserId else { return }
-        let supabase = SupabaseManager.shared.client
-        let since = Calendar.current.date(byAdding: .day, value: -92, to: Date()) ?? Date()
-        async let recurringTask: [RecurringTransaction] = supabase
-            .from("recurring_transactions").select().eq("user_id", value: userId).execute().value
-        async let debtsTask: [Debt] = supabase
-            .from("debts").select().eq("user_id", value: userId).execute().value
-        async let accountsTask: [Account] = supabase
-            .from("accounts").select().eq("user_id", value: userId).execute().value
-        async let transactionsTask = TransactionsRepository.shared.fetchSince(userId: userId, date: since, limit: 3000)
-
-        let recurring = ((try? await recurringTask) ?? []).filter(\.active)
-        let debts = (try? await debtsTask) ?? []
-        let accounts = (try? await accountsTask) ?? []
-        let transactions = (try? await transactionsTask) ?? []
-
-        // Ingreso: el fijo que anotó; si no tiene, el promedio real.
-        let fixedIncome = recurring
-            .filter { $0.movementType.isInflow }
-            .reduce(Decimal(0)) { $0 + FinancialHealthInputs.monthly($1) }
-        let realIncome = FinancialHealthInputs.realAverages(
-            transactions: transactions,
-            historyStart: accounts.map(\.createdAt).min()
-        )?.income ?? 0
-        let monthlyIncome = fixedIncome > 0 ? fixedIncome : realIncome
-
-        var fixed: [String: Decimal] = [:]
-        for item in recurring where !item.movementType.isInflow {
-            let key = item.category ?? TransactionCategory.other.rawValue
-            fixed[key, default: 0] += FinancialHealthInputs.monthly(item)
-        }
-        fixedByCategory = fixed
-        debtMinimums = debts
-            .filter { $0.status != .paidOff && $0.balance > 0 }
-            .reduce(Decimal(0)) { $0 + $1.estimatedMinimum }
-
-        if incomeText.isEmpty, monthlyIncome > 0 {
-            incomeText = Self.text(for: monthlyIncome.roundedTo(0))
+        let plan = await BudgetPlanContext.load(userId: userId)
+        fixedByCategory = plan.fixedByCategory
+        debtMinimums = plan.debtMinimums
+        if incomeText.isEmpty, plan.income > 0 {
+            incomeText = Self.text(for: plan.income.roundedTo(0))
         }
         recompute()
     }
@@ -339,6 +307,9 @@ struct RecommendedBudgetView: View {
                     )
                 }
             }
+            // El ingreso que confirmó: lo usan los consejos al editar.
+            BudgetPlanContext.saveIncome(income, userId: userId)
+            viewModel.plan = BudgetPlanContext(income: income, fixedByCategory: fixedByCategory, debtMinimums: debtMinimums)
             dismiss()
         } catch {
             errorMessage = L("No se pudo guardar todo el presupuesto: %@", error.localizedDescription)

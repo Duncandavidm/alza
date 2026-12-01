@@ -51,6 +51,8 @@ struct QuickAddView: View {
     /// categoria sigue sin ser obligatoria. Si la marcas, de una vez ves
     /// cuanto presupuesto te queda en esa categoria.
     @State private var category: CategoryChoice?
+    /// "Pagué la tarjeta $100" dicho en el micrófono (1.1.2): abre "Pagar tarjeta".
+    @State private var voiceDebtPayment: VoiceDebtPayment?
     /// true si el usuario toco una categoria a mano (o vino de la voz o del
     /// movimiento que se edita): entonces la sugerencia automatica por la
     /// descripcion ya no la pisa.
@@ -273,6 +275,17 @@ struct QuickAddView: View {
                 if let userId = appState.currentUserId {
                     PaymentAdviceView(advice: adviceText, items: adviceItems, userId: userId)
                 }
+            }
+            .background {
+                // Hoja aparte para no chocar con las demás.
+                Color.clear
+                    .sheet(item: $voiceDebtPayment, onDismiss: { dismiss() }) { request in
+                        QuickDebtPaymentView(
+                            accounts: viewModel.accounts,
+                            preselectedDebtId: request.debtId,
+                            prefilledAmount: request.amount
+                        )
+                    }
             }
         }
         .presentationDetents([.large])
@@ -738,7 +751,16 @@ struct QuickAddView: View {
         silenceTask?.cancel()
         silenceTask = nil
         guard voiceRecognizer.isRecording else { return }
-        guard let parsed = await voiceRecognizer.toggleRecording()?.normalizedForQuickAdd() else { return }
+        guard let raw = await voiceRecognizer.toggleRecording() else { return }
+        let parsed = raw.normalizedForQuickAdd()
+
+        // Pago de tarjeta o deuda: no es un gasto nuevo, va a "Pagar tarjeta".
+        if existingTransaction == nil, raw.debtPayment == true,
+           let debt = VoiceDebtMatcher.match(raw.debtName, in: viewModel.debts) {
+            isVoiceMode = false
+            voiceDebtPayment = VoiceDebtPayment(amount: Decimal(parsed.amount), debtId: debt.id)
+            return
+        }
 
         movementType = parsed.movementType
         if parsed.amount > 0 {
@@ -840,14 +862,14 @@ struct QuickAddView: View {
                 return
             }
 
-            if movementType == .gasto, onScanInvoice != nil, !firstInvoiceOffered, !Self.hasScannedInvoiceBefore {
+            if isRealExpense, onScanInvoice != nil, !firstInvoiceOffered, !Self.hasScannedInvoiceBefore {
                 firstInvoiceOffered = true
                 showingSavingAnimation = false
                 firstInvoiceOffer = created
                 return
             }
 
-            if movementType == .gasto, askInvoiceAfterExpense, onScanInvoice != nil {
+            if isRealExpense, askInvoiceAfterExpense, onScanInvoice != nil {
                 showingSavingAnimation = false
                 expenseAwaitingInvoice = created
                 return
@@ -858,6 +880,11 @@ struct QuickAddView: View {
             showingSavingAnimation = false
             errorMessage = error.localizedDescription
         }
+    }
+
+    /// Solo un gasto de verdad pide factura: no un ingreso ni una transferencia.
+    private var isRealExpense: Bool {
+        movementType == .gasto && category != .builtIn(.transfers)
     }
 
     /// Ya guardo una factura en este iPhone (lo recuerda ReviewPrompter).

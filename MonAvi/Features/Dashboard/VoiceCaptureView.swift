@@ -5,9 +5,10 @@ import SwiftUI
 ///
 /// A diferencia de la voz dentro de QuickAddView (que solo pre-llena el
 /// formulario para revisarlo), aqui se escucha, se interpreta y se GUARDA
-/// de una vez, en la cuenta por defecto (la primera por created_at, igual
-/// que AddMonAviExpenseIntent). Despues se muestra lo que se anoto con
-/// "Deshacer" (lo borra) y "Editar" (abre QuickAddView para ese movimiento).
+/// de una vez. Ingresos: en la cuenta principal, sin preguntar. Gastos con
+/// varias cuentas: «¿De qué cuenta salió?» (la principal ya marcada).
+/// "Pagué la tarjeta": abre "Pagar tarjeta". Despues se muestra lo que se
+/// anoto con "Deshacer", "Editar" y, si es gasto, «¿Te dieron factura?».
 struct VoiceCaptureView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
@@ -40,6 +41,8 @@ struct VoiceCaptureView: View {
     @State private var debtPayment: VoiceDebtPayment?
     /// Cuenta elegida en «¿De qué cuenta salió?».
     @State private var chosenAccountId: UUID?
+    /// «¿Te dieron factura?» solo para gastos (igual que en Anotar).
+    @AppStorage("monavi.askInvoiceAfterExpense") private var askInvoiceAfterExpense = true
 
     /// Tras este silencio (sin palabras nuevas) se corta y se interpreta
     /// solo, como en QuickAddView.scheduleAutoStop.
@@ -252,6 +255,11 @@ struct VoiceCaptureView: View {
             }
             .padding(.horizontal, 28)
 
+            if asksForInvoice(transaction) {
+                invoicePrompt(transaction)
+                    .padding(.horizontal, 20)
+            }
+
             Spacer()
 
             VStack(spacing: 12) {
@@ -303,6 +311,42 @@ struct VoiceCaptureView: View {
         }
     }
 
+    /// Solo un gasto de verdad (no un ingreso ni una transferencia) pide factura.
+    private func asksForInvoice(_ transaction: FinanceTransaction) -> Bool {
+        askInvoiceAfterExpense
+            && transaction.movementType == .gasto
+            && transaction.category != TransactionCategory.transfers.rawValue
+    }
+
+    private func invoicePrompt(_ transaction: FinanceTransaction) -> some View {
+        VStack(spacing: 10) {
+            Text("¿Te dieron factura?")
+                .font(.headline)
+            Text("Escanéala y gana cashback. Se une a este gasto, no se anota dos veces.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button {
+                NotificationRouter.shared.invoiceForExpense = transaction
+                close()
+            } label: {
+                Label("Escanear factura", systemImage: "qrcode.viewfinder")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+            }
+            .buttonStyle(.bordered)
+            .tint(MonAviBrand.primary)
+            Button("No volver a preguntar") {
+                askInvoiceAfterExpense = false
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
+    }
+
     /// "Anotado: Almuerzo · $12.00 (gasto)"
     private func summary(for transaction: FinanceTransaction) -> String {
         let rawDescription = (transaction.description ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -313,7 +357,7 @@ struct VoiceCaptureView: View {
             description = rawDescription.prefix(1).uppercased() + String(rawDescription.dropFirst())
         }
         let amount = abs(transaction.amount).formatted(.appCurrency)
-        return "Anotado: \(description) · \(amount) (\(transaction.movementType.displayName.lowercased()))"
+        return L("Anotado: %@ · %@ (%@)", description, amount, transaction.movementType.displayName.lowercased())
     }
 
     // MARK: - Sin cuenta / error
@@ -649,7 +693,7 @@ struct VoiceCaptureView: View {
 }
 
 /// Pago de tarjeta dicho por voz, listo para "Pagar tarjeta".
-private struct VoiceDebtPayment: Identifiable {
+struct VoiceDebtPayment: Identifiable {
     let id = UUID()
     let amount: Decimal
     let debtId: UUID?
@@ -690,6 +734,9 @@ enum VoiceDebtMatcher {
                let loan = active.first(where: { !$0.isCard }) {
                 return loan
             }
+            // Nombró algo que no coincide: solo una tarjeta (no un préstamo
+            // cualquiera); igual se puede cambiar en la pantalla del pago.
+            return active.first(where: \.isCard)
         }
         return active.first(where: \.isCard) ?? active.first
     }

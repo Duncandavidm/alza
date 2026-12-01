@@ -52,6 +52,9 @@ final class NotificationRouter: ObservableObject {
     @Published var detectedMovementToReview: UUID?
     /// "+ Agregar" del widget "Tu día": Hoy abre "Anotar movimiento".
     @Published var quickAddRequestedAt: Date?
+    /// Gasto dicho por voz cuya factura se quiere escanear (1.1.2): Hoy abre
+    /// la cámara, unida a ese gasto, al cerrarse "Registrar con voz".
+    @Published var invoiceForExpense: FinanceTransaction?
 
     /// monavi://scan (widget) o un archivo abierto con MonAvi.
     func handleOpenURL(_ url: URL) {

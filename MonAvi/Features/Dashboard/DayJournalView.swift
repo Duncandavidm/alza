@@ -351,6 +351,16 @@ struct DayJournalView: View {
             // un movimiento nuevo (o uno deshecho): recargar el dia.
             .onChange(of: router.isVoiceCapturePresented) { _, isPresented in
                 guard !isPresented else { return }
+                // «¿Te dieron factura?» > Escanear, en la voz: la cámara se
+                // abre unida a ese gasto cuando la pantalla termina de cerrarse.
+                if let expense = router.invoiceForExpense {
+                    router.invoiceForExpense = nil
+                    pendingInvoiceExpense = expense
+                    Task {
+                        try? await Task.sleep(nanoseconds: 600_000_000)
+                        openPendingInvoiceForExpense()
+                    }
+                }
                 Task {
                     await refresh()
                     await refreshBudgets()

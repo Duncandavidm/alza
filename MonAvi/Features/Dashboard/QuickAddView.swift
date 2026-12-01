@@ -334,7 +334,11 @@ struct QuickAddView: View {
         .onTapGesture { descriptionFocused = true }
     }
 
-    private var accountId: UUID? { selectedAccountId ?? viewModel.defaultAccountId }
+    private var accountId: UUID? {
+        selectedAccountId
+            ?? PrimaryAccount.defaultAccount(in: viewModel.accounts, isInflow: movementType.isInflow)?.id
+            ?? viewModel.defaultAccountId
+    }
 
     private var selectedAccount: Account? { viewModel.accounts.first { $0.id == accountId } }
 

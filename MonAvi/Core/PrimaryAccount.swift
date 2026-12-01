@@ -50,6 +50,14 @@ enum PrimaryAccount {
         return accounts.first { !$0.type.isReserve && !$0.type.isLiability } ?? accounts.first
     }
 
+    /// Igual, pero un ingreso nunca va a una tarjeta ni a un préstamo, y un
+    /// gasto nunca a un préstamo: si la principal es de ese tipo, se usa la
+    /// primera del día a día.
+    static func defaultAccount(in accounts: [Account], isInflow: Bool) -> Account? {
+        let eligible = accounts.filter { isInflow ? !$0.type.isLiability : $0.type != .loan }
+        return defaultAccount(in: eligible) ?? defaultAccount(in: accounts)
+    }
+
     /// Principal primero; las demás en su orden.
     static func sorted(_ accounts: [Account]) -> [Account] {
         guard let id, let index = accounts.firstIndex(where: { $0.id == id }) else { return accounts }

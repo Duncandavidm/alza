@@ -132,7 +132,7 @@ struct ScanReviewView: View {
                 }
             }
             .onAppear {
-                selectedAccountId = selectedAccountId ?? draft.linkedTransaction?.accountId ?? accounts.first?.id
+                selectedAccountId = selectedAccountId ?? draft.linkedTransaction?.accountId ?? PrimaryAccount.defaultAccount(in: accounts, isInflow: false)?.id
             }
             .task {
                 // Con el monto ya leido de la factura, ofrecer de una vez

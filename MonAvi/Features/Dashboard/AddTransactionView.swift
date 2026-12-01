@@ -101,7 +101,8 @@ struct AddTransactionView: View {
                 if let initialMovementType, amountText.isEmpty {
                     movementType = initialMovementType
                 }
-                selectedAccountId = selectedAccountId ?? accounts.first?.id
+                selectedAccountId = selectedAccountId
+                    ?? PrimaryAccount.defaultAccount(in: accounts, isInflow: movementType.isInflow)?.id
                 selectedCurrency = selectedAccount?.currency ?? AppCountry.current.currencyCode
             }
             .task { await refreshBudgets() }

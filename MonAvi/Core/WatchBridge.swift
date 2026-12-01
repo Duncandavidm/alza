@@ -79,12 +79,13 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         let rows: [Row] = (try? await supabase
             .from("accounts")
             .select("id, type")
-            .eq("user_id", value: userId)
             .order("created_at", ascending: true)
             .execute()
             .value) ?? []
+        // La cuenta principal (1.1.2) si no es un préstamo; si no, la primera del día a día.
+        let primary = rows.first { $0.id == PrimaryAccount.id && $0.type != "loan" }
         let everyday = rows.first { !["credit_card", "loan", "savings", "investment"].contains($0.type) }
-        guard let accountId = (everyday ?? rows.first)?.id else {
+        guard let accountId = (primary ?? everyday ?? rows.first)?.id else {
             return ["ok": false, "message": L("Crea una cuenta en MonAvi antes de anotar desde el reloj.")]
         }
 

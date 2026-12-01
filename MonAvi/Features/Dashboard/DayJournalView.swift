@@ -1037,7 +1037,7 @@ struct DayJournalView: View {
                 .accessibilityLabel("Ocultar")
             }
             .confirmationDialog("Elige tu cuenta principal", isPresented: $isChoosingPrimary, titleVisibility: .visible) {
-                ForEach(viewModel.accounts) { account in
+                ForEach(viewModel.accounts.filter { $0.type != .loan }) { account in
                     Button(account.name) {
                         Task { try? await PrimaryAccount.set(account.id) }
                     }

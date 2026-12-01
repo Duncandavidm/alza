@@ -97,10 +97,10 @@ struct QuickExpenseIntent: AppIntent {
             // La principal; si no, la primera de uso diario (no tarjeta,
             // prestamo ni ahorro); si no hay, la primera que exista.
             struct Row: Decodable { let id: UUID; let type: String }
+            // Sin filtro de dueño: RLS incluye las compartidas por la pareja.
             let rows: [Row] = (try? await supabase
                 .from("accounts")
                 .select("id, type")
-                .eq("user_id", value: userId)
                 .order("created_at", ascending: true)
                 .execute()
                 .value) ?? []

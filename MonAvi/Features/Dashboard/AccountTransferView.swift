@@ -160,6 +160,7 @@ struct AccountDetailView: View {
 
     var body: some View {
         Form {
+            if account.type != .loan {
             Section {
                 if isPrimary {
                     Label("Es tu cuenta principal", systemImage: "star.fill")
@@ -177,6 +178,7 @@ struct AccountDetailView: View {
                 }
             } footer: {
                 Text("La cuenta principal es la que más usas: ahí se anota lo que dices por voz, lo de Anotar rápido y los atajos, y de ahí sale el pago de tus tarjetas, a menos que elijas otra.")
+            }
             }
 
             Section {

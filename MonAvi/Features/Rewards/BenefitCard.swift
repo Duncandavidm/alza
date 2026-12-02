@@ -154,16 +154,11 @@ struct BenefitsUnlockCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
                 Text("🧾").font(.system(size: 34))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(bestDiscount.map { L("Desbloquea descuentos de %@", "\($0)") } ?? L("Desbloquea tus descuentos"))
-                        .font(.system(.headline, design: MonAviBrand.fontDesign, weight: .bold))
-                    Text("Pide tu factura fiscal en cualquier compra y escanéala en MonAvi. Con la primera se activan todos los descuentos y además ganas cashback.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text(bestDiscount.map { L("Desbloquea descuentos de %@", "\($0)") } ?? L("Desbloquea tus descuentos"))
+                    .font(.system(.headline, design: MonAviBrand.fontDesign, weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Button(action: onScan) {
                 Label("Escanear mi factura", systemImage: "qrcode.viewfinder")

@@ -12911,16 +12911,6 @@
         }
       }
     },
-    "Pide tu factura fiscal en cualquier compra y escanéala en MonAvi. Con la primera se activan todos los descuentos y además ganas cashback.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ask for your receipt on any purchase and scan it in MonAvi. Your first one unlocks all the discounts, and you earn cashback too."
-          }
-        }
-      }
-    },
     "Plazo fijo, ahorro navideño… Ese día te preguntamos si ya está disponible. Si no tiene bloqueo, el dinero siempre está disponible.": {
       "localizations": {
         "en": {

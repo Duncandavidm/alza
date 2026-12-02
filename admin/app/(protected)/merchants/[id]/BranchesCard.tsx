@@ -2,7 +2,7 @@ import ActionForm from "@/components/ActionForm";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { formatDateTime, formatInt } from "@/lib/format";
 import RedeemPinCard from "./RedeemPinCard";
-import { createBranch, deleteBranch, generateBranchPin, setBranchStatus, updateBranch, updateMainBranch } from "./actions";
+import { createBranch, deleteBranch, generateBranchPin, generateRedeemPin, setBranchStatus, updateBranch, updateMainBranch } from "./actions";
 
 type Branch = {
   id: string;
@@ -29,9 +29,15 @@ export default async function BranchesCard({
   // Datos de la principal (la ficha): nombre propio (0109), Maps y ubicación.
   const { data: main } = await supabase
     .from("partner_merchants")
-    .select("main_branch_name, maps_url, latitude, longitude")
+    .select("main_branch_name, maps_url, latitude, longitude, redeem_pin_set_at")
     .eq("id", merchantId)
-    .maybeSingle<{ main_branch_name: string | null; maps_url: string | null; latitude: number | null; longitude: number | null }>();
+    .maybeSingle<{
+      main_branch_name: string | null;
+      maps_url: string | null;
+      latitude: number | null;
+      longitude: number | null;
+      redeem_pin_set_at: string | null;
+    }>();
   const mainCoords = main && main.latitude !== null && main.longitude !== null ? `${main.latitude}, ${main.longitude}` : null;
   const [{ data: branches }, { data: used }] = await Promise.all([
     supabase
@@ -103,7 +109,9 @@ export default async function BranchesCard({
                     "Sin ubicación para avisos por cercanía: pon su enlace de Maps o sus coordenadas en Editar."
                   )}
                 </div>
-                <div className="text-dim">PIN: el del comercio (arriba)</div>
+                <div className="text-dim">
+                  {main?.redeem_pin_set_at ? "PIN de caja: generado (es el mismo del comercio)" : "Sin PIN de caja todavía"}
+                </div>
                 <details style={{ marginTop: 6 }}>
                   <summary>Editar</summary>
                   <ActionForm action={updateMainBranch.bind(null, merchantId)} className="grid-form" submitLabel="Guardar">
@@ -125,6 +133,14 @@ export default async function BranchesCard({
                       <span className="text-dim">Déjalo vacío para sacarlas del enlace. Es la misma dirección y enlace de la ficha del comercio.</span>
                     </div>
                   </ActionForm>
+                </details>
+                <details style={{ marginTop: 6 }}>
+                  <summary>PIN de caja de esta sucursal</summary>
+                  <RedeemPinCard
+                    action={generateRedeemPin.bind(null, merchantId)}
+                    merchantName={`${merchantName} · ${main?.main_branch_name || "Principal"}`}
+                    pinSetAtLabel={main?.redeem_pin_set_at ? formatDateTime(main.redeem_pin_set_at) : null}
+                  />
                 </details>
               </td>
               <td>{formatInt(usedBy.get("principal") ?? 0)}</td>

@@ -115,6 +115,42 @@ struct MoneyGuard {
     var monthIncome: Decimal { monthInterval(offset: 0).map(income(in:)) ?? 0 }
     var monthSpending: Decimal { monthInterval(offset: 0).map(spending(in:)) ?? 0 }
     var lastMonthIncome: Decimal { monthInterval(offset: -1).map(income(in:)) ?? 0 }
+    var lastMonthSpending: Decimal { monthInterval(offset: -1).map(spending(in:)) ?? 0 }
+
+    /// Todo el dinero propio: banco, efectivo, ahorros e inversión (sin
+    /// tarjetas ni préstamos). De aquí sale lo que se gasta sin ingresos.
+    var ownMoney: Decimal {
+        accounts.filter { !$0.type.isLiability }.reduce(Decimal(0)) { $0 + $1.balance }
+    }
+
+    /// Fondo de emergencia recomendado: 3 meses de gastos (lo mínimo del
+    /// método del reparto 60/10/10/10/10; lo ideal llega a 6 o más).
+    static let emergencyMonths: Decimal = 3
+
+    /// Alerta cuando se vive de lo guardado y queda menos de 3 meses de
+    /// gastos: no dejar que llegue a cero. nil si el colchón alcanza.
+    private func reservesWarning(spent: Decimal, withoutIncome: Bool) -> Warning? {
+        let monthly = max(spent, lastMonthSpending)
+        guard monthly >= minimumAmount else { return nil }
+        let money = max(ownMoney, 0)
+        let goal = (monthly * Self.emergencyMonths).roundedTo(0)
+        guard money < goal else { return nil }
+        let months = NSDecimalNumber(decimal: money / monthly).doubleValue
+        let monthsText = months < 1 ? L("menos de un mes") : (months < 2 ? L("un mes") : L("unos %@ meses", "\(Int(months))"))
+        let opening = withoutIncome
+            ? L("Este mes llevas %@ en gastos y no hay ingresos anotados: estás viviendo de lo que tienes guardado.", Self.money(spent))
+            : L("Este mes gastas más de lo que te entra y la diferencia sale de lo que tienes guardado.")
+        return Warning(
+            id: "draining-reserves",
+            severity: months < 1 ? .danger : .caution,
+            emoji: "🛟",
+            title: L("Ojo: estás agotando tus reservas"),
+            message: L("%@ Con %@ te alcanza para %@ a este ritmo. Lo sano es tener siempre un fondo de emergencia de al menos 3 meses de gastos (%@): no lo dejes llegar a cero. Frena lo que no sea necesario y, cuando entre dinero, repón primero tu fondo.",
+                       opening, Self.money(money), monthsText, Self.money(goal)),
+            action: .openSpending,
+            actionTitle: L("Ver en qué se va")
+        )
+    }
 
     /// Con qué ingreso comparar: el de este mes o, si todavía no llega
     /// todo (la quincena del 30), el del mes pasado.
@@ -134,18 +170,27 @@ struct MoneyGuard {
             // Gasta y no hay ni un ingreso anotado en dos meses. Si ya hay
             // una cuenta en negativo, esa alerta lo dice mejor.
             guard negativeAccounts.isEmpty else { return [] }
+            // Si hay dinero en alguna cuenta, de ahí sale: no se pregunta.
+            // Solo se avisa si se están agotando las reservas (1.1.3).
+            if ownMoney > 0 {
+                return reservesWarning(spent: spent, withoutIncome: true).map { [$0] } ?? []
+            }
             return [Warning(
                 id: "no-income",
                 severity: .caution,
                 emoji: "🤔",
                 title: L("¿De dónde sale el dinero?"),
-                message: L("Este mes llevas %@ en gastos y no hay ningún ingreso anotado. Si cobraste, anótalo; si estás usando tus ahorros o la tarjeta, ten cuidado: así el dinero se acaba o la deuda crece.", "\(Self.money(spent))"),
+                message: L("Este mes llevas %@ en gastos, no hay ingresos anotados y tus cuentas están en cero. Si cobraste, anótalo; si estás pagando con la tarjeta, ten cuidado: así la deuda crece.", "\(Self.money(spent))"),
                 action: .recordIncome(accountId: mainAccountId),
                 actionTitle: L("Anotar un ingreso")
             )]
         }
 
         if spent > reference, spent - reference >= minimumAmount {
+            // Sale de lo guardado y el colchón ya es corto: eso es lo más urgente.
+            if let reserves = reservesWarning(spent: spent, withoutIncome: false) {
+                return [reserves]
+            }
             return [Warning(
                 id: "overspending-month",
                 severity: .danger,

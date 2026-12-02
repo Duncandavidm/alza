@@ -221,6 +221,16 @@
         }
       }
     },
+    "%@ Con %@ te alcanza para %@ a este ritmo. Lo sano es tener siempre un fondo de emergencia de al menos 3 meses de gastos (%@): no lo dejes llegar a cero. Frena lo que no sea necesario y, cuando entre dinero, repón primero tu fondo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ With %2$@ you have enough for %3$@ at this pace. It’s healthy to always keep an emergency fund of at least 3 months of expenses (%4$@): don’t let it reach zero. Cut back on what isn’t necessary and, when money comes in, refill your fund first."
+          }
+        }
+      }
+    },
     "%@ Toca para registrar el pago y de qué cuenta salió el dinero.": {
       "localizations": {
         "en": {
@@ -7441,12 +7451,32 @@
         }
       }
     },
-    "Este mes llevas %@ en gastos y no hay ningún ingreso anotado. Si cobraste, anótalo; si estás usando tus ahorros o la tarjeta, ten cuidado: así el dinero se acaba o la deuda crece.": {
+    "Este mes gastas más de lo que te entra y la diferencia sale de lo que tienes guardado.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "So far this month you have %@ in expenses and no income logged. If you got paid, log it; if you’re using your savings or the card, be careful: that way the money runs out or the debt grows."
+            "value": "This month you’re spending more than you bring in, and the difference comes out of what you have saved."
+          }
+        }
+      }
+    },
+    "Este mes llevas %@ en gastos y no hay ingresos anotados: estás viviendo de lo que tienes guardado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month you’ve spent %@ and there’s no income logged: you’re living off what you have saved."
+          }
+        }
+      }
+    },
+    "Este mes llevas %@ en gastos, no hay ingresos anotados y tus cuentas están en cero. Si cobraste, anótalo; si estás pagando con la tarjeta, ten cuidado: así la deuda crece.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month you’ve spent %@, there’s no income logged and your accounts are at zero. If you got paid, log it; if you’re paying with your card, be careful: that’s how debt grows."
           }
         }
       }
@@ -12037,6 +12067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brand deals"
+          }
+        }
+      }
+    },
+    "Ojo: estás agotando tus reservas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Careful: you’re running down your reserves"
           }
         }
       }
@@ -18691,6 +18731,16 @@
         }
       }
     },
+    "menos de un mes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "less than a month"
+          }
+        }
+      }
+    },
     "miércoles": {
       "localizations": {
         "en": {
@@ -18911,12 +18961,32 @@
         }
       }
     },
+    "un mes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "one month"
+          }
+        }
+      }
+    },
     "un pago": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "one payment"
+          }
+        }
+      }
+    },
+    "unos %@ meses": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "about %@ months"
           }
         }
       }

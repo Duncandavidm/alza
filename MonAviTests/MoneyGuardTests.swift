@@ -49,14 +49,41 @@ final class MoneyGuardTests: XCTestCase {
             tx(.ingreso, 800, nil, on: date(2026, 11, 1)),
             tx(.gasto, 900, "Comida", on: date(2026, 11, 10)),
         ]
-        let result = guardFor(accounts: [account(balance: 100)], transactions: items, now: now)
+        // Con colchón de sobra (3 meses de 900), sale el aviso de gasto, no el de reservas.
+        let result = guardFor(accounts: [account(balance: 5000)], transactions: items, now: now)
         XCTAssertTrue(result.warnings.contains { $0.id == "overspending-month" })
     }
 
-    func testSpendingWithoutAnyIncomeAsksWhereTheMoneyComesFrom() {
+    func testSpendingWithoutIncomeAndEmptyAccountsAsksWhereTheMoneyComesFrom() {
         let items = [tx(.gasto, 120, "Comida", on: date(2026, 11, 5))]
-        let result = guardFor(accounts: [account(balance: 300)], transactions: items, now: date(2026, 11, 20))
+        let card = account("Tarjeta", type: .creditCard, balance: -120)
+        let result = guardFor(accounts: [account(balance: 0), card], transactions: items, now: date(2026, 11, 20))
         XCTAssertTrue(result.warnings.contains { $0.id == "no-income" })
+    }
+
+    func testMoneyInAnyAccountDoesNotAskWhereItComesFrom() {
+        // Hay dinero (en ahorros, no en la principal): se sabe de dónde sale.
+        let items = [tx(.gasto, 120, "Comida", on: date(2026, 11, 5))]
+        let accounts = [account(balance: 0), account("Ahorro", type: .savings, balance: 900)]
+        let result = guardFor(accounts: accounts, transactions: items, now: date(2026, 11, 20))
+        XCTAssertFalse(result.warnings.contains { $0.id == "no-income" })
+        XCTAssertFalse(result.warnings.contains { $0.id == "draining-reserves" }, "900 cubre más de 3 meses de 120")
+    }
+
+    func testLivingOffSavingsBelowThreeMonthsWarns() {
+        let items = [tx(.gasto, 410, "Comida", on: date(2026, 11, 5))]
+        let result = guardFor(accounts: [account(balance: 856)], transactions: items, now: date(2026, 11, 20))
+        XCTAssertFalse(result.warnings.contains { $0.id == "no-income" })
+        XCTAssertTrue(result.warnings.contains { $0.id == "draining-reserves" })
+    }
+
+    func testOverspendingWithShortCushionPrefersReservesWarning() {
+        let items = [
+            tx(.ingreso, 800, nil, on: date(2026, 11, 1)),
+            tx(.gasto, 900, "Comida", on: date(2026, 11, 10)),
+        ]
+        let result = guardFor(accounts: [account(balance: 100)], transactions: items, now: date(2026, 11, 20))
+        XCTAssertTrue(result.warnings.contains { $0.id == "draining-reserves" })
     }
 
     func testLastMonthSalaryCountsBeforeThisMonthsArrives() {

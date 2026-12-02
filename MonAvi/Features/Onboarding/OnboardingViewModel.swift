@@ -126,7 +126,7 @@ final class OnboardingViewModel: ObservableObject {
         )
         for index in budgets.indices {
             guard let category = budgets[index].builtIn else { continue }
-            guard let line = recommendation.lines.first(where: { $0.id == category.rawValue }) else {
+            guard let line = recommendation.lines.first(where: { $0.id == category.rawValue }), line.amount > 0 else {
                 // Esa categoría no entra este mes (se recortó): sin monto.
                 budgets[index].limitText = ""
                 continue

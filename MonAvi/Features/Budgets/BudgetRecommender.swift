@@ -230,11 +230,13 @@ enum BudgetRecommender {
             }
             return Line(id: category.rawValue, group: .luxuries, amount: flexibleAmounts[category] ?? 0, isFixed: false)
         }
+        // Las de $0 se quedan: así se ve que existen y se les puede poner
+        // algo si alcanza (1.1.3).
         luxuryLines += extraLuxuries
-        luxuryLines.removeAll { $0.amount <= 0 }
         let luxuriesTotal = luxuryLines.reduce(Decimal(0)) { $0 + $1.amount }
 
-        if education > 0 {
+        // Formación siempre aparece (aunque este mes quede en $0).
+        if fixed[educationKey] == nil {
             educationLines.insert(Line(id: educationKey, group: .education, amount: education, isFixed: false), at: 0)
         }
         let educationTotal = educationLines.reduce(Decimal(0)) { $0 + $1.amount }
@@ -251,7 +253,8 @@ enum BudgetRecommender {
         }
 
         var lines = basics + luxuryLines + educationLines
-        if savings > 0 { lines.append(Line(id: "_savings", group: .savings, amount: savings, isFixed: false)) }
+        // El ahorro también aparece siempre: lo que se baje de otro va aquí.
+        lines.append(Line(id: "_savings", group: .savings, amount: savings, isFixed: false))
         if invest > 0 { lines.append(Line(id: "_invest", group: .savings, amount: invest, isFixed: false)) }
         return Recommendation(income: income, lines: lines, note: note)
     }

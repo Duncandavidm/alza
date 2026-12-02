@@ -7411,6 +7411,16 @@
         }
       }
     },
+    "Este mes no alcanza; márcala si puedes ponerle algo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough this month; check it if you can set something aside"
+          }
+        }
+      }
+    },
     "Este mes vas en %@%% de ahorro (meta %@%%).": {
       "localizations": {
         "en": {

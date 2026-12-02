@@ -33,7 +33,7 @@ final class BudgetRecommenderTests: XCTestCase {
         for (income, fixed, debts) in cases {
             let r = BudgetRecommender.recommend(income: income, fixedByCategory: fixed, debtMinimums: debts)
             XCTAssertLessThanOrEqual(total(r), income, "ingreso \(income), fijos \(fixed)")
-            XCTAssertTrue(r.lines.allSatisfy { $0.amount > 0 }, "sin montos en cero ni negativos")
+            XCTAssertTrue(r.lines.allSatisfy { $0.amount >= 0 }, "sin montos negativos")
             // Lujos dentro del 10 % (salvo que una suscripción fija ya pase de eso).
             XCTAssertLessThanOrEqual(r.total(.luxuries), max(income / 10, fixed["Suscripciones"] ?? 0))
         }
@@ -50,6 +50,21 @@ final class BudgetRecommenderTests: XCTestCase {
         let r = BudgetRecommender.recommend(income: 700, fixedByCategory: ["Vivienda": 450, "Suscripciones": 60])
         XCTAssertNotNil(r.note)
         XCTAssertNil(r.lines.first { $0.id == "_invest" })
+    }
+
+    func testTightMonthStillShowsEveryGroup() {
+        // Pagos fijos y deudas por encima del ingreso: lujos, formación y
+        // ahorro siguen apareciendo (en $0) para que se puedan usar.
+        let r = BudgetRecommender.recommend(
+            income: 1300,
+            fixedByCategory: ["Vivienda": 650, "Servicios": 127, "Otro": 302, "Suscripciones": 6],
+            debtMinimums: 174
+        )
+        XCTAssertNotNil(r.note)
+        XCTAssertNotNil(r.lines.first { $0.id == "Salir" })
+        XCTAssertNotNil(r.lines.first { $0.id == "Comida" })
+        XCTAssertNotNil(r.lines.first { $0.id == "Educación" })
+        XCTAssertNotNil(r.lines.first { $0.id == "_savings" })
     }
 
     func testHighBasicsKeepSomeSavings() {

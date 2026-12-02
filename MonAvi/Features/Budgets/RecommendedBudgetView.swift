@@ -176,6 +176,10 @@ struct RecommendedBudgetView: View {
                     Text("Es una meta, no un límite")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
+                } else if line.amount == 0 {
+                    Text("Este mes no alcanza; márcala si puedes ponerle algo")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
                 }
                 if line.isBudget && weeklyCategories.contains(line.id) {
                     Text("Ya tienes uno semanal; no se cambia")
@@ -287,7 +291,8 @@ struct RecommendedBudgetView: View {
             texts[line.id] = Self.text(for: line.amount)
         }
         amountTexts = texts
-        included = Set(recommendation.lines.filter(\.isBudget).map(\.id))
+        // Las de $0 (no alcanza este mes) se ven, pero sin marcar.
+        included = Set(recommendation.lines.filter { $0.isBudget && $0.amount > 0 }.map(\.id))
     }
 
     private static func text(for amount: Decimal) -> String {

@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { shrinkImagesInFormData } from "@/lib/client-image";
 
 export type ActionState = { error?: string; message?: string };
 
@@ -39,7 +40,22 @@ export default function ActionForm({
   inline,
   onSuccess,
 }: Props) {
-  const [state, formAction, isPending] = useActionState(action, {});
+  // Si el envío falla antes de llegar al servidor (sin conexión, foto muy
+  // pesada, sesión vencida), se muestra un error aquí en vez de la pantalla
+  // "This page couldn't load", y no se pierde lo escrito.
+  const [state, formAction, isPending] = useActionState(async (prev: ActionState, formData: FormData) => {
+    try {
+      return await action(prev, formData);
+    } catch (error) {
+      const digest = (error as { digest?: unknown } | null)?.digest;
+      if (typeof digest === "string" && digest.startsWith("NEXT_")) throw error; // redirect / notFound
+      return {
+        error:
+          "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo; si subiste una foto, prueba con una más liviana. Si sigue fallando, recarga la página e inicia sesión otra vez.",
+      };
+    }
+  }, {});
+  const [isPreparing, setIsPreparing] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -54,18 +70,26 @@ export default function ActionForm({
       ref={formRef}
       className={className}
       style={inline ? { display: "inline-flex", gap: 8, alignItems: "center", flexWrap: "wrap", ...style } : style}
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
+        if (isPending || isPreparing) return;
         if (confirm && !window.confirm(confirm)) return;
         const formData = new FormData(event.currentTarget);
+        // Las fotos se achican antes de enviarlas (Vercel corta lo de más de 4.5 MB).
+        setIsPreparing(true);
+        try {
+          await shrinkImagesInFormData(formData);
+        } finally {
+          setIsPreparing(false);
+        }
         startTransition(() => formAction(formData));
       }}
     >
       {children}
       {submitLabel && (
         <div className={inline ? undefined : "field"} style={inline ? undefined : { alignSelf: "end" }}>
-          <button type="submit" className={submitClassName} disabled={isPending}>
-            {isPending ? (pendingLabel ?? "Guardando…") : submitLabel}
+          <button type="submit" className={submitClassName} disabled={isPending || isPreparing}>
+            {isPending || isPreparing ? (pendingLabel ?? "Guardando…") : submitLabel}
           </button>
         </div>
       )}

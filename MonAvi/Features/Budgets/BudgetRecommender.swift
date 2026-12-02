@@ -83,6 +83,7 @@ enum BudgetRecommender {
 
     /// Porcentajes exactos (en milésimas, sin pasar por Double).
     private static func perMille(_ value: Int) -> Decimal { Decimal(value) / 1000 }
+    static func perMilleValue(_ value: Int) -> Decimal { perMille(value) }
 
     static let basicsShares: [(TransactionCategory, Decimal)] = [
         (.housing, perMille(300)), (.groceries, perMille(120)), (.utilities, perMille(70)),
@@ -502,5 +503,103 @@ enum BudgetAdvisor {
             }
         }
         return room
+    }
+}
+
+
+// MARK: - Plan para equilibrarte (1.1.3)
+
+/// Cuando el dinero no alcanza (o lo básico pasa del 60 %), no basta con
+/// avisar: pasos concretos, con sus números, siguiendo el orden del método
+/// en que se basa el reparto 60/10/10/10/10:
+///   1. Conocer la foto real (anotar gastos, gastos hormiga, cifras reales).
+///   2. Presupuesto: lo básico (deudas incluidas) hasta el 60 %; revisar
+///      tarifas, seguros y súper.
+///   3. Control: cancelar lo que no se usa y esperar 24 h antes de comprar.
+///   4. Fondo de emergencia: al menos 3 meses de gastos, con el ahorro de
+///      los primeros meses.
+///   5. Acabar con las deudas: pagar siempre todas las cuotas, ordenarlas de
+///      menor a mayor cuota (la de interés muy alto primero) y, al terminar
+///      una, pasar esa cuota a la siguiente. No volver a la deuda mala.
+///   6. Ahorro automático el día de cobro (10 %, o 5 % para empezar).
+struct BudgetBalancePlan {
+    enum Action { case debts, fixedPayments }
+
+    struct Step: Identifiable {
+        let id: Int
+        let emoji: String
+        let text: String
+        var action: Action? = nil
+    }
+
+    /// Lo que falta al mes para cubrir lo básico, los pagos fijos y los
+    /// mínimos de deudas (0 si alcanza pero está apretado).
+    let gap: Decimal
+    let steps: [Step]
+
+    /// nil si el presupuesto ya está sano (básicos dentro del 60 %).
+    static func make(
+        recommendation r: BudgetRecommender.Recommendation,
+        fixedByCategory: [String: Decimal],
+        debtMinimums: Decimal,
+        debtsWithoutMinimum: Int
+    ) -> BudgetBalancePlan? {
+        let income = r.income
+        guard income > 0 else { return nil }
+        let basics = r.total(.basics)
+        let fixedOther = r.lines
+            .filter { $0.isFixed && $0.group != .basics }
+            .reduce(Decimal(0)) { $0 + $1.amount }
+        let gap = max(basics + fixedOther - income, 0)
+        let basicsCap = BudgetRecommender.cap(for: .basics, income: income)
+        guard gap > 0 || basics > basicsCap else { return nil }
+
+        let money: (Decimal) -> String = { $0.roundedTo(0).formatted(.appCurrency) }
+        var texts: [(String, String, Action?)] = []
+
+        // 1. La foto real.
+        if debtsWithoutMinimum > 0 {
+            texts.append(("📝", L("Anota la cuota real de tus deudas (hoy la estimamos en 3% del saldo) y todos tus gastos del mes, también los pequeños: así ves a dónde se va el dinero."), .debts))
+        } else {
+            texts.append(("📝", L("Anota todos tus gastos del mes, también los pequeños (café, antojos, comisiones): así ves a dónde se va el dinero."), nil))
+        }
+        // 2. Lo básico hasta el 60 %: el pago fijo que más se pasa.
+        let worst = BudgetRecommender.basicsShares
+            .compactMap { category, share -> (TransactionCategory, Decimal, Decimal)? in
+                guard let amount = fixedByCategory[category.rawValue], amount > income * share else { return nil }
+                return (category, amount, income * share)
+            }
+            .max { ($0.1 - $0.2) < ($1.1 - $1.2) }
+        if let worst {
+            let (category, amount, ideal) = worst
+            texts.append(("🏠", L("Lo básico debe quedar en máximo el 60%% (%@). %@ se lleva el %@ de tus ingresos y lo recomendado es hasta %@: busca bajarlo, y compara tarifas de internet, luz y seguros.",
+                               money(basicsCap), category.displayName, BudgetRecommender.percentText(amount / income), money(ideal)), .fixedPayments))
+        } else {
+            texts.append(("🏠", L("Lo básico debe quedar en máximo el 60%% (%@): compara tarifas de internet, luz y seguros, y prueba un súper más barato.", money(basicsCap)), .fixedPayments))
+        }
+        // 3. Control: lo que no se usa, fuera; esperar 24 h antes de comprar.
+        let fixedLuxuries = r.lines
+            .filter { $0.isFixed && $0.group == .luxuries }
+            .reduce(Decimal(0)) { $0 + $1.amount }
+        texts.append(("⏸️", fixedLuxuries > 0
+            ? L("Cancela las suscripciones que no uses (hoy pagas %@ al mes) y, antes de comprar algo, espera 24 horas y pregúntate si lo necesitas.", money(fixedLuxuries))
+            : L("Antes de comprar algo, espera 24 horas y pregúntate si lo necesitas. Mientras te equilibras, deja en pausa comer fuera y las compras no necesarias."),
+            fixedLuxuries > 0 ? .fixedPayments : nil))
+        // 4. Fondo de emergencia.
+        let monthlySpend = max(basics, income * BudgetRecommender.perMilleValue(600))
+        texts.append(("🛟", L("Arma un fondo de emergencia de al menos 3 meses de gastos (%@) con tu ahorro de los primeros meses, antes de abonar extra a las deudas.", money(monthlySpend * 3)), nil))
+        // 5. Deudas: todas al día, de menor a mayor cuota, y encadenar cuotas.
+        if debtMinimums > 0 {
+            texts.append(("💳", L("Paga siempre todas las cuotas. Ordena tus deudas de menor a mayor cuota (si alguna tiene un interés muy alto, esa primero) y, cuando acabes una, pasa esa cuota a la siguiente. No vuelvas a tomar deuda para consumo."), .debts))
+        }
+        // 6. Ahorro automático.
+        let ten = (income * BudgetRecommender.savingsShare).roundedTo(0)
+        let five = (income * BudgetRecommender.savingsFloorShare).roundedTo(0)
+        texts.append(("🐷", L("Programa en tu banco que el día de cobro pase el 10%% (%@) a tu cuenta de ahorro. Si hoy no alcanza, empieza con el 5%% (%@).", money(ten), money(five)), nil))
+
+        let steps = texts.enumerated().map { index, item in
+            Step(id: index + 1, emoji: item.0, text: item.1, action: item.2)
+        }
+        return BudgetBalancePlan(gap: gap, steps: steps)
     }
 }

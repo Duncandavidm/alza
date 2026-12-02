@@ -8,6 +8,8 @@ struct BudgetPlanContext: Equatable {
     var income: Decimal
     var fixedByCategory: [String: Decimal]
     var debtMinimums: Decimal
+    /// Deudas sin pago mínimo anotado (se estima en 3% del saldo).
+    var debtsWithoutMinimum: Int = 0
 
     static let empty = BudgetPlanContext(income: 0, fixedByCategory: [:], debtMinimums: 0)
 
@@ -59,13 +61,13 @@ struct BudgetPlanContext: Equatable {
             let key = item.category ?? TransactionCategory.other.rawValue
             fixed[key, default: 0] += FinancialHealthInputs.monthly(item)
         }
-        let minimums = debts
-            .filter { $0.status != .paidOff && $0.balance > 0 }
-            .reduce(Decimal(0)) { $0 + $1.estimatedMinimum }
+        let activeDebts = debts.filter { $0.status != .paidOff && $0.balance > 0 }
+        let minimums = activeDebts.reduce(Decimal(0)) { $0 + $1.estimatedMinimum }
         return BudgetPlanContext(
             income: (saved ?? 0) > 0 ? saved! : computed,
             fixedByCategory: fixed,
-            debtMinimums: minimums
+            debtMinimums: minimums,
+            debtsWithoutMinimum: activeDebts.filter { ($0.minimumPayment ?? 0) <= 0 }.count
         )
     }
 }

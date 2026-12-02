@@ -13,6 +13,7 @@ struct RecommendedBudgetView: View {
     @State private var incomeText = ""
     @State private var fixedByCategory: [String: Decimal] = [:]
     @State private var debtMinimums: Decimal = 0
+    @State private var debtsWithoutMinimum = 0
     @State private var lines: [BudgetRecommender.Line] = []
     @State private var note: String?
     @State private var amountTexts: [String: String] = [:]
@@ -46,6 +47,9 @@ struct RecommendedBudgetView: View {
                     }
                 } else if income > 0 {
                     summarySection
+                    if let balancePlan {
+                        balancePlanSection(balancePlan)
+                    }
                     ForEach(BudgetRecommender.Group.allCases) { group in
                         let groupLines = lines.filter { $0.group == group }
                         if !groupLines.isEmpty {
@@ -142,6 +146,56 @@ struct RecommendedBudgetView: View {
         } footer: {
             Text("Reparto recomendado: máximo 60 % para lo básico, 10 % para lujos, 10 % para formación, 10 % para ahorro y 10 % para invertir. Si hoy no te alcanza, empieza con un 5 % de ahorro y súbelo poco a poco.")
         }
+    }
+
+    /// Si no alcanza (o lo básico pasa del 60 %): el camino para equilibrarse.
+    private var balancePlan: BudgetBalancePlan? {
+        BudgetBalancePlan.make(
+            recommendation: BudgetRecommender.Recommendation(income: income, lines: lines, note: note),
+            fixedByCategory: fixedByCategory,
+            debtMinimums: debtMinimums,
+            debtsWithoutMinimum: debtsWithoutMinimum
+        )
+    }
+
+    private func balancePlanSection(_ plan: BudgetBalancePlan) -> some View {
+        Section {
+            ForEach(plan.steps) { step in
+                if let action = step.action {
+                    NavigationLink {
+                        switch action {
+                        case .debts: DebtsView()
+                        case .fixedPayments: RecurringTransactionsView()
+                        }
+                    } label: {
+                        balanceStepRow(step)
+                    }
+                } else {
+                    balanceStepRow(step)
+                }
+            }
+        } header: {
+            Text("Tu plan para equilibrarte")
+        } footer: {
+            Text(plan.gap > 0
+                 ? L("Hoy te faltan %@ al mes para cubrir lo básico. Sigue los pasos en orden y no pases al siguiente sin terminar el anterior. Vuelve aquí cuando cambies algo.", plan.gap.roundedTo(0).formatted(.appCurrency))
+                 : L("Lo básico se lleva más del 60% de tus ingresos. Sigue los pasos en orden para llegar a un reparto sano."))
+        }
+    }
+
+    private func balanceStepRow(_ step: BudgetBalancePlan.Step) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text("\(step.id)")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(MonAviBrand.primary))
+            Text(step.emoji)
+            Text(step.text)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 2)
     }
 
     private func row(_ line: BudgetRecommender.Line) -> some View {
@@ -307,6 +361,7 @@ struct RecommendedBudgetView: View {
         let plan = await BudgetPlanContext.load(userId: userId)
         fixedByCategory = plan.fixedByCategory
         debtMinimums = plan.debtMinimums
+        debtsWithoutMinimum = plan.debtsWithoutMinimum
         if incomeText.isEmpty, plan.income > 0 {
             incomeText = Self.text(for: plan.income.roundedTo(0))
         }
@@ -345,7 +400,7 @@ struct RecommendedBudgetView: View {
             }
             // El ingreso que confirmó: lo usan los consejos al editar.
             BudgetPlanContext.saveIncome(income, userId: userId)
-            viewModel.plan = BudgetPlanContext(income: income, fixedByCategory: fixedByCategory, debtMinimums: debtMinimums)
+            viewModel.plan = BudgetPlanContext(income: income, fixedByCategory: fixedByCategory, debtMinimums: debtMinimums, debtsWithoutMinimum: debtsWithoutMinimum)
             dismiss()
         } catch {
             errorMessage = L("No se pudo guardar todo el presupuesto: %@", error.localizedDescription)

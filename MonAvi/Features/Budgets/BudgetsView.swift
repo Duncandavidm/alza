@@ -136,6 +136,19 @@ struct BudgetsView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        // No alcanza o lo básico se pasa: el plan paso a paso (1.1.3).
+        let basicsTotal = budgets
+            .filter { BudgetRecommender.group(forCategory: $0.category) == .basics }
+            .reduce(Decimal(0)) { $0 + BudgetAdvisor.monthly($1) } + (committed[.basics] ?? 0)
+        if toSave < 0 || basicsTotal > BudgetRecommender.cap(for: .basics, income: income) {
+            Button {
+                isRecommending = true
+            } label: {
+                Label("Ver mi plan para equilibrarme", systemImage: "map")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .tint(MonAviBrand.primary)
+        }
     }
 
     /// «Arma tu presupuesto recomendado»: siempre visible si no tiene

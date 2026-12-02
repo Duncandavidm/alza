@@ -2221,6 +2221,16 @@
         }
       }
     },
+    "Anota la cuota real de tus deudas (hoy la estimamos en 3% del saldo) y todos tus gastos del mes, también los pequeños: así ves a dónde se va el dinero.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log the real payment of your debts (today we estimate 3% of the balance) and all your expenses this month, even the small ones: that way you see where your money goes."
+          }
+        }
+      }
+    },
     "Anota movimientos en 20 días de un mismo mes.": {
       "localizations": {
         "en": {
@@ -2237,6 +2247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "First log where the money came from (salary, a sale, a loan…). Then log the expense."
+          }
+        }
+      }
+    },
+    "Anota todos tus gastos del mes, también los pequeños (café, antojos, comisiones): así ves a dónde se va el dinero.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log all your expenses this month, even the small ones (coffee, treats, fees): that way you see where your money goes."
           }
         }
       }
@@ -2511,6 +2531,16 @@
         }
       }
     },
+    "Antes de comprar algo, espera 24 horas y pregúntate si lo necesitas. Mientras te equilibras, deja en pausa comer fuera y las compras no necesarias.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before buying something, wait 24 hours and ask yourself if you need it. While you get back on track, pause eating out and unnecessary purchases."
+          }
+        }
+      }
+    },
     "Antes de empezar, hagamos un repaso corto de tus finanzas. Con esto MonAvi te puede dar consejos de verdad, no genericos.": {
       "localizations": {
         "en": {
@@ -2707,6 +2737,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Build an emergency fund of %@, one month of your recurring payments.%@"
+          }
+        }
+      }
+    },
+    "Arma un fondo de emergencia de al menos 3 meses de gastos (%@) con tu ahorro de los primeros meses, antes de abonar extra a las deudas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build an emergency fund of at least 3 months of expenses (%@) with your first months of savings, before paying extra on your debts."
           }
         }
       }
@@ -3327,6 +3367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Replace them with the recommended ones"
+          }
+        }
+      }
+    },
+    "Cancela las suscripciones que no uses (hoy pagas %@ al mes) y, antes de comprar algo, espera 24 horas y pregúntate si lo necesitas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel the subscriptions you don’t use (today you pay %@ a month) and, before buying something, wait 24 hours and ask yourself if you need it."
           }
         }
       }
@@ -8331,6 +8381,16 @@
         }
       }
     },
+    "Hoy te faltan %@ al mes para cubrir lo básico. Sigue los pasos en orden y no pases al siguiente sin terminar el anterior. Vuelve aquí cuando cambies algo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today you’re %@ short each month to cover the basics. Follow the steps in order and don’t move to the next one until you finish the previous. Come back here when something changes."
+          }
+        }
+      }
+    },
     "Hoy toca pagar %@": {
       "localizations": {
         "en": {
@@ -9077,6 +9137,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "We'll log it this month and save it as a recurring expense to remind you."
+          }
+        }
+      }
+    },
+    "Lo básico debe quedar en máximo el 60%% (%@). %@ se lleva el %@ de tus ingresos y lo recomendado es hasta %@: busca bajarlo, y compara tarifas de internet, luz y seguros.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basics should stay at 60%% at most (%1$@). %2$@ takes %3$@ of your income and the recommendation is up to %4$@: try to lower it, and compare internet, power and insurance rates."
+          }
+        }
+      }
+    },
+    "Lo básico debe quedar en máximo el 60%% (%@): compara tarifas de internet, luz y seguros, y prueba un súper más barato.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basics should stay at 60%% at most (%@): compare internet, power and insurance rates, and try a cheaper supermarket."
+          }
+        }
+      }
+    },
+    "Lo básico se lleva más del 60% de tus ingresos. Sigue los pasos en orden para llegar a un reparto sano.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basics take more than 60% of your income. Follow the steps in order to reach a healthy split."
           }
         }
       }
@@ -12111,6 +12201,16 @@
         }
       }
     },
+    "Paga siempre todas las cuotas. Ordena tus deudas de menor a mayor cuota (si alguna tiene un interés muy alto, esa primero) y, cuando acabes una, pasa esa cuota a la siguiente. No vuelvas a tomar deuda para consumo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always pay every installment. Order your debts from the smallest payment to the largest (if one has a very high interest rate, that one first) and, when you finish one, move that payment to the next. Don’t take on consumer debt again."
+          }
+        }
+      }
+    },
     "Pagada": {
       "localizations": {
         "en": {
@@ -13327,6 +13427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Products (%lld)"
+          }
+        }
+      }
+    },
+    "Programa en tu banco que el día de cobro pase el 10%% (%@) a tu cuenta de ahorro. Si hoy no alcanza, empieza con el 5%% (%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up your bank to move 10%% (%1$@) to your savings account on payday. If it doesn’t fit today, start with 5%% (%2$@)."
           }
         }
       }
@@ -16711,6 +16821,16 @@
         }
       }
     },
+    "Tu plan para equilibrarte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan to get back on track"
+          }
+        }
+      }
+    },
     "Tu plan recomendado": {
       "localizations": {
         "en": {
@@ -17737,6 +17857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "See my code"
+          }
+        }
+      }
+    },
+    "Ver mi plan para equilibrarme": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See my plan to get back on track"
           }
         }
       }

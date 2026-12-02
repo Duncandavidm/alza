@@ -67,6 +67,22 @@ final class BudgetRecommenderTests: XCTestCase {
         XCTAssertNotNil(r.lines.first { $0.id == "_savings" })
     }
 
+    func testTightMonthGetsAStepByStepPlan() {
+        let fixed: [String: Decimal] = ["Vivienda": 650, "Servicios": 127, "Otro": 302, "Suscripciones": 6]
+        let r = BudgetRecommender.recommend(income: 1300, fixedByCategory: fixed, debtMinimums: 174)
+        let plan = BudgetBalancePlan.make(recommendation: r, fixedByCategory: fixed, debtMinimums: 174, debtsWithoutMinimum: 2)
+        XCTAssertNotNil(plan)
+        XCTAssertGreaterThan(plan?.gap ?? 0, 0)
+        XCTAssertEqual(plan?.steps.first?.action, .debts)          // primero, la cifra real
+        XCTAssertTrue(plan?.steps.contains { $0.emoji == "💳" } == true) // deudas
+        XCTAssertEqual(plan?.steps.last?.emoji, "🐷")              // y ahorro automático
+    }
+
+    func testHealthyBudgetHasNoPlan() {
+        let r = BudgetRecommender.recommend(income: 1500)
+        XCTAssertNil(BudgetBalancePlan.make(recommendation: r, fixedByCategory: [:], debtMinimums: 0, debtsWithoutMinimum: 0))
+    }
+
     func testHighBasicsKeepSomeSavings() {
         let r = BudgetRecommender.recommend(income: 800, fixedByCategory: ["Vivienda": 450, "Servicios": 90], debtMinimums: 60)
         XCTAssertGreaterThan(r.lines.first { $0.id == "_savings" }?.amount ?? 0, 0)

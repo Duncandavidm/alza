@@ -66,7 +66,7 @@ MADE FOR YOU
 • Share your plan with your family.
 
 MONAVI PRO
-Start with a 7-day free trial. MonAvi Pro is an auto-renewable subscription, available monthly or yearly. Payment is charged to your Apple ID account when you confirm the purchase after the trial ends. It renews automatically unless you turn it off at least 24 hours before the end of the current period. You can manage or cancel it anytime in your App Store account settings. Cashback, discounts and redemptions unlock once the trial ends and your subscription is active.
+Start with a 2-week free trial. MonAvi Pro is an auto-renewable subscription, available monthly or yearly. Payment is charged to your Apple ID account when you confirm the purchase after the trial ends. It renews automatically unless you turn it off at least 24 hours before the end of the current period. You can manage or cancel it anytime in your App Store account settings. Cashback, discounts and redemptions unlock once the trial ends and your subscription is active.
 
 Terms of Use: https://monavi.maday.app/en/terms
 Privacy Policy: https://monavi.maday.app/en/privacy

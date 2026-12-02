@@ -250,7 +250,7 @@ function ShiftHeader({ merchant, onClosed }: { merchant: string; onClosed: () =>
           title="Cerrar turno"
           onClick={() => {
             // Con el turno de 30 dias, un toque sin querer no debe sacar al cajero.
-            if (!window.confirm("¿Cerrar el turno en este equipo? Para volver a entrar se pide el RUC y el PIN.")) return;
+            if (!window.confirm("¿Cerrar el turno en este equipo? Para volver a entrar se pide el PIN.")) return;
             startTransition(async () => {
               await endShift();
               onClosed();
@@ -269,6 +269,29 @@ function ShiftHeader({ merchant, onClosed }: { merchant: string; onClosed: () =>
 
 /* ------------------------------------------------------------------ */
 
+/// RUC recordado en este equipo (sin vencimiento): después del primer turno
+/// el cajero solo escribe el PIN. Se olvida con "Cambiar comercio".
+const SAVED_RUC_KEY = "monavi.caja.savedRuc";
+
+type SavedRuc = { ruc: string; merchant: string };
+
+function loadSavedRuc(): SavedRuc | null {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(SAVED_RUC_KEY) ?? "null");
+    if (raw && typeof raw.ruc === "string" && raw.ruc.trim().length >= 3) {
+      return { ruc: raw.ruc, merchant: typeof raw.merchant === "string" ? raw.merchant : "" };
+    }
+  } catch {}
+  return null;
+}
+
+function saveRuc(value: SavedRuc | null) {
+  try {
+    if (value) window.localStorage.setItem(SAVED_RUC_KEY, JSON.stringify(value));
+    else window.localStorage.removeItem(SAVED_RUC_KEY);
+  } catch {}
+}
+
 function LoginScreen({
   notice,
   pendingCode,
@@ -286,8 +309,18 @@ function LoginScreen({
   const [installed, setInstalled] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [saved, setSaved] = useState<SavedRuc | null>(null);
+  const pinRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setInstalled(isInstalledApp()), []);
+  useEffect(() => {
+    const stored = loadSavedRuc();
+    if (stored) {
+      setSaved(stored);
+      setRuc(stored.ruc);
+      pinRef.current?.focus();
+    }
+  }, []);
 
   const canSubmit = ruc.trim().length >= 3 && pin.length === 6 && !isPending;
 
@@ -296,7 +329,9 @@ function LoginScreen({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="caja-logo" src="/caja/icon-192.png" alt="" width={88} height={88} />
       <h1 className="caja-title">MonAvi Caja</h1>
-      <p className="caja-dim">Inicia el turno con el RUC y el PIN de tu comercio.</p>
+      <p className="caja-dim">
+        {saved ? "Inicia el turno con el PIN de tu comercio." : "Inicia el turno con el RUC y el PIN de tu comercio."}
+      </p>
 
       {pendingCode.length === 6 && (
         <p className="caja-info" role="status">
@@ -318,6 +353,10 @@ function LoginScreen({
           setError(null);
           startTransition(async () => {
             const result = await startShift({ ruc, pin, remember });
+            if (result.ok) {
+              // Se recuerda el RUC en este equipo para la próxima vez.
+              saveRuc({ ruc: ruc.trim(), merchant: result.merchant });
+            }
             if (!result.ok) {
               setError(result.error);
               setPin("");
@@ -329,23 +368,50 @@ function LoginScreen({
           });
         }}
       >
-        <label className="caja-field">
-          <span>RUC</span>
-          <input
-            type="text"
-            value={ruc}
-            onChange={(event) => setRuc(event.target.value)}
-            autoComplete="username"
-            autoCapitalize="characters"
-            spellCheck={false}
-            enterKeyHint="next"
-            placeholder="Ej. 155555555-2-2020"
-            required
-          />
-        </label>
+        {saved ? (
+          <div className="caja-field">
+            <span>Comercio</span>
+            <div className="caja-info" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+              <span>
+                {saved.merchant ? <strong>{saved.merchant}</strong> : null}
+                {saved.merchant ? " · " : ""}RUC {saved.ruc}
+              </span>
+              <button
+                type="button"
+                className="caja-link"
+                onClick={() => {
+                  saveRuc(null);
+                  setSaved(null);
+                  setRuc("");
+                  setPin("");
+                }}
+              >
+                Cambiar comercio
+              </button>
+            </div>
+            <input type="hidden" name="username" value={ruc} autoComplete="username" readOnly />
+          </div>
+        ) : (
+          <label className="caja-field">
+            <span>RUC</span>
+            <input
+              type="text"
+              value={ruc}
+              onChange={(event) => setRuc(event.target.value)}
+              autoComplete="username"
+              autoCapitalize="characters"
+              spellCheck={false}
+              enterKeyHint="next"
+              placeholder="Ej. 155555555-2-2020"
+              required
+            />
+            <small className="caja-dim">Se recuerda en este equipo: la próxima vez solo pones el PIN.</small>
+          </label>
+        )}
         <label className="caja-field">
           <span>PIN</span>
           <input
+            ref={pinRef}
             type="password"
             inputMode="numeric"
             pattern="[0-9]*"

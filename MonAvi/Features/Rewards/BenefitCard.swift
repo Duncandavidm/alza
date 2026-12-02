@@ -86,6 +86,8 @@ struct BenefitCard: View {
             HStack(spacing: 10) {
                 Button(action: onDirections) {
                     Label("Cómo llegar", systemImage: "map.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -93,13 +95,17 @@ struct BenefitCard: View {
 
                 Button(action: onPrimary) {
                     Label(primaryTitle, systemImage: primarySymbol)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(MonAviBrand.primary)
                 .disabled(!isPrimaryEnabled || isWorking)
             }
+            .font(.subheadline.weight(.semibold))
             .controlSize(.large)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
 
             if let footnote {
                 Text(footnote)

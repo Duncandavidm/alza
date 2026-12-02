@@ -103,6 +103,8 @@ struct PartnerMerchantRow: View {
             HStack(spacing: 10) {
                 Button(action: onDirections) {
                     Label("Cómo llegar", systemImage: "map.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -111,12 +113,16 @@ struct PartnerMerchantRow: View {
                 Button(action: onShowRewards) {
                     Label(summary.items.isEmpty ? L("Ver descuentos") : L("Ver premios"),
                           systemImage: summary.items.isEmpty ? "percent" : "gift.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(MonAviBrand.primary)
             }
             .font(.subheadline.weight(.semibold))
+            .controlSize(.large)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .padding(16)
         .background(

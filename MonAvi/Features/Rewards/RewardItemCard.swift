@@ -96,6 +96,8 @@ struct RewardItemCard: View {
             HStack(spacing: 10) {
                 Button(action: onDirections) {
                     Label("Cómo llegar", systemImage: "map.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -104,13 +106,17 @@ struct RewardItemCard: View {
                 Button(action: onRedeem) {
                     Label(item.isUnlockable ? L("Desbloquear") : L("Canjear"),
                           systemImage: item.isUnlockable ? "lock.open.fill" : "gift.fill")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(MonAviBrand.primary)
                 .disabled(missingPoints > 0 || isRedeeming)
             }
+            .font(.subheadline.weight(.semibold))
             .controlSize(.large)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
 
             if missingPoints > 0 {
                 RewardProgressBar(balance: balance, cost: item.pointsCost, currency: item.currency)

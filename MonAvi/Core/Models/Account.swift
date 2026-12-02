@@ -13,7 +13,7 @@ enum AccountType: String, Codable, CaseIterable, Identifiable, Hashable {
 
     var displayName: String {
         switch self {
-        case .checking: return L("Cuenta de cheques")
+        case .checking: return L("Cuenta bancaria")
         case .savings: return L("Ahorro")
         case .creditCard: return L("Tarjeta de credito")
         case .investment: return L("Inversion")

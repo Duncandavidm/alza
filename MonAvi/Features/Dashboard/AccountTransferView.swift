@@ -151,6 +151,12 @@ struct AccountDetailView: View {
     @State private var isDeleting = false
     @State private var actionMessage: String?
 
+    // Tipo e historial (1.1.3)
+    @State private var shownType: AccountType?
+    @State private var typeMessage: String?
+    @State private var history: [FinanceTransaction] = []
+    @State private var isLoadingHistory = true
+
     // Cuenta principal (1.1.2)
     @State private var isPrimary = false
     @State private var isSavingPrimary = false
@@ -182,7 +188,20 @@ struct AccountDetailView: View {
             }
 
             Section {
-                LabeledContent("Tipo", value: account.type.displayName)
+                if account.type.isLiability {
+                    LabeledContent("Tipo", value: account.type.displayName)
+                } else {
+                    // Se puede cambiar entre los tipos de dinero propio (no a
+                    // tarjeta ni préstamo, que llevan su deuda).
+                    Picker("Tipo", selection: typeBinding) {
+                        ForEach(Self.editableTypes) { type in
+                            Text(type.displayName).tag(type)
+                        }
+                    }
+                    if let typeMessage {
+                        Text(typeMessage).font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
                 LabeledContent(account.type == .creditCard ? L("Debes") : L("Saldo"), value: (shownAmount ?? account.displayAmount).formatted(.currency(code: account.currency)))
                 if isEditingBalance {
                     AmountField(placeholder: account.type == .creditCard ? L("Lo que debes hoy") : L("Saldo de hoy"), text: $balanceText)
@@ -240,6 +259,25 @@ struct AccountDetailView: View {
             }
 
             Section {
+                if isLoadingHistory {
+                    ProgressView()
+                } else if history.isEmpty {
+                    Text("Todavía no hay movimientos en esta cuenta.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(history) { transaction in
+                        historyRow(transaction)
+                    }
+                }
+            } header: {
+                Text("Movimientos")
+            } footer: {
+                if history.count >= Self.historyLimit {
+                    Text("Se muestran los últimos \(Self.historyLimit).")
+                }
+            }
+
+            Section {
                 Button(role: .destructive) {
                     if otherAccounts.isEmpty {
                         isShowingLastAccountNotice = true
@@ -258,6 +296,7 @@ struct AccountDetailView: View {
         .navigationTitle(name)
         .onAppear { isPrimary = PrimaryAccount.id == account.id }
         .task { await loadDeleteContext() }
+        .task { await loadHistory() }
         .alert("Cambiar nombre", isPresented: $isRenaming) {
             TextField("Nombre de la cuenta", text: $renameText)
             Button("Guardar") { Task { await rename() } }
@@ -293,6 +332,62 @@ struct AccountDetailView: View {
         }
         .sheet(isPresented: $showingTransfer) {
             AccountTransferView(sourceAccountId: account.id) { onChange?() }
+        }
+    }
+
+    static let editableTypes: [AccountType] = [.checking, .savings, .cash, .investment, .other]
+    static let historyLimit = 50
+
+    private var typeBinding: Binding<AccountType> {
+        Binding(
+            get: { shownType ?? account.type },
+            set: { newType in Task { await changeType(to: newType) } }
+        )
+    }
+
+    private func historyRow(_ transaction: FinanceTransaction) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text(CategoryDisplay.emoji(for: transaction.category) ?? transaction.movementType.emoji)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(transaction.description ?? CategoryDisplay.name(for: transaction.category).map { CategoryDisplay.label(for: $0) } ?? transaction.movementType.displayName)
+                    .lineLimit(1)
+                Text(transaction.occurredAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: .monavi)))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(transaction.amount, format: .appCurrency)
+                .fontWeight(.semibold)
+                .foregroundStyle(transaction.movementType.tintColor)
+        }
+    }
+
+    private func loadHistory() async {
+        defer { isLoadingHistory = false }
+        history = (try? await SupabaseManager.shared.client
+            .from("transactions")
+            .select()
+            .eq("account_id", value: account.id)
+            .order("occurred_at", ascending: false)
+            .limit(Self.historyLimit)
+            .execute()
+            .value) ?? []
+    }
+
+    private func changeType(to newType: AccountType) async {
+        guard newType != (shownType ?? account.type) else { return }
+        let previous = shownType
+        shownType = newType
+        do {
+            try await SupabaseManager.shared.client
+                .from("accounts").update(["type": newType.rawValue]).eq("id", value: account.id).execute()
+            typeMessage = newType == .savings || newType == .investment
+                ? L("Listo. Como es dinero apartado, no se suma a lo que tienes para gastar.")
+                : L("Listo: tipo actualizado.")
+            onChange?()
+        } catch {
+            shownType = previous
+            typeMessage = L("No se pudo cambiar el tipo: %@", "\(error.localizedDescription)")
         }
     }
 

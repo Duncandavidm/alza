@@ -4641,6 +4641,16 @@
         }
       }
     },
+    "Cuenta bancaria": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bank account"
+          }
+        }
+      }
+    },
     "Cuenta borrada": {
       "localizations": {
         "en": {
@@ -4657,16 +4667,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "MonAvi account"
-          }
-        }
-      }
-    },
-    "Cuenta de cheques": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking account"
           }
         }
       }
@@ -8911,6 +8911,16 @@
         }
       }
     },
+    "Listo. Como es dinero apartado, no se suma a lo que tienes para gastar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done. Since this is money set aside, it isn’t added to what you have to spend."
+          }
+        }
+      }
+    },
     "Listo: %@ quedó en %@.": {
       "localizations": {
         "en": {
@@ -8957,6 +8967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done: no hold, the money is always available."
+          }
+        }
+      }
+    },
+    "Listo: tipo actualizado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done: type updated."
           }
         }
       }
@@ -10071,6 +10091,16 @@
         }
       }
     },
+    "Movimientos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions"
+          }
+        }
+      }
+    },
     "Movimientos del banco": {
       "localizations": {
         "en": {
@@ -10787,6 +10817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't change the name: %@"
+          }
+        }
+      }
+    },
+    "No se pudo cambiar el tipo: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t change the type: %@"
           }
         }
       }
@@ -14361,6 +14401,26 @@
         }
       }
     },
+    "Se muestran los últimos %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing the last %@."
+          }
+        }
+      }
+    },
+    "Se muestran los últimos %lld.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing the last %lld."
+          }
+        }
+      }
+    },
     "Se premia la constancia, no el monto: apartar $5 cada semana vale lo mismo que apartar $500.": {
       "localizations": {
         "en": {
@@ -16137,6 +16197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You haven't redeemed anything yet"
+          }
+        }
+      }
+    },
+    "Todavía no hay movimientos en esta cuenta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transactions in this account yet."
           }
         }
       }

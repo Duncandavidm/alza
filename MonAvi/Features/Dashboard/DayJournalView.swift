@@ -71,6 +71,9 @@ struct DayJournalView: View {
     /// "Te estás sobreendeudando" / "Gastas más de lo que ganas" (estudio
     /// real, ver FinancialHealthLoader).
     @State private var healthAlert: FinancialSnapshot.Alert?
+    /// La X del aviso: lo oculta 7 días (si sigue igual, vuelve a salir).
+    @AppStorage("monavi.debtAlertDismissedTitle") private var debtAlertDismissedTitle = ""
+    @AppStorage("monavi.debtAlertDismissedAt") private var debtAlertDismissedAt: Double = 0
     /// "Fue otro monto" en el recordatorio de un pago fijo.
     @State private var amountPromptItem: RecurringTransaction?
     @State private var customAmountText = ""
@@ -104,7 +107,7 @@ struct DayJournalView: View {
 
                         totalsCard
 
-                        if let alert = healthAlert, viewModel.isViewingToday && !isSearching {
+                        if let alert = healthAlert, viewModel.isViewingToday && !isSearching, !isDebtAlertDismissed(alert) {
                             debtAlertBanner(alert)
                         }
 
@@ -810,32 +813,48 @@ struct DayJournalView: View {
 
     /// Aviso fuerte cuando el estudio real detecta sobreendeudamiento o que
     /// gasta mas de lo que gana. Toca para ver el analisis completo.
+    /// Solo el título en rojo; el detalle está al tocarlo. La X lo oculta.
     private func debtAlertBanner(_ alert: FinancialSnapshot.Alert) -> some View {
-        NavigationLink {
-            FinancialHealthView()
-        } label: {
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 8) {
+            NavigationLink {
+                FinancialHealthView()
+            } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
                     Text(alert.title)
                         .font(.subheadline.weight(.bold))
-                    Spacer()
+                        .multilineTextAlignment(.leading)
+                    Spacer(minLength: 4)
                     Image(systemName: "chevron.right")
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
                 }
-                Text(alert.message)
-                    .font(.footnote)
-                    .foregroundStyle(.primary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(.red)
+                .contentShape(Rectangle())
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color.red.opacity(0.1)))
+            .buttonStyle(.plain)
+            Button {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    debtAlertDismissedTitle = alert.title
+                    debtAlertDismissedAt = Date().timeIntervalSince1970
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(Color(.systemBackground).opacity(0.7)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Cerrar")
         }
-        .buttonStyle(.plain)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.red.opacity(0.1)))
+    }
+
+    private func isDebtAlertDismissed(_ alert: FinancialSnapshot.Alert) -> Bool {
+        debtAlertDismissedTitle == alert.title
+            && Date().timeIntervalSince1970 - debtAlertDismissedAt < 7 * 24 * 3600
     }
 
     /// "Tu tarjeta vence el 15 (en 3 días): debes $1,600 · mínimo $80" con el
@@ -1140,8 +1159,10 @@ struct DayJournalView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(PrimaryAccount.sorted(viewModel.accounts)) { account in
+                        // Toca una cuenta: abre esa cuenta y sus movimientos
+                        // (todas están en «Ver todas»).
                         NavigationLink {
-                            DashboardView()
+                            AccountDetailView(account: account) { Task { await refresh() } }
                         } label: {
                             AccountBalanceChip(
                                 account: account,

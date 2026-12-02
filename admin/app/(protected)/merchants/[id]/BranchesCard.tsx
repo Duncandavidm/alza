@@ -2,7 +2,7 @@ import ActionForm from "@/components/ActionForm";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { formatDateTime, formatInt } from "@/lib/format";
 import RedeemPinCard from "./RedeemPinCard";
-import { createBranch, deleteBranch, generateBranchPin, setBranchStatus, updateBranch } from "./actions";
+import { createBranch, deleteBranch, generateBranchPin, setBranchStatus, updateBranch, updateMainBranch } from "./actions";
 
 type Branch = {
   id: string;
@@ -26,6 +26,13 @@ export default async function BranchesCard({
   mainAddress: string | null;
 }) {
   const supabase = supabaseAdmin();
+  // Datos de la principal (la ficha): nombre propio (0109), Maps y ubicación.
+  const { data: main } = await supabase
+    .from("partner_merchants")
+    .select("main_branch_name, maps_url, latitude, longitude")
+    .eq("id", merchantId)
+    .maybeSingle<{ main_branch_name: string | null; maps_url: string | null; latitude: number | null; longitude: number | null }>();
+  const mainCoords = main && main.latitude !== null && main.longitude !== null ? `${main.latitude}, ${main.longitude}` : null;
   const [{ data: branches }, { data: used }] = await Promise.all([
     supabase
       .from("merchant_branches")
@@ -80,9 +87,45 @@ export default async function BranchesCard({
           <tbody>
             <tr>
               <td>
-                <strong>Principal</strong>
+                <strong>{main?.main_branch_name || "Principal"}</strong>
+                {main?.main_branch_name && <span className="text-dim"> · principal</span>}
                 <div className="text-dim">{mainAddress || "Sin dirección en la ficha"}</div>
+                {!main?.maps_url && <div className="text-dim">Falta el enlace de Google Maps para “Cómo llegar”.</div>}
+                <div className="text-dim">
+                  {mainCoords ? (
+                    <>
+                      📍 Ubicada para avisos por cercanía ·{" "}
+                      <a href={`https://www.google.com/maps?q=${mainCoords}`} target="_blank" rel="noreferrer">
+                        comprobar en el mapa
+                      </a>
+                    </>
+                  ) : (
+                    "Sin ubicación para avisos por cercanía: pon su enlace de Maps o sus coordenadas en Editar."
+                  )}
+                </div>
                 <div className="text-dim">PIN: el del comercio (arriba)</div>
+                <details style={{ marginTop: 6 }}>
+                  <summary>Editar</summary>
+                  <ActionForm action={updateMainBranch.bind(null, merchantId)} className="grid-form" submitLabel="Guardar">
+                    <div className="field">
+                      <label>Nombre</label>
+                      <input type="text" name="name" maxLength={80} defaultValue={main?.main_branch_name ?? ""} placeholder="Principal" />
+                    </div>
+                    <div className="field">
+                      <label>Dirección</label>
+                      <input type="text" name="address" maxLength={300} defaultValue={mainAddress ?? ""} />
+                    </div>
+                    <div className="field" style={{ gridColumn: "1 / -1" }}>
+                      <label>Enlace de Google Maps</label>
+                      <input type="url" name="maps_url" maxLength={1000} defaultValue={main?.maps_url ?? ""} placeholder="https://maps.app.goo.gl/…" />
+                    </div>
+                    <div className="field" style={{ gridColumn: "1 / -1" }}>
+                      <label>Coordenadas (opcional)</label>
+                      <input type="text" name="coordinates" maxLength={1000} placeholder={mainCoords ?? "Se sacan solas del enlace de Maps · o pega 9.0123, -79.5123"} />
+                      <span className="text-dim">Déjalo vacío para sacarlas del enlace. Es la misma dirección y enlace de la ficha del comercio.</span>
+                    </div>
+                  </ActionForm>
+                </details>
               </td>
               <td>{formatInt(usedBy.get("principal") ?? 0)}</td>
               <td>

@@ -24,6 +24,8 @@ struct PartnerMerchant: Codable, Identifiable, Hashable {
     /// Otras sucursales del comercio (migracion 0076). La direccion de la
     /// ficha es la principal. nil/[] = una sola ubicacion.
     var branches: [MerchantBranch]? = nil
+    /// Nombre de la sucursal principal (0109). nil = "Principal".
+    var mainBranchName: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -38,6 +40,7 @@ struct PartnerMerchant: Codable, Identifiable, Hashable {
         case updatedAt = "updated_at"
         case rewardCurrency = "reward_currency"
         case branches = "merchant_branches"
+        case mainBranchName = "main_branch_name"
     }
 
     /// Moneda de canje del comercio (cashback si no viene).

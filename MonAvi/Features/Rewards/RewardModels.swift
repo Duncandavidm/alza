@@ -564,7 +564,7 @@ enum RewardsMath {
         if let url = directionsURL(for: merchant) {
             options.append(DirectionsOption(
                 id: "principal",
-                title: branches.isEmpty ? merchant.name : "\(merchant.name) · Principal",
+                title: branches.isEmpty ? merchant.name : "\(merchant.name) · \(merchant.mainBranchName ?? L("Principal"))",
                 subtitle: merchant.address,
                 url: url
             ))

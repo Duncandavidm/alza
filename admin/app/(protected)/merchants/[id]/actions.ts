@@ -483,6 +483,41 @@ export async function updateBranch(merchantId: string, branchId: string, _prev: 
   return { message: located === "manual-error" ? "Sucursal guardada, pero no entendimos las coordenadas: pega algo como 9.0123, -79.5123." : "Sucursal guardada." };
 }
 
+/// Sucursal principal: es la dirección de la ficha del comercio. Aquí se
+/// edita su nombre, dirección, enlace de Maps y ubicación (1.1.3).
+export async function updateMainBranch(merchantId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireAdminSession();
+  assertUuid(merchantId);
+  const name = optionalText(formData, "name", 80);
+  if (name && name.length < 2) return { error: "El nombre debe tener al menos 2 letras (o déjalo vacío para “Principal”)." };
+  const mapsUrl = optionalText(formData, "maps_url", 1000);
+  if (mapsUrl && !/^https:\/\//i.test(mapsUrl)) return { error: "El enlace de Google Maps debe empezar con https://" };
+  const supabase = supabaseAdmin();
+  const { data: before } = await supabase.from("partner_merchants").select("maps_url").eq("id", merchantId).maybeSingle();
+  const { error } = await supabase
+    .from("partner_merchants")
+    .update({ main_branch_name: name, address: optionalText(formData, "address", 300), maps_url: mapsUrl })
+    .eq("id", merchantId);
+  if (error) return { error: friendlyDbError(error) };
+
+  let coordsError = false;
+  const manual = optionalText(formData, "coordinates", 1000);
+  if (manual) {
+    const coords = await locateFromInput(manual);
+    if (coords) await supabase.from("partner_merchants").update(coords).eq("id", merchantId);
+    else coordsError = true;
+  } else {
+    const mapsChanged = (before as { maps_url: string | null } | null)?.maps_url !== mapsUrl;
+    await autoLocate("partner_merchants", merchantId, mapsUrl, mapsChanged);
+  }
+  revalidateMerchant(merchantId);
+  return {
+    message: coordsError
+      ? "Sucursal principal guardada, pero no entendimos las coordenadas: pega algo como 9.0123, -79.5123."
+      : "Sucursal principal guardada.",
+  };
+}
+
 export async function setBranchStatus(merchantId: string, branchId: string, status: "active" | "paused") {
   await requireAdminSession();
   assertUuid(merchantId);

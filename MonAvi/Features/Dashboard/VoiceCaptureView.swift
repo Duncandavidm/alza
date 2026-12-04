@@ -41,6 +41,15 @@ struct VoiceCaptureView: View {
     @State private var debtPayment: VoiceDebtPayment?
     /// Cuenta elegida en «¿De qué cuenta salió?».
     @State private var chosenAccountId: UUID?
+    /// Animación del carrito (gasto) o del recibo (ingreso) mientras se
+    /// guarda, igual que en «Anotar movimiento».
+    private struct SavingAnimation: Equatable {
+        let movementType: MovementType
+        let emoji: String
+        let description: String
+        let amount: Decimal
+    }
+    @State private var savingAnimation: SavingAnimation?
     /// «¿Te dieron factura?» solo para gastos (igual que en Anotar).
     @AppStorage("monavi.askInvoiceAfterExpense") private var askInvoiceAfterExpense = true
 
@@ -88,6 +97,19 @@ struct VoiceCaptureView: View {
                 .padding(.top, 8)
                 .accessibilityLabel("Cerrar")
                 .disabled(phase == .saving)
+            }
+
+            if let savingAnimation {
+                ZStack {
+                    MovementSavingOverlay(
+                        movementType: savingAnimation.movementType,
+                        itemEmoji: savingAnimation.emoji,
+                        description: savingAnimation.description,
+                        amount: savingAnimation.amount
+                    )
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .transition(.opacity)
             }
         }
         .background(Color(.systemBackground).ignoresSafeArea())
@@ -640,15 +662,36 @@ struct VoiceCaptureView: View {
         let category = parsed.category.flatMap(TransactionCategory.init(rawValue:))
             ?? (parsed.movementType.isInflow ? nil : MerchantCategoryGuesser.category(for: description))
 
+        let magnitude = Decimal(parsed.amount)
+        withAnimation(.easeInOut(duration: 0.2)) {
+            savingAnimation = SavingAnimation(
+                movementType: parsed.movementType,
+                emoji: category?.emoji ?? parsed.movementType.emoji,
+                description: description.isEmpty ? parsed.movementType.displayName : description,
+                amount: magnitude
+            )
+        }
+        // Que la animación se vea completa aunque guardar sea instantáneo.
+        let minimumDisplay = MovementSavingOverlay.minDisplayNanoseconds(for: parsed.movementType)
+        let started = DispatchTime.now().uptimeNanoseconds
+        func hideAnimation() async {
+            let elapsed = DispatchTime.now().uptimeNanoseconds - started
+            if elapsed < minimumDisplay {
+                try? await Task.sleep(nanoseconds: minimumDisplay - elapsed)
+            }
+            withAnimation(.easeInOut(duration: 0.2)) { savingAnimation = nil }
+        }
+
         do {
             try await viewModel.quickAdd(
                 userId: userId,
                 accountId: accountId,
-                magnitude: Decimal(parsed.amount),
+                magnitude: magnitude,
                 description: description,
                 movementType: parsed.movementType,
                 category: category?.rawValue
             )
+            await hideAnimation()
             // quickAdd agrega el movimiento recien creado al inicio del dia
             // (la lista va de lo mas nuevo a lo mas viejo).
             guard let created = viewModel.todayTransactions.first else {
@@ -660,6 +703,7 @@ struct VoiceCaptureView: View {
             }
             phase = .saved(created)
         } catch {
+            withAnimation { savingAnimation = nil }
             phase = .failed(L("No se pudo guardar el movimiento: %@", "\(error.localizedDescription)"))
         }
     }

@@ -10,6 +10,9 @@ import SwiftUI
 /// Reemplaza la entrada a LinkedCardsView (vincular tarjeta a mano), que
 /// dependia de un feed de procesadores de tarjeta que no se va a usar.
 struct WalletAutomationGuideView: View {
+    /// Anotar solo cada pago (1.1.4); apagado, llega como «Pago detectado».
+    @AppStorage(DetectedMovementActions.walletAutoRegisterKey) private var autoRegister = true
+
     private struct Step: Identifiable {
         let id: Int
         let text: String
@@ -24,7 +27,7 @@ struct WalletAutomationGuideView: View {
         Step(id: 6, text: L("Toca **Nueva automatización en blanco**, busca **MonAvi** y elige la acción **Anotar un gasto en MonAvi**.")),
         Step(id: 7, text: L("En **Monto**, elige la variable **Cantidad** (o Monto) de la transacción; en **Comercio**, elige **Comercio**.")),
         Step(id: 8, text: L("Toca la flecha de la acción y, en **Tarjeta (opcional)**, elige la variable **Tarjeta o pase**. Así cada tarjeta cae en su cuenta.")),
-        Step(id: 9, text: L("Toca **Listo**. Cada vez que pagues te llegará «Pago detectado»: tócalo, elige la cuenta de esa tarjeta la primera vez y queda enlazada."))
+        Step(id: 9, text: L("Toca **Listo**. Cada vez que pagues, MonAvi anota el gasto solo y te avisa «Gasto anotado». Si una tarjeta cae en otra cuenta, cámbiala en «Tus tarjetas y sus cuentas»."))
     ]
 
     var body: some View {
@@ -36,7 +39,7 @@ struct WalletAutomationGuideView: View {
                         .foregroundStyle(MonAviBrand.primary)
                     Text("Conecta tus pagos con Wallet")
                         .font(.system(.title2, design: MonAviBrand.fontDesign, weight: .bold))
-                    Text("Así cada pago con Apple Pay te llega como «Pago detectado» y lo agregas con un toque.")
+                    Text("Así cada pago con Apple Pay se anota solo en MonAvi, sin que tengas que hacer nada.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -67,6 +70,14 @@ struct WalletAutomationGuideView: View {
                 Text("Paso a paso")
             } footer: {
                 Text("Necesitas iOS 17 o más y tus tarjetas en Wallet.")
+            }
+
+            Section {
+                Toggle("Anotar mis pagos automáticamente", isOn: $autoRegister)
+            } footer: {
+                Text(autoRegister
+                     ? L("Cada pago se anota solo en la cuenta de esa tarjeta, con la categoría del comercio. Si parece repetido, te lo preguntamos.")
+                     : L("Cada pago te llega como «Pago detectado» para que lo confirmes."))
             }
 
             Section {

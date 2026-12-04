@@ -471,6 +471,16 @@
         }
       }
     },
+    "%@ por %@ en %@%@. Toca para revisarlo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ for %2$@ in %3$@%4$@. Tap to review it."
+          }
+        }
+      }
+    },
     "%@ por %@ vence hoy. Cuando la pagues, márcala como pagada en MonAvi.": {
       "localizations": {
         "en": {
@@ -2221,6 +2231,16 @@
         }
       }
     },
+    "Anota en MonAvi el pago con tu tarjeta, con la categoría adivinada por el nombre del comercio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logs your card payment in MonAvi, with the category guessed from the merchant name."
+          }
+        }
+      }
+    },
     "Anota gastos con tu voz": {
       "localizations": {
         "en": {
@@ -2457,6 +2477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Log quick expense"
+          }
+        }
+      }
+    },
+    "Anotar mis pagos automáticamente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log my payments automatically"
           }
         }
       }
@@ -2801,12 +2831,12 @@
         }
       }
     },
-    "Así cada pago con Apple Pay te llega como «Pago detectado» y lo agregas con un toque.": {
+    "Así cada pago con Apple Pay se anota solo en MonAvi, sin que tengas que hacer nada.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This way, every Apple Pay payment shows up as “Payment detected” and you add it with one tap."
+            "value": "That way every Apple Pay payment is logged in MonAvi automatically, without you doing anything."
           }
         }
       }
@@ -3277,6 +3307,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Every card payment is logged automatically. If you pay by card at a partner merchant and scan the receipt, you earn an extra bonus."
+          }
+        }
+      }
+    },
+    "Cada pago se anota solo en la cuenta de esa tarjeta, con la categoría del comercio. Si parece repetido, te lo preguntamos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each payment is logged automatically in that card’s account, with the merchant’s category. If it looks like a duplicate, we’ll ask you."
+          }
+        }
+      }
+    },
+    "Cada pago te llega como «Pago detectado» para que lo confirmes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each payment arrives as “Payment detected” for you to confirm."
           }
         }
       }
@@ -5617,16 +5667,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "After your recurring payments, you have about %lld left each month."
-          }
-        }
-      }
-    },
-    "Detecta un pago con tu tarjeta y te pregunta si quieres registrarlo en MonAvi, con la categoría adivinada por el nombre del comercio.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detects a card payment and asks if you want to log it in MonAvi, with the category guessed from the merchant's name."
           }
         }
       }
@@ -8047,6 +8087,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Expense"
+          }
+        }
+      }
+    },
+    "Gasto anotado ✓": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense logged ✓"
           }
         }
       }
@@ -16171,12 +16221,12 @@
         }
       }
     },
-    "Toca **Listo**. Cada vez que pagues te llegará «Pago detectado»: tócalo, elige la cuenta de esa tarjeta la primera vez y queda enlazada.": {
+    "Toca **Listo**. Cada vez que pagues, MonAvi anota el gasto solo y te avisa «Gasto anotado». Si una tarjeta cae en otra cuenta, cámbiala en «Tus tarjetas y sus cuentas».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap **Done**. Every time you pay you’ll get “Payment detected”: tap it, pick that card’s account the first time, and it stays linked."
+            "value": "Tap **Done**. Every time you pay, MonAvi logs the expense automatically and lets you know with “Expense logged”. If a card lands in the wrong account, change it in “Your cards and their accounts”."
           }
         }
       }
@@ -16371,12 +16421,12 @@
         }
       }
     },
-    "Todavía no hay tarjetas enlazadas. Cuando revises el primer «Pago detectado» de una tarjeta, elige su cuenta y deja activado «Usar siempre esta cuenta».": {
+    "Todavía no hay tarjetas enlazadas. Cuando pagues por primera vez con una tarjeta, aparece aquí con la cuenta donde se anotó, y puedes cambiarla.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No linked cards yet. When you review a card’s first “Payment detected”, pick its account and leave “Always use this account” on."
+            "value": "No linked cards yet. The first time you pay with a card, it shows up here with the account it was logged to, and you can change it."
           }
         }
       }

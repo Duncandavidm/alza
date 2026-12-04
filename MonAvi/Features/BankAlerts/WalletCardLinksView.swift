@@ -12,7 +12,7 @@ struct WalletCardLinksView: View {
         List {
             if store.cardLinks.isEmpty {
                 Section {
-                    Text("Todavía no hay tarjetas enlazadas. Cuando revises el primer «Pago detectado» de una tarjeta, elige su cuenta y deja activado «Usar siempre esta cuenta».")
+                    Text("Todavía no hay tarjetas enlazadas. Cuando pagues por primera vez con una tarjeta, aparece aquí con la cuenta donde se anotó, y puedes cambiarla.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

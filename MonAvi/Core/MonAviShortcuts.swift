@@ -52,7 +52,7 @@ struct RecordByVoiceIntent: AppIntent {
 struct AddMonAviExpenseIntent: AppIntent {
     static var title: LocalizedStringResource = "Anotar un gasto en MonAvi"
     static var description = IntentDescription(
-        "Detecta un pago con tu tarjeta y te pregunta si quieres registrarlo en MonAvi, con la categoría adivinada por el nombre del comercio."
+        "Anota en MonAvi el pago con tu tarjeta, con la categoría adivinada por el nombre del comercio."
     )
 
     @Parameter(title: "Monto")

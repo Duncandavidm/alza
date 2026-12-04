@@ -73,9 +73,17 @@ enum DetectedMovementActions {
         return await keepForConfirmation(movement, userId: session.user.id, now: now)
     }
 
+    /// Pagar con Wallet anota el gasto solo (1.1.4), en la cuenta de esa
+    /// tarjeta (o la principal) y con la categoría adivinada por el comercio.
+    /// Se puede apagar en Ajustes > Pagos con Apple Pay.
+    nonisolated static let walletAutoRegisterKey = "monavi.walletAutoRegister"
+    nonisolated static var walletAutoRegister: Bool {
+        UserDefaults.standard.object(forKey: walletAutoRegisterKey) as? Bool ?? true
+    }
+
     /// Pago con Apple Pay (automatizacion "Transacción" de Wallet, ver
-    /// AddMonAviExpenseIntent): queda por confirmar igual que un aviso del
-    /// banco, con la cuenta que se eligio en la automatizacion.
+    /// AddMonAviExpenseIntent): se anota solo; si parece repetido, no hay
+    /// cuenta o falla la red, queda por confirmar como un aviso del banco.
     @discardableResult
     static func detectPayment(
         amount: Decimal,
@@ -101,7 +109,45 @@ enum DetectedMovementActions {
             partnerName: partner,
             cardName: cardName?.trimmingCharacters(in: .whitespacesAndNewlines)
         )
+        if walletAutoRegister, await registerAutomatically(movement, userId: session.user.id, now: now) {
+            return movement
+        }
         return await keepForConfirmation(movement, userId: session.user.id, now: now)
+    }
+
+    /// Anota el pago sin preguntar. false si mejor queda por confirmar
+    /// (posible duplicado, sin cuentas o error de red).
+    private static func registerAutomatically(_ movement: DetectedMovement, userId: UUID, now: Date) async -> Bool {
+        if await alreadyLogged(movement, userId: userId, now: now) { return false }
+        do {
+            let accounts: [Account] = try await SupabaseManager.shared.client
+                .from("accounts")
+                .select()
+                .eq("user_id", value: userId)
+                .order("created_at", ascending: true)
+                .execute()
+                .value
+            guard let accountId = suggestedAccountId(for: movement, accounts: accounts) else { return false }
+            let category = suggestedCategory(for: movement)
+            // Se guarda primero en la lista (para que register lo saque) y se registra.
+            guard DetectedMovementStore.shared.add(movement) else { return true } // ya se avisó este mismo pago
+            // La tarjeta queda enlazada a esa cuenta (se cambia en «Tus tarjetas»).
+            let alreadyLinked = DetectedMovementStore.shared.accountId(forCard: movement.cardKey) != nil
+            try await register(movement, userId: userId, accountId: accountId, category: category, description: nil, rememberCard: !alreadyLinked)
+            let accountName = accounts.first { $0.id == accountId }?.name ?? L("tu cuenta")
+            let categoryText = category.map { " · \($0.emoji) \($0.displayName)" } ?? ""
+            sendSimple(
+                id: "wallet-done-\(movement.id)",
+                title: L("Gasto anotado ✓"),
+                body: L("%@ por %@ en %@%@. Toca para revisarlo.", movement.title, abs(movement.amount).formatted(.appCurrency), accountName, categoryText),
+                userInfo: ["screen": "home"]
+            )
+            NotificationCenter.default.post(name: .recurringLoggedFromNotification, object: nil)
+            return true
+        } catch {
+            DetectedMovementStore.shared.remove(id: movement.id)
+            return false
+        }
     }
 
     private static func keepForConfirmation(_ detected: DetectedMovement, userId: UUID, now: Date) async -> DetectedMovement? {

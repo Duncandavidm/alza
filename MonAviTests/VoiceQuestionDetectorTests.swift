@@ -20,6 +20,18 @@ final class VoiceQuestionDetectorTests: XCTestCase {
         XCTAssertFalse(VoiceQuestionDetector.isQuestion(""))
     }
 
+    func testPurchaseAdviceIsAQuestion() {
+        XCTAssertTrue(VoiceQuestionDetector.isQuestion("Me quiero comprar un reloj que cuesta 200 dólares"))
+        XCTAssertTrue(VoiceQuestionDetector.isQuestion("oye monavi puedo comprarme unos zapatos de 80"))
+        XCTAssertTrue(VoiceQuestionDetector.isQuestion("Debería comprar un celular de 600"))
+        XCTAssertTrue(VoiceQuestionDetector.isQuestion("cuánto me gasté el mes pasado"))
+    }
+
+    func testPastPurchaseIsAMovement() {
+        XCTAssertFalse(VoiceQuestionDetector.isQuestion("Me compré un reloj de 200"))
+        XCTAssertFalse(VoiceQuestionDetector.isQuestion("compré zapatos 80"))
+    }
+
     func testWeakStartIsAMovementWhenItParses() {
         XCTAssertFalse(VoiceQuestionDetector.isQuestion("Que me pagaron 500 de salario"))
     }

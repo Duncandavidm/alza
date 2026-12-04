@@ -153,36 +153,42 @@ struct VoiceAnswerContent: View {
     let onType: () -> Void
 
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        VStack(spacing: 16) {
+            ScrollView {
+                VStack(spacing: 20) {
+                    ZStack {
+                        Circle()
+                            .fill(MonAviBrand.primary)
+                            .frame(width: answer.breakdown.isEmpty ? 110 : 72, height: answer.breakdown.isEmpty ? 110 : 72)
+                        Image(systemName: "sparkles")
+                            .font(.system(size: answer.breakdown.isEmpty ? 44 : 30, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
+                    .accessibilityHidden(true)
+                    .padding(.top, answer.breakdown.isEmpty ? 60 : 24)
 
-            ZStack {
-                Circle()
-                    .fill(MonAviBrand.primary)
-                    .frame(width: 110, height: 110)
-                Image(systemName: "sparkles")
-                    .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(.white)
+                    VStack(spacing: 14) {
+                        Text("“\(answer.question)”")
+                            .font(.subheadline)
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(3)
+                        Text(answer.answer)
+                            .font(.title3.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled)
+                    }
+                    .padding(.horizontal, 28)
+
+                    // "¿Cuánto gasté el mes pasado?": en qué se fue, por categoría.
+                    if !answer.breakdown.isEmpty {
+                        breakdownList
+                            .padding(.horizontal, 20)
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
-            .accessibilityHidden(true)
-
-            VStack(spacing: 14) {
-                Text("“\(answer.question)”")
-                    .font(.subheadline)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(3)
-                // Por voz la respuesta viene corta (1-2 oraciones).
-                Text(answer.answer)
-                    .font(.title3.weight(.semibold))
-                    .multilineTextAlignment(.center)
-                    .lineLimit(10)
-                    .minimumScaleFactor(0.7)
-                    .textSelection(.enabled)
-            }
-            .padding(.horizontal, 28)
-
-            Spacer()
 
             VStack(spacing: 12) {
                 Button(action: onDone) {
@@ -219,5 +225,39 @@ struct VoiceAnswerContent: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(.systemBackground).ignoresSafeArea())
+    }
+
+    private var breakdownList: some View {
+        VStack(spacing: 0) {
+            ForEach(answer.breakdown) { item in
+                HStack(spacing: 10) {
+                    Text(CategoryDisplay.emoji(for: item.category) ?? "🏷️")
+                    Text(CategoryDisplay.label(for: item.category))
+                        .lineLimit(1)
+                    Spacer()
+                    Text(item.amount, format: .appCurrency)
+                        .fontWeight(.semibold)
+                        .monospacedDigit()
+                }
+                .font(.subheadline)
+                .padding(.vertical, 10)
+                .padding(.horizontal, 14)
+                Divider().padding(.leading, 14)
+            }
+            if let total = answer.total {
+                HStack {
+                    Text("Total")
+                        .fontWeight(.bold)
+                    Spacer()
+                    Text(total, format: .appCurrency)
+                        .fontWeight(.bold)
+                        .monospacedDigit()
+                }
+                .font(.subheadline)
+                .padding(.vertical, 12)
+                .padding(.horizontal, 14)
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
     }
 }

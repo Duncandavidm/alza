@@ -15,6 +15,18 @@ enum VoiceQuestionDetector {
         "me alcanza", "puedo gastar", "me queda", "me quedan",
     ]
 
+    /// "¿Lo compro?" (1.1.4): pedir consejo antes de comprar. Se buscan en
+    /// cualquier parte de la frase ("oye, me quiero comprar un reloj de 200").
+    /// Ojo: "me compré" (pasado) es un gasto, no está aquí.
+    private static let purchaseAdvice: [String] = [
+        "quiero comprar", "quiero comprarme", "me quiero comprar", "quisiera comprar", "quisiera comprarme",
+        "puedo comprar", "puedo comprarme", "podria comprar", "podria comprarme",
+        "deberia comprar", "deberia comprarme", "me conviene comprar", "vale la pena comprar",
+        "pienso comprar", "pienso comprarme", "estoy pensando en comprar", "estoy pensando comprar",
+        "me alcanza para", "lo compro", "me lo compro", "la compro", "me la compro", "compro o no",
+        "comprarlo o no", "comprarla o no", "me lo puedo comprar", "me la puedo comprar",
+    ]
+
     /// Inicios que tambien pueden ser un movimiento ("que me pagaron 500"):
     /// cuentan como pregunta solo si no se entiende como movimiento.
     private static let weakStarts: [String] = ["que", "donde", "cuando"]
@@ -35,6 +47,8 @@ enum VoiceQuestionDetector {
             words.removeFirst()
         }
         let text = words.joined(separator: " ")
+        let padded = " \(text) "
+        if purchaseAdvice.contains(where: { padded.contains(" \($0) ") }) { return true }
         let starts = { (start: String) in text == start || text.hasPrefix(start + " ") }
         if questionStarts.contains(where: starts) { return true }
         if weakStarts.contains(where: starts) { return SimpleVoiceParser.parse(trimmed) == nil }
@@ -44,6 +58,16 @@ enum VoiceQuestionDetector {
 
 /// Lo que respondio MonAvi a una pregunta por voz.
 struct VoiceAnswer: Equatable {
+    struct CategoryTotal: Equatable, Identifiable {
+        let category: String
+        let amount: Decimal
+        var id: String { category }
+    }
+
     let question: String
     let answer: String
+    /// Si preguntó cuánto gastó en un periodo: el total y el desglose por
+    /// categoría (1.1.4).
+    var total: Decimal? = nil
+    var breakdown: [CategoryTotal] = []
 }

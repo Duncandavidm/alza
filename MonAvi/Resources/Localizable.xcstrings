@@ -16521,6 +16521,16 @@
         }
       }
     },
+    "Total": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
     "Total gastado: %@": {
       "localizations": {
         "en": {

@@ -178,6 +178,25 @@ export function periodTotals(rows: TotalsRow[], now: Date): Record<string, Perio
   return out;
 }
 
+/// La respuesta por voz llega como JSON {"respuesta", "periodo"}; si el
+/// modelo no lo respeta, se usa el texto tal cual.
+export function parseVoiceAnswer(text: string): { answer: string; period: string | null } {
+  const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start >= 0 && end > start) {
+    try {
+      const data = JSON.parse(cleaned.slice(start, end + 1));
+      const answer = typeof data?.respuesta === "string" ? data.respuesta.trim() : "";
+      const period = typeof data?.periodo === "string" && data.periodo.trim() ? data.periodo.trim() : null;
+      if (answer) return { answer: answer.slice(0, 1200), period };
+    } catch {
+      // cae al texto plano
+    }
+  }
+  return { answer: cleaned.slice(0, 1200), period: null };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: CORS_HEADERS });
@@ -252,7 +271,8 @@ Deno.serve(async (req) => {
     if (billsError) throw billsError;
     if (debtsError) throw debtsError;
 
-    const answer = await askClaude(
+    const totals = periodTotals(totalsRows, now);
+    const raw = await askClaude(
       supabase,
       userId,
       question,
@@ -263,12 +283,25 @@ Deno.serve(async (req) => {
       recurring ?? [],
       bills ?? [],
       debts ?? [],
-      periodTotals(totalsRows, now),
+      totals,
       panamaDay(now),
       byVoice,
     );
 
-    return jsonResponse({ answer });
+    if (!byVoice) return jsonResponse({ answer: raw });
+    // Por voz: la frase y, si pidio sus gastos de un periodo, el desglose por
+    // categoria para mostrarlo debajo (las apps viejas solo leen "answer").
+    const parsed = parseVoiceAnswer(raw);
+    const period = parsed.period ? totals[parsed.period] : undefined;
+    if (!period) return jsonResponse({ answer: parsed.answer });
+    return jsonResponse({
+      answer: parsed.answer,
+      period: { key: parsed.period, from: period.desde, to: period.hasta },
+      total: period.gastos,
+      breakdown: Object.entries(period.gastos_por_categoria)
+        .slice(0, 12)
+        .map(([category, amount]) => ({ category, amount })),
+    });
   } catch (error) {
     if (error instanceof AiLimitError) return limitResponse(error, CORS_HEADERS);
     console.error(error);
@@ -374,6 +407,30 @@ dile que priorice lo esencial.
 Aqui responde primero exactamente lo que pregunto; despues, solo si hay \
 algun peligro de estos, agrega el mas grave en una sola frase corta.
 
+Si pregunta si deberia comprar algo ("me quiero comprar un reloj de $200", \
+"¿me alcanza para unos zapatos?"), aconseja con el metodo de 7 pasos y el \
+reparto 60/10/10/10/10 (basicos maximo 60%, lujos 10%, formacion 10%, ahorro \
+10% e inversion 10%: primero se aparta el ahorro el dia de cobro y se vive \
+con el resto), siempre con SUS numeros:
+1. Que tipo de gasto es: necesidad basica o un gusto (lujo). Los lujos \
+deberian ser maximo el 10% de lo que le entra al mes; di cuanto es ese 10% y \
+cuanto lleva ya este mes en lujos (comer fuera, salir, compras, ropa, \
+entretenimiento, suscripciones, viajes, regalos).
+2. Dinero disponible de verdad: lo que tiene en cuentas que no son ahorro, \
+inversion, tarjeta ni prestamo, menos los pagos pendientes y fijos que \
+faltan este mes. Si la compra lo deja sin cubrir lo basico, no la recomiendes.
+3. Fondo de emergencia: debe tener al menos 3 meses de gastos guardados \
+antes de gastar en gustos grandes; si no lo tiene, dilo.
+4. Deudas caras o en mora: primero pagarlas.
+5. Nunca recomiendes pagarlo con tarjeta de credito si no la puede pagar \
+completa ese mismo mes.
+6. Si es formacion (un curso, libros), va con el 10% de formacion, no con lujos.
+Da una recomendacion clara: "Si, puedes comprarlo", "Mejor espera" (y como \
+lograrlo: juntarlo con su 10% de lujos, por ejemplo apartar X por semana \
+durante N semanas, sin tocar su ahorro) o "No te lo recomiendo por ahora", \
+con el porque en numeros. Recuerdale la regla de esperar 24 horas y \
+preguntarse si de verdad lo necesita antes de comprar un gusto.
+
 ${(profile as { language?: string } | null)?.language === "en"
     ? "IDIOMA: la persona usa MonAvi en ingles. Responde TODO en ingles (US English), con el mismo tono cercano. Los nombres de categorias guardados en espanol (ej. Comida, Supermercado) tradúcelos al mencionarlos (Food, Groceries)."
     : ""}
@@ -431,7 +488,9 @@ Deudas activas (tarjetas, prestamos, con tasa de interes y si estan en mora):
 ${JSON.stringify(compact(debts))}
 
 ${byVoice
-    ? "La pregunta fue por voz: responde en 1 o 2 oraciones cortas, empezando por el numero que pidio (ej. \"Este mes llevas $86.40 en supermercado.\"). Sin JSON, sin markdown."
+    ? `La pregunta fue por voz. Responde SOLO con un JSON en una linea, sin markdown: {"respuesta": "...", "periodo": "..." o null}.
+- "respuesta": 1 o 2 oraciones cortas, empezando por el numero que pidio (ej. "Este mes llevas $86.40 en supermercado."). Si es una pregunta de si comprar algo, hasta 4 oraciones con tu recomendacion.
+- "periodo": si pregunta cuanto gasto en un periodo (todo o una categoria), la clave EXACTA de los totales de ese periodo (ej. "mes_pasado", "este_mes", "esta_semana", "hoy", "mes_2026-09"); si no, null.`
     : "Responde solo con el texto de la respuesta (2-5 oraciones), sin JSON, sin markdown."}`;
 
   const result = await callClaude(supabase, userId, "ask-finances", { prompt, maxTokens: 16000 });

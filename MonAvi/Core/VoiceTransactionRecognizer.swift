@@ -365,7 +365,12 @@ final class VoiceTransactionRecognizer: NSObject, ObservableObject {
         }
 
         struct Payload: Encodable { let question: String; let source: String }
-        struct Response: Decodable { let answer: String }
+        struct Response: Decodable {
+            struct Item: Decodable { let category: String; let amount: Double }
+            let answer: String
+            let total: Double?
+            let breakdown: [Item]?
+        }
         do {
             let response: Response = try await supabase.functions.invoke(
                 "ask-finances",
@@ -376,7 +381,14 @@ final class VoiceTransactionRecognizer: NSObject, ObservableObject {
                 errorMessage = L("No pude responder tu pregunta. Intenta decirla de otra forma.")
                 return
             }
-            answer = VoiceAnswer(question: question, answer: text)
+            answer = VoiceAnswer(
+                question: question,
+                answer: text,
+                total: response.total.map { Decimal($0) },
+                breakdown: (response.breakdown ?? [])
+                    .filter { $0.amount > 0 }
+                    .map { VoiceAnswer.CategoryTotal(category: $0.category, amount: Decimal($0.amount)) }
+            )
         } catch {
             errorMessage = AIErrorMessage.userMessage(from: error)
                 ?? L("No pude responder tu pregunta ahora. Revisa tu conexión e intenta de nuevo.")

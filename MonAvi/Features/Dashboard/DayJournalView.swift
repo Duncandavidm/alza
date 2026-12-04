@@ -14,6 +14,9 @@ struct DayJournalView: View {
     /// "¿Ya pagaste…?" ocultas con la X: solo por ahora. Al volver a abrir
     /// la app aparecen de nuevo hasta que la persona responda.
     @State private var hiddenForNow: Set<String> = []
+    /// Avisos del guardián cerrados con la X (1.1.4): quedan cerrados aunque
+    /// se vuelva a abrir la app. JSON [id: fecha en que se cerró].
+    @AppStorage("monavi.guardDismissed") private var guardDismissedRaw = ""
     /// Sube al cambiar la cuenta principal: «Tus cuentas» se reordena.
     @State private var primaryRevision = 0
     /// Sugerencia de cuenta principal (la más usada en 30 días).
@@ -977,10 +980,54 @@ struct DayJournalView: View {
                 .overlay(alignment: .topTrailing) { hideForNowButton("g-income") }
             }
         }
-        let warnings = moneyGuard.warnings.filter { !hiddenForNow.contains("g-\($0.id)") }.prefix(3)
+        let warnings = moneyGuard.warnings.filter { !isGuardDismissed($0) }.prefix(3)
         ForEach(Array(warnings)) { warning in
             moneyGuardRow(warning)
-                .overlay(alignment: .topTrailing) { hideForNowButton("g-\(warning.id)") }
+                .overlay(alignment: .topTrailing) {
+                    Button {
+                        withAnimation(.easeOut(duration: 0.2)) { dismissGuard(warning) }
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .padding(10)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Cerrar")
+                }
+        }
+    }
+
+    private var guardDismissed: [String: Double] {
+        (try? JSONDecoder().decode([String: Double].self, from: Data(guardDismissedRaw.utf8))) ?? [:]
+    }
+
+    /// Cerrado = no vuelve a salir: los avisos del mes, hasta el mes que
+    /// viene; los urgentes (cuenta en negativo, pagos que no alcanzan),
+    /// por 3 días, por si la situación sigue.
+    /// Los avisos de "cómo va el mes" cuentan como uno solo: si cerraste
+    /// uno, no aparece otro parecido el mismo mes.
+    private func guardKey(_ warning: MoneyGuard.Warning) -> String {
+        ["overspending-month", "pace-month", "no-income", "draining-reserves"].contains(warning.id) ? "month-balance" : warning.id
+    }
+
+    private func isGuardDismissed(_ warning: MoneyGuard.Warning) -> Bool {
+        guard let stamp = guardDismissed[guardKey(warning)] else { return false }
+        let closedAt = Date(timeIntervalSince1970: stamp)
+        if warning.id.hasPrefix("negative-") || warning.id == "bills-week" {
+            return Date().timeIntervalSince(closedAt) < 3 * 24 * 3600
+        }
+        return Calendar.current.isDate(closedAt, equalTo: Date(), toGranularity: .month)
+    }
+
+    private func dismissGuard(_ warning: MoneyGuard.Warning) {
+        let now = Date().timeIntervalSince1970
+        // Se guardan solo los de los últimos 40 días.
+        var map = guardDismissed.filter { now - $0.value < 40 * 24 * 3600 }
+        map[guardKey(warning)] = now
+        if let data = try? JSONEncoder().encode(map), let text = String(data: data, encoding: .utf8) {
+            guardDismissedRaw = text
         }
     }
 
@@ -989,14 +1036,11 @@ struct DayJournalView: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top, spacing: 10) {
                 Text(warning.emoji)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(warning.title)
-                        .font(.subheadline.weight(.semibold))
-                    Text(warning.message)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                // Solo el título y el botón; el detalle queda para VoiceOver.
+                Text(warning.title)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHint(warning.message)
                 Spacer(minLength: 24)
             }
             if let action = warning.action, let title = warning.actionTitle {

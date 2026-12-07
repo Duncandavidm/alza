@@ -3085,11 +3085,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .dl .dl-long { display: none; }
   .dl .dl-short { display: block; font-size: 17px; margin: 0; }
   .dl .al-hero-actions { margin: 16px 0 6px; }
-  .dl .dl-phones { height: 350px; margin-top: 4px; }
-  .dl .dl-phones img { width: 140px; }
-  .dl .dl-phones .p1 { top: 30px; left: 2%; }
-  .dl .dl-phones .p2 { margin-left: -70px; }
-  .dl .dl-phones .p3 { top: 34px; right: 2%; }
+  .dl .dl-phones { height: 450px; margin-top: 8px; }
+  .dl .dl-phones img { width: 190px; }
+  .dl .dl-phones .p1 { top: 50px; left: -4%; }
+  .dl .dl-phones .p2 { margin-left: -95px; }
+  .dl .dl-phones .p3 { top: 56px; right: -4%; }
   .dl .dl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; position: relative; z-index: 3; }
   .dl .dl-stats b { font-size: 18px; line-height: 1.2; white-space: nowrap; }
   .dl .dl-stats span { display: block; font-size: 12px; line-height: 1.35; margin-top: 2px; }

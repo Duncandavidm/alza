@@ -59,7 +59,7 @@ export default async function DescargarPage({ searchParams }: { searchParams: Pr
   const store = storeUrl(ct);
 
   return (
-    <div className="landing al">
+    <div className="landing al dl">
       <header className="al-nav">
         <span className="al-logo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -78,32 +78,34 @@ export default async function DescargarPage({ searchParams }: { searchParams: Pr
         </div>
         <div className="al-hero-inner">
           <Reveal className="al-hero-text">
-            <span className="al-eyebrow">Finanzas personales · Hecha en Panamá</span>
+            <span className="al-eyebrow dl-eyebrow">Finanzas personales · Hecha en Panamá</span>
             <h1>
               Tu dinero claro, <span>y con premio</span>
             </h1>
-            <p>
+            <p className="dl-long">
               Anota tus gastos en segundos, también con tu voz. MonAvi te arma un presupuesto según tus ingresos, te
               avisa antes de que se te acabe el dinero y te da cashback por tus facturas.
             </p>
+            {/* En el celular, texto corto para que las pantallas se vean de entrada. */}
+            <p className="dl-short">Anota tus gastos con tu voz, sigue tu presupuesto y gana cashback por tus facturas.</p>
             <div className="al-hero-actions">
               <a href={store} className="al-btn">
                 <AppleIcon size={18} /> Descargar en App Store
               </a>
             </div>
-            <div className="al-stats">
-              <div><b>2 semanas</b><span>gratis de MonAvi Pro</span></div>
-              <div><b>1%</b><span>de cashback en facturas</span></div>
-              <div><b>Con tu voz</b><span>anotas en segundos</span></div>
-            </div>
           </Reveal>
-          <div className="al-hero-phones" aria-hidden="true">
+          <div className="al-hero-phones dl-phones" aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="p1" src="/aliados/resumen.webp" alt="" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="p2" src="/aliados/hoy.webp" alt="" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="p3" src="/aliados/cashback.webp" alt="" />
+          </div>
+          <div className="al-stats dl-stats">
+            <div><b>2 semanas</b><span>gratis de MonAvi Pro</span></div>
+            <div><b>1%</b><span>de cashback en facturas</span></div>
+            <div><b>Con tu voz</b><span>anotas en segundos</span></div>
           </div>
         </div>
       </section>

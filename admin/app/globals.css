@@ -3067,3 +3067,28 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .pp-lockup-brand { max-width: 38vw; }
   .pp-tabs button { padding: 7px 9px; font-size: 12px; }
 }
+
+
+/* /descargar (landing de usuarios): el texto, las pantallas y los datos en
+   áreas; en el celular las pantallas suben para verse sin hacer scroll. */
+.dl .al-hero-inner { grid-template-areas: "text phones" "stats phones"; }
+.dl .al-hero-text { grid-area: text; }
+.dl .dl-phones { grid-area: phones; }
+.dl .dl-stats { grid-area: stats; align-self: start; }
+.dl .dl-short { display: none; }
+@media (max-width: 900px) {
+  .dl .al-hero-inner { grid-template-areas: "text" "phones" "stats"; gap: 8px; }
+  .dl .al-hero { padding: 20px 16px 40px; }
+  .dl .dl-eyebrow { display: none; }
+  .dl .al-hero h1 { font-size: 34px; margin: 4px 0 10px; }
+  .dl .dl-long { display: none; }
+  .dl .dl-short { display: block; font-size: 17px; margin: 0; }
+  .dl .al-hero-actions { margin: 16px 0 6px; }
+  .dl .dl-phones { height: 300px; }
+  .dl .dl-phones img { width: 150px; }
+  .dl .dl-phones .p1 { top: 40px; left: 4%; }
+  .dl .dl-phones .p2 { margin-left: -75px; }
+  .dl .dl-phones .p3 { top: 46px; right: 4%; }
+  .dl .dl-stats { gap: 20px; margin-top: 8px; }
+  .dl .dl-stats b { font-size: 22px; }
+}

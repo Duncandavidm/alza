@@ -1,5 +1,7 @@
 package app.monavi.features.onboarding
 
+import app.monavi.core.FinancialSnapshot
+import app.monavi.core.AppCountry
 import app.monavi.data.model.AccountType
 import app.monavi.data.model.NewAccount
 import app.monavi.data.model.NewBudget
@@ -48,17 +50,17 @@ class OnboardingViewModelTest {
         override suspend fun insertSavingsGoal(new: NewSavingsGoal) { goals += new }
     }
 
-    private var saved = AppCountryLocal.PANAMA
+    private var saved = AppCountry.PANAMA
     private val backend = FakeBackend()
     private fun vm() = OnboardingViewModel(backend) { LocalDate.of(2026, 12, 9) }
 
     @Before fun setUp() {
-        saved = AppCountryLocal.current
-        AppCountryLocal.current = AppCountryLocal.PANAMA
+        saved = AppCountry.current
+        AppCountry.current = AppCountry.PANAMA
     }
 
     @After fun tearDown() {
-        AppCountryLocal.current = saved
+        AppCountry.current = saved
     }
 
     @Test fun monthlyIncomeByFrequency() {

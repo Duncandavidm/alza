@@ -1,5 +1,10 @@
 package app.monavi.features.onboarding
 
+import app.monavi.core.FinancialSnapshot
+import app.monavi.core.savings.GoalPlanner
+import app.monavi.core.CreditCardMath
+import app.monavi.core.budgets.BudgetRecommender
+import app.monavi.core.AppCountry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -31,6 +36,8 @@ import app.monavi.data.repo.RecurringRepository
 import app.monavi.data.repo.SavingsRepository
 import app.monavi.data.repo.UserCategoriesRepository
 import kotlinx.coroutines.CancellationException
+import java.util.Locale
+import java.time.ZoneId
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
@@ -75,7 +82,7 @@ class OnboardingViewModel(
 ) : ViewModel() {
     // Paso 1: datos personales
     var fullName by mutableStateOf("")
-    var country by mutableStateOf(AppCountryLocal.suggested)
+    var country by mutableStateOf(AppCountry.suggested(Locale.getDefault().country))
 
     // Panorama personal
     var ageText by mutableStateOf("")
@@ -151,11 +158,11 @@ class OnboardingViewModel(
             val minimum = amount(debt.minimumPaymentText)
             if (minimum != null && minimum.signum() > 0) minimum else amount(debt.balanceText)?.mul(3)?.dv(100)?.roundedTo(0)
         }.fold(BigDecimal.ZERO) { a, b -> a + b }
-        val recommendation = BudgetRecommenderLocal.recommend(
+        val recommendation = BudgetRecommender.recommend(
             income = monthlyFixedIncome,
             fixedByCategory = fixed,
             debtMinimums = minimums,
-            wholeUnit = if (country == AppCountryLocal.COLOMBIA) BigDecimal(10_000) else BigDecimal(5),
+            wholeUnit = if (country == AppCountry.COLOMBIA) BigDecimal(10_000) else BigDecimal(5),
         )
         for (budget in budgets) {
             val category = budget.builtIn ?: continue
@@ -184,7 +191,7 @@ class OnboardingViewModel(
                     balance = balance,
                     creditLimit = amount(debt.creditLimitText),
                     minimumPayment = amount(debt.minimumPaymentText),
-                    monthlyRate = CreditCardMathLocal.monthlyRate(debt.interestRateText, debt.interestPeriod),
+                    monthlyRate = CreditCardMath.monthlyRate(debt.interestRateText, debt.interestPeriod),
                     isOverdue = debt.isOverdue,
                 )
             },
@@ -197,22 +204,22 @@ class OnboardingViewModel(
         )
 
     /** Plan de cada meta con monto: primero corto plazo (1 año), luego largo (5 años). */
-    internal val goalPlans: Map<String, GoalPlannerLocal.Plan>
+    internal val goalPlans: Map<String, GoalPlanner.Plan>
         get() {
             val drafts = shortTermGoals.map { it to 12 } + longTermGoals.map { it to 60 }
             val valid = drafts.mapNotNull { (draft, months) ->
                 val target = amount(draft.amountText) ?: return@mapNotNull null
-                if (target.signum() <= 0) null else draft.id to GoalPlannerLocal.Request(target, months)
+                if (target.signum() <= 0) null else draft.id to GoalPlanner.Request(target, months)
             }
             if (valid.isEmpty()) return emptyMap()
-            val plans = GoalPlannerLocal.plan(valid.map { it.second }, snapshot)
+            val plans = GoalPlanner.plan(valid.map { it.second }, snapshot)
             return valid.map { it.first }.zip(plans).toMap()
         }
 
     /** Pista bajo cada meta: cuánto apartar y cuándo llega. */
     fun goalMonthlyHint(goal: GoalDraft): String? {
         val plan = goalPlans[goal.id] ?: return null
-        return GoalPlannerLocal.text(plan, today()) + " " + "La creamos en tus metas de ahorro."
+        return GoalPlanner.text(plan, today().atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()) + " " + "La creamos en tus metas de ahorro."
     }
 
     /** El salario según la frecuencia. Quincenal = dos recurrentes mensuales. */
@@ -258,7 +265,7 @@ class OnboardingViewModel(
     suspend fun finish(userId: String): Boolean {
         isSaving = true
         try {
-            val currency = AppCountryLocal.current.currencyCode
+            val currency = AppCountry.current.currencyCode
             val accountId = backend.addAccount(
                 NewAccount(
                     userId = userId,
@@ -283,12 +290,12 @@ class OnboardingViewModel(
                     ),
                 )
             }
-            val fixedAmount = AppCountryLocal.parseAmount(fixedIncomeAmountText)
+            val fixedAmount = AppCountry.parseAmount(fixedIncomeAmountText)
             if (hasFixedIncome && fixedAmount != null && fixedAmount.signum() > 0) {
                 fixedIncomeRecurrences(userId, accountId, fixedAmount).forEach { backend.addRecurring(it) }
             }
             for (bill in commonBills.filter { it.isEnabled }) {
-                val value = AppCountryLocal.parseAmount(bill.amountText) ?: continue
+                val value = AppCountry.parseAmount(bill.amountText) ?: continue
                 if (value.signum() <= 0) continue
                 backend.addRecurring(
                     NewRecurringTransaction(userId, accountId, bill.name, value, MovementType.GASTO, bill.category.raw, bill.dayOfMonth),
@@ -297,7 +304,7 @@ class OnboardingViewModel(
             for ((items, category) in listOf(subscriptions to TransactionCategory.SUBSCRIPTIONS, otherFixedItems to TransactionCategory.OTHER)) {
                 for (item in items) {
                     if (item.name.isEmpty()) continue
-                    val value = AppCountryLocal.parseAmount(item.amountText) ?: continue
+                    val value = AppCountry.parseAmount(item.amountText) ?: continue
                     if (value.signum() <= 0) continue
                     backend.addRecurring(
                         NewRecurringTransaction(userId, accountId, item.name, value, MovementType.GASTO, category.raw, item.dayOfMonth),
@@ -305,22 +312,22 @@ class OnboardingViewModel(
                 }
             }
             for (debt in debts.filter { it.creditor.isNotEmpty() }) {
-                val balance = AppCountryLocal.parseAmount(debt.balanceText) ?: continue
+                val balance = AppCountry.parseAmount(debt.balanceText) ?: continue
                 backend.insertDebt(
                     NewDebt(
                         userId = userId,
                         creditor = debt.creditor,
                         balance = balance,
                         creditLimit = amount(debt.creditLimitText)?.takeIf { it.signum() > 0 },
-                        interestRateMonthly = CreditCardMathLocal.monthlyRate(debt.interestRateText, debt.interestPeriod),
-                        minimumPayment = AppCountryLocal.parseAmount(debt.minimumPaymentText),
+                        interestRateMonthly = CreditCardMath.monthlyRate(debt.interestRateText, debt.interestPeriod),
+                        minimumPayment = AppCountry.parseAmount(debt.minimumPaymentText),
                         dueDate = null,
                         isOverdue = debt.isOverdue,
                         paymentDay = debt.paymentDayText.filter { it.isDigit() }.toIntOrNull()?.takeIf { it in 1..31 },
                     ),
                 )
             }
-            val savingsAmount = AppCountryLocal.parseAmount(savingsAmountText)
+            val savingsAmount = AppCountry.parseAmount(savingsAmountText)
             if (hasSavings && savingsAmount != null && savingsAmount.signum() > 0) {
                 backend.addAccount(
                     NewAccount(
@@ -354,7 +361,7 @@ class OnboardingViewModel(
                 userId,
                 OnboardingProfileUpdate(
                     fullName = fullName.ifEmpty { null },
-                    country = country.code,
+                    country = country.raw,
                     hasVariableIncome = hasVariableIncome,
                     variableIncomeNotes = if (hasVariableIncome && variableIncomeNotes.isNotEmpty()) variableIncomeNotes else null,
                     age = ageText.toIntOrNull(),
@@ -393,6 +400,6 @@ class OnboardingViewModel(
     }
 
     companion object {
-        fun amount(text: String): BigDecimal? = AppCountryLocal.parseAmount(text.replace("$", "").trim())
+        fun amount(text: String): BigDecimal? = AppCountry.parseAmount(text.replace("$", "").trim())
     }
 }

@@ -1,13 +1,12 @@
 package app.monavi.features.settings
 
-import app.monavi.data.model.MovementType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.math.BigDecimal
 import java.time.Instant
+import java.time.ZoneOffset
 
 /** Reglas puras de Ajustes, con los mismos casos que el código Swift. Sin red. */
 class SettingsLogicTest {
@@ -41,44 +40,6 @@ class SettingsLogicTest {
         assertEquals("Correo y contraseña", ProfileSettingsLogic.signInMethod("email"))
         assertEquals("Apple", ProfileSettingsLogic.signInMethod("Apple"))
         assertNull(ProfileSettingsLogic.signInMethod("github"))
-    }
-
-    @Test fun csv_field_quoting_and_parsing() {
-        assertEquals("simple", SettingsCsv.field("simple"))
-        assertEquals("\"a,b\"", SettingsCsv.field("a,b"))
-        assertEquals("\"di \"\"hola\"\"\"", SettingsCsv.field("di \"hola\""))
-        assertEquals(listOf("a,b", "di \"hola\"", ""), SettingsCsv.parseLine("\"a,b\",\"di \"\"hola\"\"\","))
-        assertEquals("12.5", SettingsCsv.decimal(BigDecimal("12.50")))
-        assertEquals("-3", SettingsCsv.decimal(BigDecimal("-3.00")))
-        assertEquals("0", SettingsCsv.decimal(BigDecimal("0.00")))
-        assertEquals("2026-11-28T15:04:05Z", SettingsCsv.isoDate(Instant.parse("2026-11-28T15:04:05.789Z")))
-    }
-
-    @Test fun csv_parse_rows() {
-        val text = SettingsCsv.row(SettingsCsv.header) +
-            "movimiento,2026-11-28T15:04:05Z,,\"Almuerzo, con IVA\",Comida,gasto,-12.5,trabajo|cliente\r\n" +
-            "recurrente,,15,Alquiler,Vivienda,gasto,650,\n" +
-            "\n" +
-            "corta,1,2\n" +
-            "movimiento,,,Ingreso,,desconocido,abc,\n"
-        val rows = SettingsCsv.parse(text)
-        assertEquals(3, rows.size)
-        val first = rows[0]
-        assertFalse(first.isRecurring)
-        assertEquals(Instant.parse("2026-11-28T15:04:05Z"), first.occurredAt)
-        assertEquals("Almuerzo, con IVA", first.name)
-        assertEquals(BigDecimal("-12.5"), first.amount)
-        assertEquals(listOf("trabajo", "cliente"), first.tags)
-        val second = rows[1]
-        assertTrue(second.isRecurring)
-        assertEquals(15, second.dayOfMonth)
-        assertNull(second.occurredAt)
-        assertTrue(second.tags.isEmpty())
-        val third = rows[2]
-        assertEquals(MovementType.GASTO, third.movementType)
-        assertEquals(BigDecimal.ZERO, third.amount)
-        assertNull(third.category)
-        assertTrue(SettingsCsv.parse(SettingsCsv.row(SettingsCsv.header)).isEmpty())
     }
 
     @Test fun category_rules() {
@@ -117,7 +78,8 @@ class SettingsLogicTest {
     }
 
     @Test fun formats() {
-        assertEquals("$3,000.00", formatAppCurrency(BigDecimal(3000)))
+        assertEquals("28 nov 2026", formatAbbreviatedDate(Instant.parse("2026-11-28T15:00:00Z"), ZoneOffset.UTC))
+        assertEquals("2 sept 2026, 3:04 p. m.", formatDateTimeShort(Instant.parse("2026-09-02T15:04:00Z"), ZoneOffset.UTC))
         assertTrue(formatTimeOfDay(20 * 60).startsWith("8:00"))
         assertEquals(
             "Únete a MonAvi y gana \$0.50 de cashback con mi código MARIA7: ${PlayStore.APP_URL}",

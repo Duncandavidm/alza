@@ -1,5 +1,6 @@
 package app.monavi.features.onboarding
 
+import app.monavi.core.AppCountry
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -131,7 +132,7 @@ internal fun onboardingStepInfo(step: Int): OnboardingStepInfo = when (step) {
 fun OnboardingScreen(
     userId: String?,
     offersCountryChoice: Boolean,
-    onApplyCountry: (AppCountryLocal) -> Unit,
+    onApplyCountry: (AppCountry) -> Unit,
     onStartFresh: () -> Unit,
     onCompleted: () -> Unit,
     viewModel: OnboardingViewModel = viewModel(),

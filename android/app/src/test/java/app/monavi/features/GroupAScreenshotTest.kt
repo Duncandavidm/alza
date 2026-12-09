@@ -27,7 +27,7 @@ import app.monavi.features.auth.PasswordResetContent
 import app.monavi.features.auth.PasswordResetModel
 import app.monavi.features.auth.SheetPreviewFrame
 import app.monavi.features.onboarding.AccountDraft
-import app.monavi.features.onboarding.AppCountryLocal
+import app.monavi.core.AppCountry
 import app.monavi.features.onboarding.BudgetDraft
 import app.monavi.features.onboarding.CustomFixedItemDraft
 import app.monavi.features.onboarding.DebtDraft
@@ -78,7 +78,7 @@ class GroupAScreenshotTest {
         }
 
     private fun shot(name: String, advanceMs: Long = 400, dark: Boolean = false, content: @Composable () -> Unit) {
-        AppCountryLocal.current = AppCountryLocal.PANAMA
+        AppCountry.current = AppCountry.PANAMA
         compose.mainClock.autoAdvance = false
         compose.setContent { MonAviTheme(darkTheme = dark) { content() } }
         compose.mainClock.advanceTimeBy(advanceMs + 16)
@@ -268,7 +268,7 @@ class GroupAScreenshotTest {
 
     @Test fun onboarding00() = onboarding("o00_bienvenida", 0, filled = false)
     @Test fun onboarding00Country() = onboarding("o00b_bienvenida_pais", 0, offersCountry = true) {
-        AppCountryLocal.colombiaEnabled = true
+        AppCountry.colombiaEnabled = true
     }
     @Test fun onboarding01() = onboarding("o01_sobre_ti", 1, filled = false)
     @Test fun onboarding02() = onboarding("o02_cuentas", 2) { extraAccounts.add(AccountDraft("Efectivo", "60")) }

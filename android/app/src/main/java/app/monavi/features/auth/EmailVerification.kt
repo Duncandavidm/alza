@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.monavi.core.EmailVerificationLogic
 import app.monavi.data.repo.EmailNotMarkedException
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
@@ -84,7 +85,7 @@ class EmailVerificationModel(
             startCooldown()
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
-            val message = EmailVerificationLogic.sendErrorMessage(EmailVerificationLogic.errorText(error))
+            val message = EmailVerificationLogic.sendErrorMessage(authErrorText(error))
             errorMessage = message
             // Si Supabase dijo "espera", igual arrancar la espera para no insistir.
             if (message.startsWith("Ya te enviamos")) startCooldown()
@@ -116,7 +117,7 @@ class EmailVerificationModel(
             errorMessage = if (error is EmailNotMarkedException) {
                 "Tu código se aceptó, pero no pudimos guardar la verificación. Pide un código nuevo e inténtalo otra vez."
             } else {
-                EmailVerificationLogic.verifyErrorMessage(EmailVerificationLogic.errorText(error))
+                EmailVerificationLogic.verifyErrorMessage(authErrorText(error))
             }
             code = ""
         } finally {

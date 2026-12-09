@@ -1,6 +1,10 @@
 package app.monavi.features.onboarding
 
-import app.monavi.features.onboarding.FinancialSnapshot.DebtInput
+import app.monavi.core.FinancialSnapshot
+import app.monavi.core.savings.GoalPlanner
+import app.monavi.core.budgets.BudgetRecommender
+import app.monavi.core.AppCountry
+import app.monavi.core.FinancialSnapshot.DebtInput
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,22 +17,22 @@ import java.math.BigDecimal
 
 /** Port de GoalPlannerTests.swift y BudgetRecommenderTests.swift (lo que usa el onboarding). */
 class PlannersTest {
-    private var saved = AppCountryLocal.PANAMA
+    private var saved = AppCountry.PANAMA
 
     @Before fun setUp() {
-        saved = AppCountryLocal.current
-        AppCountryLocal.current = AppCountryLocal.PANAMA
+        saved = AppCountry.current
+        AppCountry.current = AppCountry.PANAMA
     }
 
     @After fun tearDown() {
-        AppCountryLocal.current = saved
+        AppCountry.current = saved
     }
 
     private fun snapshot(income: Int, fixed: Int, debts: List<DebtInput> = emptyList()) =
         FinancialSnapshot(bd(income), bd(fixed), debts, BigDecimal.ZERO, BigDecimal.ZERO)
 
     private fun plan(target: Int, months: Int, s: FinancialSnapshot) =
-        GoalPlannerLocal.plan(listOf(GoalPlannerLocal.Request(bd(target), months)), s)[0]
+        GoalPlanner.plan(listOf(GoalPlanner.Request(bd(target), months)), s)[0]
 
     @Test fun tenDollarsLeftIsNotAskedForTwoHundred() {
         val p = plan(2400, 12, snapshot(1000, 990))
@@ -73,8 +77,8 @@ class PlannersTest {
     }
 
     @Test fun secondGoalWaitsForTheFirst() {
-        val plans = GoalPlannerLocal.plan(
-            listOf(GoalPlannerLocal.Request(bd(2400), 12), GoalPlannerLocal.Request(bd(600), 12)),
+        val plans = GoalPlanner.plan(
+            listOf(GoalPlanner.Request(bd(2400), 12), GoalPlanner.Request(bd(600), 12)),
             snapshot(2000, 1600),
         )
         assertEquals(12, plans[0].months)
@@ -83,16 +87,16 @@ class PlannersTest {
         assertEquals(24, plans[1].months)
     }
 
-    private fun BudgetRecommenderLocal.Recommendation.total(group: BudgetRecommenderLocal.Group) =
+    private fun BudgetRecommender.Recommendation.total(group: BudgetRecommender.Group) =
         lines.filter { it.group == group }.fold(BigDecimal.ZERO) { acc, line -> acc + line.amount }
 
     @Test fun plainIncomeFollowsTheSplit() {
-        val r = BudgetRecommenderLocal.recommend(bd(1500))
+        val r = BudgetRecommender.recommend(bd(1500))
         assertAmount(1500, r.lines.fold(BigDecimal.ZERO) { acc, line -> acc + line.amount })
-        assertAmount(900, r.total(BudgetRecommenderLocal.Group.BASICS))
-        assertAmount(150, r.total(BudgetRecommenderLocal.Group.LUXURIES))
-        assertAmount(150, r.total(BudgetRecommenderLocal.Group.EDUCATION))
-        assertAmount(300, r.total(BudgetRecommenderLocal.Group.SAVINGS))
+        assertAmount(900, r.total(BudgetRecommender.Group.BASICS))
+        assertAmount(150, r.total(BudgetRecommender.Group.LUXURIES))
+        assertAmount(150, r.total(BudgetRecommender.Group.EDUCATION))
+        assertAmount(300, r.total(BudgetRecommender.Group.SAVINGS))
         assertNull(r.note)
     }
 
@@ -106,17 +110,17 @@ class PlannersTest {
             Triple(2500, mapOf("Vivienda" to 900, "Otro" to 150, "Suscripciones" to 15), 120),
         )
         for ((income, fixed, debts) in cases) {
-            val r = BudgetRecommenderLocal.recommend(bd(income), fixed.mapValues { bd(it.value) }, bd(debts))
+            val r = BudgetRecommender.recommend(bd(income), fixed.mapValues { bd(it.value) }, bd(debts))
             val total = r.lines.fold(BigDecimal.ZERO) { acc, line -> acc + line.amount }
             assertTrue("ingreso $income, fijos $fixed: $total", total <= bd(income))
             assertTrue(r.lines.all { it.amount.signum() >= 0 })
             val luxuryCap = maxOf(bd(income).dv(bd(10)), bd(fixed["Suscripciones"] ?: 0))
-            assertTrue(r.total(BudgetRecommenderLocal.Group.LUXURIES) <= luxuryCap)
+            assertTrue(r.total(BudgetRecommender.Group.LUXURIES) <= luxuryCap)
         }
     }
 
     @Test fun fixedPaymentsReplaceTheirShare() {
-        val r = BudgetRecommenderLocal.recommend(bd(3000), mapOf("Vivienda" to bd(700), "Suscripciones" to bd(120)))
+        val r = BudgetRecommender.recommend(bd(3000), mapOf("Vivienda" to bd(700), "Suscripciones" to bd(120)))
         assertAmount(700, r.lines.first { it.id == "Vivienda" }.amount)
         val subs = r.lines.first { it.id == "Suscripciones" }
         assertAmount(120, subs.amount)
@@ -124,7 +128,7 @@ class PlannersTest {
     }
 
     @Test fun overspentFixedPaymentsWarn() {
-        val r = BudgetRecommenderLocal.recommend(bd(700), mapOf("Vivienda" to bd(450), "Suscripciones" to bd(60)))
+        val r = BudgetRecommender.recommend(bd(700), mapOf("Vivienda" to bd(450), "Suscripciones" to bd(60)))
         assertNotNull(r.note)
         assertNull(r.lines.firstOrNull { it.id == "_invest" })
     }

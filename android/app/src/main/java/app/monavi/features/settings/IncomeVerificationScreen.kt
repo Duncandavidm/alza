@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.monavi.core.MoneyFormat
 import app.monavi.data.Backend
 import app.monavi.data.model.IncomeDocumentKind
 import app.monavi.data.model.IncomeStatus
@@ -54,22 +55,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
-import java.text.NumberFormat
-import java.util.Currency
-import java.util.Locale
 
 // Port de MonAvi/Features/Settings/IncomeVerificationView.swift ("Verificar ingresos").
-
-/**
- * `.formatted(.appCurrency)` para Panamá (USD, es_US: "$3,480.00").
- * TODO(core): reemplazar por core.AppCurrency cuando exista (Colombia usa "$ 50.000").
- */
-internal fun formatAppCurrency(value: BigDecimal): String =
-    NumberFormat.getCurrencyInstance(Locale.US).apply {
-        currency = Currency.getInstance("USD")
-        minimumFractionDigits = 2
-        maximumFractionDigits = 2
-    }.format(value)
 
 data class IncomeVerificationUiState(
     val status: IncomeStatus? = null,
@@ -176,7 +163,7 @@ internal fun IncomeVerificationScreen(onBack: () -> Unit) {
 fun IncomeVerificationContent(state: IncomeVerificationUiState, onBack: (() -> Unit)?, actions: IncomeVerificationActions) {
     val colors = MonAviTheme.colors
     val status = state.status
-    val capText = formatAppCurrency(status?.cap ?: BigDecimal(3000))
+    val capText = MoneyFormat.appCurrency(status?.cap ?: BigDecimal(3000))
     SettingsPage(title = "Verificar ingresos", onBack = onBack, large = false) {
         SettingsSection {
             Column(
@@ -197,7 +184,7 @@ fun IncomeVerificationContent(state: IncomeVerificationUiState, onBack: (() -> U
                 val verified = status.verifiedIncome
                 when {
                     status.isVerified() && verified != null -> {
-                        ListRow("Ingreso verificado: ${formatAppCurrency(verified)} al mes", icon = Icons.Filled.Verified, titleColor = MonAviBrand.primary)
+                        ListRow("Ingreso verificado: ${MoneyFormat.appCurrency(verified)} al mes", icon = Icons.Filled.Verified, titleColor = MonAviBrand.primary)
                         status.verifiedUntil?.let {
                             Sep(icon = false)
                             TextRow("Vigente hasta $it", color = colors.secondaryLabel, small = true)
@@ -212,7 +199,7 @@ fun IncomeVerificationContent(state: IncomeVerificationUiState, onBack: (() -> U
                             TextRow(it, color = colors.secondaryLabel, small = true)
                         }
                     }
-                    else -> TextRow("Ingresos anotados en los últimos 30 días: ${formatAppCurrency(status.income30d)}")
+                    else -> TextRow("Ingresos anotados en los últimos 30 días: ${MoneyFormat.appCurrency(status.income30d)}")
                 }
                 if (status.inReview) {
                     Sep(icon = false)

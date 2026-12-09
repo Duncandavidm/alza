@@ -14,7 +14,7 @@ estado que usan las capturas (`SettingsScreenshotTest` → `android/screenshots-
 | Features/Settings/ReferralView.swift | ReferralScreen.kt |
 | Features/Settings/IncomeVerificationView.swift | IncomeVerificationScreen.kt |
 | Features/Settings/CategoriesView.swift (+ UserCategoryEditorView) | CategoriesScreen.kt |
-| Features/Settings/DataPortabilityView.swift + ViewModel | DataPortabilityScreen.kt (`SettingsCsv` = Core/CSV + CSVTransactions, `TODO(core)`) |
+| Features/Settings/DataPortabilityView.swift + ViewModel | DataPortabilityScreen.kt (usa `core.CSVTransactions`) |
 | Features/Settings/FeedbackView.swift + ViewModel | FeedbackScreen.kt |
 | Features/Settings/DeleteAccountView.swift | DeleteAccountScreen.kt |
 | Features/Settings/MarketStudyConsentView.swift (PrivacySettingsSection, ConsentToggleRow, MarketStudyConsentView, MarketStudyConsentPrompt) | PrivacySettings.kt (`MarketStudyConsentScreen` es pública para Cashback) |
@@ -61,10 +61,14 @@ Verificar correo (EmailVerificationSheet, grupo A). Al integrarlas: `SettingsScr
   solo la abre.
 - **Exportar CSV:** se comparte con la hoja de Android vía FileProvider (`<paquete>.settings.exports`);
   importar usa el selector de documentos (SAF).
-- **Categorías:** se leen directo del repositorio (falta la caché `UserCategoriesStore` de core);
-  el emoji escrito se valida por rangos Unicode (aproximación de `isEmojiPresentation`).
-- **Pendiente de core (`TODO(core)`):** CSV, formato de moneda/fechas (es_US fijo, Panamá),
-  `AIConsentCenter.setCached` al cambiar el consentimiento de IA.
+- **Categorías:** se leen directo del repositorio y se actualiza la caché de `core.CategoryDisplay`
+  (core no tiene la lista compartida `UserCategoriesStore`); el emoji escrito se valida por rangos
+  Unicode (aproximación de `isEmojiPresentation`; core no tiene `EmojiRules`).
+- **Core:** CSV con `core.CSVTransactions` (el import sigue aceptando finales de línea CRLF), montos con
+  `core.MoneyFormat.appCurrency` (según el país), fechas con `core.SpanishDates` ("28 nov 2026"; la hora
+  "3:04 p. m." sigue con el formateador de Java porque core no formatea horas), y al cambiar el permiso
+  de IA se actualiza `AIConsentCenter.setCached` (features/insights, como en iOS).
+- **Pendiente (`TODO(core)`, no está en core):** `UserCategoriesStore`, `EmojiRules`.
 - **Visual:** el título grande se va con el scroll y la barra muestra el título inline (como
   `NavigationStack`), sin el estiramiento elástico de iOS; sin desenfoque real del vidrio; menús de `Picker` con el menú de Material; los
   separadores y alturas siguen `ui/components` (44 dp).

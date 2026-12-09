@@ -1,10 +1,14 @@
 package app.monavi.ui
 
+import app.monavi.core.InMemoryKeyValueStore
+import app.monavi.core.MonAviStores
+import app.monavi.core.PrimaryAccount
+import app.monavi.core.savings.SavingsAutomation
 import app.monavi.data.model.AppFlags
 import app.monavi.data.model.EntitlementRow
 import app.monavi.data.model.ProfileStatusRow
 import app.monavi.data.model.SubscriptionStatus
-import app.monavi.features.onboarding.AppCountryLocal
+import app.monavi.core.AppCountry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -53,17 +57,17 @@ class AppStateTest {
     }
 
     private val backend = FakeRootBackend()
-    private var savedCountry = AppCountryLocal.PANAMA
+    private var savedCountry = AppCountry.PANAMA
 
     @Before fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        savedCountry = AppCountryLocal.current
+        savedCountry = AppCountry.current
     }
 
     @After fun tearDown() {
         Dispatchers.resetMain()
-        AppCountryLocal.current = savedCountry
-        AppCountryLocal.colombiaEnabled = false
+        AppCountry.current = savedCountry
+        AppCountry.colombiaEnabled = false
     }
 
     private fun inputs(
@@ -161,10 +165,10 @@ class AppStateTest {
         val state = AppState(backend)
         backend.events.emit(SessionEvent.SignedIn("u1"))
         assertTrue(state.offersCountryChoice)
-        assertEquals(AppCountryLocal.COLOMBIA, state.country)
-        assertEquals(AppCountryLocal.COLOMBIA, AppCountryLocal.current)
+        assertEquals(AppCountry.COLOMBIA, state.country)
+        assertEquals(AppCountry.COLOMBIA, AppCountry.current)
         state.signOut()
-        assertEquals(AppCountryLocal.PANAMA, state.country)
+        assertEquals(AppCountry.PANAMA, state.country)
         assertTrue("signOut" in backend.calls)
     }
 
@@ -175,5 +179,35 @@ class AppStateTest {
         assertEquals(RootScreen.Auth, state.screen)
         state.holdAuthScreen(false)
         assertEquals(RootScreen.Paywall, state.screen)
+    }
+
+    @Test fun primaryAccountComesFromProfileAndStartFreshClearsLocalData() = runTest {
+        val saved = MonAviStores.standard
+        val store = InMemoryKeyValueStore()
+        MonAviStores.standard = store
+        try {
+            backend.status = ProfileStatusRow(onboardingCompletedAt = null, country = "PA", language = "es", primaryAccountId = "acc-1")
+            val state = AppState(backend)
+            backend.events.emit(SessionEvent.SignedIn("u1"))
+            assertEquals("acc-1", PrimaryAccount.id)
+
+            store.putString("monavi.debtExtraPayment", "50")
+            store.putString(SavingsAutomation.pendingKey("u1"), "3.40")
+            store.putString(SavingsAutomation.ROUND_UP_GOAL_KEY, "g1")
+            store.putString("monavi.savingsChallenges.U1", "{}")
+            store.putString("monavi.emergencyGoalId.U1", "g0")
+            store.putString(SavingsAutomation.PAY_YOURSELF_FIRST_KEY, "false")
+            state.startFreshOnThisDevice()
+
+            assertNull(PrimaryAccount.id)
+            for (key in listOf("monavi.debtExtraPayment", SavingsAutomation.pendingKey("u1"), SavingsAutomation.ROUND_UP_GOAL_KEY,
+                "monavi.savingsChallenges.U1", "monavi.emergencyGoalId.U1")) {
+                assertNull(key, store.getString(key))
+            }
+            // Las preferencias de la persona (no de la cuenta) se quedan, como en iOS.
+            assertEquals("false", store.getString(SavingsAutomation.PAY_YOURSELF_FIRST_KEY))
+        } finally {
+            MonAviStores.standard = saved
+        }
     }
 }

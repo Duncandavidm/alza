@@ -1,5 +1,9 @@
 package app.monavi.features.onboarding
 
+import app.monavi.core.FinancialSnapshot
+import app.monavi.core.AppCountry
+import app.monavi.core.InterestPeriod
+import app.monavi.core.SpanishDates
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,7 +77,7 @@ internal fun OnboardingStepContent(
     step: Int,
     viewModel: OnboardingViewModel,
     offersCountryChoice: Boolean,
-    onApplyCountry: (AppCountryLocal) -> Unit,
+    onApplyCountry: (AppCountry) -> Unit,
     animate: Boolean,
 ) {
     when (step) {
@@ -123,7 +127,7 @@ internal fun OnboardingStepContent(
 // MARK: - Bienvenida y datos personales
 
 @Composable
-private fun WelcomeStep(viewModel: OnboardingViewModel, offersCountryChoice: Boolean, onApplyCountry: (AppCountryLocal) -> Unit) {
+private fun WelcomeStep(viewModel: OnboardingViewModel, offersCountryChoice: Boolean, onApplyCountry: (AppCountry) -> Unit) {
     val type = MonAviTheme.type
     FormSection {
         row {
@@ -155,9 +159,9 @@ private fun WelcomeStep(viewModel: OnboardingViewModel, offersCountryChoice: Boo
             footer = "Tus montos se mostrarán en ${viewModel.country.currencyName}. El país y la moneda quedan fijos en tu cuenta.",
         ) {
             CountryPicker(
-                selectedCode = viewModel.country.code,
-                onSelect = { option -> AppCountryLocal.fromCode(option.code)?.let { viewModel.country = it } },
-                countries = AppCountryLocal.available.map { CountryOption(it.code, it.flag, it.countryName, it.currencyName) },
+                selectedCode = viewModel.country.raw,
+                onSelect = { option -> AppCountry.fromRaw(option.code)?.let { viewModel.country = it } },
+                countries = AppCountry.available.map { CountryOption(it.raw, it.flag, it.countryName, it.currencyName) },
             )
         }
     }
@@ -302,7 +306,7 @@ private fun FixedIncomeStep(viewModel: OnboardingViewModel) {
                         title = "Día de pago",
                         selected = viewModel.fixedIncomeWeekday,
                         options = listOf(2, 3, 4, 5, 6, 7, 1),
-                        label = { weekday -> weekdayName(weekday).replaceFirstChar { it.titlecase(Locale.forLanguageTag("es")) } },
+                        label = { weekday -> SpanishDates.weekdayName(weekday).replaceFirstChar { it.titlecase(Locale.forLanguageTag("es")) } },
                         onSelect = { viewModel.fixedIncomeWeekday = it },
                     )
                 }

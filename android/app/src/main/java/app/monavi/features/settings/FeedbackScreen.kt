@@ -27,18 +27,12 @@ import app.monavi.ui.theme.MonAviTheme
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 // Port de MonAvi/Features/Settings/FeedbackView.swift + FeedbackViewModel.swift ("Sugerencias").
 
-/** `Date.FormatStyle(date: .abbreviated, time: .shortened, locale: .monavi)`. TODO(core): formateador de fechas de core. */
-internal fun formatDateTimeShort(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
-    val locale = Locale.forLanguageTag("es-US")
-    val date = DateTimeFormatter.ofPattern("d MMM yyyy", locale).format(instant.atZone(zone)).replace(".", "")
-    return "$date, ${DateTimeFormatter.ofPattern("h:mm a", locale).format(instant.atZone(zone))}"
-        .replace(" ", " ").replace(" ", " ")
-}
+/** `Date.FormatStyle(date: .abbreviated, time: .shortened, locale: .monavi)`: fecha de core + hora local. */
+internal fun formatDateTimeShort(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
+    "${formatAbbreviatedDate(instant, zone)}, ${formatTimeOfDay(instant.atZone(zone).let { it.hour * 60 + it.minute })}"
 
 data class FeedbackUiState(
     val draft: String = "",

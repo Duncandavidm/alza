@@ -1,7 +1,9 @@
 package app.monavi.features.onboarding
 
-import app.monavi.features.onboarding.FinancialSnapshot.DebtInput
-import app.monavi.features.onboarding.FinancialSnapshot.Health
+import app.monavi.core.FinancialSnapshot
+import app.monavi.core.AppCountry
+import app.monavi.core.FinancialSnapshot.DebtInput
+import app.monavi.core.FinancialSnapshot.Health
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,15 +23,15 @@ internal fun assertAmount(expected: Number, actual: BigDecimal?) {
 
 /** Port de MonAviTests/FinancialSnapshotTests.swift (la parte de la foto financiera). */
 class FinancialSnapshotTest {
-    private var saved = AppCountryLocal.PANAMA
+    private var saved = AppCountry.PANAMA
 
     @Before fun setUp() {
-        saved = AppCountryLocal.current
-        AppCountryLocal.current = AppCountryLocal.PANAMA
+        saved = AppCountry.current
+        AppCountry.current = AppCountry.PANAMA
     }
 
     @After fun tearDown() {
-        AppCountryLocal.current = saved
+        AppCountry.current = saved
     }
 
     private fun snapshot(

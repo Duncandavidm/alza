@@ -1,5 +1,6 @@
 package app.monavi.features.onboarding
 
+import app.monavi.core.InterestPeriod
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf

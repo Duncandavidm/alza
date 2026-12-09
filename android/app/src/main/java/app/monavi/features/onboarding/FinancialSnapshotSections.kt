@@ -1,5 +1,6 @@
 package app.monavi.features.onboarding
 
+import app.monavi.core.FinancialSnapshot
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -53,8 +54,9 @@ fun FinancialSnapshot.Health.color(): Color = when (this) {
 
 /**
  * Las secciones de "Tu foto financiera" (Shared/FinancialSnapshotView.swift
- * `FinancialSnapshotSections`), para el último paso del onboarding.
- * TODO(core): si core/ o Análisis portan FinancialSnapshotSections, usar esa.
+ * `FinancialSnapshotSections`), para el último paso del onboarding y para
+ * "Tu salud financiera" de Análisis. Es vista (core solo tiene la lógica,
+ * `core.FinancialSnapshot`), así que vive aquí.
  */
 @Composable
 fun FinancialSnapshotSections(snapshot: FinancialSnapshot, name: String = "", showRevisitHint: Boolean = true, animate: Boolean = true) {

@@ -20,7 +20,7 @@ import app.monavi.data.model.SubscriptionStatus
 import app.monavi.data.repo.AuthRepository
 import app.monavi.data.repo.ProfileRepository
 import app.monavi.features.auth.SupabaseAuthGateway
-import app.monavi.features.onboarding.AppCountryLocal
+import app.monavi.core.AppCountry
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.Flow
@@ -135,9 +135,9 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
     /** true mientras la hoja de recuperar contraseña está abierta (la sesión llega antes de la clave nueva). */
     var isHoldingAuthScreen by mutableStateOf(false)
         private set
-    var country by mutableStateOf(AppCountryLocal.current)
+    var country by mutableStateOf(AppCountry.current)
         private set
-    var offersCountryChoice by mutableStateOf(AppCountryLocal.available.size > 1)
+    var offersCountryChoice by mutableStateOf(AppCountry.available.size > 1)
         private set
 
     val isSignedIn: Boolean get() = currentUserId != null
@@ -200,8 +200,8 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
     }
 
     /** Cambia el país (y la moneda) en este teléfono. No convierte montos. */
-    fun applyCountry(newCountry: AppCountryLocal) {
-        AppCountryLocal.current = newCountry
+    fun applyCountry(newCountry: AppCountry) {
+        AppCountry.current = newCountry
         if (country != newCountry) country = newCountry
     }
 
@@ -221,9 +221,9 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
     }
 
     private fun clearLocalAccountData() {
-        AppCountryLocal.current = AppCountryLocal.PANAMA
+        AppCountry.current = AppCountry.PANAMA
         PrimaryAccount.cache(null)
-        country = AppCountryLocal.current
+        country = AppCountry.current
         // TODO(etapa 3): borrar los widgets ("Tu día", presupuestos) cuando existan en Android.
         DetectedMovementStore().clearAll()
     }
@@ -298,7 +298,7 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
                 discardDeadSession()
                 return
             }
-            val saved = AppCountryLocal.fromCode(row.country)
+            val saved = AppCountry.fromRaw(row.country)
             if (saved != null && row.onboardingCompletedAt != null) applyCountry(saved)
             onboardingStatus = if (row.onboardingCompletedAt != null) OnboardingStatus.Completed else OnboardingStatus.Pending
             if (row.primaryAccountId != PrimaryAccount.id) PrimaryAccount.cache(row.primaryAccountId)
@@ -314,8 +314,8 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
 
     /** Banderas del panel (Colombia). Sin red se queda con lo último que se supo. */
     suspend fun refreshAppFlags() {
-        runCatching { backend.fetchAppFlags() }.onSuccess { AppCountryLocal.colombiaEnabled = it.colombiaEnabled ?: false }
-        offersCountryChoice = AppCountryLocal.available.size > 1
+        runCatching { backend.fetchAppFlags() }.onSuccess { AppCountry.colombiaEnabled = it.colombiaEnabled ?: false }
+        offersCountryChoice = AppCountry.available.size > 1
     }
 
     /** Al terminar el wizard: entra sin esperar otra consulta. */

@@ -52,25 +52,9 @@ fun FinancialHealthScreen(onBack: (() -> Unit)?) {
 fun FinancialHealthContent(snapshot: FinancialSnapshot?, name: String, errorMessage: String?, onBack: (() -> Unit)?, animate: Boolean = true) {
     SettingsPage(title = "Tu salud financiera", onBack = onBack, large = false) {
         when {
-            snapshot != null -> FinancialSnapshotSections(snapshot.toOnboardingSnapshot(), name = name, showRevisitHint = false, animate = animate)
+            snapshot != null -> FinancialSnapshotSections(snapshot, name = name, showRevisitHint = false, animate = animate)
             errorMessage != null -> ContentUnavailable("No se pudo cargar", Icons.Outlined.WifiOff, errorMessage)
             else -> MonAviCatLoader(L("Analizando tus números…"), Modifier.fillMaxWidth().padding(vertical = 40.dp).align(Alignment.CenterHorizontally))
         }
     }
 }
-
-/** Puente temporal: la foto de core → la de onboarding (TODO(core) de onboarding). */
-internal fun FinancialSnapshot.toOnboardingSnapshot() = app.monavi.features.onboarding.FinancialSnapshot(
-    monthlyIncome = monthlyIncome,
-    fixedExpenses = fixedExpenses,
-    debts = debts.map {
-        app.monavi.features.onboarding.FinancialSnapshot.DebtInput(it.name, it.balance, it.creditLimit, it.minimumPayment, it.monthlyRate, it.isOverdue)
-    },
-    cash = cash,
-    savings = savings,
-    firstGoal = firstGoal,
-    hasVariableIncome = hasVariableIncome,
-    realIncome = realIncome,
-    realSpending = realSpending,
-    realMonths = realMonths,
-)

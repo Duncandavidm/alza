@@ -22,10 +22,10 @@ Port de MonAvi iOS 1.1.5 (build 52). Los textos son los de iOS en español.
 | Features/Onboarding/OnboardingViewModel.swift | features/onboarding/OnboardingViewModel.kt (`OnboardingBackend` sobre data/repo) |
 | Features/Onboarding/OnboardingDrafts.swift | features/onboarding/OnboardingDrafts.kt |
 | Features/Onboarding/OnboardingFields.swift | features/onboarding/OnboardingFields.kt (+ ui/components `AmountField`, `DayChip`…) |
-| Shared/FinancialSnapshotView.swift (modelo y secciones) | features/onboarding/FinancialSnapshot.kt, FinancialSnapshotSections.kt |
+| Shared/FinancialSnapshotView.swift (modelo y secciones) | modelo: `core.FinancialSnapshot`; secciones: features/onboarding/FinancialSnapshotSections.kt (también las usa Análisis) |
 | Features/Settings/ControlCenterGuideView.swift (`ControlCenterShowcase`) | features/onboarding/ControlCenterShowcase.kt |
-| Core/GoalPlanner, DebtPayoffPlanner, CreditCardMath, SavingsAutomationMath, AppCountry, RecurringAmountParser | features/onboarding/OnboardingMath.kt (copias `…Local`, TODO core) |
-| Features/Budgets/BudgetRecommender.swift (`recommend`) | features/onboarding/BudgetRecommenderLocal.kt (TODO core) |
+| Core/GoalPlanner, DebtPayoffPlanner, CreditCardMath, SavingsAutomationMath, AppCountry, RecurringAmountParser | app.monavi.core (`AppCountry`, `CreditCardMath`, `InterestPeriod`, `savings.GoalPlanner`…); OnboardingMath.kt solo guarda ayudas de `Decimal` |
+| Features/Budgets/BudgetRecommender.swift (`recommend`) | `core.budgets.BudgetRecommender` |
 | Features/Paywall/PaywallView.swift, PaywallMarquee.swift | features/paywall/PaywallScreen.kt (+ ui/components `MarqueeRow`) |
 | Core/SubscriptionStore.swift (StoreKit) | features/paywall/PaywallStore.kt + BillingGateway.kt (`StubBillingGateway`) |
 | MonAvi.storekit (precios) | `StubBillingGateway`: 4.99 USD/mes y 49.99 USD/año, 1 semana gratis |
@@ -55,7 +55,10 @@ features/GroupAScreenshotTest.kt → android/screenshots-a/.
   `DetectedMovementStore.clearAll`, `EmergencyFund`/redondeo/`SavingsChallengeStore`). Quedan
   `TODO(etapa 3)` porque no están en core: avisos programados, widgets, borrar el token de push
   antes de cerrar sesión, registro del dispositivo y DeviceCheck.
-- Idioma fijo "es" (`AppState.APP_LANGUAGE`); no hay cambio de idioma ni "reinicio".
+- Idioma fijo "es" (`AppState.APP_LANGUAGE`; `AppLanguage` no está en core); no hay cambio de idioma ni "reinicio".
+- El país es `core.AppCountry` (guardado en el almacén compartido), así que el formato de montos de
+  todas las pantallas que usan `core.MoneyFormat` sigue el país que elige la raíz. Leer montos usa
+  `AppCountry.parseAmount` de core (como `Decimal(string:)`: toma el número del inicio del texto).
 - Sin hápticos en las hojas de Entrar; la fiesta del onboarding sí usa `CelebrationFeedback`.
 - «Págate primero» (alerta de RootView) y la `.celebration` global no están en la raíz: son de otros grupos.
 - Precio con `es-US` ("$4.99"), igual que el formato de iOS en Panamá.

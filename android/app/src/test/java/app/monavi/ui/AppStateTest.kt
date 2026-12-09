@@ -8,7 +8,7 @@ import app.monavi.data.model.AppFlags
 import app.monavi.data.model.EntitlementRow
 import app.monavi.data.model.ProfileStatusRow
 import app.monavi.data.model.SubscriptionStatus
-import app.monavi.features.onboarding.AppCountryLocal
+import app.monavi.core.AppCountry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -57,17 +57,17 @@ class AppStateTest {
     }
 
     private val backend = FakeRootBackend()
-    private var savedCountry = AppCountryLocal.PANAMA
+    private var savedCountry = AppCountry.PANAMA
 
     @Before fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        savedCountry = AppCountryLocal.current
+        savedCountry = AppCountry.current
     }
 
     @After fun tearDown() {
         Dispatchers.resetMain()
-        AppCountryLocal.current = savedCountry
-        AppCountryLocal.colombiaEnabled = false
+        AppCountry.current = savedCountry
+        AppCountry.colombiaEnabled = false
     }
 
     private fun inputs(
@@ -165,10 +165,10 @@ class AppStateTest {
         val state = AppState(backend)
         backend.events.emit(SessionEvent.SignedIn("u1"))
         assertTrue(state.offersCountryChoice)
-        assertEquals(AppCountryLocal.COLOMBIA, state.country)
-        assertEquals(AppCountryLocal.COLOMBIA, AppCountryLocal.current)
+        assertEquals(AppCountry.COLOMBIA, state.country)
+        assertEquals(AppCountry.COLOMBIA, AppCountry.current)
         state.signOut()
-        assertEquals(AppCountryLocal.PANAMA, state.country)
+        assertEquals(AppCountry.PANAMA, state.country)
         assertTrue("signOut" in backend.calls)
     }
 

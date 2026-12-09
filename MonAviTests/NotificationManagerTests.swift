@@ -43,8 +43,8 @@ final class NotificationManagerTests: XCTestCase {
     /// test evita que subir un tope (ej. maxBills) rompa el limite sin que
     /// nadie se de cuenta.
     func testWorstCaseStaysUnderSystemLimit() {
-        XCTAssertEqual(NotificationManager.worstCaseScheduledCount, 60)
-        XCTAssertLessThanOrEqual(NotificationManager.worstCaseScheduledCount, 60)
+        XCTAssertEqual(NotificationManager.worstCaseScheduledCount, 62)
+        XCTAssertLessThanOrEqual(NotificationManager.worstCaseScheduledCount, 62)
         XCTAssertLessThan(NotificationManager.worstCaseScheduledCount, 64)
     }
 
@@ -64,5 +64,51 @@ final class NotificationManagerTests: XCTestCase {
         for id in ["recurring-123", "bill-123", "daily-log-0", "partner-card-super-2026-11-20", "push-remoto"] {
             XCTAssertEqual(NotificationManager.foregroundPresentation(for: id), [.list], id)
         }
+    }
+
+    // MARK: - «Escanea la factura de este pago» (1.1.5)
+
+    private var utc: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }
+
+    private func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        utc.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+    }
+
+    func testReceiptScanReminderOneHourLater() {
+        XCTAssertEqual(NotificationManager.receiptScanFireDate(paidAt: at(9, 14, 20), calendar: utc), at(9, 15, 20))
+    }
+
+    func testReceiptScanReminderWaitsForMorning() {
+        // Pagó a las 21:30: a las 22:30 no se avisa, mañana a las 8:30.
+        XCTAssertEqual(NotificationManager.receiptScanFireDate(paidAt: at(9, 21, 30), calendar: utc), at(10, 8, 30))
+        // Pagó a la 1:00: a las 8:30 de ese mismo día.
+        XCTAssertEqual(NotificationManager.receiptScanFireDate(paidAt: at(9, 1, 0), calendar: utc), at(9, 8, 30))
+    }
+
+    func testReceiptScanIdDoesNotLookLikeLegacyInvoiceReminder() {
+        let id = NotificationManager.receiptScanReminderId(transactionId: UUID())
+        XCTAssertFalse(id.hasPrefix("invoice-"))
+    }
+
+    // MARK: - Avisos de lo borrado (cuenta reiniciada)
+
+    func testStaleRemindersOfDeletedItemsAreFound() {
+        let kept = UUID()
+        let deleted = UUID()
+        let identifiers = [
+            "recurring-\(kept)", "recurring-due-\(kept)",
+            "recurring-\(deleted)", "recurring-due-\(deleted)", "recurring-snooze-\(deleted)",
+            "recurring-done-\(deleted)", "daily-log-0",
+        ]
+        let stale = NotificationManager.staleIdentifiers(
+            identifiers,
+            prefixes: ["recurring-due-", "recurring-snooze-", "recurring-"],
+            keeping: [kept]
+        )
+        XCTAssertEqual(Set(stale), ["recurring-\(deleted)", "recurring-due-\(deleted)", "recurring-snooze-\(deleted)"])
     }
 }

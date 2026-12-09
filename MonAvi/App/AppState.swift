@@ -122,6 +122,26 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Empieza el onboarding (cuenta nueva o reiniciada desde el panel): lo
+    /// que este iPhone guardó de antes se borra, para que no lleguen
+    /// avisos de gastos fijos o cuentas viejas: avisos programados,
+    /// movimientos por confirmar, tarjetas enlazadas, fondo de emergencia,
+    /// redondeo y retos. ReminderScheduler vuelve a programar lo nuevo.
+    func startFreshOnThisDevice() {
+        NotificationManager.removeAllScheduled()
+        PrimaryAccount.cache(nil)
+        DetectedMovementStore.shared.clearAll()
+        DayWidgetSnapshot.clear()
+        BudgetWidgetSnapshot.clear()
+        WidgetCenter.shared.reloadAllTimelines()
+        UserDefaults.standard.removeObject(forKey: "monavi.debtExtraPayment")
+        if let userId = currentUserId {
+            EmergencyFund.clearLocal(userId: userId)
+            SavingsAutomation.clearLocal(userId: userId)
+            SavingsChallengeStore.clear(userId: userId)
+        }
+    }
+
     /// Lo que la cuenta deja guardado en este iPhone fuera de la sesion:
     /// los widgets ("Tu día", presupuestos) y los movimientos detectados
     /// por confirmar. Se borra al cerrar sesion o eliminar la cuenta.

@@ -62,6 +62,18 @@ final class TransactionsRepository {
             .value
     }
 
+    /// Un movimiento por su id (nil si ya no existe).
+    func fetch(id: UUID) async throws -> FinanceTransaction? {
+        let rows: [FinanceTransaction] = try await supabase
+            .from("transactions")
+            .select()
+            .eq("id", value: id)
+            .limit(1)
+            .execute()
+            .value
+        return rows.first
+    }
+
     func fetchRecent(userId: UUID, limit: Int = 20) async throws -> [FinanceTransaction] {
         try await supabase
             .from("transactions")
@@ -206,6 +218,7 @@ final class TransactionsRepository {
             .execute()
             .value
         guard !deleted.isEmpty else { return }
+        NotificationManager.cancelReceiptScanReminder(transactionId: transaction.id)
         try await applyToAccountBalance(accountId: transaction.accountId, delta: -transaction.amount)
     }
 

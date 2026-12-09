@@ -105,6 +105,9 @@ struct BudgetDraft: Identifiable {
 struct GoalDraft: Identifiable {
     let id = UUID()
     var text: String = ""
+    /// Cuánto dinero necesita para esa meta (1.1.5). Con monto, la meta
+    /// se crea en Metas de ahorro y la app orienta hacia ella.
+    var amountText: String = ""
 }
 
 /// "¿Cada cuánto te pagan?" en el paso de ingreso fijo del onboarding.

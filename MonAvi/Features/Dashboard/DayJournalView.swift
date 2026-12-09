@@ -336,7 +336,12 @@ struct DayJournalView: View {
             .onChange(of: router.detectedMovementToReview) { _, id in
                 openDetectedMovement(id)
             }
+            // «Escanea la factura de este pago» (1.1.5).
+            .onChange(of: router.receiptScanTransactionId) { _, id in
+                openReceiptScan(for: id)
+            }
             .onAppear {
+                openReceiptScan(for: router.receiptScanTransactionId)
                 openDetectedMovement(router.detectedMovementToReview)
                 openQuickAddFromWidget(router.quickAddRequestedAt)
             }
@@ -1574,6 +1579,24 @@ struct DayJournalView: View {
         // Un toque viejo (mas de 2 minutos) ya no abre nada.
         guard Date().timeIntervalSince(requestedAt) < 120 else { return }
         isQuickAdding = true
+    }
+
+    /// Tocó «Escanea la factura de este pago»: la cámara se abre unida a
+    /// ese gasto. Si ya tiene factura, nada; si ya no existe, la cámara sola.
+    @MainActor
+    private func openReceiptScan(for id: UUID?) {
+        guard let id else { return }
+        router.receiptScanTransactionId = nil
+        Task {
+            guard let transaction = try? await TransactionsRepository.shared.fetch(id: id) else {
+                InvoiceScanRequest.request()
+                return
+            }
+            guard !transaction.isFromInvoice else { return }
+            pendingInvoiceExpense = transaction
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            openPendingInvoiceForExpense()
+        }
     }
 
     @MainActor

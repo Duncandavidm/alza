@@ -281,6 +281,8 @@ final class DgiReceiptsViewModel: ObservableObject {
                 )
             }
             transactionId = linked.id
+            // Ya escaneó la factura de ese pago: el «Escanea la factura» sobra.
+            NotificationManager.cancelReceiptScanReminder(transactionId: linked.id)
         } else if splitLines.count >= 2 {
             var createdIds: [UUID] = []
             for line in splitLines {

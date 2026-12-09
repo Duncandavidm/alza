@@ -58,6 +58,9 @@ struct OnboardingView: View {
             }
         }
         .interactiveDismissDisabled()
+        // Cuenta nueva o reiniciada desde el panel: nada de lo viejo que
+        // guardó este iPhone (avisos de gastos fijos, tarjetas, metas).
+        .task { appState.startFreshOnThisDevice() }
         .overlay {
             if isCelebrating {
                 OnboardingCelebrationView(name: viewModel.fullName.trimmingCharacters(in: .whitespaces)) {
@@ -673,8 +676,17 @@ struct OnboardingView: View {
                 .foregroundStyle(.secondary)
 
             ForEach($viewModel.shortTermGoals) { $goal in
-                TextField("Una meta", text: $goal.text)
-                    .onboardingInput()
+                VStack(alignment: .leading, spacing: 6) {
+                    TextField("Una meta", text: $goal.text)
+                        .onboardingInput()
+                    AmountField(placeholder: L("¿Cuánto dinero necesitas?"), text: $goal.amountText)
+                        .onboardingInput()
+                    if let hint = goalMonthlyHint(goal, years: 1) {
+                        Text(hint)
+                            .font(.caption)
+                            .foregroundStyle(MonAviBrand.primary)
+                    }
+                }
             }
             .onDelete { viewModel.shortTermGoals.remove(atOffsets: $0) }
 
@@ -686,6 +698,16 @@ struct OnboardingView: View {
         }
     }
 
+    /// «Para llegar en 1 año: $100 al mes».
+    private func goalMonthlyHint(_ goal: GoalDraft, years: Int) -> String? {
+        guard let target = OnboardingViewModel.amount(goal.amountText), target > 0 else { return nil }
+        let monthly = target / Decimal(years * 12)
+        let roundedMonthly = EmergencyFundLadder.roundUp(monthly, to: AppCountry.current == .colombia ? 1_000 : 1)
+        return years == 1
+            ? L("Para llegar en 1 año: %@ al mes. La creamos en tus metas de ahorro.", roundedMonthly.formatted(.appCurrency))
+            : L("Para llegar en %@ años: %@ al mes. La creamos en tus metas de ahorro.", "\(years)", roundedMonthly.formatted(.appCurrency))
+    }
+
     private var longTermGoalsStep: some View {
         Section("Tus metas a largo plazo (5+ años)") {
             Text("Ej. educacion de la familia, invertir en bienes raices, independencia financiera.")
@@ -693,8 +715,17 @@ struct OnboardingView: View {
                 .foregroundStyle(.secondary)
 
             ForEach($viewModel.longTermGoals) { $goal in
-                TextField("Una meta", text: $goal.text)
-                    .onboardingInput()
+                VStack(alignment: .leading, spacing: 6) {
+                    TextField("Una meta", text: $goal.text)
+                        .onboardingInput()
+                    AmountField(placeholder: L("¿Cuánto dinero necesitas?"), text: $goal.amountText)
+                        .onboardingInput()
+                    if let hint = goalMonthlyHint(goal, years: 5) {
+                        Text(hint)
+                            .font(.caption)
+                            .foregroundStyle(MonAviBrand.primary)
+                    }
+                }
             }
             .onDelete { viewModel.longTermGoals.remove(atOffsets: $0) }
 

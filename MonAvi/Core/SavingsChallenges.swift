@@ -153,6 +153,10 @@ enum SavingsChallengeStore {
         return state
     }
 
+    static func clear(userId: UUID) {
+        UserDefaults.standard.removeObject(forKey: key(userId))
+    }
+
     static func save(_ state: SavingsChallengeState, userId: UUID) {
         if let data = try? JSONEncoder().encode(state) {
             UserDefaults.standard.set(data, forKey: key(userId))

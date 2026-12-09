@@ -67,6 +67,12 @@ final class SavingsAutomation: ObservableObject {
 
     static var isRoundUpOn: Bool { UserDefaults.standard.bool(forKey: roundUpKey) }
 
+    /// Cuenta reiniciada: lo juntado y la meta elegida eran de lo viejo.
+    static func clearLocal(userId: UUID) {
+        UserDefaults.standard.removeObject(forKey: pendingKey(userId))
+        UserDefaults.standard.removeObject(forKey: roundUpGoalKey)
+    }
+
     static func pendingRoundUp(userId: UUID) -> Decimal {
         UserDefaults.standard.string(forKey: pendingKey(userId)).flatMap { Decimal(string: $0) } ?? 0
     }

@@ -398,6 +398,28 @@ final class OnboardingViewModel: ObservableObject {
                 .eq("id", value: userId)
                 .execute()
 
+            // Metas con monto (1.1.5): quedan en Metas de ahorro con su
+            // fecha (corto plazo: 1 año; largo plazo: 5 años), así la app
+            // dice cuánto apartar al mes para llegar.
+            for (drafts, years, emoji) in [(shortTermGoals, 1, "🎯"), (longTermGoals, 5, "🏔️")] {
+                for draft in drafts {
+                    let name = draft.text.trimmingCharacters(in: .whitespaces)
+                    guard !name.isEmpty, let target = Self.amount(draft.amountText), target > 0 else { continue }
+                    let date = Calendar.current.date(byAdding: .year, value: years, to: Date()) ?? Date()
+                    _ = try? await supabase
+                        .from("savings_goals")
+                        .insert(NewSavingsGoal(
+                            userId: userId,
+                            name: name,
+                            emoji: emoji,
+                            targetAmount: target,
+                            targetDate: SavingsGoalDateFormat.string(from: date),
+                            accountId: nil
+                        ))
+                        .execute()
+                }
+            }
+
             return true
         } catch {
             errorMessage = L("No se pudo guardar tu información: %@", "\(error.localizedDescription)")

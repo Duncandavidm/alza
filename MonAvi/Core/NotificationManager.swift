@@ -39,10 +39,12 @@ enum NotificationManager {
     /// - pagos fijos: 8 x 2 avisos (antes, el dia) = 16
     /// - recordatorio diario de anotar: 7
     /// - gastos que se repiten ("¿Este mes ya lo pagaste?"): 2
-    /// - fecha de corte de tarjetas (1.1.5): 3 x 1 aviso = 3 (total 60)
+    /// - fecha de corte de tarjetas (1.1.5): 3 x 1 aviso = 3
+    /// - «Escanea la factura de este pago» (1.1.5): 2 (total 62)
     static let maxBills = 8
     static let maxCardPayments = 3
     static let maxCardStatements = 3
+    static let maxReceiptScanReminders = 2
     static let remindersPerCardPayment = 2
     static let maxSuggestedRecurring = 2
     static let maxSavingsAvailability = 2
@@ -67,6 +69,7 @@ enum NotificationManager {
             + maxCardPayments * remindersPerCardPayment
             + maxSavingsAvailability
             + maxCardStatements
+            + maxReceiptScanReminders
     }
 
     /// Sonido propio de MonAvi para todos los avisos (tres notas que
@@ -137,6 +140,9 @@ enum NotificationManager {
     // MARK: - Cuentas por pagar
 
     static func scheduleBillReminders(_ bills: [Bill]) {
+        // Los de cuentas que ya no existen (borradas o cuenta reiniciada)
+        // también se van: antes seguían llegando avisos de lo viejo.
+        removeStale(prefixes: ["bill-lead-", "bill-overdue-", "bill-late-"], keeping: Set(bills.map(\.id)))
         for bill in bills {
             removePending(ids: ["bill-lead-\(bill.id)", "bill-overdue-\(bill.id)", "bill-late-\(bill.id)"])
         }
@@ -199,6 +205,7 @@ enum NotificationManager {
     /// pagar la luz" / "¿Ya recibiste tu salario?"). Si ese mes ya se
     /// registro, no se avisa.
     static func scheduleRecurringReminders(_ items: [RecurringTransaction]) {
+        removeStale(prefixes: ["recurring-due-", "recurring-snooze-", "recurring-"], keeping: Set(items.map(\.id)))
         for item in items {
             removePending(ids: ["recurring-\(item.id)", "recurring-due-\(item.id)"])
         }
@@ -776,6 +783,82 @@ enum NotificationManager {
         UNUserNotificationCenter.current().add(request)
     }
 
+    // MARK: - «Escanea la factura de este pago» (1.1.5)
+
+    /// No empieza con "invoice-": esos los borra removeLegacyInvoiceReminders.
+    static let receiptScanPrefix = "receipt-scan-"
+
+    static func receiptScanReminderId(transactionId: UUID) -> String {
+        receiptScanPrefix + transactionId.uuidString
+    }
+
+    /// Cuándo avisar: una hora después del pago. Si eso cae de noche
+    /// (22:00 a 7:59), a las 8:30 de la mañana siguiente.
+    static func receiptScanFireDate(paidAt: Date, calendar: Calendar = .current) -> Date {
+        let candidate = paidAt.addingTimeInterval(3600)
+        let hour = calendar.component(.hour, from: candidate)
+        guard hour >= 22 || hour < 8 else { return candidate }
+        let morningDay = hour >= 22 ? (calendar.date(byAdding: .day, value: 1, to: candidate) ?? candidate) : candidate
+        return calendar.date(bySettingHour: 8, minute: 30, second: 0, of: morningDay) ?? candidate
+    }
+
+    /// Wallet anotó un pago en un comercio: a la hora, «Escanea la factura
+    /// de este pago y gana 1%». Tocarlo abre la cámara unida a ESE gasto
+    /// (la factura no crea otro). Solo Panamá (facturas de la DGI). Máximo
+    /// 2 pendientes: el más viejo se cae.
+    static func scheduleReceiptScanReminder(
+        transactionId: UUID,
+        merchant: String?,
+        amount: Decimal,
+        partnerName: String?,
+        paidAt: Date = Date()
+    ) {
+        guard AppCountry.current == .panama else { return }
+        let content = UNMutableNotificationContent()
+        content.title = L("🧾 Escanea la factura de este pago y gana 1%")
+        let money = abs(amount).formatted(.appCurrency)
+        let name = merchant?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if let partnerName {
+            content.body = L("Pagaste %@ en %@, comercio aliado. Escanéala y ganas tu cashback más el bono por pagar con tarjeta.", money, partnerName)
+        } else if !name.isEmpty {
+            content.body = L("Pagaste %@ en %@. Toca y la cámara se abre lista; la factura queda unida a ese gasto.", money, name)
+        } else {
+            content.body = L("Pagaste %@ con Apple Pay. Toca y la cámara se abre lista; la factura queda unida a ese gasto.", money)
+        }
+        content.sound = brandSound
+        content.threadIdentifier = "monavi-facturas"
+        content.userInfo = ["screen": "scan_expense", "transactionId": transactionId.uuidString]
+
+        let interval = max(60, receiptScanFireDate(paidAt: paidAt).timeIntervalSince(Date()))
+        let request = UNNotificationRequest(
+            identifier: receiptScanReminderId(transactionId: transactionId),
+            content: content,
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+        )
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { requests in
+            let pending = requests
+                .filter { $0.identifier.hasPrefix(receiptScanPrefix) }
+                .sorted { nextDate($0) < nextDate($1) }
+            let overflow = pending.count - (maxReceiptScanReminders - 1)
+            if overflow > 0 {
+                center.removePendingNotificationRequests(withIdentifiers: pending.prefix(overflow).map(\.identifier))
+            }
+            center.add(request)
+        }
+    }
+
+    private static func nextDate(_ request: UNNotificationRequest) -> Date {
+        (request.trigger as? UNTimeIntervalNotificationTrigger)?.nextTriggerDate() ?? .distantFuture
+    }
+
+    /// Ya escaneó la factura de ese gasto (o lo borró): el aviso sobra.
+    static func cancelReceiptScanReminder(transactionId: UUID) {
+        let id = receiptScanReminderId(transactionId: transactionId)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [id])
+    }
+
     // MARK: - Pago con tarjeta en un comercio aliado (Atajos/Wallet)
 
     static let partnerCardHintSentKey = "partnerCardHintSent"
@@ -924,6 +1007,33 @@ enum NotificationManager {
         let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
         let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
         UNUserNotificationCenter.current().add(request)
+    }
+
+    /// Avisos programados de registros que ya no están en la lista actual
+    /// (ej. "bill-lead-<id>" de una cuenta borrada).
+    static func staleIdentifiers(_ identifiers: [String], prefixes: [String], keeping ids: Set<UUID>) -> [String] {
+        let ordered = prefixes.sorted { $0.count > $1.count }
+        return identifiers.filter { identifier in
+            guard let prefix = ordered.first(where: { identifier.hasPrefix($0) }),
+                  let id = UUID(uuidString: String(identifier.dropFirst(prefix.count))) else { return false }
+            return !ids.contains(id)
+        }
+    }
+
+    private static func removeStale(prefixes: [String], keeping ids: Set<UUID>) {
+        UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+            let stale = staleIdentifiers(requests.map(\.identifier), prefixes: prefixes, keeping: ids)
+            if !stale.isEmpty {
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: stale)
+            }
+        }
+    }
+
+    /// Cuenta nueva o reiniciada (empieza el onboarding): nada de lo que
+    /// este iPhone tenía programado de antes debe llegar.
+    static func removeAllScheduled() {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
     }
 
     private static func removePending(ids: [String]) {

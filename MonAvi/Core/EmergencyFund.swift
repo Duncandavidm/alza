@@ -62,6 +62,13 @@ enum EmergencyFund {
     private static func createdKey(_ userId: UUID) -> String { "monavi.emergencyGoalCreated.\(userId.uuidString)" }
     private static func spendingKey(_ userId: UUID) -> String { "monavi.emergencyMonthlySpending.\(userId.uuidString)" }
 
+    /// Cuenta reiniciada: la meta vieja ya no existe y se puede volver a crear.
+    static func clearLocal(userId: UUID) {
+        for key in [goalIdKey(userId), createdKey(userId), spendingKey(userId)] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+
     static func monthlySpending(userId: UUID) -> Decimal {
         UserDefaults.standard.string(forKey: spendingKey(userId)).flatMap { Decimal(string: $0) } ?? 0
     }

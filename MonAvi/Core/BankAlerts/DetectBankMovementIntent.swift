@@ -211,6 +211,7 @@ enum DetectedMovementActions {
 
     /// Guarda el movimiento (con lo que el usuario ajusto en la revision) y
     /// lo saca de la lista por confirmar.
+    @discardableResult
     static func register(
         _ movement: DetectedMovement,
         userId: UUID,
@@ -220,12 +221,12 @@ enum DetectedMovementActions {
         category: TransactionCategory?,
         description: String?,
         rememberCard: Bool = true
-    ) async throws {
+    ) async throws -> FinanceTransaction {
         let income = isIncome ?? movement.isIncome
         let type: MovementType = income ? .ingreso : .gasto
         let magnitude = abs(amount ?? movement.amount)
         let trimmed = description?.trimmingCharacters(in: .whitespacesAndNewlines)
-        _ = try await TransactionsRepository.shared.add(
+        let created = try await TransactionsRepository.shared.add(
             NewTransaction(
                 userId: userId,
                 accountId: accountId,
@@ -241,10 +242,21 @@ enum DetectedMovementActions {
         }
         DetectedMovementStore.shared.remove(id: movement.id)
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [notificationId(movement.id)])
-        // Pago en un comercio aliado: recordar escanear la factura (cashback).
-        if let partner = movement.partnerName, !income {
+        if !income && movement.source == "Apple Pay" {
+            // Pago con Wallet (1.1.5): a la hora, «Escanea la factura de este
+            // pago y gana 1%», unida a este gasto. Incluye el bono de aliado.
+            NotificationManager.scheduleReceiptScanReminder(
+                transactionId: created.id,
+                merchant: movement.counterpart,
+                amount: magnitude,
+                partnerName: movement.partnerName,
+                paidAt: movement.detectedAt
+            )
+        } else if let partner = movement.partnerName, !income {
+            // Pago en un comercio aliado: recordar escanear la factura (cashback).
             NotificationManager.sendPartnerCardPaymentHint(merchantName: partner)
         }
+        return created
     }
 
     /// Boton "Registrar" de la notificacion (sin abrir la app): usa la

@@ -13111,6 +13111,36 @@
         }
       }
     },
+    "Pagaste %@ con Apple Pay. Toca y la cámara se abre lista; la factura queda unida a ese gasto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You paid %@ with Apple Pay. Tap and the camera opens ready; the receipt is linked to that expense."
+          }
+        }
+      }
+    },
+    "Pagaste %@ en %@, comercio aliado. Escanéala y ganas tu cashback más el bono por pagar con tarjeta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You paid %@ at %@, a partner store. Scan it to earn your cashback plus the card-payment bonus."
+          }
+        }
+      }
+    },
+    "Pagaste %@ en %@. Toca y la cámara se abre lista; la factura queda unida a ese gasto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You paid %@ at %@. Tap and the camera opens ready; the receipt is linked to that expense."
+          }
+        }
+      }
+    },
     "Pagaste en %@ 💳": {
       "localizations": {
         "en": {
@@ -13427,6 +13457,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "For cashback, your income counts up to $3,000 a month without verification."
+          }
+        }
+      }
+    },
+    "Para llegar en %@ años: %@ al mes. La creamos en tus metas de ahorro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To get there in %@ years: %@ a month. We'll add it to your savings goals."
+          }
+        }
+      }
+    },
+    "Para llegar en 1 año: %@ al mes. La creamos en tus metas de ahorro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To get there in 1 year: %@ a month. We'll add it to your savings goals."
           }
         }
       }
@@ -20591,6 +20641,16 @@
         }
       }
     },
+    "¿Cuánto dinero necesitas?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much money do you need?"
+          }
+        }
+      }
+    },
     "¿Cuánto ganas por día, más o menos?": {
       "localizations": {
         "en": {
@@ -21507,6 +21567,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "🛒 Groceries"
+          }
+        }
+      }
+    },
+    "🧾 Escanea la factura de este pago y gana 1%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🧾 Scan the receipt for this payment and earn 1%"
           }
         }
       }

@@ -200,7 +200,7 @@ class HoyActions(
 
 /**
  * Pestaña "Hoy" (DayJournalView.swift): el cuaderno del día con todo lo que Hoy muestra
- * y abre. Las pantallas de otros grupos llegan por [destinations] (por defecto "Próximamente").
+ * y abre. Las pantallas de otros grupos llegan por [destinations] (por defecto, las pantallas reales).
  */
 @Composable
 fun DashboardScreen(

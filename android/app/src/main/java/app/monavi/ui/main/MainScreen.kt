@@ -27,7 +27,7 @@ import app.monavi.ui.components.TabBarStyle
 import app.monavi.features.settings.SettingsScreen
 import app.monavi.ui.summary.SummaryScreen
 import app.monavi.ui.theme.MonAviTheme
-import app.monavi.ui.today.TodayScreen
+import app.monavi.features.dashboard.DashboardScreen
 
 /**
  * Las 5 pestañas de iOS (DashboardTabView.swift), en el mismo orden y con los mismos textos.
@@ -46,7 +46,7 @@ fun MainScreen(tabBarStyle: TabBarStyle = TabBarStyle.Glass) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     MainShell(selected = selected, onSelect = { selected = it }, tabBarStyle = tabBarStyle) { index ->
         when (index) {
-            0 -> TodayScreen()
+            0 -> DashboardScreen()
             1 -> SummaryScreen()
             2 -> BudgetsScreen()
             3 -> InsightsScreen()

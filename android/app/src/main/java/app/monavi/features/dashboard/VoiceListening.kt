@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -30,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -168,10 +170,42 @@ internal fun VoiceAnswerContent(answer: VoiceAnswer, onDone: () -> Unit, onAskAg
         Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             MonAviButton("Listo", onDone, size = MonAviButtonSize.Large, fillMaxWidth = true)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MonAviButton("Preguntar otra cosa", onAskAgain, Modifier.weight(1f).height(44.dp), style = MonAviButtonStyle.Bordered, size = MonAviButtonSize.Small, fillMaxWidth = true, leadingIcon = Icons.Filled.Mic)
-                MonAviButton("Anotar", onType, Modifier.weight(1f).height(44.dp), style = MonAviButtonStyle.Bordered, size = MonAviButtonSize.Small, fillMaxWidth = true, leadingIcon = Icons.Filled.EditNote)
+                AnswerActionButton("Preguntar otra cosa", Icons.Filled.Mic, onAskAgain, Modifier.weight(1f))
+                AnswerActionButton("Anotar", Icons.Filled.EditNote, onType, Modifier.weight(1f))
             }
         }
+    }
+}
+
+/**
+ * Botón `.bordered` de 44 pt de la respuesta. El texto va en una sola línea y se achica si no
+ * cabe, como el `Label` de iOS en media pantalla.
+ */
+@androidx.compose.runtime.Composable
+private fun AnswerActionButton(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier) {
+    val type = MonAviTheme.type
+    val base = type.subheadline.weight(androidx.compose.ui.text.font.FontWeight.SemiBold)
+    var fontScale by androidx.compose.runtime.remember(text) { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    Row(
+        modifier
+            .height(44.dp)
+            .clip(CircleShape)
+            .background(MonAviBrand.primary.copy(alpha = 0.15f))
+            .iosClickable(pressedAlpha = 0.7f, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, Modifier.size(18.dp), tint = MonAviBrand.primary)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text,
+            style = base.copy(fontSize = base.fontSize * fontScale),
+            color = MonAviBrand.primary,
+            maxLines = 1,
+            softWrap = false,
+            onTextLayout = { if (it.didOverflowWidth && fontScale > 0.7f) fontScale -= 0.05f },
+        )
     }
 }
 

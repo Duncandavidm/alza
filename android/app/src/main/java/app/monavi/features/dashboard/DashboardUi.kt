@@ -354,3 +354,47 @@ internal fun ActionSheet(
         }
     }
 }
+
+/**
+ * Barra de hoja como `SheetNavBar`, pero el título se centra en el espacio que dejan los botones
+ * y se corta con "…" si no cabe (lo que hace la barra de iOS con un botón de confirmar ancho).
+ */
+@Composable
+internal fun FittedSheetNavBar(
+    title: String,
+    leading: @Composable () -> Unit,
+    trailing: @Composable () -> Unit,
+) {
+    androidx.compose.ui.layout.Layout(
+        content = {
+            Box { leading() }
+            Text(
+                title,
+                style = MonAviTheme.type.headline,
+                color = MonAviTheme.colors.label,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+            Box { trailing() }
+        },
+        modifier = Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 16.dp),
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val lead = measurables[0].measure(loose)
+        val trail = measurables[2].measure(loose)
+        val gap = 8.dp.roundToPx()
+        val width = constraints.maxWidth
+        val start = lead.width + gap
+        val end = width - trail.width - gap
+        val titlePlaceable = measurables[1].measure(loose.copy(maxWidth = (end - start).coerceAtLeast(0)))
+        // Como UINavigationBar: centrado si cabe; si no, en el hueco entre los botones.
+        val centered = (width - titlePlaceable.width) / 2
+        val x = centered.coerceIn(start, (end - titlePlaceable.width).coerceAtLeast(start))
+        val height = constraints.maxHeight
+        layout(width, height) {
+            lead.place(0, (height - lead.height) / 2)
+            titlePlaceable.place(x, (height - titlePlaceable.height) / 2)
+            trail.place(width - trail.width, (height - trail.height) / 2)
+        }
+    }
+}

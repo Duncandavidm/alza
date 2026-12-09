@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -65,6 +66,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.monavi.core.AppCountry
@@ -714,13 +717,18 @@ internal fun QuickAddContent(
             if (isEditing) "Editar movimiento" else "Anotar movimiento",
             leading = { GlassTextButton("Cancelar", onCancel) },
         )
+        // Como el VStack de iOS: si no cabe todo, el monto se achica (.minimumScaleFactor) y,
+        // como último recurso, la parte de arriba se desplaza en vez de cortar los avisos.
+        ShrinkToFit(Modifier.weight(1f).fillMaxWidth()) { tight, maxHeight ->
         Column(
             Modifier
-                .weight(1f)
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
                 .padding(horizontal = 20.dp)
                 .clickable(remember { MutableInteractionSource() }, indication = null) { focusManager.clearFocus() },
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
             if (!state.isInvoiceLocked) {
                 MovementTypePicker(
@@ -730,10 +738,11 @@ internal fun QuickAddContent(
                     Modifier.padding(top = 6.dp),
                     compact = true,
                 )
+            } else {
+                Spacer(Modifier.height(0.dp))
             }
-            Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                AmountDisplay(state.amountText, state.movementType)
+            Column(Modifier.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                AmountDisplay(state.amountText, state.movementType, shrink = tight)
                 if (state.isInvoiceLocked) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(Icons.Filled.Description, null, Modifier.size(14.dp), tint = colors.secondaryLabel)
@@ -757,7 +766,8 @@ internal fun QuickAddContent(
                 }
                 state.errorMessage?.let { Text(it, style = type.footnote, color = colors.systemRed, textAlign = TextAlign.Center) }
             }
-            Spacer(Modifier.weight(1f).heightIn(min = 8.dp))
+            Spacer(Modifier.height(0.dp))
+        }
         }
 
         // Categorías y "¿Qué fue?" pegados al teclado, siempre a la vista.
@@ -798,7 +808,7 @@ internal fun QuickAddContent(
 }
 
 @Composable
-private fun AmountDisplay(amountText: String, movementType: MovementType) {
+private fun AmountDisplay(amountText: String, movementType: MovementType, shrink: Boolean = false) {
     val colors = MonAviTheme.colors
     val type = MonAviTheme.type
     val shown = amountText.ifEmpty { "0" }
@@ -813,7 +823,7 @@ private fun AmountDisplay(amountText: String, movementType: MovementType) {
             shown.length <= 6 -> 64.sp
             shown.length <= 8 -> 52.sp
             else -> 40.sp
-        }
+        }.let { if (shrink) it * 0.75f else it }
         val style = type.largeTitle.rounded().copy(fontSize = size, lineHeight = size * 1.15f, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(if (movementType.isInflow) "+" else "−", style = style, color = movementType.tint, maxLines = 1)
@@ -900,6 +910,24 @@ private fun HintText(hint: QuickAddHint, small: Boolean) {
             hint.warningIcon -> Icon(Icons.Filled.Warning, null, Modifier.size(14.dp), tint = MonAviBrand.alert)
         }
         Text(hint.text, style = style, color = color, textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * Mide el contenido a tamaño completo; si no cabe en el alto disponible lo vuelve a componer
+ * con `shrink = true` (equivale a `.minimumScaleFactor` de SwiftUI bajo presión vertical).
+ */
+@Composable
+private fun ShrinkToFit(modifier: Modifier, content: @Composable (shrink: Boolean, maxHeight: Dp) -> Unit) {
+    SubcomposeLayout(modifier) { constraints ->
+        val maxHeightDp = constraints.maxHeight.toDp()
+        val probeConstraints = constraints.copy(minHeight = 0, maxHeight = constraints.maxHeight * 3)
+        val natural = subcompose("probe") { content(false, maxHeightDp) }
+            .maxOfOrNull { it.measure(probeConstraints).height } ?: 0
+        val shrink = natural > constraints.maxHeight
+        val placeables = subcompose(if (shrink) "small" else "full") { content(shrink, maxHeightDp) }
+            .map { it.measure(constraints) }
+        layout(constraints.maxWidth, constraints.maxHeight) { placeables.forEach { it.place(0, 0) } }
     }
 }
 

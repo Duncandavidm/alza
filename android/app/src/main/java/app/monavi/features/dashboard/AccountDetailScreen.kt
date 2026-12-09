@@ -480,7 +480,7 @@ internal fun CardPaymentSheet(
     val debt = active.firstOrNull { it.id == debtId }
     val amount = RecurringAmountParser.parse(amountText) ?: BigDecimal.ZERO
     IosSheet(onDismissRequest = onDismiss) {
-        SheetNavBar(
+        FittedSheetNavBar(
             if (debt?.isCard == true) "Pagar tarjeta" else "Pago de deuda",
             leading = { GlassTextButton("Cancelar", onDismiss) },
             trailing = {

@@ -3,6 +3,7 @@ package app.monavi.system.widgets
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.glance.ColorFilter
@@ -50,8 +51,11 @@ import java.time.Instant
 data class DayWidgetState(val snapshot: DayWidgetSnapshot?, val hideAmounts: Boolean, val now: Instant)
 
 class DayWidget : GlanceAppWidget() {
-    /** systemSmall / systemMedium / systemLarge de iOS. */
-    override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM, LARGE))
+    /**
+     * systemSmall / systemMedium / systemLarge de iOS. Exact: el diseño se elige con el tamaño
+     * real que da el launcher (cuántos movimientos caben, versión compacta en celdas chicas).
+     */
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val store = WidgetSnapshotStore.from(context)
@@ -62,10 +66,30 @@ class DayWidget : GlanceAppWidget() {
         }
     }
 
+    /** Qué tamaño de iOS se dibuja. */
+    enum class Layout { SMALL, MEDIUM, LARGE }
+
     companion object {
-        val SMALL = DpSize(110.dp, 110.dp)
-        val MEDIUM = DpSize(250.dp, 110.dp)
-        val LARGE = DpSize(250.dp, 250.dp)
+        /** Tamaños de referencia (2×2, 4×2 y 4×4 de un teléfono típico). */
+        val SMALL = DpSize(150.dp, 150.dp)
+        val MEDIUM = DpSize(320.dp, 150.dp)
+        val LARGE = DpSize(320.dp, 320.dp)
+
+        fun layoutFor(size: DpSize): Layout = when {
+            size.width < 200.dp -> Layout.SMALL
+            size.height < 200.dp -> Layout.MEDIUM
+            else -> Layout.LARGE
+        }
+
+        /** Versión apretada para launchers con celdas chicas (2×2 de ~110dp de alto). */
+        fun isCompact(size: DpSize): Boolean = size.height < 135.dp
+
+        /**
+         * Cuántos movimientos recientes caben en el tamaño grande (hasta 5, como iOS): lo que
+         * queda después del encabezado, los totales, "Recientes" y los botones, a ~22dp por fila.
+         */
+        fun recentRows(size: DpSize): Int =
+            ((size.height.value - 160f) / 22f).toInt().coerceIn(0, DayWidgetSnapshot.RECENT_LIMIT)
 
         /** `DayTimelineProvider.preview` de iOS. */
         val preview = DayWidgetSnapshot(
@@ -99,16 +123,20 @@ class ToggleWidgetAmountsAction : ActionCallback {
 internal fun DayWidgetContent(state: DayWidgetState) {
     val context = LocalContext.current
     val size = LocalSize.current
+    val compact = DayWidget.isCompact(size)
     Box(
-        modifier = GlanceModifier.widgetContainer().padding(14.dp).clickable(openAppAction(context)),
+        modifier = GlanceModifier.widgetContainer().padding(if (compact) 10.dp else 14.dp).clickable(openAppAction(context)),
         contentAlignment = if (state.snapshot == null) Alignment.Center else Alignment.TopStart,
     ) {
         val snapshot = state.snapshot
-        when {
-            snapshot == null -> DayEmpty()
-            size.width < DayWidget.MEDIUM.width -> DaySmall(snapshot, state)
-            size.height < DayWidget.LARGE.height -> DayMedium(snapshot, state)
-            else -> DayLarge(snapshot, state)
+        if (snapshot == null) {
+            DayEmpty()
+        } else {
+            when (DayWidget.layoutFor(size)) {
+                DayWidget.Layout.SMALL -> DaySmall(snapshot, state, compact)
+                DayWidget.Layout.MEDIUM -> DayMedium(snapshot, state, compact)
+                DayWidget.Layout.LARGE -> DayLarge(snapshot, state, DayWidget.recentRows(size))
+            }
         }
     }
 }
@@ -116,50 +144,60 @@ internal fun DayWidgetContent(state: DayWidgetState) {
 // MARK: - Tamaños
 
 @Composable
-private fun DaySmall(snapshot: DayWidgetSnapshot, state: DayWidgetState) {
+private fun DaySmall(snapshot: DayWidgetSnapshot, state: DayWidgetState, compact: Boolean) {
     Column(modifier = GlanceModifier.fillMaxSize()) {
         DayHeader(state, showCount = false)
         Spacer(GlanceModifier.defaultWeight())
-        Stat("Hoy", money(snapshot.todaySpent(state.now), state), big = true)
-        Spacer(GlanceModifier.height(6.dp))
+        Stat("Hoy", money(snapshot.todaySpent(state.now), state), big = !compact)
+        if (!compact) Spacer(GlanceModifier.height(6.dp))
         val left = snapshot.monthLeft
         if (left != null) {
-            Stat("Te queda", money(left, state), color = leftColor(left))
+            Stat("Te queda", money(left, state), small = compact, color = leftColor(left))
         } else {
-            Stat("Mes", money(snapshot.monthSpent, state))
+            Stat("Mes", money(snapshot.monthSpent, state), small = compact)
         }
     }
 }
 
 @Composable
-private fun DayMedium(snapshot: DayWidgetSnapshot, state: DayWidgetState) {
+private fun DayMedium(snapshot: DayWidgetSnapshot, state: DayWidgetState, compact: Boolean) {
     Column(modifier = GlanceModifier.fillMaxSize()) {
         DayHeader(state, showCount = true)
-        Spacer(GlanceModifier.height(10.dp))
+        Spacer(GlanceModifier.height(if (compact) 4.dp else 10.dp))
         StatsRow(snapshot, state)
         Spacer(GlanceModifier.defaultWeight())
-        DayButtons()
+        DayButtons(compact)
     }
 }
 
 @Composable
-private fun DayLarge(snapshot: DayWidgetSnapshot, state: DayWidgetState) {
+private fun DayLarge(snapshot: DayWidgetSnapshot, state: DayWidgetState, rows: Int) {
     Column(modifier = GlanceModifier.fillMaxSize()) {
         DayHeader(state, showCount = true)
         Spacer(GlanceModifier.height(10.dp))
         StatsRow(snapshot, state)
         Spacer(GlanceModifier.height(10.dp))
         Text("Recientes", style = WidgetType.style(WidgetType.caption, WidgetColors.secondary, FontWeight.Medium))
-        Spacer(GlanceModifier.height(7.dp))
-        if (snapshot.recent.isEmpty()) {
+        Spacer(GlanceModifier.height(6.dp))
+        // En su propia columna: Glance dibuja como mucho 10 hijos por Row/Column.
+        RecentList(snapshot.recent.take(rows), state)
+        Spacer(GlanceModifier.defaultWeight())
+        DayButtons()
+    }
+}
+
+@Composable
+private fun RecentList(items: List<DayWidgetSnapshot.Recent>, state: DayWidgetState) {
+    Column(modifier = GlanceModifier.fillMaxWidth()) {
+        if (items.isEmpty()) {
             Text(
                 "Todavía no tienes movimientos este mes.",
                 style = WidgetType.style(WidgetType.caption, WidgetColors.secondary),
                 modifier = GlanceModifier.fillMaxWidth(),
             )
         }
-        snapshot.recent.forEach { item ->
-            Row(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        items.forEach { item ->
+            Row(modifier = GlanceModifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(item.emoji, style = WidgetType.style(WidgetType.caption))
                 Spacer(GlanceModifier.width(8.dp))
                 Text(
@@ -180,8 +218,6 @@ private fun DayLarge(snapshot: DayWidgetSnapshot, state: DayWidgetState) {
                 )
             }
         }
-        Spacer(GlanceModifier.defaultWeight())
-        DayButtons()
     }
 }
 
@@ -192,7 +228,7 @@ private fun DayHeader(state: DayWidgetState, showCount: Boolean) {
     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(GlanceModifier.size(8.dp).background(ImageProvider(R.drawable.widget_dot_brand))) {}
         Spacer(GlanceModifier.width(6.dp))
-        Text("MonAvi", style = WidgetType.style(WidgetType.caption, weight = FontWeight.Bold))
+        Text("MonAvi", style = WidgetType.style(WidgetType.caption, weight = FontWeight.Bold), maxLines = 1)
         Spacer(GlanceModifier.defaultWeight())
         Image(
             provider = ImageProvider(if (state.hideAmounts) R.drawable.ic_widget_eye_off else R.drawable.ic_widget_eye),
@@ -203,14 +239,13 @@ private fun DayHeader(state: DayWidgetState, showCount: Boolean) {
         if (showCount) {
             Spacer(GlanceModifier.width(6.dp))
             Text(
-                WidgetFormat.movementCount(stateCount(state)),
+                WidgetFormat.movementCount(state.snapshot?.todayCount(state.now) ?: 0),
                 style = WidgetType.style(WidgetType.caption2, WidgetColors.secondary),
+                maxLines = 1,
             )
         }
     }
 }
-
-private fun stateCount(state: DayWidgetState): Int = state.snapshot?.todayCount(state.now) ?: 0
 
 @Composable
 private fun StatsRow(snapshot: DayWidgetSnapshot, state: DayWidgetState) {
@@ -227,42 +262,52 @@ private fun StatsRow(snapshot: DayWidgetSnapshot, state: DayWidgetState) {
 }
 
 @Composable
-private fun RowScope.StatDivider() {
+private fun StatDivider() {
     Box(GlanceModifier.padding(horizontal = 8.dp)) {
         Box(GlanceModifier.width(1.dp).height(30.dp).background(WidgetColors.separator)) {}
     }
 }
 
 @Composable
-private fun RowScope.Stat(label: String, value: String, big: Boolean = false, color: ColorProvider = WidgetColors.label) {
-    Column(modifier = GlanceModifier.defaultWeight()) { StatTexts(label, value, big, color) }
+private fun RowScope.Stat(label: String, value: String, color: ColorProvider = WidgetColors.label) {
+    Column(modifier = GlanceModifier.defaultWeight()) { StatTexts(label, value, big = false, small = false, color = color) }
 }
 
 @Composable
-private fun ColumnScope.Stat(label: String, value: String, big: Boolean = false, color: ColorProvider = WidgetColors.label) {
-    Column(modifier = GlanceModifier.fillMaxWidth()) { StatTexts(label, value, big, color) }
+private fun ColumnScope.Stat(
+    label: String,
+    value: String,
+    big: Boolean = false,
+    small: Boolean = false,
+    color: ColorProvider = WidgetColors.label,
+) {
+    Column(modifier = GlanceModifier.fillMaxWidth()) { StatTexts(label, value, big, small, color) }
 }
 
+/** Etiqueta gris y monto en negrita (title3 el grande; footnote en la versión compacta). */
 @Composable
-private fun StatTexts(label: String, value: String, big: Boolean, color: ColorProvider) {
-    Text(label, style = WidgetType.style(WidgetType.caption2, WidgetColors.secondary))
-    Text(
-        value,
-        style = WidgetType.style(if (big) WidgetType.title3 else WidgetType.subheadline, color, FontWeight.Bold),
-        maxLines = 1,
-    )
+private fun StatTexts(label: String, value: String, big: Boolean, small: Boolean, color: ColorProvider) {
+    Text(label, style = WidgetType.style(WidgetType.caption2, WidgetColors.secondary), maxLines = 1)
+    val size = when {
+        big -> WidgetType.title3
+        small -> WidgetType.footnote
+        else -> WidgetType.subheadline
+    }
+    Text(value, style = WidgetType.style(size, color, FontWeight.Bold), maxLines = 1)
 }
 
 /** "Voz" (monavi://voice) y "Agregar" (monavi://add). */
 @Composable
-private fun DayButtons() {
+private fun DayButtons(compact: Boolean = false) {
     val context = LocalContext.current
+    val vertical = if (compact) 4.dp else 7.dp
     Row(modifier = GlanceModifier.fillMaxWidth()) {
         Pill(
             text = "Voz",
             icon = R.drawable.ic_widget_mic,
             background = R.drawable.widget_pill_brand_soft,
             content = WidgetColors.brand,
+            vertical = vertical,
             modifier = GlanceModifier.defaultWeight().clickable(openUrlAction(context, WidgetLinks.VOICE)),
         )
         Spacer(GlanceModifier.width(8.dp))
@@ -271,15 +316,16 @@ private fun DayButtons() {
             icon = R.drawable.ic_widget_add,
             background = R.drawable.widget_pill_brand,
             content = WidgetColors.white,
+            vertical = vertical,
             modifier = GlanceModifier.defaultWeight().clickable(openUrlAction(context, WidgetLinks.ADD)),
         )
     }
 }
 
 @Composable
-private fun Pill(text: String, icon: Int, background: Int, content: ColorProvider, modifier: GlanceModifier) {
+private fun Pill(text: String, icon: Int, background: Int, content: ColorProvider, vertical: Dp, modifier: GlanceModifier) {
     Row(
-        modifier = modifier.background(ImageProvider(background)).padding(vertical = 7.dp),
+        modifier = modifier.background(ImageProvider(background)).padding(vertical = vertical),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -290,7 +336,7 @@ private fun Pill(text: String, icon: Int, background: Int, content: ColorProvide
             modifier = GlanceModifier.size(14.dp),
         )
         Spacer(GlanceModifier.width(4.dp))
-        Text(text, style = WidgetType.style(WidgetType.caption, content, FontWeight.Medium))
+        Text(text, style = WidgetType.style(WidgetType.caption, content, FontWeight.Medium), maxLines = 1)
     }
 }
 

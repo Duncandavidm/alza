@@ -43,8 +43,8 @@ import androidx.compose.ui.graphics.Color
 // snapshot que deja Presupuestos (o Hoy) al cargar; no habla con Supabase.
 
 class BudgetWidget : GlanceAppWidget() {
-    /** systemSmall (1 presupuesto) y systemMedium (hasta 4) de iOS; el alto decide cuántos caben. */
-    override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SMALL, MEDIUM, MEDIUM_TALL))
+    /** systemSmall (1 presupuesto) y systemMedium (hasta 4) de iOS; el alto real decide cuántos caben. */
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val store = WidgetSnapshotStore.from(context)
@@ -56,16 +56,16 @@ class BudgetWidget : GlanceAppWidget() {
     }
 
     companion object {
-        val SMALL = DpSize(110.dp, 110.dp)
-        val MEDIUM = DpSize(250.dp, 110.dp)
-        val MEDIUM_TALL = DpSize(250.dp, 180.dp)
+        /** Tamaños de referencia (2×2 y 4×2 de un teléfono típico). */
+        val SMALL = DpSize(150.dp, 150.dp)
+        val MEDIUM = DpSize(320.dp, 150.dp)
 
-        /** Cuántos presupuestos caben: 1 en el chico, 2 en el mediano bajo, 4 desde ~3 filas de alto. */
-        fun itemsToShow(size: DpSize): Int = when {
-            size.width < MEDIUM.width -> 1
-            size.height < MEDIUM_TALL.height -> 2
-            else -> 4
-        }
+        /**
+         * Cuántos presupuestos se muestran: 1 en el chico (como iOS); en el mediano, los que
+         * quepan debajo del título (~32dp cada uno), hasta 4.
+         */
+        fun itemsToShow(size: DpSize): Int =
+            if (size.width < 200.dp) 1 else ((size.height.value - 42f) / 32f).toInt().coerceIn(1, 4)
 
         /** `BudgetTimelineProvider.previewSnapshot` de iOS. */
         val preview = BudgetWidgetSnapshot(
@@ -87,7 +87,7 @@ internal fun BudgetWidgetContent(snapshot: BudgetWidgetSnapshot?) {
     val context = LocalContext.current
     val items = snapshot?.items.orEmpty()
     Box(
-        modifier = GlanceModifier.widgetContainer().padding(14.dp).clickable(openAppAction(context)),
+        modifier = GlanceModifier.widgetContainer().padding(12.dp).clickable(openAppAction(context)),
         contentAlignment = if (items.isEmpty()) Alignment.Center else Alignment.TopStart,
     ) {
         if (items.isEmpty()) BudgetEmpty() else BudgetList(items.take(BudgetWidget.itemsToShow(LocalSize.current)))
@@ -108,7 +108,7 @@ private fun BudgetList(items: List<BudgetWidgetSnapshot.Item>) {
             Text("Presupuestos", style = WidgetType.style(WidgetType.caption, weight = FontWeight.Bold))
         }
         items.forEach { item ->
-            Spacer(GlanceModifier.height(10.dp))
+            Spacer(GlanceModifier.height(8.dp))
             BudgetRow(item)
         }
         Spacer(GlanceModifier.defaultWeight())

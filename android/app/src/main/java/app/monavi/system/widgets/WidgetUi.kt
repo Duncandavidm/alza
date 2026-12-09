@@ -47,6 +47,7 @@ internal object WidgetColors {
 internal object WidgetType {
     val caption2: TextUnit = 11.sp
     val caption: TextUnit = 12.sp
+    val footnote: TextUnit = 13.sp
     val subheadline: TextUnit = 15.sp
     val headline: TextUnit = 17.sp
     val title3: TextUnit = 20.sp

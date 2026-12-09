@@ -1,5 +1,7 @@
 package app.monavi.system.widgets
 
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import app.monavi.core.AppCountry
 import app.monavi.core.InMemoryKeyValueStore
 import app.monavi.core.MonAviCalendar
@@ -208,7 +210,23 @@ class WidgetSnapshotsTest {
 
     @Test fun budgetItemsShownPerSize() {
         assertEquals(1, BudgetWidget.itemsToShow(BudgetWidget.SMALL))
-        assertEquals(2, BudgetWidget.itemsToShow(BudgetWidget.MEDIUM))
-        assertEquals(4, BudgetWidget.itemsToShow(BudgetWidget.MEDIUM_TALL))
+        assertEquals(1, BudgetWidget.itemsToShow(DpSize(110.dp, 110.dp)))
+        assertEquals(3, BudgetWidget.itemsToShow(BudgetWidget.MEDIUM))
+        assertEquals(2, BudgetWidget.itemsToShow(DpSize(250.dp, 110.dp)))
+        assertEquals(4, BudgetWidget.itemsToShow(DpSize(320.dp, 220.dp)))
+    }
+
+    @Test fun dayLayoutPerSize() {
+        assertEquals(DayWidget.Layout.SMALL, DayWidget.layoutFor(DayWidget.SMALL))
+        assertEquals(DayWidget.Layout.SMALL, DayWidget.layoutFor(DpSize(110.dp, 110.dp)))
+        assertEquals(DayWidget.Layout.MEDIUM, DayWidget.layoutFor(DayWidget.MEDIUM))
+        assertEquals(DayWidget.Layout.MEDIUM, DayWidget.layoutFor(DpSize(250.dp, 110.dp)))
+        assertEquals(DayWidget.Layout.LARGE, DayWidget.layoutFor(DayWidget.LARGE))
+        assertTrue(DayWidget.isCompact(DpSize(250.dp, 110.dp)))
+        assertFalse(DayWidget.isCompact(DayWidget.MEDIUM))
+        // Grande: hasta 5 movimientos como iOS; menos si el launcher da poco alto.
+        assertEquals(5, DayWidget.recentRows(DayWidget.LARGE))
+        assertEquals(4, DayWidget.recentRows(DpSize(250.dp, 250.dp)))
+        assertEquals(1, DayWidget.recentRows(DpSize(250.dp, 200.dp)))
     }
 }

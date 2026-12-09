@@ -338,7 +338,7 @@ private fun BudgetRow(progress: BudgetProgress) {
         IosProgressBar(progress.ratio.toFloat(), tint = status)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                tr("%@ de %@", appMoney(progress.spent), appMoney(progress.budget.limitAmount)),
+                tr("%1$@ de %2$@", appMoney(progress.spent), appMoney(progress.budget.limitAmount)),
                 style = MonAviTheme.type.caption,
                 color = colors.secondaryLabel,
                 modifier = Modifier.weight(1f),

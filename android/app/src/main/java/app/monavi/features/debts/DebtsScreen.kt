@@ -318,7 +318,7 @@ internal fun CreditUseRow(utilization: Double, balance: BigDecimal, limit: BigDe
                 color = colors.label,
                 modifier = Modifier.weight(1f),
             )
-            Text(tr("%@ de %@", FinancialSnapshot.money(balance), FinancialSnapshot.money(limit)), style = type.footnote, color = colors.secondaryLabel)
+            Text(tr("%1$@ de %2$@", FinancialSnapshot.money(balance), FinancialSnapshot.money(limit)), style = type.footnote, color = colors.secondaryLabel)
         }
         IosProgressBar(minOf(utilization, 1.0).toFloat(), tint = tint)
         Text(

@@ -275,7 +275,7 @@ private fun GoalRow(goal: SavingsGoal, caption: String?, now: java.time.Instant,
         IosProgressBar(goal.progress.toFloat(), tint = if (goal.isAchieved) colors.systemGreen else MonAviBrand.primary)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                tr("%@ de %@", money(goal.currentAmount), money(goal.targetAmount)),
+                tr("%1$@ de %2$@", money(goal.currentAmount), money(goal.targetAmount)),
                 style = type.caption,
                 color = colors.secondaryLabel,
                 modifier = Modifier.weight(1f),

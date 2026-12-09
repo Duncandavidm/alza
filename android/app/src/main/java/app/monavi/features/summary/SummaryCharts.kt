@@ -41,6 +41,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import app.monavi.core.i18n.tr
 
 // Las gráficas de SummaryView (Swift Charts) dibujadas con Canvas: barras con línea de promedio
 // y eje Y a la derecha, y la torta (SectorMark con innerRadius 0.76, angularInset 2.5, radio 6).
@@ -71,7 +72,7 @@ fun SummaryBarChart(
         modifier
             .fillMaxWidth()
             .height(200.dp)
-            .semantics { contentDescription = "Gráfica de barras del periodo" }
+            .semantics { contentDescription = tr("Gráfica de barras del periodo") }
             .pointerInput(buckets) {
                 fun labelAt(x: Float, plotWidth: Float): String? {
                     if (buckets.isEmpty() || x < 0 || x > plotWidth) return null
@@ -146,7 +147,7 @@ fun SummaryBarChart(
                 strokeWidth = 1.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
             )
-            val layout = measurer.measure("Prom. ${SummaryLogic.compact(average)}", avgStyle)
+            val layout = measurer.measure(tr("Prom. %@", SummaryLogic.compact(average)), avgStyle)
             drawText(layout, topLeft = Offset(plotWidth - layout.size.width, ay - layout.size.height - 2.dp.toPx()))
         }
     }

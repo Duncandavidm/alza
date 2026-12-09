@@ -73,6 +73,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Levels/LevelsView.swift ("Nivel e insignias").
 
@@ -111,7 +112,7 @@ fun LevelsContent(
     onBack: (() -> Unit)?,
     onOpenGoals: () -> Unit = {},
 ) {
-    SettingsPage(title = "Nivel e insignias", onBack = onBack, large = false) {
+    SettingsPage(title = tr("Nivel e insignias"), onBack = onBack, large = false) {
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when {
                 progress != null -> {
@@ -123,7 +124,7 @@ fun LevelsContent(
                     RulesSection()
                 }
                 isLoading -> Box(Modifier.fillMaxWidth().padding(top = 60.dp), contentAlignment = Alignment.Center) { IosActivityIndicator() }
-                errorMessage != null -> ContentUnavailable("No se pudo cargar", Icons.Filled.Warning, errorMessage)
+                errorMessage != null -> ContentUnavailable(tr("No se pudo cargar"), Icons.Filled.Warning, errorMessage)
             }
         }
     }
@@ -145,17 +146,17 @@ private fun LevelCard(progress: HabitEngine.Progress) {
     ) {
         Text(level.emoji, fontSize = 56.sp)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Nivel ${level.number}", style = type.subheadline.weight(FontWeight.SemiBold), color = onDark.copy(alpha = 0.8f))
+            Text(tr("Nivel %lld", level.number), style = type.subheadline.weight(FontWeight.SemiBold), color = onDark.copy(alpha = 0.8f))
             Text(level.name, style = systemFont(30f, FontWeight.Bold).rounded(), color = onDark)
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             IosProgressBar(level.progress(progress.totalXP).toFloat(), tint = MonAviBrand.accentOnDark, track = onDark.copy(alpha = 0.25f))
             Row {
                 val captionStyle = type.caption.weight(FontWeight.Medium)
-                Text("${progress.totalXP} puntos ganados", style = captionStyle, color = onDark.copy(alpha = 0.85f), modifier = Modifier.weight(1f))
+                Text(tr("%lld puntos ganados", progress.totalXP), style = captionStyle, color = onDark.copy(alpha = 0.85f), modifier = Modifier.weight(1f))
                 val next = level.nextLevelXP
                 Text(
-                    if (next != null) "Faltan ${maxOf(0, next - progress.totalXP)} puntos para el nivel ${level.number + 1}" else "¡Nivel máximo!",
+                    if (next != null) tr("Faltan %lld puntos para el nivel %lld", maxOf(0, next - progress.totalXP), level.number + 1) else tr("¡Nivel máximo!"),
                     style = captionStyle,
                     color = onDark.copy(alpha = 0.85f),
                     textAlign = TextAlign.End,
@@ -165,7 +166,7 @@ private fun LevelCard(progress: HabitEngine.Progress) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Stat("${progress.currentStreak}", if (progress.currentStreak == 1) L("día seguido 🔥") else L("días seguidos 🔥"))
             Box(Modifier.width(0.5.dp).height(32.dp).background(onDark.copy(alpha = 0.3f)))
-            Stat("${progress.earnedBadges.size}/${progress.badges.size}", "insignias")
+            Stat("${progress.earnedBadges.size}/${progress.badges.size}", tr("insignias"))
             Box(Modifier.width(0.5.dp).height(32.dp).background(onDark.copy(alpha = 0.3f)))
             Stat("${progress.xpThisMonth}/${HabitEngine.Rules.monthlyXPCap}", L("puntos este mes"))
         }
@@ -189,7 +190,7 @@ private fun Disclaimer() {
         Icon(Icons.Filled.Info, null, tint = MonAviBrand.primary, modifier = Modifier.size(16.dp).padding(top = 1.dp))
         Spacer(Modifier.width(8.dp))
         Text(
-            "Tus puntos se ganan con buenos hábitos y se canjean en los comercios aliados que aceptan puntos. El cashback viene de tus facturas.",
+            tr("Tus puntos se ganan con buenos hábitos y se canjean en los comercios aliados que aceptan puntos. El cashback viene de tus facturas."),
             style = MonAviTheme.type.footnote,
             color = MonAviTheme.colors.secondaryLabel,
         )
@@ -256,7 +257,7 @@ private fun BadgeCell(badge: HabitBadge, modifier: Modifier) {
         }
         Text(badge.title, style = type.caption.weight(FontWeight.SemiBold), color = colors.label, textAlign = TextAlign.Center, maxLines = 2)
         if (badge.isEarned) {
-            Text("¡Ganada!", style = type.caption2.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
+            Text(tr("¡Ganada!"), style = type.caption2.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
         } else {
             IosProgressBar(badge.progress.toFloat())
             Text("${minOf(badge.current, badge.target)}/${badge.target}", style = type.caption2.monospacedDigit(), color = colors.secondaryLabel)
@@ -280,12 +281,12 @@ private fun SourcesSection(progress: HabitEngine.Progress) {
                         Text(source.rule, style = type.caption, color = colors.secondaryLabel)
                     }
                     Spacer(Modifier.width(8.dp))
-                    Text("${progress.xpBySource[source] ?: 0} pts", style = type.subheadline.weight(FontWeight.SemiBold).monospacedDigit(), color = MonAviBrand.primary)
+                    Text(tr("%lld pts", progress.xpBySource[source] ?: 0), style = type.subheadline.weight(FontWeight.SemiBold).monospacedDigit(), color = MonAviBrand.primary)
                 }
                 if (source != sources.last()) Box(Modifier.fillMaxWidth().height(0.5.dp).background(colors.separator))
             }
             Text(
-                "Desglose estimado con tus datos en este teléfono. Tu saldo y tu nivel los calcula MonAvi una vez al día.",
+                tr("Desglose estimado con tus datos en este teléfono. Tu saldo y tu nivel los calcula MonAvi una vez al día."),
                 style = type.caption2,
                 color = colors.secondaryLabel,
                 modifier = Modifier.padding(top = 6.dp),
@@ -302,7 +303,7 @@ private fun SavingsSection(progress: HabitEngine.Progress, goalsById: Map<String
         Column {
             if (progress.contributionReviews.isEmpty()) {
                 Text(
-                    "Todavía no tienes aportes. Crea una meta y aparta algo cada semana: cada aporte que se quede 30 días sin retirarse te da puntos.",
+                    tr("Todavía no tienes aportes. Crea una meta y aparta algo cada semana: cada aporte que se quede 30 días sin retirarse te da puntos."),
                     style = type.footnote,
                     color = colors.secondaryLabel,
                     modifier = Modifier.padding(vertical = 6.dp),
@@ -315,7 +316,7 @@ private fun SavingsSection(progress: HabitEngine.Progress, goalsById: Map<String
                 }
             }
             Row(Modifier.padding(top = 10.dp).iosClickable(onClick = onOpenGoals), verticalAlignment = Alignment.CenterVertically) {
-                Text("Ir a mis metas de ahorro", style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
+                Text(tr("Ir a mis metas de ahorro"), style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
                 Spacer(Modifier.width(4.dp))
                 Icon(Icons.Filled.ChevronRight, null, tint = MonAviBrand.primary, modifier = Modifier.size(16.dp))
             }

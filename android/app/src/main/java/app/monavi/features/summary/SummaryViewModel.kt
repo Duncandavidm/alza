@@ -19,6 +19,7 @@ import app.monavi.data.repo.AccountsRepository
 import app.monavi.data.repo.TransactionsRepository
 import java.math.BigDecimal
 import java.time.Instant
+import app.monavi.core.i18n.AppLanguage
 
 // Port de MonAvi/Features/Summary/SummaryViewModel.swift (+ la lógica de pantalla de SummaryView).
 
@@ -210,13 +211,14 @@ object SummaryLogic {
         return app.monavi.core.MoneyFormat.format(value, country, decimals, decimals)
     }
 
-    /** `.number.notation(.compactName).precision(.fractionLength(0...1))` en español: "850", "1.5 mil", "2 M". */
+    /** `.number.notation(.compactName).precision(.fractionLength(0...1))`: "850", "1.5 mil", "2 M" (en inglés "1.5K", "2M"). */
     fun compact(value: Double): String {
         val magnitude = kotlin.math.abs(value)
+        val english = AppLanguage.current == AppLanguage.ENGLISH
         val (scaled, suffix) = when {
-            magnitude >= 1_000_000_000 -> value / 1_000_000 to " M"
-            magnitude >= 1_000_000 -> value / 1_000_000 to " M"
-            magnitude >= 1_000 -> value / 1_000 to " mil"
+            magnitude >= 1_000_000_000 -> value / 1_000_000 to (if (english) "M" else " M")
+            magnitude >= 1_000_000 -> value / 1_000_000 to (if (english) "M" else " M")
+            magnitude >= 1_000 -> value / 1_000 to (if (english) "K" else " mil")
             else -> value to ""
         }
         val rounded = BigDecimal(scaled).setScale(1, java.math.RoundingMode.HALF_EVEN).stripTrailingZeros()

@@ -96,6 +96,7 @@ import app.monavi.ui.theme.monospacedDigit
 import app.monavi.ui.theme.systemFont
 import app.monavi.ui.theme.weight
 import kotlinx.coroutines.launch
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Summary/SummaryView.swift (pestaña «Resumen»).
 
@@ -177,7 +178,7 @@ fun SummaryScreen(
         IosConfirmationDialog(
             title = TransactionRowText.deleteTitle,
             message = TransactionRowText.deleteMessage(tx.isFromInvoice),
-            actions = listOf(DialogAction("Eliminar", destructive = true) {
+            actions = listOf(DialogAction(tr("Eliminar"), destructive = true) {
                 pendingDeletion = null
                 scope.launch { viewModel.delete(tx, userId()) }
             }),
@@ -218,7 +219,7 @@ fun SummaryContent(
     val colors = MonAviTheme.colors
     Box(Modifier.fillMaxSize().background(colors.systemGroupedBackground).statusBarsPadding()) {
         Column(Modifier.fillMaxSize()) {
-            InlineTitleBar("Resumen")
+            InlineTitleBar(tr("Resumen"))
             PullToRefreshBox(isRefreshing = false, onRefresh = actions.refresh, modifier = Modifier.fillMaxSize()) {
                 Column(
                     Modifier
@@ -414,7 +415,7 @@ private fun FilterBar(
         val accountTitle = accounts.firstOrNull { it.id == accountId }?.name ?: L("Todas las cuentas")
         MenuChip(
             title = if (accountId == null) L("Todas las cuentas") else accountTitle,
-            options = listOf<Pair<String?, String>>(null to "Todas las cuentas") + accounts.map { it.id to it.name },
+            options = listOf<Pair<String?, String>>(null to tr("Todas las cuentas")) + accounts.map { it.id to it.name },
             selected = accountId,
             onSelect = actions.setAccount,
         )
@@ -423,7 +424,7 @@ private fun FilterBar(
             Box(
                 Modifier
                     .iosClickable { onSelectionChange(selection.copy(pinnedBucketLabel = null)) }
-                    .semantics { contentDescription = "Quitar filtro $pinned" },
+                    .semantics { contentDescription = tr("Quitar filtro %@", pinned) },
             ) {
                 FilterChip(pinned, isActive = true, showsClear = true)
             }
@@ -444,8 +445,8 @@ private fun ModePicker(mode: SummaryChartMode, onSelect: (SummaryChartMode) -> U
             .padding(2.dp),
     ) {
         listOf(
-            Triple(SummaryChartMode.DONUT, Icons.Filled.PieChart, "Torta"),
-            Triple(SummaryChartMode.BARS, Icons.Filled.BarChart, "Barras"),
+            Triple(SummaryChartMode.DONUT, Icons.Filled.PieChart, tr("Torta")),
+            Triple(SummaryChartMode.BARS, Icons.Filled.BarChart, tr("Barras")),
         ).forEach { (option, icon, label) ->
             val selected = option == mode
             Box(
@@ -679,7 +680,7 @@ private fun TransactionList(snapshot: SummarySnapshot, pinnedBucketLabel: String
 private fun TransactionRow(tx: FinanceTransaction, kind: SummaryKind) {
     val colors = MonAviTheme.colors
     val description = tx.description?.trim(' ', '\t') ?: ""
-    val title = if (description.isEmpty()) (tx.category ?: tx.movementType.displayName) else description
+    val title = if (description.isEmpty()) (tx.category?.let { CategoryDisplay.label(it) } ?: tx.movementType.displayName) else description
     val subtitle = if (description.isEmpty()) null else tx.category
     val sign = if (kind == SummaryKind.INCOME) "+" else "−"
     Row(
@@ -708,7 +709,7 @@ private fun EmptyState(snapshot: SummarySnapshot) {
     EmptyStateView(
         title = if (snapshot.kind == SummaryKind.EXPENSES) L("Sin gastos en este periodo") else L("Sin ingresos en este periodo"),
         icon = Icons.Outlined.PieChart,
-        description = "Toca + para anotar un movimiento.",
+        description = tr("Toca + para anotar un movimiento."),
         modifier = Modifier.padding(vertical = 16.dp),
     )
 }
@@ -725,7 +726,7 @@ private fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .clip(CircleShape)
             .background(MonAviBrand.primary)
             .iosClickable(onClick = onClick)
-            .semantics { contentDescription = "Anotar movimiento" },
+            .semantics { contentDescription = tr("Anotar movimiento") },
         contentAlignment = Alignment.Center,
     ) {
         Icon(Icons.Filled.Add, null, tint = Color.White, modifier = Modifier.size(28.dp))

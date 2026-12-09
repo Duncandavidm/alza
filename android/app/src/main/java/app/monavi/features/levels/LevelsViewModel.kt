@@ -18,8 +18,8 @@ import app.monavi.data.repo.SavingsRepository
 import app.monavi.data.repo.TransactionsRepository
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.AppLanguage
 
 // Port de MonAvi/Features/Levels/LevelsViewModel.swift.
 
@@ -83,9 +83,7 @@ class LevelsViewModel(
     }
 }
 
-private val MaturesFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es-US"))
-
-/** "Madura el 9 dic" (`.dateTime.day().month(.abbreviated)` con `.monavi`). */
+/** "Madura el 9 dic" / "Matures on Dec 9" (`.dateTime.day().month(.abbreviated)` con `.monavi`). */
 internal fun maturesText(date: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-    L("Madura el %@", MaturesFormatter.format(date.atZone(zone)).replace(".", ""))
+    L("Madura el %@", SpanishDates.format(date, zone, if (AppLanguage.current == AppLanguage.ENGLISH) "MMM d" else "d MMM"))
 

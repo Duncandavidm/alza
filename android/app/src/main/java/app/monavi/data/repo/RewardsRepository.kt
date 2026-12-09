@@ -3,6 +3,7 @@ package app.monavi.data.repo
 import app.monavi.data.model.BenefitsResponse
 import app.monavi.data.model.FinancialMonth
 import app.monavi.data.model.HabitCouponRule
+import app.monavi.core.rewards.HabitCouponsMath
 import app.monavi.data.model.HabitCouponsResponse
 import app.monavi.data.model.MerchantCategory
 import app.monavi.data.model.MonAviJson
@@ -126,15 +127,7 @@ object RewardsRepository {
 
     /** Cupones por buenos habitos (RPC `my_habit_coupons`); tolerante: lo que no se entienda queda vacio. */
     suspend fun fetchHabitCoupons(): HabitCouponsResponse = runCatching {
-        val element = MonAviJson.parseToJsonElement(db.postgrest.rpc("my_habit_coupons").data)
-        val obj = (element as? JsonObject)
-            ?: (element as? kotlinx.serialization.json.JsonArray)?.firstOrNull() as? JsonObject
-            ?: return HabitCouponsResponse.EMPTY
-        HabitCouponsResponse(
-            thisMonth = obj["this_month"]?.let { runCatching { MonAviJson.decodeFromJsonElement<FinancialMonth>(it) }.getOrNull() },
-            rules = obj["rules"]?.let { runCatching { MonAviJson.decodeFromJsonElement<List<HabitCouponRule>>(it) }.getOrNull() }
-                ?: emptyList(),
-        )
+        HabitCouponsMath.decodeResponse(db.postgrest.rpc("my_habit_coupons").data)
     }.getOrDefault(HabitCouponsResponse.EMPTY)
 
     // ---- Features/Dashboard/WelcomeMissionCard.swift

@@ -240,7 +240,7 @@ fun AIConsentSheet(
                 tr("Ver política de privacidad"),
                 style = type.footnote,
                 color = MonAviBrand.primary,
-                modifier = Modifier.align(Alignment.CenterHorizontally).iosClickable { uriHandler.openUri(Config.PRIVACY_POLICY_URL) },
+                modifier = Modifier.align(Alignment.CenterHorizontally).iosClickable { uriHandler.openUri(Config.privacyPolicyUrl) },
             )
             Spacer(Modifier.height(8.dp))
         }

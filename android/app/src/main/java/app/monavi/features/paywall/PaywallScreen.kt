@@ -153,8 +153,8 @@ fun PaywallScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                FooterLink(tr("Privacidad")) { uri.openUri(Config.PRIVACY_POLICY_URL) }
-                FooterLink(tr("Términos")) { uri.openUri(Config.TERMS_OF_USE_URL) }
+                FooterLink(tr("Privacidad")) { uri.openUri(Config.privacyPolicyUrl) }
+                FooterLink(tr("Términos")) { uri.openUri(Config.termsOfUseUrl) }
                 FooterLink(tr("Contacto")) { uri.openUri("mailto:${Config.SUPPORT_EMAIL}") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {

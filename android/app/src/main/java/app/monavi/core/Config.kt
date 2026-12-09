@@ -7,6 +7,13 @@ object Config {
     const val PRIVACY_POLICY_URL_EN = "https://monavi.maday.app/en/privacy"
     const val TERMS_OF_USE_URL = "https://monavi.maday.app/terms"
     const val TERMS_OF_USE_URL_EN = "https://monavi.maday.app/en/terms"
+
+    /** Política y términos en el idioma de la app (como Config.swift). */
+    val privacyPolicyUrl: String
+        get() = if (app.monavi.core.i18n.AppLanguage.current == app.monavi.core.i18n.AppLanguage.ENGLISH) PRIVACY_POLICY_URL_EN else PRIVACY_POLICY_URL
+    val termsOfUseUrl: String
+        get() = if (app.monavi.core.i18n.AppLanguage.current == app.monavi.core.i18n.AppLanguage.ENGLISH) TERMS_OF_USE_URL_EN else TERMS_OF_USE_URL
+
     const val SUPPORT_URL = "https://monavi.maday.app/support"
     const val SUPPORT_EMAIL = "hola@maday.app"
 

@@ -54,6 +54,7 @@ object DashboardStores {
 object DashboardKeys {
     const val DEBT_ALERT_DISMISSED_TITLE = "monavi.debtAlertDismissedTitle"
     const val DEBT_ALERT_DISMISSED_AT = "monavi.debtAlertDismissedAt"
+    const val HEALTH_LEVEL_DISMISSED_AT = "monavi.healthLevelDismissedAt"
     const val PRIMARY_PROMPT_DISMISSED = "monavi.primaryPromptDismissed"
     const val GUARD_DISMISSED = "monavi.guardDismissed"
     const val HIDE_WELCOME_MISSION = "monavi.hideWelcomeMissionInHoy"

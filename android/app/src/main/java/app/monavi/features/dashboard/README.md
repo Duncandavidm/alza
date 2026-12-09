@@ -70,7 +70,7 @@ Archivo `"monavi"` con las claves de `UserDefaults` de iOS (`DashboardKeys`):
 `monavi.primaryPromptDismissed`, `monavi.guardDismissed`, `monavi.hideWelcomeMissionInHoy`,
 `monavi.hideSavingsCardInHoy`, `monavi.hideBudgetInviteInHoy`, `monavi.firstInvoiceOffered`,
 `monavi.review.moments`, `monavi.askInvoiceAfterExpense`, `isAdvancedMode`,
-`monavi.debtAlertDismissedTitle/At`, `monavi.closedDays.<UUID>`,
+`monavi.debtAlertDismissedTitle/At`, `monavi.healthLevelDismissedAt`, `monavi.closedDays.<UUID>`,
 `monavi.recurringSuggestions.dismissed.<UUID>`, `monavi.celebrated.budgetMonth.<año>-<mes>`, y las
 de core (cuenta principal, Págate primero, redondeo, estrategia de deudas). `DashboardStores.install`
 conecta `MonAviStores.standard/shared` a ese archivo (idempotente; lo llama `MonAviApp.onCreate`).

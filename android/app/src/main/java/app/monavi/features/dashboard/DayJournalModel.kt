@@ -1,5 +1,6 @@
 package app.monavi.features.dashboard
 
+import app.monavi.core.WeeklyDismissal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -406,6 +407,18 @@ class DayJournalModel(
 
     val healthLevel: FinancialSnapshot.Health?
         get() = healthSnapshot?.takeIf { it.hasEnoughData }?.health
+
+    /** La X de «Tu salud financiera»: oculta hasta el lunes (WeeklyDismissal). */
+    val isHealthLevelHidden: Boolean
+        get() {
+            prefsRevision
+            return WeeklyDismissal.isHidden(store.getDouble(DashboardKeys.HEALTH_LEVEL_DISMISSED_AT) ?: 0.0, clock())
+        }
+
+    fun dismissHealthLevel() {
+        store.putDouble(DashboardKeys.HEALTH_LEVEL_DISMISSED_AT, clock().epochSecond.toDouble())
+        prefsRevision++
+    }
 
     fun flag(key: String): Boolean {
         prefsRevision

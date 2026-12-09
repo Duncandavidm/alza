@@ -200,19 +200,25 @@ internal val FinancialSnapshot.Health.color: Color
     }
 
 @Composable
-internal fun HealthLevelRow(level: FinancialSnapshot.Health, onClick: () -> Unit) {
+internal fun HealthLevelRow(level: FinancialSnapshot.Health, onClick: () -> Unit, onDismiss: () -> Unit) {
     val colors = MonAviTheme.colors
     Row(
-        Modifier.fillMaxWidth().clip(ContinuousRoundedShape(14.dp)).background(level.color.copy(alpha = 0.12f))
-            .iosClickable(onClick = onClick).padding(12.dp)
-            .semantics { contentDescription = "Tu salud financiera: ${level.title}" },
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.fillMaxWidth().clip(ContinuousRoundedShape(14.dp)).background(level.color.copy(alpha = 0.12f)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(level.emoji, style = MonAviTheme.type.body)
-        Text("Tu salud financiera", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label, modifier = Modifier.weight(1f))
-        Text(level.title, style = MonAviTheme.type.subheadline.weight(FontWeight.Bold), color = level.color)
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.secondaryLabel, modifier = Modifier.size(16.dp))
+        Row(
+            Modifier.weight(1f).iosClickable(onClick = onClick).padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+                .semantics { contentDescription = "Tu salud financiera: ${level.title}" },
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(level.emoji, style = MonAviTheme.type.body)
+            Text("Tu salud financiera", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label, modifier = Modifier.weight(1f))
+            Text(level.title, style = MonAviTheme.type.subheadline.weight(FontWeight.Bold), color = level.color)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.secondaryLabel, modifier = Modifier.size(16.dp))
+        }
+        // La X: se oculta esta semana y vuelve el lunes.
+        CircleHideButton("Ocultar Tu salud financiera hasta el lunes", onDismiss)
     }
 }
 

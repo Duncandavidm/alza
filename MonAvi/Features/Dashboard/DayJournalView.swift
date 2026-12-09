@@ -79,6 +79,8 @@ struct DayJournalView: View {
     /// La X del aviso: lo oculta 7 días (si sigue igual, vuelve a salir).
     @AppStorage("monavi.debtAlertDismissedTitle") private var debtAlertDismissedTitle = ""
     @AppStorage("monavi.debtAlertDismissedAt") private var debtAlertDismissedAt: Double = 0
+    /// La X de «Tu salud financiera»: oculta hasta el lunes (WeeklyDismissal).
+    @AppStorage("monavi.healthLevelDismissedAt") private var healthLevelDismissedAt: Double = 0
     /// "Fue otro monto" en el recordatorio de un pago fijo.
     @State private var amountPromptItem: RecurringTransaction?
     @State private var customAmountText = ""
@@ -400,7 +402,8 @@ struct DayJournalView: View {
 
                 // «Tu salud financiera» en una línea (1.1.5). Si ya
                 // está el aviso rojo de deudas, ese lo dice.
-                if let level = healthLevel, viewModel.isViewingToday && !isSearching, !isHealthAlertShowing {
+                if let level = healthLevel, viewModel.isViewingToday && !isSearching, !isHealthAlertShowing,
+                   !WeeklyDismissal.isHidden(dismissedAt: healthLevelDismissedAt) {
                     healthLevelRow(level)
                 }
 
@@ -887,29 +890,50 @@ struct DayJournalView: View {
     /// «🟡 Tu salud financiera · En camino ›». Toca para ver el detalle
     /// y el siguiente paso.
     private func healthLevelRow(_ level: FinancialSnapshot.Health) -> some View {
-        NavigationLink {
-            FinancialHealthView()
-        } label: {
-            HStack(spacing: 10) {
-                Text(level.emoji)
-                Text("Tu salud financiera")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.primary)
-                Spacer(minLength: 4)
-                Text(level.title)
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(level.color)
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
+        HStack(spacing: 6) {
+            NavigationLink {
+                FinancialHealthView()
+            } label: {
+                HStack(spacing: 10) {
+                    Text(level.emoji)
+                    Text("Tu salud financiera")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Spacer(minLength: 4)
+                    Text(level.title)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(level.color)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 12)
+                .padding(.leading, 12)
+                .contentShape(Rectangle())
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(level.color.opacity(0.12)))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("Tu salud financiera: %@", level.title))
+
+            // La X: se oculta esta semana y vuelve el lunes.
+            Button {
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    healthLevelDismissedAt = Date().timeIntervalSince1970
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 26)
+                    .background(Circle().fill(Color(.tertiarySystemFill)))
+                    .padding(.trailing, 8)
+                    .padding(.vertical, 8)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Ocultar Tu salud financiera hasta el lunes")
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(L("Tu salud financiera: %@", level.title))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 14).fill(level.color.opacity(0.12)))
     }
 
     /// true si el aviso rojo de deudas está a la vista (no se repite el nivel).

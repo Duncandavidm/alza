@@ -567,7 +567,7 @@ internal fun DayJournalContent(model: DayJournalModel, ui: HoyUiState, actions: 
                 }
 
                 val level = model.healthLevel
-                if (level != null && showToday && alert == null) HealthLevelRow(level, actions.onOpenHealth)
+                if (level != null && showToday && alert == null && !model.isHealthLevelHidden) HealthLevelRow(level, actions.onOpenHealth, model::dismissHealthLevel)
 
                 if (model.budgets.isNotEmpty() && !ui.isSearching) {
                     BudgetsSection(model.budgets) { actions.onSelectBudget(it.budget.id) }

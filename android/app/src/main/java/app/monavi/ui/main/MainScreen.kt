@@ -19,13 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.monavi.features.insights.InsightsScreen
-import app.monavi.ui.budgets.BudgetsScreen
+import app.monavi.features.budgets.BudgetsEntry
 import app.monavi.ui.components.MonAviTab
 import app.monavi.ui.components.MonAviTabBar
 import app.monavi.ui.components.MonAviTabBarDefaults
 import app.monavi.ui.components.TabBarStyle
 import app.monavi.features.settings.SettingsScreen
-import app.monavi.ui.summary.SummaryScreen
+import app.monavi.features.summary.SummaryEntry
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.today.TodayScreen
 
@@ -47,8 +47,8 @@ fun MainScreen(tabBarStyle: TabBarStyle = TabBarStyle.Glass) {
     MainShell(selected = selected, onSelect = { selected = it }, tabBarStyle = tabBarStyle) { index ->
         when (index) {
             0 -> TodayScreen()
-            1 -> SummaryScreen()
-            2 -> BudgetsScreen()
+            1 -> SummaryEntry()
+            2 -> BudgetsEntry()
             3 -> InsightsScreen()
             else -> SettingsScreen()
         }

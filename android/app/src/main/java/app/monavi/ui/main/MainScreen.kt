@@ -19,7 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.monavi.features.insights.InsightsScreen
-import app.monavi.ui.budgets.BudgetsScreen
+import app.monavi.features.budgets.BudgetsEntry
 import app.monavi.ui.components.MonAviTab
 import app.monavi.ui.components.MonAviTabBar
 import app.monavi.ui.components.MonAviTabBarDefaults
@@ -48,7 +48,7 @@ fun MainScreen(tabBarStyle: TabBarStyle = TabBarStyle.Glass) {
         when (index) {
             0 -> TodayScreen()
             1 -> SummaryEntry()
-            2 -> BudgetsScreen()
+            2 -> BudgetsEntry()
             3 -> InsightsScreen()
             else -> SettingsScreen()
         }

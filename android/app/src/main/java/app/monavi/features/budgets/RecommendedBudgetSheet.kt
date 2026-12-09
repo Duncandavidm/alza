@@ -56,7 +56,7 @@ import app.monavi.data.model.BudgetPeriod
 import app.monavi.data.model.BudgetProgress
 import app.monavi.data.model.NewBudget
 import app.monavi.features.settings.IosSheet
-import app.monavi.features.settings.SheetNavBar
+
 import app.monavi.ui.components.AmountField
 import app.monavi.ui.components.IosActivityIndicator
 import app.monavi.ui.components.iosClickable
@@ -277,7 +277,7 @@ internal fun RecommendedBudgetContent(
 
     val colors = MonAviTheme.colors
     Column(Modifier.fillMaxSize().background(colors.systemGroupedBackground)) {
-        SheetNavBar("Presupuesto recomendado", leading = { ToolbarTextButton("Cancelar", onDismiss) })
+        SheetInlineBar("Presupuesto recomendado", leading = { ToolbarTextButton("Cancelar", onDismiss) })
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 32.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(app.monavi.ui.theme.MonAviDimens.listSectionSpacing),

@@ -588,3 +588,28 @@ private fun DialogButton(title: String, color: Color, weight: FontWeight, onClic
 
 /** Hoy en UTC a medianoche -> LocalDate (para pruebas). */
 internal fun Instant.localDay(zone: ZoneId = ZoneId.systemDefault()): LocalDate = atZone(zone).toLocalDate()
+
+/**
+ * Barra de una hoja con título inline (`.navigationBarTitleDisplayMode(.inline)`): el título
+ * centrado, en una línea y con "…" si no cabe entre los botones (como iOS).
+ */
+@Composable
+internal fun SheetInlineBar(
+    title: String,
+    leading: (@Composable BoxScope.() -> Unit)? = null,
+    trailing: (@Composable BoxScope.() -> Unit)? = null,
+) {
+    Box(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = MonAviDimens.screenPadding)) {
+        leading?.let { Box(Modifier.align(Alignment.CenterStart), content = it) }
+        Text(
+            title,
+            style = MonAviTheme.type.headline,
+            color = MonAviTheme.colors.label,
+            maxLines = 1,
+            softWrap = false,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 100.dp).semantics { heading() },
+        )
+        trailing?.let { Box(Modifier.align(Alignment.CenterEnd), content = it) }
+    }
+}

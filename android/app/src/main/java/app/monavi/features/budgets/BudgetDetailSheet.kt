@@ -52,7 +52,7 @@ import app.monavi.data.Backend
 import app.monavi.data.model.BudgetProgress
 import app.monavi.features.settings.GlassCircleButton
 import app.monavi.features.settings.IosSheet
-import app.monavi.features.settings.SheetNavBar
+
 import app.monavi.ui.components.BudgetCandyBarFormat
 import app.monavi.ui.components.IosActivityIndicator
 import app.monavi.ui.components.iosClickable
@@ -205,7 +205,7 @@ internal fun BudgetDetailContent(
     }
 
     Column(Modifier.fillMaxSize().background(colors.systemGroupedBackground)) {
-        SheetNavBar(
+        SheetInlineBar(
             label,
             leading = { GlassCircleButton(Icons.Filled.Close, "Cerrar", onDismiss) },
             trailing = {

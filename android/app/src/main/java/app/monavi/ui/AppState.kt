@@ -20,6 +20,7 @@ import app.monavi.data.model.SubscriptionStatus
 import app.monavi.data.repo.AuthRepository
 import app.monavi.data.repo.ProfileRepository
 import app.monavi.features.auth.SupabaseAuthGateway
+import app.monavi.system.widgets.MonAviWidgets
 import app.monavi.core.AppCountry
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.status.SessionStatus
@@ -202,7 +203,11 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
     /** Cambia el país (y la moneda) en este teléfono. No convierte montos. */
     fun applyCountry(newCountry: AppCountry) {
         AppCountry.current = newCountry
-        if (country != newCountry) country = newCountry
+        if (country != newCountry) {
+            country = newCountry
+            // Los widgets muestran los montos en la moneda del país.
+            MonAviWidgets.reloadAll()
+        }
     }
 
     /** Empieza el onboarding: lo que este teléfono guardó de antes se borra. */
@@ -211,6 +216,8 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
         PrimaryAccount.cache(null)
         DetectedMovementStore().clearAll()
         MonAviStores.standard.remove(DEBT_EXTRA_PAYMENT_KEY)
+        // DayWidgetSnapshot.clear() + BudgetWidgetSnapshot.clear(): los widgets vuelven a vacío.
+        MonAviWidgets.clear()
         currentUserId?.let { userId ->
             EmergencyFund.clearLocal(userId)
             // SavingsAutomation.clearLocal(userId) de iOS: el redondeo juntado y su meta.
@@ -224,7 +231,8 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
         AppCountry.current = AppCountry.PANAMA
         PrimaryAccount.cache(null)
         country = AppCountry.current
-        // TODO(etapa 3): borrar los widgets ("Tu día", presupuestos) cuando existan en Android.
+        // Los widgets ("Tu día", presupuestos) no siguen mostrando la cuenta anterior.
+        MonAviWidgets.clear()
         DetectedMovementStore().clearAll()
     }
 

@@ -5,6 +5,7 @@ import app.monavi.data.Backend
 import app.monavi.data.repo.TransactionsRepository
 import app.monavi.features.dashboard.DashboardStores
 import app.monavi.features.dashboard.SavingsAutomationCenter
+import app.monavi.system.widgets.MonAviWidgets
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
@@ -17,6 +18,8 @@ class MonAviApp : Application() {
         // UserDefaults de iOS (y el App Group: país, pedidos de escanear) para core y todas las
         // pantallas: el archivo único de SharedPreferences "monavi", desde el arranque.
         DashboardStores.install(this)
+        // Widgets ("Tu día", Presupuestos): la app les escribe el snapshot (DayWidgetUpdater de iOS).
+        MonAviWidgets.install(this)
         // «Págate primero» y «Redondeo» después de cada movimiento nuevo, venga de donde venga
         // (iOS lo hace en TransactionsRepository.add).
         TransactionsRepository.onAdded = { created ->

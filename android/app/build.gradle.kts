@@ -84,6 +84,10 @@ dependencies {
     implementation("com.google.mlkit:text-recognition:16.0.1")
     implementation("com.google.zxing:core:3.5.3")
 
+    // Widgets de la pantalla de inicio ("Tu día", Presupuestos, Escanear factura) con Glance
+    // (WidgetKit de iOS): app.monavi.system.widgets.
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+
     implementation(platform("io.github.jan-tennert.supabase:bom:3.0.3"))
     implementation("io.github.jan-tennert.supabase:auth-kt")
     implementation("io.github.jan-tennert.supabase:postgrest-kt")

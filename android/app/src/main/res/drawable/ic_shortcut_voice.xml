@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono del atajo «Anotar con mi voz» (monavi://voice). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/shortcut_icon_background" />
+    <foreground android:drawable="@drawable/ic_shortcut_voice_glyph" />
+</adaptive-icon>

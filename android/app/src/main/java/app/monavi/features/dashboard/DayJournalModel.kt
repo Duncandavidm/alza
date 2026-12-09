@@ -131,6 +131,7 @@ class DayJournalModel(
         val created = backend.addTransaction(newTransaction(userId, accountId, magnitude, type, category, description, clock()))
         transactions = listOf(created) + transactions
         accounts = accounts.map { if (it.id == accountId) it.copy(balance = it.balance + created.amount) else it }
+        WidgetRefresher.refresh()
         return created
     }
 
@@ -164,7 +165,10 @@ class DayJournalModel(
 
     /** Presupuestos, fijos, sugerencias, cuentas por pagar, ahorro, regalos, misión, ingresos y salud. */
     suspend fun refreshExtras(userId: String) {
-        budgets = runCatching { backend.budgets(userId) }.getOrDefault(budgets)
+        runCatching { backend.budgets(userId) }.onSuccess {
+            budgets = it
+            WidgetRefresher.publishBudgets(it)
+        }
         recurring = runCatching { backend.recurring(userId) }.getOrDefault(recurring)
         pendingBills = runCatching { backend.pendingBills(userId) }.getOrDefault(pendingBills)
         savingsGoals = runCatching { backend.savingsGoals(userId) }.getOrDefault(savingsGoals)
@@ -232,6 +236,7 @@ class DayJournalModel(
     fun didAdd(transaction: FinanceTransaction) {
         if (calendar.isSameDay(transaction.occurredAt, selectedDate)) transactions = listOf(transaction) + transactions
         accounts = accounts.map { if (it.id == transaction.accountId) it.copy(balance = it.balance + transaction.amount) else it }
+        WidgetRefresher.refresh()
     }
 
     fun didUpdate(updated: FinanceTransaction, old: FinanceTransaction) {
@@ -239,6 +244,7 @@ class DayJournalModel(
         searchResults = searchResults?.map { if (it.id == updated.id) updated else it }
         val delta = updated.amount - old.amount
         accounts = accounts.map { if (it.id == old.accountId) it.copy(balance = it.balance + delta) else it }
+        WidgetRefresher.refresh()
     }
 
     suspend fun delete(transaction: FinanceTransaction) {
@@ -247,6 +253,7 @@ class DayJournalModel(
             transactions = transactions.filterNot { it.id == transaction.id }
             searchResults = searchResults?.filterNot { it.id == transaction.id }
             accounts = accounts.map { if (it.id == transaction.accountId) it.copy(balance = it.balance - transaction.amount) else it }
+            WidgetRefresher.refresh()
         } catch (e: Exception) {
             errorMessage = "No se pudo eliminar: ${e.localizedMessage ?: e}"
         }

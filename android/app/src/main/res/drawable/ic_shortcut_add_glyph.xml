@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glifo del atajo: el dibujo de 24 en 48dp, centrado en el lienzo de 108dp del icono adaptable. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="30dp">
+    <vector
+        android:width="48dp"
+        android:height="48dp"
+        android:viewportWidth="24"
+        android:viewportHeight="24">
+        <path
+            android:fillColor="#FF00A585"
+            android:pathData="M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+    </vector>
+</inset>

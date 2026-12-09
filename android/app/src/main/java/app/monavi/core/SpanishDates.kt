@@ -1,5 +1,6 @@
 package app.monavi.core
 
+import app.monavi.core.i18n.AppLanguage
 import java.time.Instant
 import java.time.ZoneId
 
@@ -7,6 +8,9 @@ import java.time.ZoneId
  * Nombres de meses y días como los escribe iOS con `Locale.monavi`
  * (español: "agosto de 2028", "12 de octubre", "lunes"). Escritos a mano
  * para no depender de los datos de locale de la JVM / Android.
+ *
+ * Con la app en inglés ([AppLanguage.ENGLISH]) da los nombres y formatos de
+ * en_US ("August 2028", "October 12", "Monday"), como iOS con `Locale.monavi`.
  */
 object SpanishDates {
     private val MONTHS = listOf(
@@ -18,31 +22,43 @@ object SpanishDates {
     /** 1 = domingo ... 7 = sábado (como `Calendar.component(.weekday)`). */
     private val WEEKDAYS = listOf("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado")
 
-    /** 1...12 -> "enero". */
-    fun monthName(month: Int): String = MONTHS[month - 1]
+    private val EN_MONTHS = listOf(
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+    )
+    private val EN_MONTHS_SHORT = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+    private val EN_WEEKDAYS = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+    private val EN_WEEKDAYS_SHORT = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
-    /** 1...12 -> "ene" (`.month(.abbreviated)`). */
-    fun shortMonthName(month: Int): String = MONTHS_SHORT[month - 1]
+    private val english: Boolean get() = AppLanguage.current == AppLanguage.ENGLISH
 
-    /** 1 = domingo ... 7 = sábado -> "domingo". */
-    fun weekdayName(weekday: Int): String = WEEKDAYS[weekday - 1]
+    /** 1...12 -> "enero" ("January" en inglés). */
+    fun monthName(month: Int): String = (if (english) EN_MONTHS else MONTHS)[month - 1]
+
+    /** 1...12 -> "ene" (`.month(.abbreviated)`; "Jan" en inglés). */
+    fun shortMonthName(month: Int): String = (if (english) EN_MONTHS_SHORT else MONTHS_SHORT)[month - 1]
+
+    /** 1 = domingo ... 7 = sábado -> "domingo" ("Sunday" en inglés). */
+    fun weekdayName(weekday: Int): String = (if (english) EN_WEEKDAYS else WEEKDAYS)[weekday - 1]
 
     /** `.dateTime.month(.wide).year()` -> "agosto de 2028". */
     fun monthYear(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
         val date = instant.atZone(zone).toLocalDate()
+        if (english) return "${monthName(date.monthValue)} ${date.year}"
         return "${monthName(date.monthValue)} de ${date.year}"
     }
 
     /** `.dateTime.day().month(.wide)` -> "12 de octubre". */
     fun dayMonth(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
         val date = instant.atZone(zone).toLocalDate()
+        if (english) return "${monthName(date.monthValue)} ${date.dayOfMonth}"
         return "${date.dayOfMonth} de ${monthName(date.monthValue)}"
     }
 
     private val WEEKDAYS_SHORT = listOf("dom", "lun", "mar", "mié", "jue", "vie", "sáb")
 
     /** 1 = domingo ... 7 = sábado -> "lun" (`EEE` en español). */
-    fun shortWeekdayName(weekday: Int): String = WEEKDAYS_SHORT[weekday - 1]
+    fun shortWeekdayName(weekday: Int): String = (if (english) EN_WEEKDAYS_SHORT else WEEKDAYS_SHORT)[weekday - 1]
 
     /**
      * `DateFormatter` con `dateFormat` y locale español, para los patrones

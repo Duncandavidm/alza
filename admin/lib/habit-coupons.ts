@@ -60,14 +60,14 @@ export const HABIT_RULE_TYPES: { value: HabitRuleType; label: string; threshold:
     label: "Terminó de pagar una deuda",
     threshold: "No aplica",
     placeholder: "",
-    help: "Su deuda quedó en cero o la marcó como pagada. La deuda debe tener al menos 30 días en la app. Uno por deuda.",
+    help: "Su deuda quedó en cero o la marcó como pagada después de crear esta regla (las pagadas antes no cuentan). La deuda debe tener al menos 30 días en la app. Uno por deuda.",
   },
   {
     value: "escalon_emergencia",
     label: "Llegó a un escalón de su fondo de emergencia",
     threshold: "Monto mínimo ahorrado (US$)",
     placeholder: "500",
-    help: "Su meta «Fondo de emergencia» llegó a este monto (el primer escalón es $500). La meta debe tener al menos 30 días. Uno por meta; crea una regla por escalón si quieres premiar varios.",
+    help: "Su meta «Fondo de emergencia» llegó a este monto después de crear esta regla (quien ya lo tenía antes no cuenta). El primer escalón es $500. La meta debe tener al menos 30 días. Uno por meta; crea una regla por escalón si quieres premiar varios.",
   },
   {
     value: "salud_financiera",

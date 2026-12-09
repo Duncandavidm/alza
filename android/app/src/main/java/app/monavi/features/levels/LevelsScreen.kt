@@ -218,7 +218,7 @@ private fun BadgesSection(progress: HabitEngine.Progress) {
     }
 }
 
-private val GrayscalePaint = Paint().apply { colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) }
+private val GrayscalePaint by lazy { Paint().apply { colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) } }
 
 @Composable
 private fun BadgeCell(badge: HabitBadge, modifier: Modifier) {
@@ -292,12 +292,6 @@ private fun SourcesSection(progress: HabitEngine.Progress) {
         }
     }
 }
-
-private val MaturesFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es-US"))
-
-/** "Madura el 9 dic" (`.dateTime.day().month(.abbreviated)` con `.monavi`). */
-internal fun maturesText(date: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-    L("Madura el %@", MaturesFormatter.format(date.atZone(zone)).replace(".", ""))
 
 @Composable
 private fun SavingsSection(progress: HabitEngine.Progress, goalsById: Map<String, SavingsGoal>, onOpenGoals: () -> Unit) {

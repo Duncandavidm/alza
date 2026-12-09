@@ -3094,3 +3094,52 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .dl .dl-stats b { font-size: 18px; line-height: 1.2; white-space: nowrap; }
   .dl .dl-stats span { display: block; font-size: 12px; line-height: 1.35; margin-top: 2px; }
 }
+
+/* Guías públicas (/guias) y tarjetas de guías en /descargar */
+.gd { background: #F7FAF9; color: var(--l-text); }
+.gd-article { max-width: 760px; margin: 0 auto; padding: 40px 20px 72px; font-size: 17px; line-height: 1.65; }
+.gd-article h1 { font-size: clamp(32px, 4.6vw, 46px); line-height: 1.1; font-weight: 800; margin: 14px 0 10px; color: var(--al-ink); }
+.gd-article h2 { font-size: clamp(24px, 3vw, 30px); line-height: 1.2; font-weight: 800; margin: 44px 0 12px; color: var(--al-ink); }
+.gd-article h3 { font-size: 18px; margin: 0 0 4px; color: var(--al-ink); }
+.gd-article p { margin: 0 0 14px; }
+.gd-article section { scroll-margin-top: 80px; }
+.gd-crumbs { font-size: 14px; color: var(--l-dim); }
+.gd-crumbs a { color: var(--al-teal-d); text-decoration: none; }
+.gd-meta { font-size: 14px; color: var(--l-dim); }
+.gd-lead { font-size: 19px; color: var(--l-dim); }
+.gd-answer { background: var(--al-mint); border-left: 4px solid var(--al-teal); border-radius: 14px; padding: 18px 20px; margin: 22px 0; }
+.gd-answer strong { display: block; color: var(--al-teal-d); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.gd-answer p { margin: 0; }
+.gd-toc { background: #fff; border: 1px solid var(--l-border); border-radius: 18px; padding: 18px 22px; margin: 22px 0; }
+.gd-toc strong { display: block; margin-bottom: 6px; }
+.gd-toc ol { margin: 0; padding-left: 20px; }
+.gd-toc a { color: var(--al-teal-d); text-decoration: none; }
+.gd-toc a:hover { text-decoration: underline; }
+.gd-steps { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 12px; }
+.gd-steps li { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid var(--l-border); border-radius: 18px; padding: 16px 18px; }
+.gd-steps p { margin: 0; color: var(--l-dim); }
+.gd-step-n { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--al-teal); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.gd-bullets { padding-left: 22px; margin: 12px 0 18px; }
+.gd-bullets li { margin-bottom: 8px; }
+.gd-app { margin-top: 44px; background: radial-gradient(120% 120% at 100% 0%, #027A64 0%, #0E1614 70%); color: #F2F5F4; border-radius: 26px; padding: 28px 26px; }
+.gd-article .gd-app h2 { color: #fff; margin-top: 0; }
+.gd-app ul { padding-left: 20px; margin: 0 0 22px; }
+.gd-app li { margin-bottom: 8px; }
+.gd-small { font-size: 13px; color: rgba(242,245,244,.75); margin: 14px 0 0 !important; }
+.gd-related { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gd-related a { display: block; background: #fff; border: 1px solid var(--l-border); border-radius: 14px; padding: 12px 16px; color: var(--al-ink); font-weight: 700; text-decoration: none; transition: border-color .2s; }
+.gd-related a:hover { border-color: var(--al-teal); }
+.gd-cards { list-style: none; padding: 0; margin: 24px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.gd-article .gd-cards { grid-template-columns: 1fr 1fr; }
+.gd-cards a { display: block; height: 100%; background: #fff; border: 1px solid var(--l-border); border-radius: 22px; padding: 22px 20px; color: inherit; text-decoration: none; transition: transform .2s, box-shadow .2s, border-color .2s; }
+.gd-cards a:hover { transform: translateY(-3px); border-color: var(--al-teal); box-shadow: 0 18px 40px rgba(15,31,27,.08); }
+.gd-cards h2, .gd-cards h3 { font-size: 19px !important; line-height: 1.25; margin: 10px 0 6px !important; color: var(--al-ink); }
+.gd-cards p { margin: 0; font-size: 15px; color: var(--l-dim); }
+.gd-card-emoji { font-size: 28px; }
+@media (max-width: 900px) { .gd-cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) {
+  .gd-article { padding: 28px 16px 56px; }
+  .gd-cards, .gd-article .gd-cards, .gd-related { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .gd-cards a { transition: none; } }
+a.al-logo { color: #fff !important; text-decoration: none; }

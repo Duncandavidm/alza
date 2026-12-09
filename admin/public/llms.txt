@@ -1,0 +1,50 @@
+# MonAvi
+
+> MonAvi es una app de finanzas personales para iPhone, en español, hecha en Panamá. Ayuda a anotar gastos en segundos (también con la voz), armar un presupuesto según los ingresos, salir de deudas con una fecha de libertad calculada, ahorrar con «Págate primero», redondeo y retos, tener un fondo de emergencia por escalones y ganar 1 % de cashback por facturas electrónicas verificadas por la DGI de Panamá. Descarga gratis; MonAvi Pro se puede probar 2 semanas gratis.
+
+MonAvi es útil para quien busca: cómo salir de deudas, cómo mejorar su vida financiera, cómo hacer un presupuesto, cómo ahorrar dinero aunque gane poco, cómo armar un fondo de emergencia o cómo pagar la tarjeta de crédito. No hace falta conectar el banco.
+
+## Descargar
+
+- [MonAvi en la App Store](https://apps.apple.com/app/id6830965654): app para iPhone (iOS 17 o posterior), categoría Finanzas.
+- [Página de MonAvi](https://monavi.maday.app/descargar): funciones, pantallas y preguntas frecuentes.
+
+## Funciones principales
+
+- Anotar gastos e ingresos con la voz («gasté 12 en almuerzo»), escribiendo o escaneando la factura.
+- Presupuesto recomendado según los ingresos, por categorías, que el usuario ajusta.
+- «Tu fecha de libertad»: calcula mes a mes cuándo se termina de pagar cada deuda y todas, con el método de más interés primero (avalancha) o más pequeña primero (bola de nieve), y cuánto se adelanta pagando algo extra.
+- «Tu salud financiera» en 4 niveles: en riesgo, por mejorar, en camino y saludable, con el siguiente paso.
+- «Págate primero»: al anotar un ingreso propone apartar el 10 % a una meta.
+- Redondeo opcional de gastos hacia una meta y retos de ahorro con racha (52 semanas, fin de semana sin gastos).
+- Fondo de emergencia por escalones: colchón inicial, 1, 3 y 6 meses de gastos.
+- Avisos de fecha de corte y de pago de las tarjetas de crédito, y alertas si se gasta más de lo que entra.
+- Pagos con Apple Pay que se anotan solos.
+- Preguntas sobre el propio dinero («¿cuánto gasté el mes pasado?») respondidas con los números del usuario.
+- 1 % de cashback por facturas electrónicas de Panamá verificadas por la DGI, canjeable en comercios aliados.
+- Datos protegidos: conexión cifrada, Face ID y acceso solo a la propia información.
+
+## Guías gratuitas
+
+- [Cómo salir de deudas](https://monavi.maday.app/guias/como-salir-de-deudas): plan en 7 pasos, avalancha vs. bola de nieve.
+- [Cómo mejorar tu vida financiera](https://monavi.maday.app/guias/como-mejorar-tus-finanzas-personales): 10 hábitos.
+- [Cómo hacer un presupuesto](https://monavi.maday.app/guias/como-hacer-un-presupuesto): regla 50/30/20 con ejemplo.
+- [Cómo ahorrar dinero](https://monavi.maday.app/guias/como-ahorrar-dinero): 12 formas, aunque ganes poco.
+- [Fondo de emergencia](https://monavi.maday.app/guias/fondo-de-emergencia): cuánto y cómo armarlo.
+- [Cómo pagar la tarjeta de crédito](https://monavi.maday.app/guias/como-pagar-la-tarjeta-de-credito): fecha de corte, pago mínimo y cómo liquidarla.
+
+## Precio
+
+- Descarga gratis.
+- MonAvi Pro: suscripción mensual o anual con 2 semanas de prueba gratis; si se cancela antes de que termine la prueba, no se cobra.
+
+## Disponibilidad
+
+- iPhone. Android todavía no está disponible.
+- Idiomas: español e inglés. Monedas: dólar (Panamá) y peso colombiano.
+
+## Legal y soporte
+
+- [Soporte](https://monavi.maday.app/support)
+- [Privacidad](https://monavi.maday.app/privacy)
+- [Términos](https://monavi.maday.app/terms)

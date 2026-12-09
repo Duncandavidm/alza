@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.monavi.core.i18n.tr
 import app.monavi.features.insights.InsightsScreen
 import app.monavi.features.budgets.BudgetsEntry
 import app.monavi.features.bankalerts.DetectedMovementsHost
@@ -55,12 +56,12 @@ import java.time.Instant
  * Las 5 pestañas de iOS (DashboardTabView.swift), en el mismo orden y con los mismos textos.
  * Iconos: el de Material más parecido a cada SF Symbol.
  */
-val MainTabs = listOf(
-    MonAviTab("Hoy", Icons.AutoMirrored.Filled.MenuBook), // book.fill
-    MonAviTab("Resumen", Icons.Filled.PieChart), // chart.pie.fill
-    MonAviTab("Presupuestos", Icons.Filled.AccountBalanceWallet), // wallet.pass.fill
-    MonAviTab("Análisis", Icons.Filled.AutoAwesome), // sparkles
-    MonAviTab("Ajustes", Icons.Filled.Settings), // gearshape.fill
+val MainTabs: List<MonAviTab> get() = listOf(
+    MonAviTab(tr("Hoy"), Icons.AutoMirrored.Filled.MenuBook), // book.fill
+    MonAviTab(tr("Resumen"), Icons.Filled.PieChart), // chart.pie.fill
+    MonAviTab(tr("Presupuestos"), Icons.Filled.AccountBalanceWallet), // wallet.pass.fill
+    MonAviTab(tr("Análisis"), Icons.Filled.AutoAwesome), // sparkles
+    MonAviTab(tr("Ajustes"), Icons.Filled.Settings), // gearshape.fill
 )
 
 /**
@@ -143,14 +144,14 @@ private fun ExternalRequestsHost(onOpenToday: () -> Unit) {
 
     router.sharedInvoiceError?.let { message ->
         DashboardAlert(
-            title = "No encontramos la factura",
+            title = tr("No encontramos la factura"),
             message = message,
             buttons = listOf(
-                DialogButton("Escanear con la cámara") {
+                DialogButton(tr("Escanear con la cámara")) {
                     router.sharedInvoiceError = null
                     AppLinks.requestScan()
                 },
-                DialogButton("Cerrar", cancel = true) { AppLinks.clearSharedInvoiceError() },
+                DialogButton(tr("Cerrar"), cancel = true) { AppLinks.clearSharedInvoiceError() },
             ),
             onDismissRequest = { AppLinks.clearSharedInvoiceError() },
         )

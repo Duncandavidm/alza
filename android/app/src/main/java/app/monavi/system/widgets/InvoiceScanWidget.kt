@@ -25,6 +25,7 @@ import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import app.monavi.R
 import androidx.glance.text.Text
+import app.monavi.core.i18n.tr
 
 // Port de MonAviWidget/InvoiceScanWidget.swift: "Escanear factura". Tocarlo abre MonAvi directo
 // en la cámara (monavi://scan). No necesita datos. Android no tiene widgets en la pantalla
@@ -34,7 +35,10 @@ class InvoiceScanWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        provideContent { InvoiceScanContent() }
+        provideContent {
+            widgetRevision()
+            InAppLanguage { InvoiceScanContent() }
+        }
     }
 }
 
@@ -53,7 +57,7 @@ internal fun InvoiceScanContent() {
             .widgetContainer(R.drawable.widget_scan_background)
             .padding(if (narrow) 12.dp else 16.dp)
             .clickable(openUrlAction(context, WidgetLinks.SCAN))
-            .semantics { contentDescription = "Escanear factura" },
+            .semantics { contentDescription = tr("Escanear factura") },
     ) {
         Image(
             provider = ImageProvider(R.drawable.ic_widget_qr),
@@ -63,11 +67,11 @@ internal fun InvoiceScanContent() {
         )
         Spacer(GlanceModifier.defaultWeight())
         Text(
-            "Escanear factura",
+            tr("Escanear factura"),
             style = WidgetType.style(if (narrow) WidgetType.subheadline else WidgetType.headline, WidgetColors.white, FontWeight.Bold),
             maxLines = 2,
         )
         Spacer(GlanceModifier.height(2.dp))
-        Text("y gana cashback", style = WidgetType.style(if (narrow) WidgetType.caption2 else WidgetType.caption, WidgetColors.whiteSoft), maxLines = 1)
+        Text(tr("y gana cashback"), style = WidgetType.style(if (narrow) WidgetType.caption2 else WidgetType.caption, WidgetColors.whiteSoft), maxLines = 1)
     }
 }

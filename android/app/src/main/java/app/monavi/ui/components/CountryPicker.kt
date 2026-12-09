@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.weight
@@ -39,9 +40,9 @@ data class CountryOption(
 
 /** Los países disponibles, con los mismos textos que iOS. */
 object AppCountries {
-    val panama = CountryOption("PA", "🇵🇦", "Panamá", "Dólar estadounidense (USD)")
-    val colombia = CountryOption("CO", "🇨🇴", "Colombia", "Peso colombiano (COP)")
-    val available = listOf(panama, colombia)
+    val panama: CountryOption get() = CountryOption("PA", "🇵🇦", tr("Panamá"), tr("Dólar estadounidense (USD)"))
+    val colombia: CountryOption get() = CountryOption("CO", "🇨🇴", "Colombia", tr("Peso colombiano (COP)"))
+    val available: List<CountryOption> get() = listOf(panama, colombia)
 }
 
 /**

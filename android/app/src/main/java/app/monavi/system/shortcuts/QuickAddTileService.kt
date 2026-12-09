@@ -10,6 +10,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import app.monavi.MainActivity
 import app.monavi.R
+import app.monavi.core.i18n.tr
 
 /**
  * Mosaico "Anotar gasto" de Ajustes rápidos: el `QuickAddControl` del Centro de control de iOS
@@ -22,7 +23,8 @@ class QuickAddTileService : TileService() {
         val tile = qsTile ?: return
         // Es un botón, no un interruptor: siempre "inactivo" (sin estado encendido/apagado).
         tile.state = Tile.STATE_INACTIVE
-        tile.label = getString(R.string.tile_quick_add_label)
+        // En el idioma de la app (el de la lista de mosaicos del sistema sigue al teléfono).
+        tile.label = tr("Anotar gasto")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) tile.subtitle = getString(R.string.tile_quick_add_subtitle)
         tile.updateTile()
     }

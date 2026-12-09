@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviShapes
 import app.monavi.ui.theme.MonAviTheme
@@ -96,7 +97,7 @@ fun RevealablePasswordField(
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = title },
             )
         }
-        val label = if (revealed) "Ocultar contraseña" else "Mostrar contraseña"
+        val label = if (revealed) tr("Ocultar contraseña") else tr("Mostrar contraseña")
         Box(
             Modifier
                 .size(32.dp)

@@ -1,0 +1,10 @@
+{
+  "%1$@ de %2$@": "%1$@ of %2$@",
+  "%lld mov.": "%lld txns",
+  "+%@ pendiente": "+%@ pending",
+  "1 mov.": "1 txn",
+  "Cargando": "Loading",
+  "Mostrar montos": "Show amounts",
+  "Ocultar montos": "Hide amounts",
+  "Te queda": "Left"
+}

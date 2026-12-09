@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inglés de values/system_widgets.xml. Los muestra el sistema (lista de widgets, atajos del icono,
+     lista de mosaicos), así que siguen el idioma del teléfono. Textos de MonAviWidget/Localizable.xcstrings. -->
+<resources>
+    <string name="widget_day_label">Your day</string>
+    <string name="widget_day_description">Your daily and monthly spending at a glance, with your latest transactions.</string>
+    <string name="widget_budget_label">Budgets</string>
+    <string name="widget_budget_description">See at a glance how much you\'ve spent in each category.</string>
+    <string name="widget_scan_label">Scan receipt</string>
+    <string name="widget_scan_description">Open MonAvi\'s camera to scan your receipt and earn cashback.</string>
+
+    <string name="widget_preview_today">Today</string>
+    <string name="widget_preview_month">Month</string>
+    <string name="widget_preview_left">Left</string>
+    <string name="widget_preview_count">3 txns</string>
+    <string name="widget_preview_voice">Voice</string>
+    <string name="widget_preview_add">Add</string>
+    <string name="widget_preview_budget_food">🍔 Food</string>
+    <string name="widget_preview_budget_transport">🚗 Transportation</string>
+    <string name="widget_preview_scan_subtitle">and earn cashback</string>
+
+    <string name="shortcut_add_short">Log expense</string>
+    <string name="shortcut_add_long">Log expense or income</string>
+    <string name="shortcut_voice_short">Log with my voice</string>
+    <string name="shortcut_voice_long">Log by voice</string>
+    <string name="shortcut_scan_short">Scan receipt</string>
+    <string name="shortcut_scan_long">Scan receipt</string>
+
+    <string name="tile_quick_add_label">Log expense</string>
+</resources>

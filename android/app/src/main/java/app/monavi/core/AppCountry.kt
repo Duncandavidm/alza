@@ -1,5 +1,6 @@
 package app.monavi.core
 
+import app.monavi.core.i18n.tr
 import java.math.BigDecimal
 
 // Port de MonAvi/Shared/AppRegion.swift
@@ -16,12 +17,12 @@ enum class AppCountry(val raw: String) {
 
     val flag: String get() = if (this == PANAMA) "🇵🇦" else "🇨🇴"
 
-    val countryName: String get() = if (this == PANAMA) "Panamá" else "Colombia"
+    val countryName: String get() = if (this == PANAMA) tr("Panamá") else "Colombia"
 
     val currencyCode: String get() = if (this == PANAMA) "USD" else "COP"
 
     val currencyName: String
-        get() = if (this == PANAMA) "Dólar estadounidense (USD)" else "Peso colombiano (COP)"
+        get() = if (this == PANAMA) tr("Dólar estadounidense (USD)") else tr("Peso colombiano (COP)")
 
     /** "🇵🇦 Panamá". */
     val label: String get() = "$flag $countryName"

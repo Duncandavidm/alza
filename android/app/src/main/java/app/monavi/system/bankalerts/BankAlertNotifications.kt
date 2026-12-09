@@ -44,7 +44,15 @@ object BankAlertNotifications {
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        manager.getNotificationChannel(CHANNEL_ID)?.let { existing ->
+            // Ya existe: solo se ponen su nombre y descripción en el idioma de la app.
+            if (existing.name != tr("Movimientos detectados")) {
+                existing.name = tr("Movimientos detectados")
+                existing.description = tr("Los pagos e ingresos que MonAvi lee de los avisos de tu banco o billetera.")
+                manager.createNotificationChannel(existing)
+            }
+            return
+        }
         val sound = Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.monavi_alert}")
         val channel = NotificationChannel(CHANNEL_ID, tr("Movimientos detectados"), NotificationManager.IMPORTANCE_HIGH).apply {
             description = tr("Los pagos e ingresos que MonAvi lee de los avisos de tu banco o billetera.")

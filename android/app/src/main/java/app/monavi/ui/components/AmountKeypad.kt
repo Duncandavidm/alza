@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.MonAviShapes
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.weight
@@ -93,15 +94,15 @@ fun AmountKeypad(
             Modifier
                 .clip(MonAviShapes.capsule)
                 .background(colors.tertiarySystemFill)
-                .iosClickable(onClickLabel = if (isInflow) "Cambiar a gasto" else "Cambiar a ingreso", onClick = onToggleSign)
-                .semantics { contentDescription = if (isInflow) "Cambiar a gasto" else "Cambiar a ingreso" }
+                .iosClickable(onClickLabel = if (isInflow) tr("Cambiar a gasto") else tr("Cambiar a ingreso"), onClick = onToggleSign)
+                .semantics { contentDescription = if (isInflow) tr("Cambiar a gasto") else tr("Cambiar a ingreso") }
                 .padding(horizontal = 16.dp, vertical = 5.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val style = type.subheadline.weight(FontWeight.SemiBold)
             Text("±", style = style, color = colors.label)
-            Text(if (isInflow) "Ingreso" else "Gasto", style = style, color = colors.label)
+            Text(if (isInflow) tr("Ingreso") else tr("Gasto"), style = style, color = colors.label)
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             keypadRows.forEach { row ->
@@ -110,8 +111,8 @@ fun AmountKeypad(
                         val filled = key is AmountKey.Digit
                         val label = when (key) {
                             is AmountKey.Digit -> key.value.toString()
-                            AmountKey.Dot -> "Punto decimal"
-                            AmountKey.Delete -> "Borrar"
+                            AmountKey.Dot -> tr("Punto decimal")
+                            AmountKey.Delete -> tr("Borrar")
                         }
                         Box(
                             Modifier

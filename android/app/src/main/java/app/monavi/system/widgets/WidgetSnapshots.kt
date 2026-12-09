@@ -51,6 +51,18 @@ data class DayWidgetSnapshot(
         if (isFromToday(now, calendar)) todayCount else 0
 
     companion object {
+        /**
+         * El tipo en español (la llave que se traduce al pintar con [WidgetFormat.recentTitle]):
+         * así el widget sigue el idioma de la app aunque el snapshot se haya armado en otro.
+         */
+        private fun movementTypeKey(type: MovementType): String = when (type) {
+            MovementType.INGRESO -> "Ingreso"
+            MovementType.GASTO -> "Gasto"
+            MovementType.PAGO_PROVEEDOR -> "Pago a proveedor"
+            MovementType.INVERSION -> "Inversión"
+            MovementType.TRANSFERENCIA -> "Transferencia"
+        }
+
         /** Cuántos movimientos recientes guarda (el tamaño grande muestra 5). */
         const val RECENT_LIMIT = 5
 
@@ -75,7 +87,7 @@ data class DayWidgetSnapshot(
                     val title = t.description?.trim()
                     Recent(
                         id = t.id,
-                        title = if (title.isNullOrEmpty()) t.category ?: t.movementType.displayName else title,
+                        title = if (title.isNullOrEmpty()) t.category ?: movementTypeKey(t.movementType) else title,
                         emoji = TransactionCategory.fromRaw(t.category)?.emoji ?: t.movementType.emoji,
                         amount = t.amount.abs().toDouble(),
                         isIncome = t.amount.signum() > 0,

@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.IosMotion
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviShapes
@@ -201,7 +202,7 @@ fun CelebrationOverlay(
                     .padding(vertical = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("¡Genial!", style = MonAviTheme.type.headline, color = MonAviBrand.primaryDark)
+                Text(tr("¡Genial!"), style = MonAviTheme.type.headline, color = MonAviBrand.primaryDark)
             }
         }
     }

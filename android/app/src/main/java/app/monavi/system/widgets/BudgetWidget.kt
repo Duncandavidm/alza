@@ -36,6 +36,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import app.monavi.R
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.colorFromHex
 import androidx.compose.ui.graphics.Color
 
@@ -51,7 +52,7 @@ class BudgetWidget : GlanceAppWidget() {
         provideContent {
             val revision = widgetRevision()
             val snapshot = remember(revision) { store.loadBudgets() }
-            BudgetWidgetContent(snapshot)
+            InAppLanguage { BudgetWidgetContent(snapshot) }
         }
     }
 
@@ -105,7 +106,7 @@ private fun BudgetList(items: List<BudgetWidgetSnapshot.Item>) {
                 modifier = GlanceModifier.size(14.dp),
             )
             Spacer(GlanceModifier.width(4.dp))
-            Text("Presupuestos", style = WidgetType.style(WidgetType.caption, weight = FontWeight.Bold))
+            Text(tr("Presupuestos"), style = WidgetType.style(WidgetType.caption, weight = FontWeight.Bold))
         }
         items.forEach { item ->
             Spacer(GlanceModifier.height(8.dp))
@@ -121,7 +122,7 @@ private fun BudgetRow(item: BudgetWidgetSnapshot.Item) {
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${item.emoji} ${item.category}",
+                "${item.emoji} ${WidgetFormat.budgetCategory(item.category)}",
                 style = WidgetType.style(WidgetType.caption2, weight = FontWeight.Medium),
                 maxLines = 1,
                 modifier = GlanceModifier.defaultWeight(),
@@ -157,7 +158,7 @@ private fun BudgetEmpty() {
         )
         Spacer(GlanceModifier.height(6.dp))
         Text(
-            "Abre MonAvi y crea un presupuesto",
+            tr("Abre MonAvi y crea un presupuesto"),
             style = TextStyle(fontSize = WidgetType.caption2, color = WidgetColors.secondary, textAlign = TextAlign.Center),
         )
     }

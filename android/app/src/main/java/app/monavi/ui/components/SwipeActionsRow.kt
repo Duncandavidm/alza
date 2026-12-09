@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.unit.Dp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.IosMotion
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
@@ -85,8 +86,8 @@ fun SwipeActionsRow(
             .clipToBounds()
             .semantics {
                 customActions = buildList {
-                    if (onEdit != null) add(CustomAccessibilityAction("Editar") { onEdit(); true })
-                    add(CustomAccessibilityAction("Eliminar") { onDelete(); true })
+                    if (onEdit != null) add(CustomAccessibilityAction(tr("Editar")) { onEdit(); true })
+                    add(CustomAccessibilityAction(tr("Eliminar")) { onDelete(); true })
                 }
             }
             .pointerInput(canEdit) {
@@ -135,17 +136,17 @@ fun SwipeActionsRow(
             if (current > 0f) {
                 val width = with(density) { current.toDp() }
                 if (onEdit != null) {
-                    SwipeAction(Icons.Filled.Edit, "Editar", MonAviBrand.primary, width) {
+                    SwipeAction(Icons.Filled.Edit, tr("Editar"), MonAviBrand.primary, width) {
                         settle(0f)
                         onEdit()
                     }
                 } else {
-                    SwipeAction(Icons.Filled.Lock, "Con factura", MonAviTheme.colors.systemGray, width, onClick = null)
+                    SwipeAction(Icons.Filled.Lock, tr("Con factura"), MonAviTheme.colors.systemGray, width, onClick = null)
                 }
             }
             Spacer(Modifier.weight(1f))
             if (current < 0f) {
-                SwipeAction(Icons.Filled.Delete, "Eliminar", MonAviTheme.colors.systemRed, with(density) { (-current).toDp() }) {
+                SwipeAction(Icons.Filled.Delete, tr("Eliminar"), MonAviTheme.colors.systemRed, with(density) { (-current).toDp() }) {
                     settle(0f)
                     onDelete()
                 }
@@ -187,14 +188,14 @@ private fun SwipeAction(icon: ImageVector, label: String, color: Color, width: D
 
 /** Textos para eliminar o tocar un movimiento (Hoy y Resumen), iguales a iOS. */
 object TransactionRowText {
-    const val deleteTitle = "¿Eliminar este movimiento?"
+    val deleteTitle: String get() = tr("¿Eliminar este movimiento?")
 
     fun deleteMessage(isFromInvoice: Boolean): String = if (isFromInvoice) {
-        "Se borra de tus movimientos, su monto vuelve al saldo de la cuenta y se quita el cashback de esa factura."
+        tr("Se borra de tus movimientos, su monto vuelve al saldo de la cuenta y se quita el cashback de esa factura.")
     } else {
-        "Se borra de tus movimientos y su monto vuelve al saldo de la cuenta."
+        tr("Se borra de tus movimientos y su monto vuelve al saldo de la cuenta.")
     }
 
-    const val lockedTitle = "Movimiento con factura"
-    const val lockedMessage = "Este movimiento viene de una factura: el monto es el de la factura y no se puede cambiar. Puedes cambiar la categoría y la descripción, o eliminarlo (se quita su cashback)."
+    val lockedTitle: String get() = tr("Movimiento con factura")
+    val lockedMessage: String get() = tr("Este movimiento viene de una factura: el monto es el de la factura y no se puede cambiar. Puedes cambiar la categoría y la descripción, o eliminarlo (se quita su cashback).")
 }

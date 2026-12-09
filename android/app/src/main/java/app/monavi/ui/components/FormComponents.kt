@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.ContinuousRoundedShape
 import app.monavi.ui.theme.IosMotion
 import app.monavi.ui.theme.MonAviBrand
@@ -313,7 +314,7 @@ fun TrialLockedBanner(detail: String, modifier: Modifier = Modifier) {
             Icon(Icons.Filled.Lock, contentDescription = null, tint = MonAviBrand.primary, modifier = Modifier.size(16.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Se desbloquean con tu plan Pro", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = MonAviTheme.colors.label)
+            Text(tr("Se desbloquean con tu plan Pro"), style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = MonAviTheme.colors.label)
             Text(detail, style = MonAviTheme.type.footnote, color = MonAviTheme.colors.secondaryLabel)
         }
     }
@@ -323,9 +324,9 @@ fun TrialLockedBanner(detail: String, modifier: Modifier = Modifier) {
 object TrialUnlockText {
     /** @param endDayText p. ej. "12 de enero" (`.day().month(.wide)`), o null si no se sabe. */
     fun bannerDetail(endDayText: String?): String = if (endDayText != null) {
-        "Durante la prueba gratis puedes verlos. El $endDayText empieza tu plan y se activan solos."
+        tr("Durante la prueba gratis puedes verlos. El %@ empieza tu plan y se activan solos.", endDayText)
     } else {
-        "Durante la prueba gratis puedes verlos. Cuando empiece tu plan se activan solos."
+        tr("Durante la prueba gratis puedes verlos. Cuando empiece tu plan se activan solos.")
     }
 }
 
@@ -347,7 +348,7 @@ fun Modifier.trialLocked(locked: Boolean): Modifier = if (!locked) this else thi
             }
         }
     }
-    .semantics { stateDescription = "Se desbloquea con tu plan Pro" }
+    .semantics { stateDescription = tr("Se desbloquea con tu plan Pro") }
     .pointerInput(Unit) {
         awaitPointerEventScope {
             while (true) {

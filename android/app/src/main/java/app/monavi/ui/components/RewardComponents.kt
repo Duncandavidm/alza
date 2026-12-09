@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.ContinuousRoundedShape
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviShapes
@@ -242,9 +243,11 @@ fun RewardPointsPill(text: String, modifier: Modifier = Modifier) {
 }
 
 /** Moneda de un canje (RewardCurrency de iOS) con sus textos e icono. */
-enum class RewardCurrencyUi(val badgeText: String, val icon: ImageVector) {
+enum class RewardCurrencyUi(private val badgeKey: String, val icon: ImageVector) {
     Cashback("Canje con cashback", Icons.Filled.MonetizationOn),
-    Puntos("Canje con puntos", Icons.Filled.Stars),
+    Puntos("Canje con puntos", Icons.Filled.Stars);
+
+    val badgeText: String get() = tr(badgeKey)
 }
 
 /** Badge chico de un comercio: "Canje con puntos" / "Canje con cashback". */
@@ -300,9 +303,9 @@ fun RewardBalancesHeader(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         RewardBalanceTile(
-            title = "Tu cashback",
+            title = tr("Tu cashback"),
             value = confirmedText,
-            subtitle = if (pendingText != null) "+$pendingText pendiente" else "de tus facturas",
+            subtitle = if (pendingText != null) tr("+%@ pendiente", pendingText) else tr("de tus facturas"),
         )
         if (pendingText != null) {
             Row(Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -314,18 +317,20 @@ fun RewardBalancesHeader(
 }
 
 object RewardTexts {
-    const val pendingHint = "Se libera cuando tus ingresos registrados respalden tus compras."
+    val pendingHint: String get() = tr("Se libera cuando tus ingresos registrados respalden tus compras.")
 
     /** "Tienes 1 cupón" / "Tienes N cupones". */
-    fun giftCountText(count: Int) = if (count == 1) "Tienes 1 cupón" else "Tienes $count cupones"
+    fun giftCountText(count: Int) = if (count == 1) tr("Tienes 1 cupón") else tr("Tienes %@ cupones", count)
 }
 
 /** Estado de un canje (RewardRedemptionStatus) con su texto de iOS. */
-enum class RedemptionStatusUi(val displayName: String) {
+enum class RedemptionStatusUi(private val displayKey: String) {
     Emitido("Listo para usar"),
     Entregado("Entregado"),
     Cancelado("Cancelado"),
-    Vencido("Vencido"),
+    Vencido("Vencido");
+
+    val displayName: String get() = tr(displayKey)
 }
 
 /** Badge de estado de un canje en "Mis canjes". `text` = texto propio ("Aplicado"). */
@@ -353,7 +358,7 @@ fun RedemptionStatusBadge(status: RedemptionStatusUi, modifier: Modifier = Modif
 fun GiftBadge(modifier: Modifier = Modifier) {
     val orange = MonAviTheme.colors.systemOrange
     Text(
-        "🎁 Regalo de MonAvi",
+        tr("🎁 Regalo de MonAvi"),
         style = MonAviTheme.type.caption2.weight(FontWeight.Bold),
         color = orange,
         maxLines = 1,
@@ -419,11 +424,11 @@ fun GiftCouponCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(Icons.Outlined.Schedule, contentDescription = null, tint = colors.secondaryLabel, modifier = Modifier.size(13.dp))
-            Text("Vence el $expiresText", style = type.caption, color = colors.secondaryLabel, modifier = Modifier.weight(1f))
-            Text("Gratis", style = type.caption.weight(FontWeight.Bold), color = MonAviBrand.primaryDark)
+            Text(tr("Vence el %@", expiresText), style = type.caption, color = colors.secondaryLabel, modifier = Modifier.weight(1f))
+            Text(tr("Gratis"), style = type.caption.weight(FontWeight.Bold), color = MonAviBrand.primaryDark)
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.QrCode, contentDescription = null, tint = MonAviBrand.primary, modifier = Modifier.size(13.dp))
-                Text("Ver código", style = type.caption.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
+                Text(tr("Ver código"), style = type.caption.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
             }
         }
     }
@@ -449,7 +454,7 @@ fun GiftsTodayCard(count: Int, onClick: () -> Unit, modifier: Modifier = Modifie
         Text("🎁", fontSize = 30.sp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(RewardTexts.giftCountText(count), style = MonAviTheme.type.headline.rounded().weight(FontWeight.Bold), color = colors.label)
-            Text("Toca para ver su código y úsalo en caja.", style = MonAviTheme.type.caption, color = colors.secondaryLabel)
+            Text(tr("Toca para ver su código y úsalo en caja."), style = MonAviTheme.type.caption, color = colors.secondaryLabel)
         }
         Spacer(Modifier.width(8.dp))
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.secondaryLabel, modifier = Modifier.size(18.dp))
@@ -490,14 +495,14 @@ fun RewardProgressBar(
         }
         if (missingText != null) {
             Text(
-                if (compact) missingText else "$balanceText de $costText · $missingText",
+                if (compact) missingText else tr("%@ de %@ · %@", balanceText, costText, missingText),
                 style = if (compact) type.caption2.weight(FontWeight.SemiBold) else type.caption.weight(FontWeight.Medium),
                 color = MonAviTheme.colors.secondaryLabel,
                 maxLines = 1,
             )
         } else {
             Text(
-                "Desbloqueado 🔓",
+                tr("Desbloqueado 🔓"),
                 style = if (compact) type.caption2.weight(FontWeight.SemiBold) else type.caption.weight(FontWeight.SemiBold),
                 color = MonAviBrand.primary,
                 maxLines = 1,

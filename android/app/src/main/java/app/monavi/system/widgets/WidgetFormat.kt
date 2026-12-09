@@ -2,6 +2,8 @@ package app.monavi.system.widgets
 
 import app.monavi.core.AppCountry
 import app.monavi.core.MoneyFormat
+import app.monavi.core.i18n.tr
+import app.monavi.data.model.TransactionCategory
 
 /** Textos de los widgets que no dependen de Glance (se prueban en la JVM). */
 object WidgetFormat {
@@ -17,5 +19,19 @@ object WidgetFormat {
         (if (item.isIncome) "+" else "−") + money(item.amount, hideAmounts, country)
 
     /** "1 mov." / "3 mov." */
-    fun movementCount(count: Int): String = if (count == 1) "1 mov." else "$count mov."
+    fun movementCount(count: Int): String = if (count == 1) tr("1 mov.") else tr("%lld mov.", count)
+
+    /** Nombres de los tipos de movimiento en español: la llave que guarda el snapshot. */
+    private val movementTypeKeys = setOf("Ingreso", "Gasto", "Pago a proveedor", "Inversión", "Transferencia")
+
+    /**
+     * Título de un movimiento reciente en el idioma de la app. El snapshot guarda la descripción
+     * tal cual, o la categoría / el tipo en español (su llave), y aquí se traducen al pintar.
+     */
+    fun recentTitle(title: String): String =
+        if (TransactionCategory.fromRaw(title) != null || title in movementTypeKeys) tr(title) else title
+
+    /** Categoría de un presupuesto: las fijas en el idioma de la app; las propias tal cual. */
+    fun budgetCategory(category: String): String =
+        if (TransactionCategory.fromRaw(category) != null) tr(category) else category
 }

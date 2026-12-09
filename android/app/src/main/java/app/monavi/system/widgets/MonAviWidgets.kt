@@ -105,12 +105,16 @@ object MonAviWidgets {
         reloadAll()
     }
 
-    /** `WidgetCenter.shared.reloadAllTimelines()` (p. ej. al cambiar de país y de moneda). */
+    /**
+     * `WidgetCenter.shared.reloadAllTimelines()` (p. ej. al cambiar de país y de moneda, o de
+     * idioma: los textos de los widgets salen en el idioma de la app).
+     */
     fun reloadAll() {
         val context = appContext ?: return
         scope.launch {
             reload(context, DayWidget())
             reload(context, BudgetWidget())
+            reload(context, InvoiceScanWidget())
         }
     }
 

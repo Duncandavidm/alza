@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.IosMotion
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviDimens
@@ -82,7 +83,7 @@ fun IosActivityIndicator(
         label = "spinnerStep",
     )
     val head = step.toInt() % 8
-    Canvas(modifier.size(size).semantics { contentDescription = "Cargando" }) {
+    Canvas(modifier.size(size).semantics { contentDescription = tr("Cargando") }) {
         val center = Offset(this.size.width / 2f, this.size.height / 2f)
         val outer = this.size.minDimension / 2f
         val inner = outer * 0.48f

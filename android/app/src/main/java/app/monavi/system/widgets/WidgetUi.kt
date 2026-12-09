@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import app.monavi.MainActivity
 import app.monavi.R
+import app.monavi.core.i18n.AppLanguage
 import app.monavi.ui.theme.DarkMonAviColors
 import app.monavi.ui.theme.LightMonAviColors
 import app.monavi.ui.theme.MonAviBrand
@@ -91,4 +93,13 @@ internal object WidgetLinks {
 internal fun widgetRevision(): Int {
     val revision by MonAviWidgets.revision.collectAsState()
     return revision
+}
+
+/**
+ * Pinta el widget en el idioma de la app. Al cambiar de idioma, `reloadAll()` sube la revisión y
+ * el contenido se arma de nuevo (con `key`), así ningún texto se queda en el idioma anterior.
+ */
+@Composable
+internal fun InAppLanguage(content: @Composable () -> Unit) {
+    key(AppLanguage.current) { content() }
 }

@@ -59,7 +59,14 @@ object ReminderNotifier {
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(SettingsNotifications.CHANNEL_ID) != null) return
+        manager.getNotificationChannel(SettingsNotifications.CHANNEL_ID)?.let { existing ->
+            // Ya existe: solo se pone su nombre en el idioma de la app (el sonido no cambia).
+            if (existing.name != tr("Recordatorios")) {
+                existing.name = tr("Recordatorios")
+                manager.createNotificationChannel(existing)
+            }
+            return
+        }
         val sound = Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.monavi_alert}")
         val channel = NotificationChannel(SettingsNotifications.CHANNEL_ID, tr("Recordatorios"), android.app.NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(

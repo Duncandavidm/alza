@@ -41,6 +41,7 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import app.monavi.R
+import app.monavi.core.i18n.tr
 import java.time.Instant
 
 // Port de MonAviWidget/DayWidget.swift: "Tu día". Gastado hoy y en el mes, lo que te queda, los
@@ -62,7 +63,7 @@ class DayWidget : GlanceAppWidget() {
         provideContent {
             val revision = widgetRevision()
             val state = remember(revision) { DayWidgetState(store.loadDay(), store.hideAmounts, Instant.now()) }
-            DayWidgetContent(state)
+            InAppLanguage { DayWidgetContent(state) }
         }
     }
 
@@ -148,13 +149,13 @@ private fun DaySmall(snapshot: DayWidgetSnapshot, state: DayWidgetState, compact
     Column(modifier = GlanceModifier.fillMaxSize()) {
         DayHeader(state, showCount = false)
         Spacer(GlanceModifier.defaultWeight())
-        Stat("Hoy", money(snapshot.todaySpent(state.now), state), big = !compact)
+        Stat(tr("Hoy"), money(snapshot.todaySpent(state.now), state), big = !compact)
         if (!compact) Spacer(GlanceModifier.height(6.dp))
         val left = snapshot.monthLeft
         if (left != null) {
-            Stat("Te queda", money(left, state), small = compact, color = leftColor(left))
+            Stat(tr("Te queda"), money(left, state), small = compact, color = leftColor(left))
         } else {
-            Stat("Mes", money(snapshot.monthSpent, state), small = compact)
+            Stat(tr("Mes"), money(snapshot.monthSpent, state), small = compact)
         }
     }
 }
@@ -177,7 +178,7 @@ private fun DayLarge(snapshot: DayWidgetSnapshot, state: DayWidgetState, rows: I
         Spacer(GlanceModifier.height(10.dp))
         StatsRow(snapshot, state)
         Spacer(GlanceModifier.height(10.dp))
-        Text("Recientes", style = WidgetType.style(WidgetType.caption, WidgetColors.secondary, FontWeight.Medium))
+        Text(tr("Recientes"), style = WidgetType.style(WidgetType.caption, WidgetColors.secondary, FontWeight.Medium))
         Spacer(GlanceModifier.height(6.dp))
         // En su propia columna: Glance dibuja como mucho 10 hijos por Row/Column.
         RecentList(snapshot.recent.take(rows), state)
@@ -191,7 +192,7 @@ private fun RecentList(items: List<DayWidgetSnapshot.Recent>, state: DayWidgetSt
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         if (items.isEmpty()) {
             Text(
-                "Todavía no tienes movimientos este mes.",
+                tr("Todavía no tienes movimientos este mes."),
                 style = WidgetType.style(WidgetType.caption, WidgetColors.secondary),
                 modifier = GlanceModifier.fillMaxWidth(),
             )
@@ -201,7 +202,7 @@ private fun RecentList(items: List<DayWidgetSnapshot.Recent>, state: DayWidgetSt
                 Text(item.emoji, style = WidgetType.style(WidgetType.caption))
                 Spacer(GlanceModifier.width(8.dp))
                 Text(
-                    item.title,
+                    WidgetFormat.recentTitle(item.title),
                     style = WidgetType.style(WidgetType.caption, weight = FontWeight.Medium),
                     maxLines = 1,
                     modifier = GlanceModifier.defaultWeight(),
@@ -232,7 +233,7 @@ private fun DayHeader(state: DayWidgetState, showCount: Boolean) {
         Spacer(GlanceModifier.defaultWeight())
         Image(
             provider = ImageProvider(if (state.hideAmounts) R.drawable.ic_widget_eye_off else R.drawable.ic_widget_eye),
-            contentDescription = if (state.hideAmounts) "Mostrar montos" else "Ocultar montos",
+            contentDescription = if (state.hideAmounts) tr("Mostrar montos") else tr("Ocultar montos"),
             colorFilter = ColorFilter.tint(WidgetColors.secondary),
             modifier = GlanceModifier.size(18.dp).clickable(actionRunCallback<ToggleWidgetAmountsAction>()),
         )
@@ -250,13 +251,13 @@ private fun DayHeader(state: DayWidgetState, showCount: Boolean) {
 @Composable
 private fun StatsRow(snapshot: DayWidgetSnapshot, state: DayWidgetState) {
     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-        Stat("Hoy", money(snapshot.todaySpent(state.now), state))
+        Stat(tr("Hoy"), money(snapshot.todaySpent(state.now), state))
         StatDivider()
-        Stat("Mes", money(snapshot.monthSpent, state))
+        Stat(tr("Mes"), money(snapshot.monthSpent, state))
         val left = snapshot.monthLeft
         if (left != null) {
             StatDivider()
-            Stat("Te queda", money(left, state), color = leftColor(left))
+            Stat(tr("Te queda"), money(left, state), color = leftColor(left))
         }
     }
 }
@@ -303,7 +304,7 @@ private fun DayButtons(compact: Boolean = false) {
     val vertical = if (compact) 4.dp else 7.dp
     Row(modifier = GlanceModifier.fillMaxWidth()) {
         Pill(
-            text = "Voz",
+            text = tr("Voz"),
             icon = R.drawable.ic_widget_mic,
             background = R.drawable.widget_pill_brand_soft,
             content = WidgetColors.brand,
@@ -312,7 +313,7 @@ private fun DayButtons(compact: Boolean = false) {
         )
         Spacer(GlanceModifier.width(8.dp))
         Pill(
-            text = "Agregar",
+            text = tr("Agregar"),
             icon = R.drawable.ic_widget_add,
             background = R.drawable.widget_pill_brand,
             content = WidgetColors.white,
@@ -351,7 +352,7 @@ private fun DayEmpty() {
         )
         Spacer(GlanceModifier.height(6.dp))
         Text(
-            "Abre MonAvi para ver tu día",
+            tr("Abre MonAvi para ver tu día"),
             style = TextStyle(fontSize = WidgetType.caption2, color = WidgetColors.secondary, textAlign = TextAlign.Center),
         )
     }

@@ -55,6 +55,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.monavi.R
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.ContinuousRoundedShape
 import app.monavi.ui.theme.IosMotion
 import app.monavi.ui.theme.MonAviBrand
@@ -192,7 +194,7 @@ fun ReceiptStampView(
         launch { delay(850); if (playFeedback) feedback.playIncome() }
     }
 
-    val a11y = "Recibo de pago de MonAvi. ${description.ifEmpty { "Pago recibido" }}. Total $amountText. Pagado."
+    val a11y = tr("Recibo de pago de MonAvi. %@. Total %@. Pagado.", description.ifEmpty { tr("Pago recibido") }, amountText)
     Column(
         modifier
             .padding(horizontal = 24.dp)
@@ -225,7 +227,7 @@ fun ReceiptStampView(
                     height = maxReceiptHeight,
                     stamp = {
                         Text(
-                            "PAGADO",
+                            tr("PAGADO"),
                             style = systemFont(24f, FontWeight.Black, rounded = true).tracking(2.sp),
                             color = StampGreen,
                             modifier = Modifier
@@ -261,8 +263,12 @@ fun ReceiptStampView(
 
 private val StampGreen = Color(red = 0f, green = 0.58f, blue = 0.40f)
 
-private val receiptDateFormatter: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d/M/yyyy, h:mm a", Locale.forLanguageTag("es-PA"))
+private val receiptDateFormatter: DateTimeFormatter
+    get() = if (AppLanguage.current == AppLanguage.ENGLISH) {
+        DateTimeFormatter.ofPattern("M/d/yyyy, h:mm a", Locale.US)
+    } else {
+        DateTimeFormatter.ofPattern("d/M/yyyy, h:mm a", Locale.forLanguageTag("es-PA"))
+    }
 
 @Composable
 private fun Printer(receiptWidth: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp) {
@@ -339,7 +345,7 @@ private fun ReceiptPaper(
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text("MonAvi", style = systemFont(17f, FontWeight.Black, monospaced = true), color = ink)
-                    Text("RECIBO DE PAGO", style = systemFont(9f, FontWeight.SemiBold, monospaced = true).tracking(1.sp), color = fadedInk)
+                    Text(tr("RECIBO DE PAGO"), style = systemFont(9f, FontWeight.SemiBold, monospaced = true).tracking(1.sp), color = fadedInk)
                 }
                 Image(
                     painterResource(R.drawable.monavi_mark_color),
@@ -351,7 +357,7 @@ private fun ReceiptPaper(
             DashedLine(fadedInk)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    description.ifEmpty { "Pago recibido" },
+                    description.ifEmpty { tr("Pago recibido") },
                     style = systemFont(11f, FontWeight.Medium, monospaced = true),
                     color = ink,
                     maxLines = 2,
@@ -359,14 +365,14 @@ private fun ReceiptPaper(
                 )
                 Row {
                     val style = systemFont(10f, monospaced = true)
-                    Text("FECHA", style = style, color = fadedInk)
+                    Text(tr("FECHA"), style = style, color = fadedInk)
                     Spacer(Modifier.weight(1f))
                     Text(dateText, style = style, color = fadedInk)
                 }
             }
             DashedLine(fadedInk)
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("TOTAL", style = systemFont(12f, FontWeight.Bold, monospaced = true), color = ink)
+                Text(tr("TOTAL"), style = systemFont(12f, FontWeight.Bold, monospaced = true), color = ink)
                 Spacer(Modifier.weight(1f))
                 Text(amountText, style = systemFont(15f, FontWeight.ExtraBold, monospaced = true), color = ink, maxLines = 1)
             }
@@ -438,9 +444,9 @@ fun MovementSavingOverlay(
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
         if (isIncome) {
             FloatingBillsBackground()
-            ReceiptStampView(description = description, amountText = amountText, message = "Imprimiendo tu recibo...")
+            ReceiptStampView(description = description, amountText = amountText, message = tr("Imprimiendo tu recibo..."))
         } else {
-            CartLoadingView(itemEmoji = itemEmoji, message = "Anotando tu ${movementName.lowercase(Locale.forLanguageTag("es"))}...")
+            CartLoadingView(itemEmoji = itemEmoji, message = tr("Anotando tu %@...", movementName.lowercase(AppLanguage.current.formattingLocale)))
         }
     }
 }

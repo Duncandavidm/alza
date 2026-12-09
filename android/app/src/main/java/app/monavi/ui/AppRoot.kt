@@ -35,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.monavi.core.i18n.tr
 import app.monavi.features.auth.AuthScreen
 import app.monavi.features.auth.ProminentButton
 import app.monavi.features.auth.TintTextButton
@@ -167,7 +168,7 @@ fun StartupErrorScreen(onRetry: suspend () -> Unit, onSignOut: suspend () -> Uni
     val scope = rememberCoroutineScope()
     var isWorking by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize()) {
-        BrandLoadingView(message = "No pudimos cargar tu cuenta")
+        BrandLoadingView(message = tr("No pudimos cargar tu cuenta"))
         Column(
             Modifier
                 .fillMaxSize()
@@ -178,13 +179,13 @@ fun StartupErrorScreen(onRetry: suspend () -> Unit, onSignOut: suspend () -> Uni
         ) {
             Spacer(Modifier.weight(1f))
             Text(
-                "Revisa tu conexión a internet e inténtalo de nuevo.",
+                tr("Revisa tu conexión a internet e inténtalo de nuevo."),
                 style = MonAviTheme.type.footnote,
                 color = MonAviBrand.onDarkSurface.copy(alpha = 0.85f),
                 textAlign = TextAlign.Center,
             )
             ProminentButton(
-                text = "Reintentar",
+                text = tr("Reintentar"),
                 onClick = {
                     scope.launch {
                         isWorking = true
@@ -198,7 +199,7 @@ fun StartupErrorScreen(onRetry: suspend () -> Unit, onSignOut: suspend () -> Uni
                 contentColor = MonAviBrand.primary,
             )
             TintTextButton(
-                text = "Cerrar sesión",
+                text = tr("Cerrar sesión"),
                 onClick = {
                     scope.launch {
                         isWorking = true

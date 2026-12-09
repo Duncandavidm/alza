@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviShapes
 import app.monavi.ui.theme.MonAviTheme
@@ -159,7 +160,7 @@ fun BudgetProgressChip(
             Text(categoryLabel, style = type.caption.weight(FontWeight.Medium), color = colors.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         IosProgressBar(progress = ratio.coerceAtMost(1.0).toFloat(), tint = statusColor)
-        Text("$spentText de $limitText", style = type.caption2, color = colors.secondaryLabel)
+        Text(tr("%1$@ de %2$@", spentText, limitText), style = type.caption2, color = colors.secondaryLabel)
     }
 }
 

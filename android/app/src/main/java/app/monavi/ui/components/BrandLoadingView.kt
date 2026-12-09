@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.monavi.R
+import app.monavi.core.i18n.tr
 import app.monavi.ui.theme.IosMotion
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
@@ -56,7 +57,7 @@ import kotlin.math.sin
 @Composable
 fun BrandLoadingView(
     modifier: Modifier = Modifier,
-    message: String = "Con sabiduría",
+    message: String = tr("Con sabiduría"),
     animated: Boolean = !rememberReduceMotion(),
 ) {
     val gradient = remember { Animatable(if (BrandLoadingLaunchState.hasAppearedOnce) 1f else 0f) }

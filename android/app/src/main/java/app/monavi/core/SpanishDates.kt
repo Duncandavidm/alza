@@ -38,4 +38,50 @@ object SpanishDates {
         val date = instant.atZone(zone).toLocalDate()
         return "${date.dayOfMonth} de ${monthName(date.monthValue)}"
     }
+
+    private val WEEKDAYS_SHORT = listOf("dom", "lun", "mar", "mié", "jue", "vie", "sáb")
+
+    /** 1 = domingo ... 7 = sábado -> "lun" (`EEE` en español). */
+    fun shortWeekdayName(weekday: Int): String = WEEKDAYS_SHORT[weekday - 1]
+
+    /**
+     * `DateFormatter` con `dateFormat` y locale español, para los patrones
+     * que usa la app: `EEEE`, `EEE`, `d`, `dd`, `MMMM`, `MMM`, `MM`, `M`,
+     * `yyyy`, `yy` y texto entre comillas simples.
+     */
+    fun format(instant: Instant, zone: ZoneId, pattern: String): String {
+        val date = instant.atZone(zone).toLocalDate()
+        val weekday = date.dayOfWeek.value % 7 + 1
+        val out = StringBuilder()
+        var i = 0
+        while (i < pattern.length) {
+            val c = pattern[i]
+            if (c == '\'') {
+                val end = pattern.indexOf('\'', i + 1).let { if (it < 0) pattern.length else it }
+                out.append(pattern, i + 1, end)
+                i = end + 1
+                continue
+            }
+            if (!c.isLetter()) { out.append(c); i++; continue }
+            var j = i
+            while (j < pattern.length && pattern[j] == c) j++
+            val n = j - i
+            out.append(
+                when (c) {
+                    'E' -> if (n >= 4) weekdayName(weekday) else shortWeekdayName(weekday)
+                    'd' -> if (n >= 2) "%02d".format(date.dayOfMonth) else date.dayOfMonth.toString()
+                    'M', 'L' -> when {
+                        n >= 4 -> monthName(date.monthValue)
+                        n == 3 -> shortMonthName(date.monthValue)
+                        n == 2 -> "%02d".format(date.monthValue)
+                        else -> date.monthValue.toString()
+                    }
+                    'y' -> if (n == 2) "%02d".format(date.year % 100) else date.year.toString()
+                    else -> pattern.substring(i, j)
+                }
+            )
+            i = j
+        }
+        return out.toString()
+    }
 }

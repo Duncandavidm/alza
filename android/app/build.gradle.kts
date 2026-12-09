@@ -3,6 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("io.github.takahirom.roborazzi")
 }
 
 android {
@@ -36,6 +37,23 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests {
+            // Robolectric necesita los recursos (fuentes, drawables) para las capturas.
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperties["robolectric.pixelCopyRenderMode"] = "hardware"
+                // Robolectric baja android-all en tiempo de prueba: mismo espejo de Maven Central.
+                it.systemProperties["robolectric.dependency.repo.url"] = "https://maven-central.storage-download.googleapis.com/maven2"
+                it.systemProperties["roborazzi.output.dir"] = rootProject.file("screenshots-ui").absolutePath
+            }
+        }
+    }
+}
+
+roborazzi {
+    // Las capturas de diseño quedan en android/screenshots-ui/ para revisarlas a mano.
+    outputDir.set(rootProject.file("screenshots-ui"))
 }
 
 dependencies {
@@ -60,4 +78,13 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:functions-kt")
     implementation("io.ktor:ktor-client-okhttp:3.0.3")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    // Capturas de pantalla (Roborazzi + Robolectric) de los componentes de diseño.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.32.2")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.32.2")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-junit-rule:1.32.2")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

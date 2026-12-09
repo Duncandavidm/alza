@@ -112,7 +112,7 @@ fun AuthScreen() {
                 Modifier.size(84.dp).background(Brand.primary, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(84.dp))
+                Image(painterResource(R.drawable.ic_launcher_monochrome), null, Modifier.size(84.dp))
             }
             Spacer(Modifier.height(16.dp))
             Text("MonAvi", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)

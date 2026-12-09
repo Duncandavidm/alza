@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.monavi.features.insights.InsightsScreen
 import app.monavi.features.budgets.BudgetsEntry
+import app.monavi.features.bankalerts.DetectedMovementsHost
 import app.monavi.ui.components.MonAviTab
 import app.monavi.ui.components.MonAviTabBar
 import app.monavi.ui.components.MonAviTabBarDefaults
@@ -85,6 +86,8 @@ fun MainScreen(tabBarStyle: TabBarStyle = TabBarStyle.Glass) {
     }
     AIConsentHost()
     ExternalRequestsHost(onOpenToday = { selected = 0 })
+    // «Pago detectado»: tocar la notificación abre su revisión (features/bankalerts).
+    DetectedMovementsHost()
 }
 
 /** Factura pedida desde fuera, con lo ya leído del archivo compartido (si llegó así). */

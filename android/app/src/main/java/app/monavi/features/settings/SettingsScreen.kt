@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import app.monavi.core.SpanishDates
 import app.monavi.features.insights.AIConsentCenter
 import app.monavi.features.auth.EmailVerificationSheet
+import app.monavi.features.bankalerts.BankAlertsEntry
 import app.monavi.features.bills.BillsEntry
 import app.monavi.features.dashboard.AccountsEntry
 import app.monavi.features.debts.DebtsEntry
@@ -115,8 +116,8 @@ class SettingsDestinations(
     val recurring: @Composable (onBack: () -> Unit) -> Unit = { RecurringEntry(onBack = it) },
     /** SavingsGoalsView ("Metas de ahorro"). */
     val savingsGoals: @Composable (onBack: () -> Unit) -> Unit = { SavingsGoalsEntry(onBack = it) },
-    /** BankAlertsGuideView: llega con NotificationListenerService (etapa 3). */
-    val bankAlerts: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Movimientos del banco", it, Icons.Filled.NotificationsActive, inline = true) },
+    /** BankAlertsGuideView (features/bankalerts): acceso a notificaciones, apps, por confirmar y tarjetas. */
+    val bankAlerts: @Composable (onBack: () -> Unit) -> Unit = { BankAlertsEntry(onBack = it) },
     /**
      * EmailVerificationSheet (Features/Auth, grupo A). Se muestra como hoja desde "Mi perfil";
      * recibe `onVerified` y `onDismiss`.

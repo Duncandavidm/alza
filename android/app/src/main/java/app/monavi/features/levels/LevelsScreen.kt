@@ -85,7 +85,8 @@ fun LevelsEntry(onBack: () -> Unit) {
 @Composable
 fun LevelsScreen(onBack: (() -> Unit)?, viewModel: LevelsViewModel = viewModel()) {
     var showingGoals by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { Backend.userId?.let { viewModel.refresh(it) } }
+    // Sin cliente (p. ej. en una prueba de JVM sin sesión guardada) se queda vacía en vez de caerse.
+    LaunchedEffect(Unit) { runCatching { Backend.userId }.getOrNull()?.let { viewModel.refresh(it) } }
     if (showingGoals) {
         SavingsGoalsScreen(onBack = { showingGoals = false })
         return

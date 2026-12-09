@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleUp
 import androidx.compose.material.icons.filled.AutoFixHigh
@@ -27,7 +30,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.monavi.core.L
@@ -38,7 +43,6 @@ import app.monavi.features.settings.ErrorAlert
 import app.monavi.features.settings.GlassCircleButton
 import app.monavi.features.settings.SettingsPage
 import app.monavi.ui.components.IosActivityIndicator
-import app.monavi.ui.components.IosTextField
 import app.monavi.ui.components.ListRow
 import app.monavi.ui.components.MonAviCatLoader
 import app.monavi.ui.components.iosClickable
@@ -64,7 +68,8 @@ fun InsightsScreen(modifier: Modifier = Modifier, viewModel: InsightsViewModel =
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
 
-    LaunchedEffect(Unit) { Backend.userId?.let { viewModel.refresh(it) } }
+    // Sin cliente (p. ej. en una prueba de JVM sin sesión guardada) se queda vacía en vez de caerse.
+    LaunchedEffect(Unit) { runCatching { Backend.userId }.getOrNull()?.let { viewModel.refresh(it) } }
 
     Box(modifier.fillMaxSize()) {
         when (route) {
@@ -146,7 +151,13 @@ fun InsightsContent(state: InsightsUiState, actions: InsightsActions = InsightsA
         FormSection(header = "Pregunta lo que sea") {
             row {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    IosTextField(state.question, actions.onQuestionChange, "ej. ¿Cuánto gasté en comida este mes?", Modifier.weight(1f))
+                    QuestionField(
+                        value = state.question,
+                        onValueChange = actions.onQuestionChange,
+                        // `.onSubmit { ask() }`: ask() no hace nada si la pregunta está vacía.
+                        onSubmit = { if (state.question.trim().isNotEmpty() && !state.isAsking) actions.onAsk() },
+                        modifier = Modifier.weight(1f),
+                    )
                     Spacer(Modifier.width(8.dp))
                     if (state.isAsking) {
                         IosActivityIndicator()
@@ -191,3 +202,23 @@ fun InsightsContent(state: InsightsUiState, actions: InsightsActions = InsightsA
         }
     }
 }
+
+/** El `TextField` de la pregunta: como [app.monavi.ui.components.IosTextField], con la tecla "Enviar" del teclado (`.onSubmit`). */
+@Composable
+private fun QuestionField(value: String, onValueChange: (String) -> Unit, onSubmit: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MonAviTheme.colors
+    Box(modifier, contentAlignment = Alignment.CenterStart) {
+        if (value.isEmpty()) Text("ej. ¿Cuánto gasté en comida este mes?", style = MonAviTheme.type.body, color = colors.tertiaryLabel, maxLines = 1)
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = MonAviTheme.type.body.copy(color = colors.label),
+            cursorBrush = SolidColor(MonAviBrand.primary),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+            keyboardActions = KeyboardActions(onSend = { onSubmit() }),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+

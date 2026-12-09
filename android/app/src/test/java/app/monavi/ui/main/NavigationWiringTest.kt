@@ -8,8 +8,8 @@ import java.io.File
 /**
  * Los destinos que conectan los grupos abren las pantallas reales, no el marcador «Próximamente».
  * Las pantallas reales necesitan Supabase (no se pueden pintar en Robolectric), así que se revisa
- * el código: los objetos `*Destinations` y el resto de la app ya no usan `ComingSoonScreen`, salvo
- * Ajustes > Movimientos del banco (alertas del banco, etapa 3).
+ * el código: los objetos `*Destinations` y el resto de la app ya no usan `ComingSoonScreen`.
+ * Ajustes > Movimientos del banco (etapa 3) ya abre `BankAlertsEntry`.
  */
 class NavigationWiringTest {
 
@@ -42,7 +42,7 @@ class NavigationWiringTest {
                 .filter { "ComingSoonScreen(" in it || "SheetPlaceholder(" in it }
                 .map { "$name: ${it.trim().substringBefore(":").removePrefix("val ")}" }
         }
-        assertEquals(listOf("SettingsDestinations: bankAlerts"), placeholders)
+        assertEquals(emptyList<String>(), placeholders)
     }
 
     @Test
@@ -51,8 +51,8 @@ class NavigationWiringTest {
             .filter { it.isFile && it.extension == "kt" }
             .flatMap { f -> f.readLines().filter { "ComingSoonScreen(" in it && "fun ComingSoonScreen" !in it }.map { f.name } }
             .toList()
-        // La única que queda es Movimientos del banco en Ajustes.
-        assertEquals(listOf("SettingsScreen.kt"), uses)
+        // Ya no queda ninguna: Movimientos del banco abre la pantalla real.
+        assertEquals(emptyList<String>(), uses)
     }
 
     @Test

@@ -100,8 +100,7 @@ enum class SettingsRoute {
 
 /**
  * Pantallas de otras carpetas de iOS que Ajustes abre (las porta otro grupo), ya conectadas a las
- * reales. Solo "Movimientos del banco" sigue en "Próximamente": las alertas del banco son de la
- * etapa 3 (NotificationListenerService).
+ * reales. "Movimientos del banco" abre `BankAlertsEntry` (etapa 3, NotificationListenerService).
  */
 class SettingsDestinations(
     /** DashboardView ("Cuentas"). */

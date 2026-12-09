@@ -38,9 +38,30 @@ las mismas. `monavi.biometricLock.enabled` la escribe y lee solo `BiometricLock`
 `SettingsDestinations` abre las pantallas que porta otro grupo, ya conectadas: Cuentas
 (`AccountsEntry`), Cuentas por pagar (`BillsEntry`), Deudas (`DebtsEntry`), Cashback
 (`CashbackEntry`), Recurrentes (`RecurringEntry`), Metas de ahorro (`SavingsGoalsEntry`) y la hoja
-Verificar correo (`EmailVerificationSheet`). Solo "Movimientos del banco" (BankAlerts) sigue en
-"Próximamente": es de la etapa 3. `SettingsScreen(onBack = …)` muestra «atrás» en la raíz cuando
-Hoy la empuja desde el engrane (como el `NavigationLink` de iOS).
+Verificar correo (`EmailVerificationSheet`) y Movimientos del banco (`BankAlertsEntry`, etapa 3).
+Ya no queda ningún "Próximamente" en Ajustes. `SettingsScreen(onBack = …)` muestra «atrás» en la
+raíz cuando Hoy la empuja desde el engrane (como el `NavigationLink` de iOS).
+
+## Movimientos del banco (etapa 3)
+
+La fila "Movimientos del banco, solos" abre `features/bankalerts/BankAlertsEntry`. La lógica vive
+en `system/bankalerts` (ver su README: lista de apps permitidas, flujo, política de Google Play).
+
+| iOS | Kotlin |
+|---|---|
+| Features/BankAlerts/BankAlertsGuideView.swift | features/bankalerts/BankAlertsScreen.kt (`BankAlertsScreen`) + BankAlertsEntry.kt (pila interna) |
+| Features/BankAlerts/WalletCardLinksView.swift | features/bankalerts/WalletCardLinksScreen.kt |
+| Features/BankAlerts/DetectedMovementViews.swift | features/bankalerts/DetectedMovementViews.kt (tarjeta, lista "Por confirmar", hoja de revisión) |
+| Atajo de Apple Pay + Automatización de Mensajes | system/bankalerts/BankNotificationListener.kt (`NotificationListenerService`) |
+
+- **Divulgación destacada (Google Play):** antes de abrir el acceso a notificaciones del sistema se
+  muestra qué se lee, de qué apps, que se procesa en el teléfono y que el texto no se sube; el botón
+  "Aceptar y activar el acceso" abre `Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS` y al volver
+  (`LifecycleResumeEffect`) la pantalla muestra si quedó activado.
+- **Diferencias:** en vez del atajo de Apple Pay, los pagos con Google Wallet se leen de su
+  notificación (sección "Pagos con tu billetera", interruptor "Anotar mis pagos automáticamente"); los avisos del banco
+  llegan por notificación de la app del banco, no por SMS ni correo. La persona elige qué apps
+  detectadas escuchar.
 
 ## Diferencias con iOS (y por qué)
 

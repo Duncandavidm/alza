@@ -21,10 +21,16 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import app.monavi.core.bankalerts.DetectedMovement
+import app.monavi.data.Backend
+import app.monavi.data.model.Account
 import app.monavi.system.bankalerts.DetectedMovementActions
+import app.monavi.system.bankalerts.DetectedMovementRules
 import app.monavi.ui.main.AppLinks
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Pantallas dentro de "Movimientos del banco" (los `NavigationLink` de iOS). */
 private enum class BankAlertsRoute { Guide, Pending, Cards }
@@ -107,6 +113,47 @@ internal class ReviewQueue {
 
 @Composable
 internal fun rememberReviewQueue(): ReviewQueue = remember { ReviewQueue() }
+
+/**
+ * Hoy: "Movimientos detectados · por confirmar" (DetectedMovementsCard en
+ * DayJournalView de iOS). "Registrar" usa la cuenta y la categoría sugeridas;
+ * si falta algo, abre la revisión. No sale si no hay nada.
+ */
+@Composable
+fun DetectedMovementsTodayCard(accounts: List<Account>, onRegistered: suspend (userId: String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pending = rememberPendingMovements()
+    val queue = rememberReviewQueue()
+    if (pending.isNotEmpty()) {
+        DetectedMovementsCard(
+            pending = pending,
+            onReview = queue::open,
+            onQuickRegister = { movement ->
+                val userId = Backend.userId
+                val accountId = DetectedMovementActions.suggestedAccountId(movement, accounts)
+                if (userId == null || accountId == null) {
+                    queue.open(movement)
+                } else {
+                    scope.launch {
+                        runCatching {
+                            DetectedMovementActions.register(
+                                context, movement, userId, accountId,
+                                category = DetectedMovementRules.suggestedCategory(movement), description = null, rememberCard = false,
+                            )
+                        }.onSuccess { onRegistered(userId) }.onFailure { queue.open(movement) }
+                    }
+                }
+            },
+            onDismiss = { DetectedMovementActions.dismiss(context, it.id) },
+        )
+    }
+    // Al registrar desde la revisión, Hoy también se actualiza.
+    LaunchedEffect(queue.finished) {
+        if (queue.finished > 0) Backend.userId?.let { onRegistered(it) }
+    }
+    queue.Sheet()
+}
 
 /**
  * Para la pantalla principal (MainScreen): abre la revisión cuando se toca la

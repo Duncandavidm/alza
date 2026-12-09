@@ -91,7 +91,7 @@ Screens read data through the repositories and backends in `core`/`data`. They n
 - **"Descárgala en el App Store"** becomes "Descárgala en Google Play". The shared text uses the Play Store URL.
 - **Share image**: drawn with `Canvas` (`InvoiceShareImage`) instead of `ImageRenderer`. The on-screen card grows if the headline needs 3 lines (iOS fixes it at 330 pt).
 - **Receiving a QR/PDF shared from another app**: the `ACTION_SEND`/`VIEW` intent filter is left to the integrator (`MainActivity` is not part of this group). It must call `DgiScanEntry(payload = …)`.
-- **Swipe to delete in Settings** (group F, `SwipeToDeleteRow`): its red background shows at the corners when not swiping. DGI uses its own row (`DeleteSwipeRow`) that only paints while swiping. Not fixed in settings because it belongs to another group.
+- **Swipe to delete**: DGI uses the shared `SwipeToDeleteRow` from features/settings, which only paints the red background while swiping (so it does not show at the rounded corners of the section).
 
 ## Tests
 

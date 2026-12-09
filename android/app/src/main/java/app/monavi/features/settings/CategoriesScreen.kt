@@ -244,7 +244,11 @@ fun CategoriesContent(
     ErrorAlert(state.errorMessage, onDismissError)
 }
 
-/** `.onDelete` de una `List`: deslizar a la izquierda muestra "Eliminar" en rojo y borra. */
+/**
+ * `.onDelete` de una `List`: deslizar a la izquierda muestra "Eliminar" en rojo y borra. El rojo
+ * solo se pinta mientras se desliza (si no, asoma por las esquinas redondeadas de la sección).
+ * También la usa "Facturas que suman" (features/dgi).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> Unit) {
@@ -257,8 +261,10 @@ internal fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> U
         state = state,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
-            Box(Modifier.fillMaxSize().background(colors.systemRed).padding(horizontal = 20.dp), contentAlignment = Alignment.CenterEnd) {
-                Text("Eliminar", style = MonAviTheme.type.body.copy(fontWeight = FontWeight.SemiBold), color = Color.White)
+            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                Box(Modifier.fillMaxSize().background(colors.systemRed).padding(horizontal = 20.dp), contentAlignment = Alignment.CenterEnd) {
+                    Text("Eliminar", style = MonAviTheme.type.body.copy(fontWeight = FontWeight.SemiBold), color = Color.White)
+                }
             }
         },
     ) {

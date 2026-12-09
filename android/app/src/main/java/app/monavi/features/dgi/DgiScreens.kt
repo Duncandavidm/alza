@@ -70,6 +70,7 @@ import app.monavi.features.rewards.RewardActionButton
 import app.monavi.features.rewards.RewardDates
 import app.monavi.features.rewards.UnavailableView
 import app.monavi.features.settings.ComingSoonScreen
+import app.monavi.features.settings.SwipeToDeleteRow
 import app.monavi.features.settings.ErrorAlert
 import app.monavi.features.settings.GlassCircleButton
 import app.monavi.features.settings.GlassTextButton
@@ -260,37 +261,10 @@ fun DgiReceiptsListContent(
             GroupedSection(header = "Tus facturas") {
                 receipts.forEachIndexed { index, receipt ->
                     if (index > 0) RowSeparator()
-                    DeleteSwipeRow(onDelete = { onDelete(receipt) }) { ReceiptRow(receipt) }
+                    SwipeToDeleteRow(onDelete = { onDelete(receipt) }) { ReceiptRow(receipt) }
                 }
             }
         }
-    }
-}
-
-/**
- * `.onDelete` de la lista: deslizar a la izquierda muestra "Eliminar" en rojo. El rojo solo se
- * pinta mientras se desliza (si no, asoma por las esquinas redondeadas de la sección).
- */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@Composable
-private fun DeleteSwipeRow(onDelete: () -> Unit, content: @Composable () -> Unit) {
-    val state = androidx.compose.material3.rememberSwipeToDismissBoxState(confirmValueChange = { value ->
-        if (value == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) onDelete()
-        false
-    })
-    val colors = MonAviTheme.colors
-    androidx.compose.material3.SwipeToDismissBox(
-        state = state,
-        enableDismissFromStartToEnd = false,
-        backgroundContent = {
-            if (state.dismissDirection == androidx.compose.material3.SwipeToDismissBoxValue.EndToStart) {
-                Box(Modifier.fillMaxSize().background(colors.systemRed).padding(horizontal = 20.dp), contentAlignment = Alignment.CenterEnd) {
-                    Text("Eliminar", style = MonAviTheme.type.body.weight(FontWeight.SemiBold), color = Color.White)
-                }
-            }
-        },
-    ) {
-        Box(Modifier.background(colors.secondarySystemGroupedBackground)) { content() }
     }
 }
 

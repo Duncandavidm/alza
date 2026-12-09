@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Atajos al mantener presionado el icono de MonAvi (App Shortcuts de iOS, MonAviShortcuts.swift).
+     Abren los mismos enlaces monavi:// que los widgets; MainActivity los atiende (AppLinks). Si no hay
+     sesión, la app abre la pantalla de entrar y el pedido espera, como en iOS. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutId="add"
+        android:shortcutLongLabel="@string/shortcut_add_long"
+        android:shortcutShortLabel="@string/shortcut_add_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="monavi://add"
+            android:targetClass="app.monavi.MainActivity"
+            android:targetPackage="app.monavi" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_voice"
+        android:shortcutId="voice"
+        android:shortcutLongLabel="@string/shortcut_voice_long"
+        android:shortcutShortLabel="@string/shortcut_voice_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="monavi://voice"
+            android:targetClass="app.monavi.MainActivity"
+            android:targetPackage="app.monavi" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_scan"
+        android:shortcutId="scan"
+        android:shortcutLongLabel="@string/shortcut_scan_long"
+        android:shortcutShortLabel="@string/shortcut_scan_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="monavi://scan"
+            android:targetClass="app.monavi.MainActivity"
+            android:targetPackage="app.monavi" />
+    </shortcut>
+</shortcuts>

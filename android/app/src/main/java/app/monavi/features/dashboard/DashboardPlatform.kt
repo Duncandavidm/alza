@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import app.monavi.core.KeyValueStore
 import app.monavi.core.MonAviStores
+import app.monavi.data.model.BudgetProgress
+import app.monavi.system.widgets.MonAviWidgets
 
 /**
  * `UserDefaults.standard` de iOS sobre el archivo único de SharedPreferences "monavi"
@@ -70,9 +72,13 @@ object DashboardKeys {
     fun celebratedBudgetMonth(year: Int, month: Int) = "monavi.celebrated.budgetMonth.$year-$month"
 }
 
-/** WidgetKit no existe en Android: no hace nada (TODO: widget de Android). */
+/** `DayWidgetUpdater.refresh(userId:)` y el snapshot de presupuestos (widgets de Glance). */
 object WidgetRefresher {
-    fun refresh() = Unit
+    /** Vuelve a armar el widget "Tu día" con los movimientos del mes. */
+    fun refresh() = MonAviWidgets.refreshDay()
+
+    /** Los presupuestos que cargó Hoy (iOS: `budgetsViewModel.refresh` publica el snapshot). */
+    fun publishBudgets(progresses: List<BudgetProgress>) = MonAviWidgets.publishBudgets(progresses)
 }
 
 /** Notificaciones locales de iOS (recordatorios del día, tarjetas): en Android no hacen nada aún. */

@@ -95,7 +95,7 @@ class BudgetsViewModel(
         isLoading = true
         try {
             progresses = backend.progress(userId)
-            WidgetRefresher.refresh()
+            WidgetRefresher.refresh(progresses)
         } catch (e: Exception) {
             errorMessage = L("No se pudieron cargar tus presupuestos: %@", e.localizedMessage ?: e.toString())
         } finally {
@@ -106,20 +106,20 @@ class BudgetsViewModel(
     suspend fun addBudget(new: NewBudget) {
         val created = backend.add(new)
         progresses = progresses + BudgetProgress(created, BigDecimal.ZERO)
-        WidgetRefresher.refresh()
+        WidgetRefresher.refresh(progresses)
     }
 
     suspend fun deleteBudget(budget: Budget) {
         backend.delete(budget.id)
         progresses = progresses.filterNot { it.id == budget.id }
-        WidgetRefresher.refresh()
+        WidgetRefresher.refresh(progresses)
     }
 
     /** Edita límite y/o color desde BudgetDetailSheet (categoría y periodo no se tocan). */
     suspend fun updateBudget(budget: Budget, limitAmount: BigDecimal, color: String?) {
         val updated = backend.update(budget.id, BudgetUpdate(limitAmount, color))
         progresses = progresses.map { if (it.id == budget.id) BudgetProgress(updated, it.spent) else it }
-        WidgetRefresher.refresh()
+        WidgetRefresher.refresh(progresses)
     }
 
     suspend fun averageMonthlySpent(budget: Budget, userId: String): BigDecimal = backend.averageMonthlySpent(budget, userId)

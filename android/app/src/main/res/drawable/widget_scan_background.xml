@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del widget Escanear factura: degradado de marca de iOS (0, 0.65, 0.52) a (0.03, 0.35, 0.28),
+     de arriba-izquierda a abajo-derecha. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:endColor="#FF085947"
+        android:startColor="#FF00A685"
+        android:type="linear" />
+    <corners android:radius="20dp" />
+</shape>

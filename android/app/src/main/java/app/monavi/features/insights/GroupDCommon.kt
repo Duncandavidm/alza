@@ -54,6 +54,7 @@ import app.monavi.ui.theme.ContinuousRoundedShape
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviDimens
 import app.monavi.ui.theme.MonAviShapes
+import app.monavi.system.widgets.MonAviWidgets
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.bold
 import app.monavi.ui.theme.weight
@@ -123,9 +124,9 @@ object GroupDHooks {
     }
 }
 
-/** `WidgetCenter.shared.reloadAllTimelines()`: no-op hasta que haya widgets (etapa 3). */
+/** `WidgetCenter.shared.reloadAllTimelines()`: redibuja los widgets de Glance. */
 object WidgetRefresher {
-    fun refresh() { /* TODO(etapa 3): actualizar los widgets de Android. */ }
+    fun refresh() = MonAviWidgets.reloadAll()
 }
 
 /** `error.localizedDescription` de iOS. */

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botón cápsula «Voz» del widget Tu día (primary al 15 %). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#2600A585" />
+    <corners android:radius="100dp" />
+</shape>

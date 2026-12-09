@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botón cápsula «Agregar» del widget Tu día (MonAviBrand.primary). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF00A585" />
+    <corners android:radius="100dp" />
+</shape>

@@ -60,8 +60,10 @@ import app.monavi.core.CategoryDisplay
 import app.monavi.core.KeyValueStore
 import app.monavi.core.MoneyFormat
 import app.monavi.data.model.Bill
+import app.monavi.data.model.BudgetProgress
 import app.monavi.data.model.RecurringTransaction
 import app.monavi.data.model.TransactionCategory
+import app.monavi.system.widgets.MonAviWidgets
 import app.monavi.features.settings.GlassCircleButton
 import app.monavi.features.settings.GlassTextButton
 import app.monavi.ui.components.LargeNavigationTitle
@@ -88,11 +90,11 @@ import java.time.ZoneOffset
 // ---------------------------------------------------------------------------------------------
 
 /**
- * `WidgetCenter.shared.reloadAllTimelines()` + `BudgetWidgetSnapshot.save()` de iOS.
- * TODO(etapa 3): widgets de Android (Glance). Por ahora no hace nada.
+ * `WidgetCenter.shared.reloadAllTimelines()` + `BudgetWidgetSnapshot.save()` de iOS: el widget de
+ * Presupuestos (Glance, app.monavi.system.widgets).
  */
 object WidgetRefresher {
-    fun refresh() = Unit
+    fun refresh(progresses: List<BudgetProgress>) = MonAviWidgets.publishBudgets(progresses)
 }
 
 /**

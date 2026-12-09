@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widgets, atajos del icono y mosaico de Ajustes rápidos (app.monavi.system). Textos copiados de
+     MonAviWidget/ y MonAvi/Core/MonAviShortcuts.swift. En un archivo aparte de strings.xml para
+     no chocar con otros cambios. -->
+<resources>
+    <!-- Widgets: nombre (lista de widgets del launcher) y descripción (Android 12+). -->
+    <string name="widget_day_label">Tu día</string>
+    <string name="widget_day_description">Tus gastos del día y del mes de un vistazo, con tus últimos movimientos.</string>
+    <string name="widget_budget_label">Presupuestos</string>
+    <string name="widget_budget_description">Ve de un vistazo cuánto llevas gastado en cada categoría.</string>
+    <string name="widget_scan_label">Escanear factura</string>
+    <string name="widget_scan_description">Abre la cámara de MonAvi para escanear tu factura y ganar cashback.</string>
+
+    <!-- Vistas previas de los widgets (previewLayout): los mismos datos de ejemplo que iOS. -->
+    <string name="widget_preview_today">Hoy</string>
+    <string name="widget_preview_month">Mes</string>
+    <string name="widget_preview_left">Te queda</string>
+    <string name="widget_preview_today_value">$24.50</string>
+    <string name="widget_preview_month_value">$612.40</string>
+    <string name="widget_preview_left_value">$487.60</string>
+    <string name="widget_preview_count">3 mov.</string>
+    <string name="widget_preview_voice">Voz</string>
+    <string name="widget_preview_add">Agregar</string>
+    <string name="widget_preview_budget_food">🍔 Comida</string>
+    <string name="widget_preview_budget_food_pct">72%</string>
+    <string name="widget_preview_budget_transport">🚗 Transporte</string>
+    <string name="widget_preview_budget_transport_pct">119%</string>
+    <string name="widget_preview_scan_subtitle">y gana cashback</string>
+
+    <!-- Atajos al mantener presionado el icono (App Shortcuts de iOS). -->
+    <string name="shortcut_add_short">Anotar gasto</string>
+    <string name="shortcut_add_long">Anotar gasto o ingreso</string>
+    <string name="shortcut_voice_short">Anotar con mi voz</string>
+    <string name="shortcut_voice_long">Registrar con voz</string>
+    <string name="shortcut_scan_short">Escanear factura</string>
+    <string name="shortcut_scan_long">Escanear factura</string>
+
+    <!-- Mosaico de Ajustes rápidos (QuickAddControl de iOS). -->
+    <string name="tile_quick_add_label">Anotar gasto</string>
+    <string name="tile_quick_add_subtitle">MonAvi</string>
+
+    <!-- Fondo de los iconos de los atajos: el teal de marca muy claro, con el glifo en teal. -->
+    <color name="shortcut_icon_background">#FFE5F6F2</color>
+
+    <!-- Texto de las vistas previas (label / secondaryLabel de iOS; en values-night los oscuros). -->
+    <color name="widget_preview_label">#FF000000</color>
+    <color name="widget_preview_secondary">#993C3C43</color>
+    <color name="widget_preview_alert">#FFB5453A</color>
+</resources>

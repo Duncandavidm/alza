@@ -69,6 +69,11 @@
                 <data android:mimeType="image/heic" />
                 <data android:mimeType="image/heif" />
             </intent-filter>
+            <!-- Atajos al mantener presionado el icono: Anotar gasto, Anotar con mi voz y Escanear
+                 factura (App Shortcuts de iOS; app.monavi.system). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
         <!-- Ajustes > Exportar CSV: compartir el archivo exportado (features/settings). -->
         <provider
@@ -80,5 +85,52 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/settings_export_paths" />
         </provider>
+
+        <!-- Widgets de la pantalla de inicio con Glance (MonAviWidget/ de iOS): app.monavi.system.widgets. -->
+        <receiver
+            android:name=".system.widgets.DayWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_day_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_day_info" />
+        </receiver>
+        <receiver
+            android:name=".system.widgets.BudgetWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_budget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_budget_info" />
+        </receiver>
+        <receiver
+            android:name=".system.widgets.InvoiceScanWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_scan_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_scan_info" />
+        </receiver>
+
+        <!-- Mosaico "Anotar gasto" de Ajustes rápidos (QuickAddControl de iOS). -->
+        <service
+            android:name=".system.shortcuts.QuickAddTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_quick_add"
+            android:label="@string/tile_quick_add_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores de las vistas previas de los widgets en modo oscuro (ver values/system_widgets.xml). -->
+<resources>
+    <color name="widget_preview_label">#FFFFFFFF</color>
+    <color name="widget_preview_secondary">#99EBEBF5</color>
+</resources>

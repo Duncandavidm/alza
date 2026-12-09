@@ -1,6 +1,7 @@
 package app.monavi.core.notifications
 
 import app.monavi.core.MonAviCalendar
+import app.monavi.core.PartnerMerchantMatcher
 import app.monavi.core.swiftCount
 import java.time.Instant
 import java.util.Locale
@@ -149,5 +150,14 @@ object NotificationManager {
             if (!uuidPattern.matches(id)) return@filter false
             id.lowercase(Locale.ROOT) !in kept
         }
+    }
+
+    /**
+     * Identificador del aviso "escanea tu factura" tras pagar con tarjeta en
+     * un comercio aliado: uno por comercio por dia ("partner-card-<nombre>-2026-11-07").
+     */
+    fun partnerCardHintId(merchant: String, date: Instant = Instant.now(), calendar: MonAviCalendar = MonAviCalendar.current): String {
+        val day = String.format(Locale.US, "%04d-%02d-%02d", calendar.year(date), calendar.month(date), calendar.day(date))
+        return "partner-card-${PartnerMerchantMatcher.normalized(merchant)}-$day"
     }
 }

@@ -38,16 +38,24 @@ interface SpeechEngine {
     fun cancel()
 }
 
-enum class VoiceError(private val key: String) {
-    PermissionDenied("Necesitamos permiso de micrófono y reconocimiento de voz. Actívalos en Ajustes > MonAvi."),
-    Unavailable("El reconocimiento de voz no está disponible ahora mismo. Revisa tu conexión a internet e intenta de nuevo."),
-    EmptyTranscript("No se escuchó nada. Intenta de nuevo."),
-    ParseFailed("No se pudo entender el movimiento. Intenta decirlo de otra forma, con el monto."),
-    AudioSession("No se pudo activar el micrófono."),
-    StartFailed("No se pudo empezar a grabar.");
+enum class VoiceError {
+    PermissionDenied,
+    Unavailable,
+    EmptyTranscript,
+    ParseFailed,
+    AudioSession,
+    StartFailed;
 
     /** El texto en el idioma de la app. */
-    val message: String get() = tr(key)
+    val message: String
+        get() = when (this) {
+            PermissionDenied -> tr("Necesitamos permiso de micrófono y reconocimiento de voz. Actívalos en Ajustes > MonAvi.")
+            Unavailable -> tr("El reconocimiento de voz no está disponible ahora mismo. Revisa tu conexión a internet e intenta de nuevo.")
+            EmptyTranscript -> tr("No se escuchó nada. Intenta de nuevo.")
+            ParseFailed -> tr("No se pudo entender el movimiento. Intenta decirlo de otra forma, con el monto.")
+            AudioSession -> tr("No se pudo activar el micrófono.")
+            StartFailed -> tr("No se pudo empezar a grabar.")
+        }
 }
 
 class AndroidSpeechEngine(private val context: Context) : SpeechEngine {

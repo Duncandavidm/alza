@@ -42,6 +42,7 @@ import app.monavi.core.MonAviStores
 import app.monavi.core.MoneyFormat
 import app.monavi.core.PrimaryAccount
 import app.monavi.core.categories.CategoryUsage
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.Account
 import app.monavi.data.model.AccountType
 import app.monavi.data.model.FinanceTransaction
@@ -102,7 +103,7 @@ class AccountsModel(private val backend: DashboardBackend = RepositoryDashboardB
             accounts = backend.accounts(userId)
             recentTransactions = backend.fetchRecent(userId, 20)
         } catch (e: Exception) {
-            errorMessage = "No se pudo cargar tu información: ${e.localizedMessage ?: e}"
+            errorMessage = tr("No se pudo cargar tu información: %@", e.localizedMessage ?: e)
         }
     }
 
@@ -114,7 +115,7 @@ class AccountsModel(private val backend: DashboardBackend = RepositoryDashboardB
         try {
             searchResults = backend.search(userId, query.trim())
         } catch (e: Exception) {
-            errorMessage = "No se pudo buscar: ${e.localizedMessage ?: e}"
+            errorMessage = tr("No se pudo buscar: %@", e.localizedMessage ?: e)
         }
     }
 
@@ -133,9 +134,9 @@ class AccountsModel(private val backend: DashboardBackend = RepositoryDashboardB
 
 /** Subtítulo de una cuenta en la lista (accountSubtitle de iOS). */
 internal fun accountSubtitle(account: Account, now: Instant = Instant.now()): String {
-    if (account.type == AccountType.CREDIT_CARD) return "Tarjeta de crédito · ${account.balanceCaption.lowercase()}"
+    if (account.type == AccountType.CREDIT_CARD) return tr("Tarjeta de crédito · %@", account.balanceCaption.lowercase())
     if (SavingsAvailability.isLocked(account, now)) {
-        SavingsAvailability.label(account.availableOn)?.let { return "${account.type.label} · disponible el $it" }
+        SavingsAvailability.label(account.availableOn)?.let { return tr("%@ · disponible el %@", account.type.label, it) }
     }
     return account.type.label
 }
@@ -203,12 +204,12 @@ internal fun AccountsContent(
     onAddTransaction: () -> Unit,
 ) {
     val colors = MonAviTheme.colors
-    SettingsPage("Cuentas", onBack = onBack) {
-        SearchBarField("Buscar por texto o #etiqueta", query, onQueryChange, Modifier.padding(horizontal = 16.dp))
+    SettingsPage(tr("Cuentas"), onBack = onBack) {
+        SearchBarField(tr("Buscar por texto o #etiqueta"), query, onQueryChange, Modifier.padding(horizontal = 16.dp))
         val results = model.searchResults
         if (results != null) {
-            SettingsSection(header = "Resultados") {
-                if (results.isEmpty()) TextRow("Sin resultados para \"$query\"", color = colors.secondaryLabel)
+            SettingsSection(header = tr("Resultados")) {
+                if (results.isEmpty()) TextRow(tr("Sin resultados para \"%@\"", query), color = colors.secondaryLabel)
                 results.forEachIndexed { i, t ->
                     if (i > 0 || results.isEmpty()) RowSeparator()
                     AccountsTransactionRow(t)
@@ -217,11 +218,11 @@ internal fun AccountsContent(
         } else {
             SettingsSection {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Balance total", style = MonAviTheme.type.caption, color = colors.secondaryLabel)
+                    Text(tr("Balance total"), style = MonAviTheme.type.caption, color = colors.secondaryLabel)
                     Text(money(model.totalBalance), style = MonAviTheme.type.largeTitle.copy(fontSize = 34.sp).weight(FontWeight.Bold), color = colors.label)
                 }
             }
-            SettingsSection(header = "Cuentas") {
+            SettingsSection(header = tr("Cuentas")) {
                 model.accounts.forEach { account ->
                     ListRow(
                         title = account.name,
@@ -238,18 +239,18 @@ internal fun AccountsContent(
                     )
                     RowSeparator()
                 }
-                ButtonRow("Agregar cuenta", onAddAccount, icon = Icons.Filled.AddCircleOutline)
+                ButtonRow(tr("Agregar cuenta"), onAddAccount, icon = Icons.Filled.AddCircleOutline)
             }
-            SettingsSection(header = "Movimientos recientes") {
+            SettingsSection(header = tr("Movimientos recientes")) {
                 if (model.recentTransactions.isEmpty()) {
-                    TextRow("Sin movimientos todavía", color = colors.secondaryLabel)
+                    TextRow(tr("Sin movimientos todavía"), color = colors.secondaryLabel)
                     RowSeparator()
                 }
                 model.recentTransactions.forEach {
                     AccountsTransactionRow(it)
                     RowSeparator()
                 }
-                ButtonRow("Agregar movimiento", onAddTransaction, icon = Icons.Filled.AddCircleOutline, enabled = model.accounts.isNotEmpty())
+                ButtonRow(tr("Agregar movimiento"), onAddTransaction, icon = Icons.Filled.AddCircleOutline, enabled = model.accounts.isNotEmpty())
             }
         }
     }
@@ -262,7 +263,7 @@ private fun AccountsTransactionRow(transaction: FinanceTransaction) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(transaction.movementType.emoji, style = type.body)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(transaction.description ?: transaction.category ?: transaction.movementType.displayName, style = type.body, color = colors.label)
+            Text(transaction.description ?: transaction.category?.let { CategoryDisplay.label(it) } ?: transaction.movementType.displayName, style = type.body, color = colors.label)
             transaction.category?.let { Text(CategoryDisplay.label(it), style = type.caption, color = colors.secondaryLabel) }
             if (transaction.tags.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -279,7 +280,7 @@ private fun AccountsTransactionRow(transaction: FinanceTransaction) {
             val original = transaction.originalAmount
             val currency = transaction.originalCurrency
             if (original != null && currency != null) {
-                Text("Originalmente ${currency} ${MoneyFormat.usd(original)}".replace("USD $", "$"), style = type.caption2, color = colors.secondaryLabel)
+                Text(tr("Originalmente %@ %@", currency, MoneyFormat.usd(original)).replace("USD $", "$"), style = type.caption2, color = colors.secondaryLabel)
             }
         }
         Text(money(transaction.amount), style = type.body, color = transaction.movementType.tint)
@@ -363,9 +364,9 @@ internal fun AddAccountSheet(userId: String, backend: DashboardBackend, onSaved:
 
     IosSheet(onDismissRequest = onDismiss) {
         SheetNavBar(
-            "Nueva cuenta",
-            leading = { GlassTextButton("Cancelar", onDismiss) },
-            trailing = { GlassTextButton("Guardar", { save() }, enabled = canSave, prominent = true) },
+            tr("Nueva cuenta"),
+            leading = { GlassTextButton(tr("Cancelar"), onDismiss) },
+            trailing = { GlassTextButton(tr("Guardar"), { save() }, enabled = canSave, prominent = true) },
         )
         AddAccountForm(
             name, { name = it }, type, { type = it }, balanceText, { balanceText = it }, card, { card = it },
@@ -389,20 +390,20 @@ internal fun AddAccountForm(
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         SettingsSection {
-            FormTextField(if (type == AccountType.CREDIT_CARD) "Nombre (ej. Tarjeta del banco)" else "Nombre (ej. Cuenta corriente)", name, onName)
+            FormTextField(if (type == AccountType.CREDIT_CARD) tr("Nombre (ej. Tarjeta del banco)") else tr("Nombre (ej. Cuenta corriente)"), name, onName)
             RowSeparator()
-            MenuPickerRow("Tipo", type, AccountType.entries, { it.label }, onType)
+            MenuPickerRow(tr("Tipo"), type, AccountType.entries, { it.label }, onType)
             if (type != AccountType.CREDIT_CARD) {
                 RowSeparator()
-                FormTextField("Balance actual", balanceText, onBalance, KeyboardType.Decimal)
+                FormTextField(tr("Balance actual"), balanceText, onBalance, KeyboardType.Decimal)
             }
             if (type.isReserve) {
                 RowSeparator()
-                ToggleRow("El dinero está bloqueado hasta una fecha", isLocked, onLocked)
+                ToggleRow(tr("El dinero está bloqueado hasta una fecha"), isLocked, onLocked)
                 if (isLocked) {
                     RowSeparator()
-                    DatePickerRow("Disponible desde", availableOn, onAvailableOn, minDate = LocalDate.now())
-                    TextRow("Ese día te preguntamos si ya está disponible y te ayudamos a pasarlo a otra cuenta.", color = MonAviTheme.colors.secondaryLabel, caption = true)
+                    DatePickerRow(tr("Disponible desde"), availableOn, onAvailableOn, minDate = LocalDate.now())
+                    TextRow(tr("Ese día te preguntamos si ya está disponible y te ayudamos a pasarlo a otra cuenta."), color = MonAviTheme.colors.secondaryLabel, caption = true)
                 }
             }
             if (errorMessage != null) {
@@ -417,10 +418,10 @@ internal fun AddAccountForm(
 @Composable
 internal fun CreditCardFieldsSections(draft: CardDraft, onChange: (CardDraft) -> Unit, limitIsOptional: Boolean = false) {
     val colors = MonAviTheme.colors
-    SettingsSection(header = "Cupo", footer = "Lo ideal es usar menos del 30% del cupo.") {
-        LabeledFieldRow(if (limitIsOptional) "Cupo (si es tarjeta)" else "Cupo total", "ej. 2000", draft.limitText, { onChange(draft.copy(limitText = it)) })
+    SettingsSection(header = tr("Cupo"), footer = tr("Lo ideal es usar menos del 30% del cupo.")) {
+        LabeledFieldRow(if (limitIsOptional) tr("Cupo (si es tarjeta)") else tr("Cupo total"), tr("ej. 2000"), draft.limitText, { onChange(draft.copy(limitText = it)) })
         RowSeparator()
-        LabeledFieldRow("Usado (lo que debes)", "ej. 600", draft.usedText, { onChange(draft.copy(usedText = it)) })
+        LabeledFieldRow(tr("Usado (lo que debes)"), tr("ej. 600"), draft.usedText, { onChange(draft.copy(usedText = it)) })
         CreditCardMath.summary(draft.limit, draft.used)?.let { summary ->
             val use = CreditCardMath.utilization(draft.limit, draft.used) ?: 0.0
             RowSeparator()
@@ -428,11 +429,11 @@ internal fun CreditCardFieldsSections(draft: CardDraft, onChange: (CardDraft) ->
         }
     }
     SettingsSection(
-        header = "Pago",
+        header = tr("Pago"),
         footer = when {
-            draft.hasStatementDay -> "Antes del corte te recordamos pagar el total para no pagar intereses. La fecha de corte y la de pago están en tu estado de cuenta."
-            draft.hasPaymentDay -> "Te avisamos 3 días antes y el mismo día, y registras de qué cuenta salió el pago."
-            else -> "Búscala en tu estado de cuenta: los bancos suelen dar la tasa al año."
+            draft.hasStatementDay -> tr("Antes del corte te recordamos pagar el total para no pagar intereses. La fecha de corte y la de pago están en tu estado de cuenta.")
+            draft.hasPaymentDay -> tr("Te avisamos 3 días antes y el mismo día, y registras de qué cuenta salió el pago.")
+            else -> tr("Búscala en tu estado de cuenta: los bancos suelen dar la tasa al año.")
         },
     ) {
         Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -440,26 +441,26 @@ internal fun CreditCardFieldsSections(draft: CardDraft, onChange: (CardDraft) ->
         }
         RowSeparator()
         LabeledFieldRow(
-            if (draft.ratePeriod == InterestPeriod.ANNUAL) "Interés al año" else "Interés al mes",
-            if (draft.ratePeriod == InterestPeriod.ANNUAL) "ej. 24" else "ej. 2",
+            if (draft.ratePeriod == InterestPeriod.ANNUAL) tr("Interés al año") else tr("Interés al mes"),
+            if (draft.ratePeriod == InterestPeriod.ANNUAL) tr("ej. 24") else tr("ej. 2"),
             draft.rateText, { onChange(draft.copy(rateText = it)) }, prefix = null, suffix = "%",
         )
         draft.monthlyRate?.takeIf { it.signum() > 0 }?.let {
             TextRow(CreditCardMath.rateText(it), color = colors.secondaryLabel, caption = true)
         }
         RowSeparator()
-        LabeledFieldRow("Pago mínimo", "opcional", draft.minimumText, { onChange(draft.copy(minimumText = it)) })
+        LabeledFieldRow(tr("Pago mínimo"), tr("opcional"), draft.minimumText, { onChange(draft.copy(minimumText = it)) })
         RowSeparator()
-        ToggleRow("Tiene día de pago cada mes", draft.hasPaymentDay, { onChange(draft.copy(hasPaymentDay = it)) })
+        ToggleRow(tr("Tiene día de pago cada mes"), draft.hasPaymentDay, { onChange(draft.copy(hasPaymentDay = it)) })
         if (draft.hasPaymentDay) {
             RowSeparator()
-            DayOfMonthRow("Día de pago", draft.paymentDay) { onChange(draft.copy(paymentDay = it)) }
+            DayOfMonthRow(tr("Día de pago"), draft.paymentDay) { onChange(draft.copy(paymentDay = it)) }
         }
         RowSeparator()
-        ToggleRow("Sé su fecha de corte", draft.hasStatementDay, { onChange(draft.copy(hasStatementDay = it)) })
+        ToggleRow(tr("Sé su fecha de corte"), draft.hasStatementDay, { onChange(draft.copy(hasStatementDay = it)) })
         if (draft.hasStatementDay) {
             RowSeparator()
-            DayOfMonthRow("Día de corte", draft.statementDay) { onChange(draft.copy(statementDay = it)) }
+            DayOfMonthRow(tr("Día de corte"), draft.statementDay) { onChange(draft.copy(statementDay = it)) }
         }
     }
 }
@@ -467,8 +468,8 @@ internal fun CreditCardFieldsSections(draft: CardDraft, onChange: (CardDraft) ->
 /** DayOfMonthField: "Día 15" con selector 1–31 y la nota para días > 28. */
 @Composable
 internal fun app.monavi.ui.components.GroupedSectionScope.DayOfMonthRow(label: String, day: Int, onChange: (Int) -> Unit) {
-    MenuPickerRow(label, day, (1..31).toList(), { "Día $it" }, onChange)
-    if (day > 28) TextRow("Si el mes tiene menos días, contamos el último día del mes.", color = MonAviTheme.colors.secondaryLabel, caption = true)
+    MenuPickerRow(label, day, (1..31).toList(), { tr("Día %@", it.toString()) }, onChange)
+    if (day > 28) TextRow(tr("Si el mes tiene menos días, contamos el último día del mes."), color = MonAviTheme.colors.secondaryLabel, caption = true)
 }
 
 // ---- Nuevo movimiento (AddTransactionView.swift)
@@ -514,25 +515,25 @@ internal fun AddTransactionSheet(model: AccountsModel, userId: String, onDismiss
 
     IosSheet(onDismissRequest = onDismiss) {
         SheetNavBar(
-            "Nuevo movimiento",
-            leading = { GlassTextButton("Cancelar", onDismiss) },
-            trailing = { GlassTextButton("Guardar", { save() }, enabled = accountId != null && amountText.isNotEmpty() && !isSaving, prominent = true) },
+            tr("Nuevo movimiento"),
+            leading = { GlassTextButton(tr("Cancelar"), onDismiss) },
+            trailing = { GlassTextButton(tr("Guardar"), { save() }, enabled = accountId != null && amountText.isNotEmpty() && !isSaving, prominent = true) },
         )
         Column(Modifier.fillMaxWidth().padding(top = 8.dp).formScroll(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Box(Modifier.padding(horizontal = 16.dp)) {
                 MovementTypePicker(MovementType.entries.map { it.option() }, movementType.raw, { option -> movementType = MovementType.fromRaw(option.id) ?: movementType })
             }
             SettingsSection {
-                MenuPickerRow("Cuenta", model.accounts.firstOrNull { it.id == accountId }, model.accounts, { it?.name ?: "" }, { accountId = it?.id })
+                MenuPickerRow(tr("Cuenta"), model.accounts.firstOrNull { it.id == accountId }, model.accounts, { it?.name ?: "" }, { accountId = it?.id })
                 RowSeparator()
-                FormTextField("Monto", amountText, { amountText = it }, KeyboardType.Decimal)
+                FormTextField(tr("Monto"), amountText, { amountText = it }, KeyboardType.Decimal)
                 RowSeparator()
-                FormTextField("Descripción (opcional)", description, { description = it })
+                FormTextField(tr("Descripción (opcional)"), description, { description = it })
                 if (advanced) {
                     RowSeparator()
-                    MenuPickerRow("Categoría (opcional)", category, categories, { "${it.emoji} ${it.displayName}" }, { category = it })
+                    MenuPickerRow(tr("Categoría (opcional)"), category, categories, { "${it.emoji} ${it.displayName}" }, { category = it })
                     RowSeparator()
-                    FormTextField("Etiquetas (ej. #cine #viaje)", tagsText, { tagsText = it })
+                    FormTextField(tr("Etiquetas (ej. #cine #viaje)"), tagsText, { tagsText = it })
                 }
                 if (errorMessage != null) {
                     RowSeparator()

@@ -79,6 +79,7 @@ import app.monavi.core.ReviewPrompter
 import app.monavi.core.categories.CategoryHistoryLearner
 import app.monavi.core.categories.CategoryKeywordGuesser
 import app.monavi.core.categories.CategoryUsage
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.Account
 import app.monavi.data.model.AccountType
 import app.monavi.data.model.BudgetProgress
@@ -246,7 +247,7 @@ class QuickAddState(
         get() {
             val account = selectedAccount ?: return ""
             val after = balanceAfterSave ?: return ""
-            return "«${account.name}» tiene ${money(account.balance)} y este gasto es de ${money(enteredMagnitude)}: quedaría en -${money(after.abs())}. No se puede gastar dinero que no hay. ¿De dónde salió?"
+            return tr("«%@» tiene %@ y este gasto es de %@: quedaría en -%@. No se puede gastar dinero que no hay. ¿De dónde salió?", account.name, money(account.balance), money(enteredMagnitude), money(after.abs()))
         }
 
     /** Solo un gasto de verdad pide factura: no un ingreso ni una transferencia. */
@@ -256,8 +257,8 @@ class QuickAddState(
     fun accountMenuTitle(account: Account): String {
         val amount = money(account.displayAmount)
         if (account.type != AccountType.CREDIT_CARD) return "${account.name} · $amount"
-        model.availableCredit(account)?.let { return "${account.name} · disponible ${money(it)}" }
-        return "${account.name} · debes $amount"
+        model.availableCredit(account)?.let { return tr("%@ · disponible %@", account.name, money(it)) }
+        return tr("%@ · debes %@", account.name, amount)
     }
 
     /** Con la tarjeta elegida: cupo que queda y aviso si se pasa o queda muy arriba (más del 70 %). */
@@ -272,14 +273,14 @@ class QuickAddState(
             val after = available - enteredMagnitude
             return when {
                 enteredMagnitude > available -> QuickAddHint(
-                    "Este gasto pasa tu cupo disponible (${money(available)}). El banco podría rechazarlo o cobrarte sobregiro.",
+                    tr("Este gasto pasa tu cupo disponible (%@). El banco podría rechazarlo o cobrarte sobregiro.", money(available)),
                     QuickAddHint.Tone.Red,
                 )
                 enteredMagnitude.signum() > 0 && (limit - after).divide(limit, java.math.MathContext.DECIMAL64) > BigDecimal("0.7") -> QuickAddHint(
-                    "Te quedarían ${money(after)} de cupo: estarías usando más del 70% de tu tarjeta.",
+                    tr("Te quedarían %@ de cupo: estarías usando más del 70%% de tu tarjeta.", money(after)),
                     QuickAddHint.Tone.Orange,
                 )
-                else -> QuickAddHint("Cupo disponible: ${money(available)} de ${money(limit)}", QuickAddHint.Tone.Secondary)
+                else -> QuickAddHint(tr("Cupo disponible: %@ de %@", money(available), money(limit)), QuickAddHint.Tone.Secondary)
             }
         }
 
@@ -290,11 +291,11 @@ class QuickAddState(
             val account = selectedAccount ?: return null
             return when {
                 after.signum() < 0 -> QuickAddHint(
-                    "«${account.name}» quedaría en -${money(after.abs())}. ¿De dónde sale este dinero?",
+                    tr("«%@» quedaría en -%@. ¿De dónde sale este dinero?", account.name, money(after.abs())),
                     QuickAddHint.Tone.Alert, warningIcon = true,
                 )
                 account.balance.signum() > 0 && after < account.balance * BigDecimal("0.1") -> QuickAddHint(
-                    "Te quedarían solo ${money(after)} en «${account.name}».",
+                    tr("Te quedarían solo %@ en «%@».", money(after), account.name),
                     QuickAddHint.Tone.Orange,
                 )
                 else -> null
@@ -314,9 +315,9 @@ class QuickAddState(
             val progress = matchingBudget ?: return null
             val remaining = progress.budget.limitAmount - progress.spent - enteredMagnitude
             return if (remaining.signum() >= 0) {
-                QuickAddHint("Te quedarian ${money(remaining)}.", QuickAddHint.Tone.Secondary, checkIcon = true)
+                QuickAddHint(tr("Te quedarian %@.", money(remaining)), QuickAddHint.Tone.Secondary, checkIcon = true)
             } else {
-                QuickAddHint("Te pasarias por ${money(remaining.abs())}.", QuickAddHint.Tone.Secondary, warningIcon = true)
+                QuickAddHint(tr("Te pasarias por %@.", money(remaining.abs())), QuickAddHint.Tone.Secondary, warningIcon = true)
             }
         }
 
@@ -392,7 +393,7 @@ class QuickAddState(
         descriptionState = ""
         category = null
         userPickedCategory = false
-        guardNote = "Anota primero de dónde vino el dinero (sueldo, venta, préstamo…). Después anota el gasto."
+        guardNote = tr("Anota primero de dónde vino el dinero (sueldo, venta, préstamo…). Después anota el gasto.")
     }
 
     /** "Pago a proveedor" / "Transferencia" (datos viejos) se cargan como gasto con su categoría. */
@@ -638,13 +639,13 @@ internal fun QuickAddSheet(
 
     if (showingNoMoney) {
         ActionSheet(
-            title = "Esta cuenta no tiene ese dinero",
+            title = tr("Esta cuenta no tiene ese dinero"),
             message = state.noMoneyMessage,
             actions = state.alternativeAccounts.take(3).map { other ->
-                DialogButton("Lo pagué con ${other.name}") { showingNoMoney = false; state.selectedAccountId = other.id; save() }
+                DialogButton(tr("Lo pagué con %@", other.name)) { showingNoMoney = false; state.selectedAccountId = other.id; save() }
             } + listOf(
-                DialogButton("Primero anoto el ingreso") { showingNoMoney = false; state.startIncomeFirst() },
-                DialogButton("Guardar igual", destructive = true) { showingNoMoney = false; state.negativeConfirmed = true; save() },
+                DialogButton(tr("Primero anoto el ingreso")) { showingNoMoney = false; state.startIncomeFirst() },
+                DialogButton(tr("Guardar igual"), destructive = true) { showingNoMoney = false; state.negativeConfirmed = true; save() },
             ),
             onDismissRequest = { showingNoMoney = false },
         )
@@ -652,12 +653,12 @@ internal fun QuickAddSheet(
 
     expenseAwaitingInvoice?.let { expense ->
         DashboardAlert(
-            title = "¿Te dieron factura?",
-            message = "Escanéala y gana cashback. Se une a este gasto, no se anota dos veces.",
+            title = tr("¿Te dieron factura?"),
+            message = tr("Escanéala y gana cashback. Se une a este gasto, no se anota dos veces."),
             buttons = listOf(
-                DialogButton("Escanear factura") { expenseAwaitingInvoice = null; onDismiss(); onScanInvoice?.invoke(expense) },
-                DialogButton("No me dieron") { expenseAwaitingInvoice = null; onDismiss() },
-                DialogButton("No volver a preguntar", destructive = true) {
+                DialogButton(tr("Escanear factura")) { expenseAwaitingInvoice = null; onDismiss(); onScanInvoice?.invoke(expense) },
+                DialogButton(tr("No me dieron")) { expenseAwaitingInvoice = null; onDismiss() },
+                DialogButton(tr("No volver a preguntar"), destructive = true) {
                     store.putBoolean(DashboardKeys.ASK_INVOICE_AFTER_EXPENSE, false)
                     expenseAwaitingInvoice = null
                     onDismiss()
@@ -740,8 +741,8 @@ internal fun QuickAddContent(
 
     Column(Modifier.fillMaxSize()) {
         SheetNavBar(
-            if (isEditing) "Editar movimiento" else "Anotar movimiento",
-            leading = { GlassTextButton("Cancelar", onCancel) },
+            if (isEditing) tr("Editar movimiento") else tr("Anotar movimiento"),
+            leading = { GlassTextButton(tr("Cancelar"), onCancel) },
         )
         // Como el VStack de iOS: si no cabe todo, el monto se achica (.minimumScaleFactor) y,
         // como último recurso, la parte de arriba se desplaza en vez de cortar los avisos.
@@ -772,7 +773,7 @@ internal fun QuickAddContent(
                 if (state.isInvoiceLocked) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(Icons.Filled.Description, null, Modifier.size(14.dp), tint = colors.secondaryLabel)
-                        Text("Monto de la factura · no se puede cambiar", style = type.footnote.weight(FontWeight.Medium), color = colors.secondaryLabel)
+                        Text(tr("Monto de la factura · no se puede cambiar"), style = type.footnote.weight(FontWeight.Medium), color = colors.secondaryLabel)
                     }
                 }
                 EntrySummary(state.category, state.description)
@@ -786,7 +787,7 @@ internal fun QuickAddContent(
                 state.budgetHint?.let { HintText(it, small = true) }
                 if (state.model.defaultAccountId == null) {
                     Text(
-                        "Necesitas una cuenta para guardar movimientos — crea una en Ajustes > Cuentas.",
+                        tr("Necesitas una cuenta para guardar movimientos — crea una en Ajustes > Cuentas."),
                         style = type.footnote, color = colors.secondaryLabel, textAlign = TextAlign.Center,
                     )
                 }
@@ -824,7 +825,7 @@ internal fun QuickAddContent(
                 )
             }
             SaveButton(
-                title = if (isEditing) "Guardar cambios" else "Guardar",
+                title = if (isEditing) tr("Guardar cambios") else tr("Guardar"),
                 tint = state.movementType.tint,
                 enabled = state.canSave,
                 onClick = onSave,
@@ -839,11 +840,11 @@ private fun AmountDisplay(amountText: String, movementType: MovementType, shrink
     val type = MonAviTheme.type
     val shown = amountText.ifEmpty { "0" }
     Column(
-        Modifier.fillMaxWidth().semantics { contentDescription = "Monto: $shown dólares" },
+        Modifier.fillMaxWidth().semantics { contentDescription = tr("Monto: %@ dólares", shown) },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text("¿Cuánto?", style = type.subheadline.weight(FontWeight.Medium), color = colors.secondaryLabel)
+        Text(tr("¿Cuánto?"), style = type.subheadline.weight(FontWeight.Medium), color = colors.secondaryLabel)
         // .minimumScaleFactor(0.5): baja la letra si el monto es largo.
         val size = when {
             shown.length <= 6 -> 64.sp
@@ -874,7 +875,7 @@ private fun EntrySummary(category: CategoryChoice?, description: String) {
             Text(category.title, style = type.subheadline.weight(FontWeight.SemiBold), color = tint, maxLines = 1)
         } else {
             Icon(Icons.Outlined.LocalOffer, null, Modifier.size(15.dp), tint = tint)
-            Text("Sin categoría", style = type.subheadline, color = tint)
+            Text(tr("Sin categoría"), style = type.subheadline, color = tint)
         }
         if (description.isNotBlank()) {
             Text("·", style = type.subheadline, color = tint)
@@ -896,13 +897,13 @@ private fun AccountChip(state: QuickAddState) {
                 .border(1.dp, colors.separator, CircleShape)
                 .clickable(remember { MutableInteractionSource() }, indication = null) { expanded = true }
                 .padding(horizontal = 14.dp, vertical = 8.dp)
-                .semantics { contentDescription = "Cuenta: ${current?.name ?: "sin elegir"}. Toca para cambiar" },
+                .semantics { contentDescription = tr("Cuenta: %@. Toca para cambiar", current?.name ?: tr("sin elegir")) },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(accountIcon(current?.type ?: AccountType.CHECKING), null, Modifier.size(16.dp), tint = colors.label)
-            Text(if (state.movementType.isInflow) "A:" else "De:", style = type.subheadline, color = colors.secondaryLabel)
-            Text(current?.name ?: "Elegir cuenta", style = type.subheadline.weight(FontWeight.SemiBold), color = colors.label, maxLines = 1)
+            Text(if (state.movementType.isInflow) tr("A:") else tr("De:"), style = type.subheadline, color = colors.secondaryLabel)
+            Text(current?.name ?: tr("Elegir cuenta"), style = type.subheadline.weight(FontWeight.SemiBold), color = colors.label, maxLines = 1)
             Icon(Icons.Filled.KeyboardArrowDown, null, Modifier.size(14.dp), tint = colors.secondaryLabel)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -973,7 +974,7 @@ private fun CategoryChips(
         if (selectedIndex > 0) scroll.animateScrollTo((selectedIndex * 90).coerceAtMost(scroll.maxValue))
     }
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(scroll).padding(vertical = 1.dp).semantics { contentDescription = "Categoría" },
+        Modifier.fillMaxWidth().horizontalScroll(scroll).padding(vertical = 1.dp).semantics { contentDescription = tr("Categoría") },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         choices.forEach { option ->
@@ -994,11 +995,11 @@ private fun CategoryChips(
                 .border(BorderStroke(1.5.dp, MonAviBrand.primary), CircleShape)
                 .clickable(onClick = onShowAll)
                 .padding(horizontal = 12.dp, vertical = 7.dp)
-                .semantics { contentDescription = "Ver todas las categorías" },
+                .semantics { contentDescription = tr("Ver todas las categorías") },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("Todas", style = type.caption.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
+            Text(tr("Todas"), style = type.caption.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(12.dp), tint = MonAviBrand.primary)
         }
     }
@@ -1029,7 +1030,7 @@ private fun DescriptionField(
     ) {
         Icon(Icons.Filled.Edit, null, Modifier.size(17.dp), tint = colors.secondaryLabel)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-            if (value.isEmpty()) Text("¿Qué fue? ej. Almuerzo", style = type.body, color = colors.tertiaryLabel, maxLines = 1)
+            if (value.isEmpty()) Text(tr("¿Qué fue? ej. Almuerzo"), style = type.body, color = colors.tertiaryLabel, maxLines = 1)
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
@@ -1043,7 +1044,7 @@ private fun DescriptionField(
         }
         if (focused) {
             Text(
-                "Listo",
+                tr("Listo"),
                 style = type.subheadline.weight(FontWeight.SemiBold),
                 color = MonAviBrand.primary,
                 modifier = Modifier.clickable(onClick = onDone).padding(horizontal = 6.dp, vertical = 6.dp),
@@ -1054,7 +1055,7 @@ private fun DescriptionField(
                     .size(34.dp)
                     .background(MonAviBrand.primary, CircleShape)
                     .clickable(onClick = onVoice)
-                    .semantics { contentDescription = "Dictar movimiento" },
+                    .semantics { contentDescription = tr("Dictar movimiento") },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.Mic, null, Modifier.size(17.dp), tint = Color.White)
@@ -1089,9 +1090,9 @@ internal fun ColumnScope.FirstInvoiceOfferContent(onScan: () -> Unit, onLater: (
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         Text("🧾", fontSize = 64.sp, modifier = Modifier.padding(top = 24.dp))
-        Text("¿Te dieron factura?", style = type.title2.rounded().weight(FontWeight.Bold), color = colors.label)
+        Text(tr("¿Te dieron factura?"), style = type.title2.rounded().weight(FontWeight.Bold), color = colors.label)
         Text(
-            "Escanea tu primera factura y empieza a ganar cashback. Se une a este gasto, no se anota dos veces.",
+            tr("Escanea tu primera factura y empieza a ganar cashback. Se une a este gasto, no se anota dos veces."),
             style = type.body, color = colors.secondaryLabel, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.weight(1f))
@@ -1102,10 +1103,10 @@ internal fun ColumnScope.FirstInvoiceOfferContent(onScan: () -> Unit, onLater: (
         ) {
             Icon(Icons.Filled.QrCodeScanner, null, Modifier.size(20.dp), tint = Color.White)
             Spacer(Modifier.width(8.dp))
-            Text("Escanear mi primera factura", style = type.headline, color = Color.White)
+            Text(tr("Escanear mi primera factura"), style = type.headline, color = Color.White)
         }
         Text(
-            "Ahora no",
+            tr("Ahora no"),
             style = type.subheadline.weight(FontWeight.SemiBold),
             color = colors.secondaryLabel,
             modifier = Modifier.clickable(onClick = onLater).padding(4.dp),
@@ -1139,17 +1140,17 @@ internal fun CategoryPickerContent(
     val colors = MonAviTheme.colors
     val type = MonAviTheme.type
     val trimmed = query.trim()
-    val filtered = if (trimmed.isEmpty()) categories else categories.filter { it.raw.contains(trimmed, ignoreCase = true) }
+    val filtered = if (trimmed.isEmpty()) categories else categories.filter { it.raw.contains(trimmed, ignoreCase = true) || it.displayName.contains(trimmed, ignoreCase = true) }
     Column(Modifier.fillMaxWidth().fillMaxHeight()) {
-        SheetNavBar("Categoría", leading = { GlassTextButton("Cerrar", onClose) })
+        SheetNavBar(tr("Categoría"), leading = { GlassTextButton(tr("Cerrar"), onClose) })
         Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-            SearchBarField("Buscar categoría", query, onQueryChange)
+            SearchBarField(tr("Buscar categoría"), query, onQueryChange)
         }
         Column(Modifier.weight(1f).formScroll().padding(top = 12.dp)) {
             app.monavi.features.settings.SettingsSection {
                 if (selection != null) {
                     Text(
-                        "Sin categoría",
+                        tr("Sin categoría"),
                         style = type.body,
                         color = colors.secondaryLabel,
                         modifier = Modifier.fillMaxWidth().clickable { onSelect(null) }.padding(horizontal = 16.dp, vertical = 14.dp),

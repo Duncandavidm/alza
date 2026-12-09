@@ -30,6 +30,7 @@ import app.monavi.core.CategoryDisplay
 import app.monavi.core.CreditCardSchedule
 import app.monavi.core.PrimaryAccount
 import app.monavi.core.RecurringAmountParser
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.Account
 import app.monavi.data.model.AccountType
 import app.monavi.data.model.Debt
@@ -64,13 +65,13 @@ private val editableTypes = listOf(AccountType.CHECKING, AccountType.SAVINGS, Ac
 internal fun deleteAccountMessage(account: Account, movementCount: Long): String {
     val parts = mutableListOf<String>()
     if (movementCount > 0) {
-        parts += if (movementCount == 1L) "Tiene 1 movimiento. Puedes pasarlo a otra cuenta para no perder tu historial (el saldo de esa cuenta no cambia)."
-        else "Tiene $movementCount movimientos. Puedes pasarlos a otra cuenta para no perder tu historial (el saldo de esa cuenta no cambia)."
+        parts += if (movementCount == 1L) tr("Tiene 1 movimiento. Puedes pasarlo a otra cuenta para no perder tu historial (el saldo de esa cuenta no cambia).")
+        else tr("Tiene %@ movimientos. Puedes pasarlos a otra cuenta para no perder tu historial (el saldo de esa cuenta no cambia).", movementCount.toString())
     }
     if (!account.type.isLiability && account.balance.signum() != 0) {
-        parts += "Su saldo deja de contarse; si ese dinero sigue existiendo, pásalo antes con «Pasar a otra cuenta»."
+        parts += tr("Su saldo deja de contarse; si ese dinero sigue existiendo, pásalo antes con «Pasar a otra cuenta».")
     }
-    parts += "Esto no se puede deshacer."
+    parts += tr("Esto no se puede deshacer.")
     return parts.joinToString(" ")
 }
 
@@ -104,7 +105,7 @@ fun AccountDetailEntry(
                     state.isSavingPrimary = true
                     runCatching { backend.setPrimaryAccount(account.id) }
                         .onSuccess { PrimaryAccount.cache(account.id); state.isPrimary = true; state.primaryMessage = null }
-                        .onFailure { state.primaryMessage = "No se pudo marcar como principal. Revisa tu conexión e inténtalo de nuevo." }
+                        .onFailure { state.primaryMessage = tr("No se pudo marcar como principal. Revisa tu conexión e inténtalo de nuevo.") }
                     state.isSavingPrimary = false
                 }
             },
@@ -113,10 +114,10 @@ fun AccountDetailEntry(
                     runCatching { backend.updateAccountType(account.id, type) }
                         .onSuccess {
                             state.type = type
-                            state.typeMessage = if (type.isReserve) "Listo. Como es dinero apartado, no se suma a lo que tienes para gastar." else "Listo: tipo actualizado."
+                            state.typeMessage = if (type.isReserve) tr("Listo. Como es dinero apartado, no se suma a lo que tienes para gastar.") else tr("Listo: tipo actualizado.")
                             onChanged()
                         }
-                        .onFailure { state.typeMessage = "No se pudo cambiar el tipo: ${it.localizedMessage}" }
+                        .onFailure { state.typeMessage = tr("No se pudo cambiar el tipo: %@", it.localizedMessage) }
                 }
             },
             saveBalance = {
@@ -124,8 +125,8 @@ fun AccountDetailEntry(
                 scope.launch {
                     state.isSaving = true
                     runCatching { backend.saveBalance(entered, account) }
-                        .onSuccess { state.shownAmount = entered; state.isEditingBalance = false; state.balanceMessage = "Listo: saldo actualizado."; onChanged() }
-                        .onFailure { state.balanceMessage = "No se pudo guardar: ${it.localizedMessage}" }
+                        .onSuccess { state.shownAmount = entered; state.isEditingBalance = false; state.balanceMessage = tr("Listo: saldo actualizado."); onChanged() }
+                        .onFailure { state.balanceMessage = tr("No se pudo guardar: %@", it.localizedMessage) }
                     state.isSaving = false
                 }
             },
@@ -134,7 +135,7 @@ fun AccountDetailEntry(
                 if (trimmed.isNotEmpty()) scope.launch {
                     runCatching { backend.renameAccount(account.id, trimmed) }
                         .onSuccess { state.name = trimmed; onChanged() }
-                        .onFailure { state.actionMessage = "No se pudo cambiar el nombre: ${it.localizedMessage}" }
+                        .onFailure { state.actionMessage = tr("No se pudo cambiar el nombre: %@", it.localizedMessage) }
                 }
             },
             saveAvailability = {
@@ -143,11 +144,11 @@ fun AccountDetailEntry(
                     val date = if (state.isLocked) state.availableOn else null
                     runCatching { backend.setAvailableOn(date, account.id) }
                         .onSuccess {
-                            state.availabilityMessage = if (date != null) "Listo: el ${SavingsAvailability.label(SavingsAvailability.string(date))} te preguntamos si ya está disponible."
-                            else "Listo: sin bloqueo, el dinero siempre está disponible."
+                            state.availabilityMessage = if (date != null) tr("Listo: el %@ te preguntamos si ya está disponible.", SavingsAvailability.label(SavingsAvailability.string(date)))
+                            else tr("Listo: sin bloqueo, el dinero siempre está disponible.")
                             onChanged()
                         }
-                        .onFailure { state.availabilityMessage = "No se pudo guardar: ${it.localizedMessage}" }
+                        .onFailure { state.availabilityMessage = tr("No se pudo guardar: %@", it.localizedMessage) }
                     state.isSaving = false
                 }
             },
@@ -157,7 +158,7 @@ fun AccountDetailEntry(
                     state.isDeleting = true
                     runCatching { backend.deleteAccount(account.id, moveTo) }
                         .onSuccess { onChanged(); onBack() }
-                        .onFailure { state.actionMessage = "No se pudo eliminar: ${it.localizedMessage}" }
+                        .onFailure { state.actionMessage = tr("No se pudo eliminar: %@", it.localizedMessage) }
                     state.isDeleting = false
                 }
             },
@@ -211,34 +212,34 @@ internal fun AccountDetailContent(state: AccountDetailState, onBack: (() -> Unit
     val colors = MonAviTheme.colors
     SettingsPage(state.name, onBack = onBack, large = false) {
         if (account.type != AccountType.LOAN) {
-            SettingsSection(footer = "La cuenta principal es la que más usas: ahí se anota lo que dices por voz, lo de Anotar rápido y los atajos, y de ahí sale el pago de tus tarjetas, a menos que elijas otra.") {
+            SettingsSection(footer = tr("La cuenta principal es la que más usas: ahí se anota lo que dices por voz, lo de Anotar rápido y los atajos, y de ahí sale el pago de tus tarjetas, a menos que elijas otra.")) {
                 if (state.isPrimary) {
-                    ListRow("Es tu cuenta principal", icon = Icons.Filled.Star, titleColor = MonAviBrand.primary)
+                    ListRow(tr("Es tu cuenta principal"), icon = Icons.Filled.Star, titleColor = MonAviBrand.primary)
                 } else {
-                    ButtonRow(if (state.isSavingPrimary) "Guardando…" else "Marcar como principal", actions.markPrimary, icon = Icons.Filled.StarBorder, enabled = !state.isSavingPrimary)
+                    ButtonRow(if (state.isSavingPrimary) tr("Guardando…") else tr("Marcar como principal"), actions.markPrimary, icon = Icons.Filled.StarBorder, enabled = !state.isSavingPrimary)
                 }
                 state.primaryMessage?.let { TextRow(it, color = MonAviBrand.alert, small = true) }
             }
         }
         SettingsSection(
-            footer = if (account.type == AccountType.CREDIT_CARD) "Escribe lo que debes según tu banco. No se anota como gasto ni como pago."
-            else "Escribe el saldo que ves en tu banco. No se anota como gasto ni como ingreso.",
+            footer = if (account.type == AccountType.CREDIT_CARD) tr("Escribe lo que debes según tu banco. No se anota como gasto ni como pago.")
+            else tr("Escribe el saldo que ves en tu banco. No se anota como gasto ni como ingreso."),
         ) {
             if (account.type.isLiability) {
-                LabeledRow("Tipo", account.type.label)
+                LabeledRow(tr("Tipo"), account.type.label)
             } else {
-                MenuPickerRow("Tipo", state.type, editableTypes, { it.label }, actions.changeType)
+                MenuPickerRow(tr("Tipo"), state.type, editableTypes, { it.label }, actions.changeType)
                 state.typeMessage?.let { TextRow(it, color = colors.secondaryLabel, small = true) }
             }
             RowSeparator()
-            LabeledRow(if (account.type == AccountType.CREDIT_CARD) "Debes" else "Saldo", money(state.shownAmount ?: account.displayAmount))
+            LabeledRow(if (account.type == AccountType.CREDIT_CARD) tr("Debes") else tr("Saldo"), money(state.shownAmount ?: account.displayAmount))
             RowSeparator()
             if (state.isEditingBalance) {
-                FormTextField(if (account.type == AccountType.CREDIT_CARD) "Lo que debes hoy" else "Saldo de hoy", state.balanceText, { state.balanceText = it }, KeyboardType.Decimal, prefix = "$")
+                FormTextField(if (account.type == AccountType.CREDIT_CARD) tr("Lo que debes hoy") else tr("Saldo de hoy"), state.balanceText, { state.balanceText = it }, KeyboardType.Decimal, prefix = "$")
                 RowSeparator()
-                ButtonRow(if (state.isSaving) "Guardando…" else "Guardar saldo", actions.saveBalance, enabled = !state.isSaving && RecurringAmountParser.parse(state.balanceText) != null)
+                ButtonRow(if (state.isSaving) tr("Guardando…") else tr("Guardar saldo"), actions.saveBalance, enabled = !state.isSaving && RecurringAmountParser.parse(state.balanceText) != null)
             } else {
-                ButtonRow("Ajustar saldo", {
+                ButtonRow(tr("Ajustar saldo"), {
                     state.balanceText = (state.shownAmount ?: account.displayAmount).stripTrailingZeros().toPlainString()
                     state.balanceMessage = null
                     state.isEditingBalance = true
@@ -246,30 +247,30 @@ internal fun AccountDetailContent(state: AccountDetailState, onBack: (() -> Unit
             }
             state.balanceMessage?.let { TextRow(it, color = colors.secondaryLabel, small = true) }
             RowSeparator()
-            ButtonRow("Cambiar nombre", { state.renameText = state.name; state.isRenaming = true }, icon = Icons.Filled.TextFields)
+            ButtonRow(tr("Cambiar nombre"), { state.renameText = state.name; state.isRenaming = true }, icon = Icons.Filled.TextFields)
         }
         if (!account.type.isLiability) {
             SettingsSection(
-                header = "¿Cuándo está disponible?",
-                footer = "Para plazos fijos o ahorros que se liberan en una fecha (ej. diciembre). Ese día te preguntamos si ya está disponible y te ayudamos a pasarlo a otra cuenta. Si no tiene bloqueo, el dinero siempre está disponible.",
+                header = tr("¿Cuándo está disponible?"),
+                footer = tr("Para plazos fijos o ahorros que se liberan en una fecha (ej. diciembre). Ese día te preguntamos si ya está disponible y te ayudamos a pasarlo a otra cuenta. Si no tiene bloqueo, el dinero siempre está disponible."),
             ) {
-                ToggleRow("El dinero está bloqueado hasta una fecha", state.isLocked, { state.isLocked = it })
+                ToggleRow(tr("El dinero está bloqueado hasta una fecha"), state.isLocked, { state.isLocked = it })
                 if (state.isLocked) {
                     RowSeparator()
-                    DatePickerRow("Disponible desde", state.availableOn, { state.availableOn = it }, minDate = LocalDate.now())
+                    DatePickerRow(tr("Disponible desde"), state.availableOn, { state.availableOn = it }, minDate = LocalDate.now())
                 }
                 RowSeparator()
-                ButtonRow(if (state.isSaving) "Guardando…" else "Guardar", actions.saveAvailability, enabled = !state.isSaving)
+                ButtonRow(if (state.isSaving) tr("Guardando…") else tr("Guardar"), actions.saveAvailability, enabled = !state.isSaving)
                 state.availabilityMessage?.let { TextRow(it, color = colors.secondaryLabel, small = true) }
             }
             SettingsSection {
-                ButtonRow("Pasar a otra cuenta", actions.transfer, icon = Icons.AutoMirrored.Filled.CompareArrows, enabled = account.balance.signum() > 0)
+                ButtonRow(tr("Pasar a otra cuenta"), actions.transfer, icon = Icons.AutoMirrored.Filled.CompareArrows, enabled = account.balance.signum() > 0)
             }
         }
-        SettingsSection(header = "Movimientos", footer = if (state.history.size >= HISTORY_LIMIT) "Se muestran los últimos $HISTORY_LIMIT." else null) {
+        SettingsSection(header = tr("Movimientos"), footer = if (state.history.size >= HISTORY_LIMIT) tr("Se muestran los últimos %lld.", HISTORY_LIMIT) else null) {
             when {
                 state.isLoadingHistory -> Box(Modifier.fillMaxWidth().padding(14.dp)) { IosActivityIndicator() }
-                state.history.isEmpty() -> TextRow("Todavía no hay movimientos en esta cuenta.", color = colors.secondaryLabel)
+                state.history.isEmpty() -> TextRow(tr("Todavía no hay movimientos en esta cuenta."), color = colors.secondaryLabel)
                 else -> state.history.forEachIndexed { i, t ->
                     if (i > 0) RowSeparator()
                     HistoryRow(t)
@@ -278,7 +279,7 @@ internal fun AccountDetailContent(state: AccountDetailState, onBack: (() -> Unit
         }
         SettingsSection {
             ButtonRow(
-                if (state.isDeleting) "Eliminando…" else "Eliminar esta cuenta",
+                if (state.isDeleting) tr("Eliminando…") else tr("Eliminar esta cuenta"),
                 { if (state.others.isEmpty()) state.showingLastAccountNotice = true else state.showingDeleteOptions = true },
                 icon = Icons.Filled.Delete,
                 destructive = true,
@@ -289,22 +290,22 @@ internal fun AccountDetailContent(state: AccountDetailState, onBack: (() -> Unit
     }
     if (state.isRenaming) {
         DashboardAlert(
-            "Cambiar nombre",
-            "Ponle el nombre que quieras, ej. \"Ahorro viaje\".",
+            tr("Cambiar nombre"),
+            tr("Ponle el nombre que quieras, ej. \"Ahorro viaje\"."),
             listOf(
-                DialogButton("Guardar") { state.isRenaming = false; actions.rename() },
-                DialogButton("Cancelar", cancel = true) { state.isRenaming = false },
+                DialogButton(tr("Guardar")) { state.isRenaming = false; actions.rename() },
+                DialogButton(tr("Cancelar"), cancel = true) { state.isRenaming = false },
             ),
             onDismissRequest = { state.isRenaming = false },
             textField = state.renameText to { v: String -> state.renameText = v },
-            placeholder = "Nombre de la cuenta",
+            placeholder = tr("Nombre de la cuenta"),
             keyboardType = KeyboardType.Text,
         )
     }
     if (state.showingLastAccountNotice) {
         DashboardAlert(
-            "No se puede eliminar",
-            "Necesitas al menos una cuenta en MonAvi. Crea otra antes de eliminar esta.",
+            tr("No se puede eliminar"),
+            tr("Necesitas al menos una cuenta en MonAvi. Crea otra antes de eliminar esta."),
             listOf(DialogButton("OK", cancel = true) { state.showingLastAccountNotice = false }),
             onDismissRequest = { state.showingLastAccountNotice = false },
         )
@@ -312,12 +313,12 @@ internal fun AccountDetailContent(state: AccountDetailState, onBack: (() -> Unit
     if (state.showingDeleteOptions) {
         val close = { state.showingDeleteOptions = false }
         val moves = if (state.movementCount > 0) state.others.take(4).map { other ->
-            DialogButton("Pasar movimientos a ${other.name} y eliminar") { close(); actions.delete(other.id) }
+            DialogButton(tr("Pasar movimientos a %@ y eliminar", other.name)) { close(); actions.delete(other.id) }
         } else emptyList()
         ActionSheet(
-            "¿Eliminar ${state.name}?",
+            tr("¿Eliminar %@?", state.name),
             deleteAccountMessage(account, state.movementCount),
-            moves + DialogButton(if (state.movementCount > 0) "Eliminar con sus movimientos" else "Eliminar", destructive = true) { close(); actions.delete(null) },
+            moves + DialogButton(if (state.movementCount > 0) tr("Eliminar con sus movimientos") else tr("Eliminar"), destructive = true) { close(); actions.delete(null) },
             onDismissRequest = close,
         )
     }
@@ -351,10 +352,10 @@ internal object TransferDefaults {
         accounts.firstOrNull { it.id != source?.id && !it.type.isReserve && !it.type.isLiability } ?: accounts.firstOrNull { it.id != source?.id }
 
     fun footer(source: Account?, destination: Account?, amount: BigDecimal): String {
-        if (source == null || destination == null || amount.signum() <= 0) return "Es dinero tuyo que cambia de cuenta: no cuenta como gasto ni como ingreso."
+        if (source == null || destination == null || amount.signum() <= 0) return tr("Es dinero tuyo que cambia de cuenta: no cuenta como gasto ni como ingreso.")
         val left = source.balance - amount
-        return if (left.signum() <= 0) "${source.name} queda en \$0 y ${destination.name} sube ${money(amount)}."
-        else "${source.name} queda en ${money(left)} y ${destination.name} sube ${money(amount)}."
+        return if (left.signum() <= 0) tr("%@ queda en \$0 y %@ sube %@.", source.name, destination.name, money(amount))
+        else tr("%@ queda en %@ y %@ sube %@.", source.name, money(left), destination.name, money(amount))
     }
 }
 
@@ -389,15 +390,15 @@ internal fun AccountTransferSheet(
 
     IosSheet(onDismissRequest = onDismiss) {
         SheetNavBar(
-            "Pasar a otra cuenta",
-            leading = { GlassTextButton("Cancelar", onDismiss) },
+            tr("Pasar a otra cuenta"),
+            leading = { GlassTextButton(tr("Cancelar"), onDismiss) },
             trailing = {
-                GlassTextButton("Pasar", {
+                GlassTextButton(tr("Pasar"), {
                     if (source != null && destination != null) scope.launch {
                         isSaving = true
                         runCatching { backend.transfer(amount, source, destination, userId) }
                             .onSuccess { onDone(); onDismiss() }
-                            .onFailure { errorMessage = "No se pudo hacer la transferencia: ${it.localizedMessage}" }
+                            .onFailure { errorMessage = tr("No se pudo hacer la transferencia: %@", it.localizedMessage) }
                         isSaving = false
                     }
                 }, enabled = canSave, prominent = true)
@@ -421,26 +422,26 @@ internal fun TransferForm(
 ) {
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).formScroll(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         SettingsSection {
-            MenuPickerRow("Desde", source, accounts.filter { !it.type.isLiability }, { it?.let { a -> "${a.name} · ${money(a.balance)}" } ?: "" }, { it?.let(onSource) })
+            MenuPickerRow(tr("Desde"), source, accounts.filter { !it.type.isLiability }, { it?.let { a -> "${a.name} · ${money(a.balance)}" } ?: "" }, { it?.let(onSource) })
             RowSeparator()
-            MenuPickerRow("Hacia", destination, accounts.filter { it.id != source?.id }, { a ->
-                a?.let { if (it.type == AccountType.CREDIT_CARD) "${it.name} (abono a la tarjeta)" else it.name } ?: ""
+            MenuPickerRow(tr("Hacia"), destination, accounts.filter { it.id != source?.id }, { a ->
+                a?.let { if (it.type == AccountType.CREDIT_CARD) tr("%@ (abono a la tarjeta)", it.name) else it.name } ?: ""
             }, { it?.let(onDestination) })
             if (source != null && SavingsAvailability.isLocked(source)) {
                 SavingsAvailability.label(source.availableOn)?.let {
-                    TextRow("Ojo: marcaste que este dinero está bloqueado hasta el $it.", color = MonAviTheme.colors.systemOrange, caption = true)
+                    TextRow(tr("Ojo: marcaste que este dinero está bloqueado hasta el %@.", it), color = MonAviTheme.colors.systemOrange, caption = true)
                 }
             }
         }
         SettingsSection(footer = TransferDefaults.footer(source, destination, amount)) {
-            FormTextField("¿Cuánto pasas?", amountText, onAmount, KeyboardType.Decimal, prefix = "$")
+            FormTextField(tr("¿Cuánto pasas?"), amountText, onAmount, KeyboardType.Decimal, prefix = "$")
             if (source != null && source.balance.signum() > 0) {
                 RowSeparator()
-                ButtonRow("Pasar todo (${money(source.balance)})", { onAmount(source.balance.stripTrailingZeros().toPlainString()) })
+                ButtonRow(tr("Pasar todo (%@)", money(source.balance)), { onAmount(source.balance.stripTrailingZeros().toPlainString()) })
             }
         }
         if (source != null && amount > source.balance) {
-            SettingsSection { TextRow("Es más de lo que tiene ${source.name}.", color = MonAviBrand.alert) }
+            SettingsSection { TextRow(tr("Es más de lo que tiene %@.", source.name), color = MonAviBrand.alert) }
         }
         if (errorMessage != null) SettingsSection { TextRow(errorMessage, color = MonAviBrand.alert) }
     }
@@ -481,10 +482,10 @@ internal fun CardPaymentSheet(
     val amount = RecurringAmountParser.parse(amountText) ?: BigDecimal.ZERO
     IosSheet(onDismissRequest = onDismiss) {
         FittedSheetNavBar(
-            if (debt?.isCard == true) "Pagar tarjeta" else "Pago de deuda",
-            leading = { GlassTextButton("Cancelar", onDismiss) },
+            if (debt?.isCard == true) tr("Pagar tarjeta") else tr("Pago de deuda"),
+            leading = { GlassTextButton(tr("Cancelar"), onDismiss) },
             trailing = {
-                GlassTextButton("Registrar pago", {
+                GlassTextButton(tr("Registrar pago"), {
                     val d = debt ?: return@GlassTextButton
                     val acc = accountId ?: return@GlassTextButton
                     scope.launch {
@@ -521,44 +522,44 @@ internal fun CardPaymentForm(
     val colors = MonAviTheme.colors
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).formScroll(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
         if (debts.isEmpty() && !isLoading) {
-            SettingsSection { TextRow("No tienes deudas activas registradas.", color = colors.secondaryLabel) }
+            SettingsSection { TextRow(tr("No tienes deudas activas registradas."), color = colors.secondaryLabel) }
             return@Column
         }
         SettingsSection {
-            MenuPickerRow(if (debt?.isCard == true) "Tarjeta" else "Deuda", debt, debts, { it?.creditor ?: "" }, { it?.let(onDebt) })
+            MenuPickerRow(if (debt?.isCard == true) tr("Tarjeta") else tr("Deuda"), debt, debts, { it?.creditor ?: "" }, { it?.let(onDebt) })
             if (debt != null) {
                 RowSeparator()
-                LabeledRow("Debes", money(debt.balance))
+                LabeledRow(tr("Debes"), money(debt.balance))
                 val limit = debt.creditLimit
                 val available = debt.availableCredit
                 if (limit != null && limit.signum() > 0 && available != null) {
                     RowSeparator()
-                    LabeledRow("Cupo disponible", "${money(available)} de ${money(limit)}")
+                    LabeledRow(tr("Cupo disponible"), tr("%1\$@ de %2\$@", money(available), money(limit)))
                 }
                 debt.paymentDay?.let {
                     RowSeparator()
-                    LabeledRow("Vence", "el día $it de cada mes")
+                    LabeledRow(tr("Vence"), tr("el día %@ de cada mes", it.toString()))
                 }
             }
         }
-        SettingsSection(header = "¿Cuánto pagas?") {
+        SettingsSection(header = tr("¿Cuánto pagas?")) {
             if (debt != null) {
                 Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PillButton("Mínimo · ${money(debt.estimatedMinimum)}", { onAmount(debt.estimatedMinimum.stripTrailingZeros().toPlainString()) }, style = PillStyle.Bordered)
-                    PillButton("Todo · ${money(debt.balance)}", { onAmount(debt.balance.stripTrailingZeros().toPlainString()) }, style = PillStyle.Bordered)
+                    PillButton("${tr("Mínimo")} · ${money(debt.estimatedMinimum)}", { onAmount(debt.estimatedMinimum.stripTrailingZeros().toPlainString()) }, style = PillStyle.Bordered)
+                    PillButton("${tr("Todo")} · ${money(debt.balance)}", { onAmount(debt.balance.stripTrailingZeros().toPlainString()) }, style = PillStyle.Bordered)
                 }
                 RowSeparator()
             }
-            FormTextField("Monto del pago", amountText, onAmount, KeyboardType.Decimal, prefix = "$")
+            FormTextField(tr("Monto del pago"), amountText, onAmount, KeyboardType.Decimal, prefix = "$")
             if (debt != null && amount.signum() > 0 && amount < debt.estimatedMinimum) {
-                TextRow("Es menos que el mínimo: puede generar recargos e intereses de mora.", color = colors.systemOrange, caption = true)
+                TextRow(tr("Es menos que el mínimo: puede generar recargos e intereses de mora."), color = colors.systemOrange, caption = true)
             }
         }
         SettingsSection(
-            header = "¿De dónde sale el dinero?",
-            footer = "El pago baja de esa cuenta y reduce lo que debes. No cuenta como gasto nuevo: lo que compraste con la tarjeta ya se contó.",
+            header = tr("¿De dónde sale el dinero?"),
+            footer = tr("El pago baja de esa cuenta y reduce lo que debes. No cuenta como gasto nuevo: lo que compraste con la tarjeta ya se contó."),
         ) {
-            MenuPickerRow("Sale de", sources.firstOrNull { it.id == accountId }, sources, { it?.let { a -> "${a.name} · ${money(a.balance)}" } ?: "" }, { it?.let { a -> onAccount(a.id) } })
+            MenuPickerRow(tr("Sale de"), sources.firstOrNull { it.id == accountId }, sources, { it?.let { a -> "${a.name} · ${money(a.balance)}" } ?: "" }, { it?.let { a -> onAccount(a.id) } })
         }
         if (errorMessage != null) SettingsSection { TextRow(errorMessage, color = MonAviBrand.alert) }
     }

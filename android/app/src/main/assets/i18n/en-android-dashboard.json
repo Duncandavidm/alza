@@ -1,6 +1,21 @@
 {
+  " (vencida)": " (overdue)",
+  "%1$@ de %2$@": "%1$@ of %2$@",
   "%lld veces %@": "%lld times %@",
   "%lld vez %@": "%lld time %@",
+  "Alta — busco crecimiento": "High — I want growth",
+  "Baja — prefiero seguridad": "Low — I prefer security",
+  "No se pudo guardar la fecha: %@": "Couldn't save the date: %@",
+  "Ocultar Tu salud financiera hasta el lunes": "Hide Your financial health until Monday",
+  "Originalmente %@ %@": "Originally %@ %@",
+  "Préstamo": "Loan",
+  "Todo": "All",
   "Verificada — cashback acreditado.": "Verified — cashback credited.",
-  "hasta %lld%%": "up to %lld%%"
+  "cada %@": "every %@",
+  "ej. 2": "e.g. 2",
+  "ej. 2000": "e.g. 2000",
+  "ej. 24": "e.g. 24",
+  "ej. 600": "e.g. 600",
+  "hasta %lld%%": "up to %lld%%",
+  "opcional": "optional"
 }

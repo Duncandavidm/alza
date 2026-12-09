@@ -13,3 +13,9 @@ import app.monavi.features.settings.ComingSoonScreen
 fun DgiScanEntry(payload: String? = null, onFinished: () -> Unit) {
     ComingSoonScreen("Escanear factura", onBack = onFinished)
 }
+
+/** "Facturas que suman" (en construcción). */
+@Composable
+fun DgiReceiptsListScreen(onBack: () -> Unit) {
+    ComingSoonScreen("Facturas que suman", onBack = onBack)
+}

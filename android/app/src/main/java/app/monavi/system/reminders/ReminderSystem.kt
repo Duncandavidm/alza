@@ -17,6 +17,7 @@ import app.monavi.data.repo.DebtsRepository
 import app.monavi.data.repo.RecurringRepository
 import app.monavi.data.repo.TransactionsRepository
 import app.monavi.features.budgets.GroupCReminders
+import app.monavi.features.insights.GroupDHooks
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.CoroutineScope
@@ -67,6 +68,9 @@ object ReminderSystem {
             override fun scheduleSuggestedRecurring(suggestions: List<RecurringDetector.Suggestion>) = Reminders.scheduleSuggestedRecurring(suggestions)
             override fun sendSurplusAdvice(message: String) = Reminders.sendSurplusAdvice(message)
         }
+
+        // Deudas (DebtsViewModel) ya llama a este gancho al cargar y al cambiar el día de pago.
+        GroupDHooks.scheduleCardPayments = { debts -> Reminders.scheduleCardPayments(debts) }
 
         // TransactionsRepository.add / delete de iOS: ya anotó algo hoy; ese gasto ya no existe.
         val previousOnAdded = TransactionsRepository.onAdded
@@ -182,6 +186,8 @@ object ReminderSystem {
                             requestRefresh(app, userId, force = true)
                         }
                     } else if (status is SessionStatus.NotAuthenticated) {
+                        // Cerró sesión (desde Ajustes o donde sea): no deben llegar avisos de esa cuenta.
+                        if (lastUser != null) Reminders.removeAllScheduled()
                         lastUser = null
                     }
                 }

@@ -1,5 +1,6 @@
 package app.monavi.features.dgi
 
+import app.monavi.system.reminders.Reminders
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -298,7 +299,8 @@ class DgiReceiptsModel(
         val transactionId: String = when {
             linked != null -> {
                 if (amount.signum() > 0 && linked.amount.abs().compareTo(amount) != 0) backend.updateTransaction(linked, amount)
-                // TODO(etapa 3): NotificationManager.cancelReceiptScanReminder(linked.id) con los avisos locales.
+                // Ya tiene su factura: el «Escanea la factura de este pago» sobra.
+                Reminders.cancelReceiptScanReminder(linked.id)
                 linked.id
             }
             splitLines.size >= 2 -> {

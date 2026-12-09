@@ -1,5 +1,8 @@
 package app.monavi.features.auth
 
+import app.monavi.core.EmailVerificationLogic
+import app.monavi.core.PasswordPolicy
+import app.monavi.core.PasswordResetLogic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,11 +12,11 @@ import org.junit.Test
 /** Port de MonAviTests/PasswordResetTests.swift y EmailVerificationTests.swift. */
 class AuthLogicTest {
     @Test fun passwordPolicy() {
-        assertTrue(PasswordPolicyLocal.isValid("abcdefg1"))
-        assertFalse(PasswordPolicyLocal.isValid("abc1"))
-        assertFalse(PasswordPolicyLocal.isValid("abcdefgh"))
-        assertFalse(PasswordPolicyLocal.isValid("12345678"))
-        assertEquals("La contraseña debe tener al menos 8 caracteres.", PasswordPolicyLocal.failureReason("abc1"))
+        assertTrue(PasswordPolicy.isValid("abcdefg1"))
+        assertFalse(PasswordPolicy.isValid("abc1"))
+        assertFalse(PasswordPolicy.isValid("abcdefgh"))
+        assertFalse(PasswordPolicy.isValid("12345678"))
+        assertEquals("La contraseña debe tener al menos 8 caracteres.", PasswordPolicy.failureReason("abc1"))
     }
 
     @Test fun newPasswordError() {
@@ -107,6 +110,6 @@ class AuthLogicTest {
     @Test fun networkErrorsAreRecognized() {
         val error = java.io.IOException("Unable to resolve host")
         assertTrue(isNetworkError(error))
-        assertEquals("No hay conexión. Revisa tu internet e inténtalo de nuevo.", EmailVerificationLogic.verifyErrorMessage(EmailVerificationLogic.errorText(error)))
+        assertEquals("No hay conexión. Revisa tu internet e inténtalo de nuevo.", EmailVerificationLogic.verifyErrorMessage(authErrorText(error)))
     }
 }

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -30,11 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Text
+import app.monavi.core.EmailVerificationLogic
+import app.monavi.core.PasswordPolicy
+import app.monavi.core.PasswordResetLogic
 import app.monavi.ui.components.iosClickable
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
@@ -42,7 +46,6 @@ import app.monavi.ui.theme.bold
 import app.monavi.ui.theme.monospacedDigit
 import app.monavi.ui.theme.rounded
 import app.monavi.ui.theme.weight
-import androidx.compose.ui.text.font.FontWeight
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -102,8 +105,8 @@ class PasswordResetModel(
     val passwordHint: String?
         get() = when {
             newPassword.isEmpty() -> null
-            !PasswordPolicyLocal.isValid(newPassword) -> PasswordPolicyLocal.failureReason(newPassword)
-            confirmPassword.isNotEmpty() && newPassword != confirmPassword -> PasswordResetLogic.MISMATCH_MESSAGE
+            !PasswordPolicy.isValid(newPassword) -> PasswordPolicy.failureReason(newPassword)
+            confirmPassword.isNotEmpty() && newPassword != confirmPassword -> PasswordResetLogic.mismatchMessage
             else -> null
         }
 
@@ -124,7 +127,7 @@ class PasswordResetModel(
             moveToResetStep(target)
         } catch (error: Throwable) {
             if (error is kotlinx.coroutines.CancellationException) throw error
-            val message = EmailVerificationLogic.sendErrorMessage(EmailVerificationLogic.errorText(error))
+            val message = EmailVerificationLogic.sendErrorMessage(authErrorText(error))
             // Si Supabase dijo "espera", puede que ya tenga un código de hace
             // un momento: pasar al paso 2 igual y arrancar la espera.
             if (message.startsWith("Ya te enviamos")) moveToResetStep(target)
@@ -194,7 +197,7 @@ class PasswordResetModel(
                     stopCooldown()
                 } catch (error: Throwable) {
                     if (error is kotlinx.coroutines.CancellationException) throw error
-                    errorMessage = EmailVerificationLogic.verifyErrorMessage(EmailVerificationLogic.errorText(error))
+                    errorMessage = EmailVerificationLogic.verifyErrorMessage(authErrorText(error))
                     code = ""
                     return
                 }
@@ -242,7 +245,7 @@ class PasswordResetModel(
             step = Step.Done
         } catch (error: Throwable) {
             if (error is kotlinx.coroutines.CancellationException) throw error
-            val text = EmailVerificationLogic.errorText(error)
+            val text = authErrorText(error)
             errorMessage = PasswordResetLogic.updateErrorMessage(text)
             val lower = text.lowercase()
             if ("insufficient_aal" in lower || "aal2" in lower) {
@@ -429,7 +432,7 @@ private fun ResetStep(model: PasswordResetModel, onResend: () -> Unit, onSubmit:
         Row(verticalAlignment = Alignment.Top) {
             val hint = model.passwordHint
             Text(
-                hint ?: PasswordPolicyLocal.requirementsText,
+                hint ?: PasswordPolicy.requirementsText,
                 style = type.caption,
                 color = if (hint == null) colors.secondaryLabel else MonAviBrand.alert,
                 modifier = Modifier.weight(1f),

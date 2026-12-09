@@ -10,10 +10,10 @@ Port de MonAvi iOS 1.1.5 (build 52). Los textos son los de iOS en español.
 | App/AppState.swift (sesión, 2 pasos, suscripción, onboarding, país) | ui/AppState.kt (`AppState`, `resolveRootScreen`, `RootBackend`) |
 | Features/Auth/AuthView.swift, AuthHeaderShape.swift | features/auth/AuthScreen.kt (+ ui/components `AuthHeaderShape`) |
 | Features/Auth/AuthViewModel.swift | features/auth/AuthViewModel.kt, AuthGateway.kt |
-| Features/Auth/PasswordReset.swift, PasswordResetSheet.swift | features/auth/AuthLogic.kt (`PasswordResetLogic`), PasswordReset.kt |
-| Features/Auth/EmailVerification.swift, EmailVerificationSheet.swift | features/auth/AuthLogic.kt (`EmailVerificationLogic`), EmailVerification.kt (`EmailVerificationSheet`, público para Premios/Perfil) |
+| Features/Auth/PasswordReset.swift, PasswordResetSheet.swift | core/AuthLogic.kt (`PasswordResetLogic`), PasswordReset.kt |
+| Features/Auth/EmailVerification.swift, EmailVerificationSheet.swift | core/AuthLogic.kt (`EmailVerificationLogic`), EmailVerification.kt (`EmailVerificationSheet`, público para Premios/Perfil); features/auth/AuthLogic.kt solo clasifica los errores de supabase-kt (`authErrorText`) |
 | Features/Auth/RevealablePasswordField.swift | ui/components `RevealablePasswordField` (ya existía) |
-| Core/PasswordPolicy.swift | features/auth/AuthLogic.kt (`PasswordPolicyLocal`, TODO core) |
+| Core/PasswordPolicy.swift | core/AuthLogic.kt (`PasswordPolicy`) |
 | Core/BiometricLock.swift | features/security/BiometricLock.kt (`BiometricLock`, `BiometricPromptAuthenticator`) |
 | (BiometricLockView en RootView) | features/security/BiometricLockScreen.kt |
 | Features/Security/MFAChallengeView.swift | features/security/MFAChallengeScreen.kt |

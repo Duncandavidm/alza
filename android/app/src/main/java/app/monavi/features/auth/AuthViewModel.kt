@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.monavi.core.PasswordPolicy
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -47,7 +48,7 @@ class AuthViewModel(
         get() {
             if (!email.trim().contains("@")) return false
             if (emailAuthMode == EmailAuthMode.SignUp) {
-                return PasswordPolicyLocal.isValid(password) && password == confirmPassword
+                return PasswordPolicy.isValid(password) && password == confirmPassword
             }
             // Al iniciar sesión no se exige la política actual a una contraseña
             // vieja: solo que no esté vacía.
@@ -77,8 +78,8 @@ class AuthViewModel(
         val trimmedEmail = email.trim()
         if (!isEmailFormValid) {
             errorMessage = when {
-                emailAuthMode == EmailAuthMode.SignUp && !PasswordPolicyLocal.isValid(password) ->
-                    PasswordPolicyLocal.failureReason(password)
+                emailAuthMode == EmailAuthMode.SignUp && !PasswordPolicy.isValid(password) ->
+                    PasswordPolicy.failureReason(password)
                 emailAuthMode == EmailAuthMode.SignUp && password != confirmPassword -> "Las contraseñas no coinciden."
                 else -> "Escribe un correo valido."
             }
@@ -112,7 +113,7 @@ class AuthViewModel(
         } catch (error: Throwable) {
             if (error is kotlinx.coroutines.CancellationException) throw error
             hideSignInOverlay()
-            val detail = EmailVerificationLogic.errorText(error).lowercase()
+            val detail = authErrorText(error).lowercase()
             errorMessage = if ("weak" in detail || "pwned" in detail || "leaked" in detail || "easy to guess" in detail) {
                 "Esa contraseña es muy común o apareció en filtraciones de otros sitios. Elige otra (por ejemplo, una frase con números)."
             } else if (emailAuthMode == EmailAuthMode.SignIn) {

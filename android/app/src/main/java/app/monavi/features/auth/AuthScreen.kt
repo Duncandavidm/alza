@@ -40,6 +40,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.monavi.R
+import app.monavi.core.PasswordPolicy
 import app.monavi.ui.components.AuthHeaderShape
 import app.monavi.ui.components.BrandLoadingView
 import app.monavi.ui.components.IosActivityIndicator
@@ -233,7 +234,7 @@ private fun EmailForm(viewModel: AuthViewModel, enabled: Boolean, onForgotPasswo
         )
         if (signUp) {
             Text(
-                PasswordPolicyLocal.requirementsText,
+                PasswordPolicy.requirementsText,
                 style = MonAviTheme.type.caption2,
                 color = MonAviTheme.colors.secondaryLabel,
                 modifier = Modifier.fillMaxWidth(),

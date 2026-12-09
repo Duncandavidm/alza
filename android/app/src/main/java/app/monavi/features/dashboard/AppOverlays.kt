@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import app.monavi.core.KeyValueStore
 import app.monavi.core.MonAviCalendar
 import app.monavi.core.MonAviStores
+import app.monavi.core.i18n.tr
 import app.monavi.core.insights.FinancialHealthInputs
 import app.monavi.core.savings.GoalPlanner
 import app.monavi.core.savings.SavingsAutomation
@@ -122,8 +123,8 @@ class SavingsAutomationCenter(
                 CelebrationCenter.celebrate(
                     CelebrationEvent(
                         emoji = "💪",
-                        title = "¡Te pagaste primero!",
-                        message = "Apartaste ${money(offer.amount)} para «${goal.name}» antes de gastar. Así se construye el ahorro.",
+                        title = tr("¡Te pagaste primero!"),
+                        message = tr("Apartaste %@ para «%@» antes de gastar. Así se construye el ahorro.", money(offer.amount), goal.name),
                     )
                 )
             }
@@ -161,9 +162,9 @@ class SavingsAutomationCenter(
     fun message(offer: PayYourselfFirstOffer): String {
         val tenPercent = SavingsAutomationMath.payYourselfFirstAmount(offer.income) ?: BigDecimal.ZERO
         return if (offer.amount < tenPercent) {
-            "Entraron ${money(offer.income)}. Aparta ${money(offer.amount)} para «${offer.goal.name}»: es lo que te cabe hoy con tus pagos fijos y deudas."
+            tr("Entraron %@. Aparta %@ para «%@»: es lo que te cabe hoy con tus pagos fijos y deudas.", money(offer.income), money(offer.amount), offer.goal.name)
         } else {
-            "Entraron ${money(offer.income)}. Aparta el 10% para «${offer.goal.name}» antes de gastarlo."
+            tr("Entraron %@. Aparta el 10%% para «%@» antes de gastarlo.", money(offer.income), offer.goal.name)
         }
     }
 
@@ -210,12 +211,12 @@ fun AppOverlays(
 @Composable
 internal fun PayYourselfFirstAlert(offer: PayYourselfFirstOffer, message: String, onAccept: () -> Unit, onLater: () -> Unit, onNever: () -> Unit) {
     DashboardAlert(
-        title = "¿Te pagas primero?",
+        title = tr("¿Te pagas primero?"),
         message = message,
         buttons = listOf(
-            DialogButton("Apartar ${money(offer.amount)}", onClick = onAccept),
-            DialogButton("Ahora no", cancel = true, onClick = onLater),
-            DialogButton("No volver a preguntar", onClick = onNever),
+            DialogButton(tr("Apartar %@", money(offer.amount)), onClick = onAccept),
+            DialogButton(tr("Ahora no"), cancel = true, onClick = onLater),
+            DialogButton(tr("No volver a preguntar"), onClick = onNever),
         ),
         onDismissRequest = onLater,
     )

@@ -51,6 +51,8 @@ import androidx.compose.ui.window.Dialog
 import app.monavi.core.MonAviCalendar
 import app.monavi.core.MoneyFormat
 import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.AccountType
 import app.monavi.data.model.MovementType
 import app.monavi.ui.components.iosClickable
@@ -67,19 +69,21 @@ import java.time.ZoneId
 
 internal fun money(value: BigDecimal): String = MoneyFormat.appCurrency(value)
 
-/** `.abbreviated` sin hora: "9 dic 2026". */
-internal fun abbreviatedDate(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-    SpanishDates.format(instant, zone, "d MMM yyyy")
+private val isEnglish: Boolean get() = AppLanguage.current == AppLanguage.ENGLISH
 
-/** `.long` sin hora: "9 de diciembre de 2026". */
+/** `.abbreviated` sin hora: "9 dic 2026" ("Dec 9, 2026" en inglés). */
+internal fun abbreviatedDate(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
+    SpanishDates.format(instant, zone, if (isEnglish) "MMM d, yyyy" else "d MMM yyyy")
+
+/** `.long` sin hora: "9 de diciembre de 2026" ("December 9, 2026" en inglés). */
 internal fun longDate(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-    SpanishDates.format(instant, zone, "d 'de' MMMM 'de' yyyy")
+    SpanishDates.format(instant, zone, if (isEnglish) "MMMM d, yyyy" else "d 'de' MMMM 'de' yyyy")
 
 /** `.shortened` solo hora: "3:45 p. m.". */
 internal fun shortTime(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
     val time = instant.atZone(zone)
     val hour = time.hour % 12
-    return "${if (hour == 0) 12 else hour}:${"%02d".format(time.minute)} ${if (time.hour < 12) "a. m." else "p. m."}"
+    return "${if (hour == 0) 12 else hour}:${"%02d".format(time.minute)} ${if (isEnglish) (if (time.hour < 12) "AM" else "PM") else if (time.hour < 12) "a. m." else "p. m."}"
 }
 
 internal fun MonAviCalendar.todayStart(now: Instant = Instant.now()): Instant = startOfDay(now)
@@ -101,13 +105,13 @@ internal fun accountIcon(type: AccountType): ImageVector = when (type) {
 /** Nombre con acentos de cada tipo (AccountType.displayName de iOS). */
 internal val AccountType.label: String
     get() = when (this) {
-        AccountType.CHECKING -> "Cuenta bancaria"
-        AccountType.SAVINGS -> "Ahorro"
-        AccountType.CREDIT_CARD -> "Tarjeta de crédito"
-        AccountType.INVESTMENT -> "Inversión"
-        AccountType.CASH -> "Efectivo"
-        AccountType.LOAN -> "Préstamo"
-        AccountType.OTHER -> "Otra"
+        AccountType.CHECKING -> tr("Cuenta bancaria")
+        AccountType.SAVINGS -> tr("Ahorro")
+        AccountType.CREDIT_CARD -> tr("Tarjeta de crédito")
+        AccountType.INVESTMENT -> tr("Inversión")
+        AccountType.CASH -> tr("Efectivo")
+        AccountType.LOAN -> tr("Préstamo")
+        AccountType.OTHER -> tr("Otra")
     }
 
 // ---- Piezas visuales compartidas
@@ -319,7 +323,7 @@ internal fun ActionSheet(
     message: String?,
     actions: List<DialogButton>,
     onDismissRequest: () -> Unit,
-    cancelTitle: String = "Cancelar",
+    cancelTitle: String = tr("Cancelar"),
 ) {
     val colors = MonAviTheme.colors
     Dialog(onDismissRequest = onDismissRequest, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {

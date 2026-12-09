@@ -14,6 +14,8 @@ import app.monavi.core.MonAviStores
 import app.monavi.core.MoneyGuard
 import app.monavi.core.PrimaryAccount
 import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import app.monavi.core.insights.FinancialHealthInputs
 import app.monavi.core.recurring.RecurringDetector
 import app.monavi.data.model.Account
@@ -156,7 +158,7 @@ class DayJournalModel(
             Reminders.scheduleSavingsAvailability(accounts)
             errorMessage = null
         } catch (e: Exception) {
-            errorMessage = "No se pudo cargar tu día: ${e.localizedMessage ?: e}"
+            errorMessage = tr("No se pudo cargar tu día: %@", e.localizedMessage ?: e)
         } finally {
             isLoading = false
         }
@@ -229,7 +231,7 @@ class DayJournalModel(
         try {
             searchResults = backend.search(userId, query)
         } catch (e: Exception) {
-            errorMessage = "No se pudo buscar: ${e.localizedMessage ?: e}"
+            errorMessage = tr("No se pudo buscar: %@", e.localizedMessage ?: e)
         } finally {
             isSearchLoading = false
         }
@@ -265,7 +267,7 @@ class DayJournalModel(
             accounts = accounts.map { if (it.id == transaction.accountId) it.copy(balance = it.balance - transaction.amount) else it }
             WidgetRefresher.refresh()
         } catch (e: Exception) {
-            errorMessage = "No se pudo eliminar: ${e.localizedMessage ?: e}"
+            errorMessage = tr("No se pudo eliminar: %@", e.localizedMessage ?: e)
         }
     }
 
@@ -302,9 +304,11 @@ class DayJournalModel(
         val past = runCatching { backend.pastDailyNets(userId, 8) }.getOrDefault(emptyList())
         markDayClosed(userId, yesterday)
         val date = calendar.localDate(yesterday)
-        val label = "${SpanishDates.weekdayName(MonAviCalendar.weekdayOf(date.dayOfWeek))} ${date.dayOfMonth} de ${SpanishDates.monthName(date.monthValue)}"
+        val weekday = SpanishDates.weekdayName(MonAviCalendar.weekdayOf(date.dayOfWeek))
+        val month = SpanishDates.monthName(date.monthValue)
+        val label = (if (AppLanguage.current == AppLanguage.ENGLISH) "$weekday, $month ${date.dayOfMonth}" else "$weekday ${date.dayOfMonth} de $month")
             .replaceFirstChar { it.uppercase() }
-        return DayCloseSummary(income, expense, DaySummary.mood(income - expense, past), "Así estuvo tu día de ayer", label)
+        return DayCloseSummary(income, expense, DaySummary.mood(income - expense, past), tr("Así estuvo tu día de ayer"), label)
     }
 
     private fun dayKey(day: Instant): String = calendar.localDate(day).format(DateTimeFormatter.ISO_LOCAL_DATE)
@@ -322,7 +326,7 @@ class DayJournalModel(
             refresh(userId)
             recurring = runCatching { backend.recurring(userId) }.getOrDefault(recurring)
         } catch (e: Exception) {
-            errorMessage = "No se pudo registrar el pago: ${e.localizedMessage ?: e}"
+            errorMessage = tr("No se pudo registrar el pago: %@", e.localizedMessage ?: e)
         }
     }
 
@@ -342,7 +346,7 @@ class DayJournalModel(
             recurring = runCatching { backend.recurring(userId) }.getOrDefault(recurring)
             if (paidAmount != null) refresh(userId)
         } catch (e: Exception) {
-            errorMessage = "No se pudo guardar el pago fijo: ${e.localizedMessage ?: e}"
+            errorMessage = tr("No se pudo guardar el pago fijo: %@", e.localizedMessage ?: e)
         }
     }
 
@@ -363,7 +367,7 @@ class DayJournalModel(
     suspend fun setPrimary(accountId: String) {
         runCatching { backend.setPrimaryAccount(accountId) }
             .onSuccess { PrimaryAccount.cache(accountId) }
-            .onFailure { errorMessage = "No se pudo marcar como principal. Revisa tu conexión e inténtalo de nuevo." }
+            .onFailure { errorMessage = tr("No se pudo marcar como principal. Revisa tu conexión e inténtalo de nuevo.") }
         prefsRevision++
     }
 
@@ -455,9 +459,9 @@ class DayJournalModel(
         welcomeMission = welcomeMission?.copy(claimed = true)
         val reward = result.reward ?: welcomeMission?.reward ?: ""
         if (result.kind == "cupon") {
-            "Te ganaste $reward en ${result.merchant ?: ""}. Lo tienes en «Mis canjes»."
+            tr("Te ganaste %@ en %@. Lo tienes en «Mis canjes».", reward, result.merchant ?: "")
         } else {
-            "Te ganaste ${app.monavi.core.Cashback.format(result.cashbackCents ?: 0)} de cashback. ¡Sigue así!"
+            tr("Te ganaste %@ de cashback. ¡Sigue así!", app.monavi.core.Cashback.format(result.cashbackCents ?: 0))
         }
     }
 
@@ -471,7 +475,7 @@ class DayJournalModel(
         val within = runCatching { backend.lastMonthWithinAllBudgets(budgets, userId) }.getOrNull() ?: return null
         store.putBoolean(key, true)
         if (!within) return null
-        return "Cerraste ${SpanishDates.monthName(last.monthValue)} dentro de todos tus presupuestos. ¡Así se hace!"
+        return tr("Cerraste %@ dentro de todos tus presupuestos. ¡Así se hace!", SpanishDates.monthName(last.monthValue))
     }
 
     // ---- Persistencia simple de listas

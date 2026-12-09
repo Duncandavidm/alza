@@ -12,4 +12,7 @@ object Config {
 
     /** Base del QR de un canje: el cajero lo escanea y abre la validacion. */
     const val REDEEM_BASE_URL = "https://monavi.maday.app/canjear"
+
+    /** Ficha de MonAvi en el App Store (se comparte en los resúmenes). */
+    const val APP_STORE_URL = "https://apps.apple.com/app/id6830965654"
 }

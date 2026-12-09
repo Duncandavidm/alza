@@ -8,12 +8,12 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import app.monavi.features.security.BiometricLock
 
 /**
  * Lo que en iOS es `UserDefaults.standard` / `@AppStorage` para Ajustes. Mismas claves que iOS,
- * guardadas en las SharedPreferences por defecto de la app (`<paquete>_preferences`, el mismo
- * archivo que usa `PreferenceManager`). Otras pantallas (Hoy, el bloqueo de features/security,
- * los recordatorios) leen las mismas claves.
+ * guardadas en las SharedPreferences `"monavi"` (el mismo archivo que usa [BiometricLock] de
+ * features/security). Otras pantallas (Hoy, los recordatorios) leen las mismas claves.
  *
  * Se escriben con su tipo nativo (Boolean / Int); al leer también se acepta el texto "true"/"3"
  * por si otro módulo las guarda como String (core.KeyValueStore).
@@ -37,8 +37,11 @@ object SettingsKeys {
     const val DAILY_LOG_TIME = "dailyLogReminderMinutes"
     const val DEFAULT_DAILY_LOG_MINUTES = 20 * 60
 
-    /** BiometricLock.enabledKey (lo lee el bloqueo de features/security). */
-    const val BIOMETRIC_LOCK_ENABLED = "monavi.biometricLock.enabled"
+    /** BiometricLock.enabledKey: la escribe y la lee solo features/security ([BiometricLock]). */
+    const val BIOMETRIC_LOCK_ENABLED = BiometricLock.ENABLED_KEY
+
+    /** Archivo de SharedPreferences compartido con features/security. */
+    const val PREFS_FILE = "monavi"
 
     /** AppLanguage (App Group de iOS): "es" / "en". */
     const val LANGUAGE = "monavi.language"
@@ -61,7 +64,7 @@ object SettingsKeys {
 class SettingsPreferences(private val prefs: SharedPreferences) {
 
     constructor(context: Context) : this(
-        context.applicationContext.getSharedPreferences("${context.packageName}_preferences", Context.MODE_PRIVATE),
+        context.applicationContext.getSharedPreferences(SettingsKeys.PREFS_FILE, Context.MODE_PRIVATE),
     )
 
     fun bool(key: String, default: Boolean): Boolean = when (val v = prefs.all[key]) {
@@ -100,10 +103,6 @@ class SettingsPreferences(private val prefs: SharedPreferences) {
     var dailyLogMinutes: Int
         get() = SettingsKeys.clampedDailyLogMinutes(int(SettingsKeys.DAILY_LOG_TIME) ?: SettingsKeys.DEFAULT_DAILY_LOG_MINUTES)
         set(value) = putInt(SettingsKeys.DAILY_LOG_TIME, SettingsKeys.clampedDailyLogMinutes(value))
-
-    var biometricLockEnabled: Boolean
-        get() = bool(SettingsKeys.BIOMETRIC_LOCK_ENABLED, false)
-        set(value) = putBool(SettingsKeys.BIOMETRIC_LOCK_ENABLED, value)
 
     fun observe(onChange: (String?) -> Unit): () -> Unit {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key -> onChange(key) }

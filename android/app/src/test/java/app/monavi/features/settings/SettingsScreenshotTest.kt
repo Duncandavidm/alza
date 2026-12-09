@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.semantics.SemanticsActions
 import app.monavi.data.model.ConsentPurpose
+import app.monavi.features.security.BiometricLock
 import app.monavi.data.model.FeedbackSuggestion
 import app.monavi.data.model.IncomeStatus
 import app.monavi.data.model.MaritalStatus
@@ -212,7 +213,12 @@ class SettingsScreenshotTest {
     }
 
     @Test fun security() = shot("f22_seguridad") {
-        SecuritySettingsContent(LockKind.BIOMETRIC, isEnabled = true, isSaving = false, errorMessage = null, onBack = {}, onToggle = {})
+        // La pantalla de features/security con un candado en memoria (huella, ya activado).
+        val store = object : BiometricLock.Store {
+            override fun enabled(): Boolean = true
+            override fun setEnabled(value: Boolean) {}
+        }
+        SecuritySettingsRoute(onBack = {}, lock = BiometricLock(store, { BiometricLock.Kind.Fingerprint }))
     }
 
     @Test fun delete_account() = shot("f23_eliminar_cuenta") {

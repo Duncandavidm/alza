@@ -229,7 +229,7 @@ fun SettingsScreen(destinations: SettingsDestinations = remember { SettingsDesti
                 SettingsRoute.SavingsGoals -> destinations.savingsGoals(::pop)
                 SettingsRoute.DataPortability -> DataPortabilityScreen(onBack = ::pop)
                 SettingsRoute.Feedback -> FeedbackScreen(onBack = ::pop)
-                SettingsRoute.Security -> SecuritySettingsScreen(onBack = ::pop)
+                SettingsRoute.Security -> SecuritySettingsRoute(onBack = ::pop)
                 SettingsRoute.DeleteAccount -> DeleteAccountScreen(onBack = ::pop)
             }
         }

@@ -18,20 +18,20 @@ estado que usan las capturas (`SettingsScreenshotTest` → `android/screenshots-
 | Features/Settings/FeedbackView.swift + ViewModel | FeedbackScreen.kt |
 | Features/Settings/DeleteAccountView.swift | DeleteAccountScreen.kt |
 | Features/Settings/MarketStudyConsentView.swift (PrivacySettingsSection, ConsentToggleRow, MarketStudyConsentView, MarketStudyConsentPrompt) | PrivacySettings.kt (`MarketStudyConsentScreen` es pública para Cashback) |
-| Features/Security/SecuritySettingsView.swift (fila "Seguridad") | SecuritySettingsScreen.kt |
+| Features/Security/SecuritySettingsView.swift (fila "Seguridad") | SecuritySettingsRoute.kt: abre `features/security/SecuritySettingsScreen` (grupo A) con la barra y el atrás de Ajustes |
 | Core/NotificationManager.swift (claves, permiso, aviso de prueba) | SettingsPreferences.kt, SettingsNotifications.kt |
-| Core/BiometricLock.swift (solo la preferencia) | SettingsPreferences.kt (`monavi.biometricLock.enabled`) |
+| Core/BiometricLock.swift | features/security/BiometricLock.kt (grupo A); `SettingsKeys.BIOMETRIC_LOCK_ENABLED` = `BiometricLock.ENABLED_KEY` |
 | Features/Settings/VoiceBackTapGuideView.swift, ControlCenterGuideView.swift | no portadas (solo iPhone, ver abajo) |
 | controles de UIKit sin par en ui/components (Stepper, Picker menú/segmentado, alerta, hoja, botones de vidrio) | SettingsComponents.kt (internos del módulo) |
 
 ## Preferencias compartidas
 
-SharedPreferences `<paquete>_preferences` (las de `PreferenceManager`), mismas claves que
+SharedPreferences `"monavi"` (el mismo archivo que `BiometricLock` de features/security), mismas claves que
 `UserDefaults` de iOS: `isAdvancedMode`, `monavi.hideSavingsCardInHoy`,
 `monavi.hideBudgetInviteInHoy`, `monavi.hideWelcomeMissionInHoy`, `reminderLeadDays` (1–7, 3),
-`dailyLogReminderEnabled` (true), `dailyLogReminderMinutes` (1200), `monavi.biometricLock.enabled`
-(false), `marketStudyConsentPrompted-<UUID>`. Se escriben como Boolean/Int; al leer se acepta
-también texto. El bloqueo (features/security), Hoy y los recordatorios deben leer las mismas.
+`dailyLogReminderEnabled` (true), `dailyLogReminderMinutes` (1200), `marketStudyConsentPrompted-<UUID>`.
+Se escriben como Boolean/Int; al leer se acepta también texto. Hoy y los recordatorios deben leer
+las mismas. `monavi.biometricLock.enabled` la escribe y lee solo `BiometricLock` (Ajustes no la toca).
 
 ## Destinos de otros grupos
 
@@ -52,15 +52,13 @@ Verificar correo (EmailVerificationSheet, grupo A). Al integrarlas: `SettingsScr
   `get_entitlement_status`; sin Play Billing no se sabe si se renovará, así que con suscripción
   activa se muestra "Renueva <fecha de vencimiento>" (nunca el aviso de "no se va a renovar").
 - **Textos cambiados por la plataforma:** "Califica MonAvi en Google Play" (App Store),
-  "Activar en Ajustes de Android" (iOS), enlaces compartidos a la ficha de Google Play, y en
-  Seguridad "tu huella o tu rostro" / "el bloqueo de pantalla" en vez de Face ID / Touch ID /
-  código del iPhone.
+  "Activar en Ajustes de Android" (iOS) y enlaces compartidos a la ficha de Google Play.
 - **Notificaciones:** se guardan las preferencias y se pide el permiso (Android 13+); el aviso de
   prueba llega a los 5 s por el canal `monavi-recordatorios` con el sonido de MonAvi. Programar los
   recordatorios (ReminderScheduler) y quitar el token de push al cerrar sesión llegan después
   (`TODO`). La hora se elige con el selector de hora de Material.
-- **Seguridad:** activar pide autenticar (BiometricPrompt del sistema; en Android 8–9 la pantalla
-  de bloqueo). El bloqueo en sí es de features/security.
+- **Seguridad:** la pantalla, sus textos y el bloqueo son de features/security (grupo A); Ajustes
+  solo la abre.
 - **Exportar CSV:** se comparte con la hoja de Android vía FileProvider (`<paquete>.settings.exports`);
   importar usa el selector de documentos (SAF).
 - **Categorías:** se leen directo del repositorio (falta la caché `UserCategoriesStore` de core);

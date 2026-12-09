@@ -19,6 +19,40 @@
         </intent>
     </queries>
 
+    <!-- Movimientos del banco (system/bankalerts): ver si están instaladas y su nombre, solo para
+         las apps de BankAppAllowlist (misma lista; la prueba manifestQueriesCoverAllowlist lo revisa). -->
+    <queries>
+        <package android:name="com.google.android.apps.walletnfcrel" />
+        <package android:name="com.samsung.android.spay" />
+        <package android:name="com.bgeneral" />
+        <package android:name="com.banistmo.transaccional.personas" />
+        <package android:name="net.bac.sbe.android" />
+        <package android:name="com.bac.bancamovil" />
+        <package android:name="pa.com.cajadeahorros.personalapp" />
+        <package android:name="pa.com.banconal.mobile" />
+        <package android:name="pa.com.globalbank.mobile" />
+        <package android:name="com.banesco.banescomovilpa.tcmbpa.android" />
+        <package android:name="com.credicorpbank.credicorp" />
+        <package android:name="com.stgeorgesbankp.app" />
+        <package android:name="pa.com.aliado.app" />
+        <package android:name="com.yappy" />
+        <package android:name="co.com.bancolombia.personas.superapp" />
+        <package android:name="com.nequi.MobileApp" />
+        <package android:name="com.davivienda.daviviendaapp" />
+        <package android:name="com.davivienda.daviplataapp" />
+        <package android:name="com.bancodebogota.bancamovil" />
+        <package android:name="co.com.bbva.mb" />
+        <package android:name="com.grupoavaloc1.bancamovil" />
+        <package android:name="com.grupoavalpo.bancamovil" />
+        <package android:name="com.grupoavalav1.bancamovil" />
+        <package android:name="eu.netinfo.colpatria.system" />
+        <package android:name="com.bcs.retail" />
+        <package android:name="co.com.lulobank.production" />
+        <package android:name="co.com.bancofalabella.mobile.omc" />
+        <package android:name="com.nu.production" />
+        <package android:name="com.mercadopago.wallet" />
+    </queries>
+
     <application
         android:name=".MonAviApp"
         android:allowBackup="false"
@@ -80,5 +114,19 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/settings_export_paths" />
         </provider>
+        <!-- Movimientos del banco: lee en el teléfono solo las notificaciones de las apps de
+             BankAppAllowlist (la persona lo activa en Ajustes > Acceso a notificaciones). -->
+        <service
+            android:name=".system.bankalerts.BankNotificationListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- Botones «Registrar» y «Descartar» de la notificación «Pago detectado». -->
+        <receiver
+            android:name=".system.bankalerts.DetectedMovementActionReceiver"
+            android:exported="false" />
     </application>
 </manifest>

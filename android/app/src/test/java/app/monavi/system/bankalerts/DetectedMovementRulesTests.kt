@@ -73,7 +73,7 @@ class DetectedMovementRulesTests {
     @Test
     fun categoriaSugerida() {
         assertEquals(TransactionCategory.INCOME, DetectedMovementRules.suggestedCategory(movement(income = true, counterpart = "Maria Gomez")))
-        assertEquals(TransactionCategory.FOOD, DetectedMovementRules.suggestedCategory(movement(counterpart = "Pizzeria Napoli")))
+        assertEquals(TransactionCategory.FOOD, DetectedMovementRules.suggestedCategory(movement(counterpart = "Burger King Albrook")))
     }
 
     @Test

@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Ajustes > Notificaciones (Android 13+): recordatorios y el aviso de prueba. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Facturas que suman (grupo E): leer el QR de la factura con la cámara. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".MonAviApp"

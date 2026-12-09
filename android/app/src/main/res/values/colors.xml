@@ -1,4 +1,8 @@
 <resources>
+    <!-- MonAviBrand.primary (AccentColor de iOS). -->
     <color name="monavi_teal">#00A585</color>
-    <color name="monavi_background">#F4F6F5</color>
+    <!-- LaunchBackground de iOS = MonAviBrand.darkSurface (claro y oscuro). -->
+    <color name="monavi_launch_background">#0E1614</color>
+    <!-- Promedio del borde del AppIcon de iOS (debajo de la capa frontal). -->
+    <color name="ic_launcher_background">#0B5F4C</color>
 </resources>

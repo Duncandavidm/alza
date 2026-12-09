@@ -1,71 +1,82 @@
 package app.monavi.ui.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DonutLarge
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Savings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import app.monavi.features.insights.InsightsScreen
 import app.monavi.ui.budgets.BudgetsScreen
+import app.monavi.ui.components.MonAviTab
+import app.monavi.ui.components.MonAviTabBar
+import app.monavi.ui.components.MonAviTabBarDefaults
+import app.monavi.ui.components.TabBarStyle
 import app.monavi.ui.settings.SettingsScreen
 import app.monavi.ui.summary.SummaryScreen
-import app.monavi.ui.theme.Brand
+import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.today.TodayScreen
 
-private data class Tab(val label: String, val icon: ImageVector)
-
-private val tabs = listOf(
-    Tab("Hoy", Icons.Filled.Home),
-    Tab("Resumen", Icons.Filled.DonutLarge),
-    Tab("Presupuestos", Icons.Filled.Savings),
-    Tab("Ajustes", Icons.Filled.Settings),
+/**
+ * Las 5 pestañas de iOS (DashboardTabView.swift), en el mismo orden y con los mismos textos.
+ * Iconos: el de Material más parecido a cada SF Symbol.
+ */
+val MainTabs = listOf(
+    MonAviTab("Hoy", Icons.AutoMirrored.Filled.MenuBook), // book.fill
+    MonAviTab("Resumen", Icons.Filled.PieChart), // chart.pie.fill
+    MonAviTab("Presupuestos", Icons.Filled.AccountBalanceWallet), // wallet.pass.fill
+    MonAviTab("Análisis", Icons.Filled.AutoAwesome), // sparkles
+    MonAviTab("Ajustes", Icons.Filled.Settings), // gearshape.fill
 )
 
 @Composable
-fun MainScreen() {
+fun MainScreen(tabBarStyle: TabBarStyle = TabBarStyle.Glass) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
-    Scaffold(
-        containerColor = Brand.background,
-        bottomBar = {
-            NavigationBar(containerColor = Brand.card) {
-                tabs.forEachIndexed { index, tab ->
-                    NavigationBarItem(
-                        selected = selected == index,
-                        onClick = { selected = index },
-                        icon = { Icon(tab.icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Brand.primaryDark,
-                            selectedTextColor = Brand.primaryDark,
-                            indicatorColor = Brand.mint,
-                        ),
-                    )
-                }
-            }
-        },
-    ) { inner ->
-        Box(Modifier.fillMaxSize().padding(inner)) {
-            when (selected) {
-                0 -> TodayScreen()
-                1 -> SummaryScreen()
-                2 -> BudgetsScreen()
-                else -> SettingsScreen()
-            }
+    MainShell(selected = selected, onSelect = { selected = it }, tabBarStyle = tabBarStyle) { index ->
+        when (index) {
+            0 -> TodayScreen()
+            1 -> SummaryScreen()
+            2 -> BudgetsScreen()
+            3 -> InsightsScreen()
+            else -> SettingsScreen()
         }
+    }
+}
+
+/**
+ * El armazón de pestañas sin pantallas (para capturas y pruebas): contenido arriba, barra de
+ * iOS encima, abajo. Cada pestaña conserva su estado al cambiar, como la `TabView` de iOS.
+ */
+@Composable
+fun MainShell(
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    tabBarStyle: TabBarStyle = TabBarStyle.Glass,
+    content: @Composable (Int) -> Unit,
+) {
+    val holder = rememberSaveableStateHolder()
+    Box(Modifier.fillMaxSize().background(MonAviTheme.colors.systemGroupedBackground)) {
+        Box(Modifier.fillMaxSize().padding(bottom = MonAviTabBarDefaults.contentBottomPadding(tabBarStyle))) {
+            holder.SaveableStateProvider(selected) { content(selected) }
+        }
+        MonAviTabBar(
+            tabs = MainTabs,
+            selectedIndex = selected,
+            onSelect = onSelect,
+            style = tabBarStyle,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }

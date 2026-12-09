@@ -29,7 +29,7 @@ object CategoryDisplay {
 
     /** Nombre para mostrar: las fijas en el idioma de la app; las propias tal como las escribió. */
     fun label(raw: String?): String {
-        TransactionCategory.fromRaw(raw ?: "")?.let { return it.displayName }
+        TransactionCategory.fromRaw(raw ?: "")?.let { return L(it.raw) }
         return name(raw) ?: L("Sin categoría")
     }
 

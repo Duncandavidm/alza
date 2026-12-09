@@ -5,6 +5,7 @@ import app.monavi.core.Dec
 import app.monavi.core.L
 import app.monavi.core.MonAviCalendar
 import app.monavi.core.MoneyFormat
+import app.monavi.core.SpanishDates
 import app.monavi.data.model.InvoiceMonthSummary
 import java.math.RoundingMode
 import java.time.Instant
@@ -20,12 +21,12 @@ object InvoiceMonthSummaryText {
         "agosto", "septiembre", "octubre", "noviembre", "diciembre",
     )
 
-    /** "2026-11" -> "noviembre". */
+    /** "2026-11" -> "noviembre" ("November" en inglés). */
     fun monthName(month: String): String {
         val parts = month.split("-").filter { it.isNotEmpty() }
         val number = if (parts.size == 2) parts[1].toIntOrNull() else null
-        if (number == null || number !in 1..12) return "este mes"
-        return monthNames[number - 1]
+        if (number == null || number !in 1..12) return L("este mes")
+        return SpanishDates.monthName(number)
     }
 
     /** `String(format: "$%.2f", cents / 100)`. */

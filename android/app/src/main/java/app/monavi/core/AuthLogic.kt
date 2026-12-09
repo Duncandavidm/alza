@@ -16,7 +16,7 @@ object PasswordPolicy {
         return password.any { it.isSwiftLetter() } && password.any { it.isSwiftNumber() }
     }
 
-    val requirementsText: String = L("Al menos %@ caracteres, con letras y numeros.", "$MINIMUM_LENGTH")
+    val requirementsText: String get() = L("Al menos %@ caracteres, con letras y numeros.", "$MINIMUM_LENGTH")
 
     fun failureReason(password: String): String {
         if (password.swiftCount() < MINIMUM_LENGTH) return L("La contraseña debe tener al menos %@ caracteres.", "$MINIMUM_LENGTH")
@@ -43,7 +43,7 @@ object PasswordResetLogic {
     fun codeSentMessage(email: String): String =
         L("Si el correo está registrado, te enviamos un código de 6 dígitos a %@.", email)
 
-    val mismatchMessage: String = L("Las contraseñas no coinciden.")
+    val mismatchMessage: String get() = L("Las contraseñas no coinciden.")
 
     fun newPasswordError(password: String, confirmation: String): String? {
         if (!PasswordPolicy.isValid(password)) return PasswordPolicy.failureReason(password)

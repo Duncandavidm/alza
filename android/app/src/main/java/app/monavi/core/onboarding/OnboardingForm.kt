@@ -302,10 +302,10 @@ class OnboardingForm {
                 val second = days.maxOrNull() ?: 30
                 // Mismo dia dos veces no es quincenal: una sola fila mensual.
                 if (first == second) listOf(income(L("Salario / ingreso fijo"), first))
-                else listOf(income("Salario (1ra quincena)", first), income("Salario (2da quincena)", second))
+                else listOf(income(L("Salario (1ra quincena)"), first), income(L("Salario (2da quincena)"), second))
             }
             PayFrequency.WEEKLY -> listOf(
-                income("Salario semanal", 1, RecurrenceFrequency.WEEKLY, minOf(maxOf(fixedIncomeWeekday, 1), 7))
+                income(L("Salario semanal"), 1, RecurrenceFrequency.WEEKLY, minOf(maxOf(fixedIncomeWeekday, 1), 7))
             )
             PayFrequency.DAILY -> listOf(income(L("Ingreso diario"), 1, RecurrenceFrequency.DAILY))
         }

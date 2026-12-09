@@ -1,5 +1,6 @@
 package app.monavi.core.recurring
 
+import app.monavi.core.L
 import app.monavi.core.MonAviCalendar
 import app.monavi.core.SpanishDates
 import app.monavi.core.alphanumericWords
@@ -107,8 +108,8 @@ object RecurringDetector {
                     dayOfMonth = secondDay,
                     accountId = second.accountId,
                     category = second.category ?: first.category,
-                    monthsText = "${monthName(first.date, calendar)} y ${monthName(second.date, calendar)}",
-                    datesText = "el $firstDay de ${monthName(first.date, calendar)} y el $secondDay de ${monthName(second.date, calendar)}",
+                    monthsText = L("%@ y %@", monthName(first.date, calendar), monthName(second.date, calendar)),
+                    datesText = L("el %@ de %@ y el %@ de %@", "$firstDay", monthName(first.date, calendar), "$secondDay", monthName(second.date, calendar)),
                     lastDate = second.date,
                     paidThisMonth = pair.second == currentMonth,
                 )

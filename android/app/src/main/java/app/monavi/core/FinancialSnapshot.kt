@@ -455,7 +455,7 @@ data class FinancialSnapshot(
                 lines.add(
                     Line(
                         if (use > 0.3) "⚠️" else "💳",
-                        L("%@: debes %@ de %@ de cupo (te quedan %@ disponibles), usas el %@%@.", debt.name, money(debt.balance), money(limit), money(available), percent(use), if (use > 0.3) "; lo ideal es menos del 30%" else ""),
+                        L("%@: debes %@ de %@ de cupo (te quedan %@ disponibles), usas el %@%@.", debt.name, money(debt.balance), money(limit), money(available), percent(use), if (use > 0.3) L("; lo ideal es menos del 30%") else ""),
                     ),
                 )
             }

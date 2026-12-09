@@ -242,7 +242,7 @@ data class SummaryCalculator(
             SummaryPeriod.MONTH -> formatted(interval.start, "MMMM yyyy").swiftCapitalized()
             SummaryPeriod.QUARTER -> {
                 val quarter = (calendar.month(interval.start) - 1) / 3 + 1
-                "T$quarter ${calendar.year(interval.start)}"
+                L("T%@ %@", "$quarter", "${calendar.year(interval.start)}")
             }
             SummaryPeriod.LAST_6_MONTHS ->
                 "${formatted(interval.start, "MMM")} – ${formatted(lastInstant, "MMM yyyy")}".replace(".", "").swiftCapitalized()
@@ -254,7 +254,7 @@ data class SummaryCalculator(
     /** Titulo largo de una barra seleccionada ("Lunes 14 de septiembre"). */
     fun selectionTitle(bucket: DateInterval, period: SummaryPeriod): String = when (period.bucketComponent) {
         SummaryPeriod.Unit.DAY -> capitalizedFirst(formatted(bucket.start, L("EEEE d 'de' MMMM")))
-        SummaryPeriod.Unit.WEEK_OF_YEAR -> "Semana del ${formatted(bucket.start, "d MMM")}".replace(".", "")
+        SummaryPeriod.Unit.WEEK_OF_YEAR -> L("Semana del %@", formatted(bucket.start, "d MMM")).replace(".", "")
         else -> formatted(bucket.start, "MMMM yyyy").swiftCapitalized()
     }
 
@@ -266,10 +266,10 @@ data class SummaryCalculator(
     }
 
     fun comparisonLabel(period: SummaryPeriod, previous: DateInterval): String = when (period) {
-        SummaryPeriod.WEEK -> "vs semana anterior"
-        SummaryPeriod.MONTH -> "frente a ${formatted(previous.start, "MMMM")}"
-        SummaryPeriod.QUARTER -> "vs trimestre anterior"
-        SummaryPeriod.LAST_6_MONTHS -> "vs 6 meses anteriores"
+        SummaryPeriod.WEEK -> L("vs semana anterior")
+        SummaryPeriod.MONTH -> L("frente a %@", formatted(previous.start, "MMMM"))
+        SummaryPeriod.QUARTER -> L("vs trimestre anterior")
+        SummaryPeriod.LAST_6_MONTHS -> L("vs 6 meses anteriores")
         SummaryPeriod.YEAR_TO_DATE -> L("vs mismo periodo de %@", "${calendar.year(previous.start)}")
     }
 
@@ -304,7 +304,7 @@ data class SummaryCalculator(
     private fun formatted(date: Instant, format: String): String = SpanishDates.format(date, calendar.zone, format)
 
     companion object {
-        val uncategorizedKey: String = L("Sin categoría")
+        val uncategorizedKey: String get() = L("Sin categoría")
     }
 }
 

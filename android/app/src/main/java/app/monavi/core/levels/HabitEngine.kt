@@ -376,12 +376,16 @@ data class HabitBadge(
 
 data class HabitLevel(
     val number: Int,
-    val name: String,
+    /** Nombre en español (la llave); [name] es el que se muestra. */
+    val nameKey: String,
     val emoji: String,
     val minXP: Int,
     /** null en el ultimo nivel. */
     val nextLevelXP: Int?,
 ) {
+    /** Nombre del nivel en el idioma de la app. */
+    val name: String get() = L(nameKey)
+
     /** 0...1 dentro del nivel actual. */
     fun progress(xp: Int): Double {
         val next = nextLevelXP ?: return 1.0

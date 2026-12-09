@@ -56,7 +56,7 @@ object HabitCouponsMath {
     fun earnedText(count: Int): String? = when {
         count < 1 -> null
         count == 1 -> L("¡Ya lo ganaste!")
-        else -> "Ganado $count veces"
+        else -> L("Ganado %lld veces", count)
     }
 
     /**

@@ -188,6 +188,7 @@ fun AddSavingsGoalContent(
     errorMessage: String?,
     onCancel: () -> Unit,
     onSave: () -> Unit,
+    today: LocalDate = LocalDate.now(),
 ) {
     val colors = MonAviTheme.colors
     val type = MonAviTheme.type
@@ -207,7 +208,7 @@ fun AddSavingsGoalContent(
             }
             FormSection(header = "Meta") {
                 row { AmountField(L("Monto objetivo"), draft.targetAmountText, { onChange(draft.copy(targetAmountText = it)) }, Modifier.fillMaxWidth()) }
-                row { DateFieldRow("Fecha límite", draft.targetDate, minDate = LocalDate.now()) { onChange(draft.copy(targetDate = it)) } }
+                row { DateFieldRow("Fecha límite", draft.targetDate, minDate = today) { onChange(draft.copy(targetDate = it)) } }
             }
             FormSection(footer = "Si eliges una cuenta, cada aporte que registres también se anota como movimiento ahí.") {
                 row(padded = false) {
@@ -221,7 +222,7 @@ fun AddSavingsGoalContent(
                 }
             }
             if (draft.targetAmount.signum() > 0) {
-                val months = draft.monthsRemaining()
+                val months = draft.monthsRemaining(today)
                 FormSection(header = "Cuota sugerida") {
                     row {
                         Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -67,7 +67,7 @@ object DebtFreedomText {
  * qué pasa si paga algo más al mes. `extra` se recuerda en el teléfono ("monavi.debtExtraPayment").
  */
 @Composable
-fun DebtFreedomSection(debts: List<Debt>, strategy: DebtPayoffStrategy, extra: BigDecimal, onExtraChange: (BigDecimal) -> Unit) {
+fun DebtFreedomSection(debts: List<Debt>, strategy: DebtPayoffStrategy, extra: BigDecimal, onExtraChange: (BigDecimal) -> Unit, now: java.time.Instant = java.time.Instant.now()) {
     val items = DebtPayoffPlanner.items(debts)
     if (items.isEmpty()) return
     val colors = MonAviTheme.colors
@@ -83,7 +83,7 @@ fun DebtFreedomSection(debts: List<Debt>, strategy: DebtPayoffStrategy, extra: B
                 val months = plan.months
                 if (months != null) {
                     Text(
-                        L("🎉 Sin deudas en %@", DebtPayoffPlanner.monthText(DebtPayoffPlanner.date(months))),
+                        L("🎉 Sin deudas en %@", DebtPayoffPlanner.monthText(DebtPayoffPlanner.date(months, now))),
                         style = type.title3.bold(),
                         color = colors.label,
                     )
@@ -106,7 +106,7 @@ fun DebtFreedomSection(debts: List<Debt>, strategy: DebtPayoffStrategy, extra: B
                     val months = plan.monthsByDebt[item.id]
                     if (months != null) {
                         Text(
-                            DebtPayoffPlanner.monthText(DebtPayoffPlanner.date(months)),
+                            DebtPayoffPlanner.monthText(DebtPayoffPlanner.date(months, now)),
                             style = type.subheadline.weight(FontWeight.SemiBold),
                             color = colors.label,
                         )

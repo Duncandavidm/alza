@@ -86,6 +86,7 @@ data class SavingsGoalsUiState(
     val pendingRoundUp: BigDecimal? = null,
     /** goalId → «Escalón 2 de 4 · 1 mes de gastos». */
     val captions: Map<String, String> = emptyMap(),
+    val now: java.time.Instant = java.time.Instant.now(),
 )
 
 class SavingsGoalsActions(
@@ -173,7 +174,7 @@ fun SavingsGoalsContent(state: SavingsGoalsUiState, onBack: (() -> Unit)?, actio
             FormSection {
                 state.goals.forEach { goal ->
                     row(onDelete = { actions.onDelete(goal) }) {
-                        GoalRow(goal, state.captions[goal.id], onTap = { actions.onEdit(goal) }, onContribute = { actions.onContribute(goal) })
+                        GoalRow(goal, state.captions[goal.id], state.now, onTap = { actions.onEdit(goal) }, onContribute = { actions.onContribute(goal) })
                     }
                 }
             }
@@ -242,7 +243,7 @@ internal fun SubtitleToggle(title: String, subtitle: String, checked: Boolean, o
 }
 
 @Composable
-private fun GoalRow(goal: SavingsGoal, caption: String?, onTap: () -> Unit, onContribute: () -> Unit) {
+private fun GoalRow(goal: SavingsGoal, caption: String?, now: java.time.Instant, onTap: () -> Unit, onContribute: () -> Unit) {
     val colors = MonAviTheme.colors
     val type = MonAviTheme.type
     Column(
@@ -260,7 +261,7 @@ private fun GoalRow(goal: SavingsGoal, caption: String?, onTap: () -> Unit, onCo
                 Text(
                     formatAbbreviatedDate(goal.targetDateValue),
                     style = type.caption,
-                    color = if (goal.isPastDue()) MonAviBrand.alert else colors.secondaryLabel,
+                    color = if (goal.isPastDue(now)) MonAviBrand.alert else colors.secondaryLabel,
                 )
             }
             Icon(
@@ -281,7 +282,7 @@ private fun GoalRow(goal: SavingsGoal, caption: String?, onTap: () -> Unit, onCo
             if (goal.isAchieved) {
                 Text("¡Meta cumplida! 🎉", style = type.caption.bold(), color = colors.systemGreen)
             } else {
-                Text("${money(goal.monthlyContributionNeeded())}/mes", style = type.caption.bold(), color = MonAviBrand.primary)
+                Text("${money(goal.monthlyContributionNeeded(now))}/mes", style = type.caption.bold(), color = MonAviBrand.primary)
             }
         }
     }

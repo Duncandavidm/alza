@@ -81,6 +81,7 @@ data class DebtsUiState(
     val isLoading: Boolean = false,
     val strategy: DebtPayoffStrategy = DebtPayoffStrategy.AVALANCHE,
     val extra: BigDecimal = BigDecimal.ZERO,
+    val now: java.time.Instant = java.time.Instant.now(),
 ) {
     val totalActiveBalance: BigDecimal
         get() = debts.filter { it.status != DebtStatus.PAID_OFF }.fold(BigDecimal.ZERO) { acc, d -> acc + d.balance }
@@ -221,7 +222,7 @@ fun DebtsContent(state: DebtsUiState, onBack: (() -> Unit)?, actions: DebtsActio
                 }
             }
         }
-        DebtFreedomSection(state.debts, state.strategy, state.extra, actions.onExtraChange)
+        DebtFreedomSection(state.debts, state.strategy, state.extra, actions.onExtraChange, state.now)
 
         if (state.debts.isEmpty() && !state.isLoading) {
             ContentUnavailable(

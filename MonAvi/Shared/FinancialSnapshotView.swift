@@ -10,16 +10,65 @@ struct FinancialSnapshotSections: View {
 
     var body: some View {
         Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(snapshot.health.emoji)
-                    .font(.system(size: 44))
-                Text(name.isEmpty ? snapshot.health.title : "\(name), \(snapshot.health.title.lowercased())")
-                    .font(.title2.bold())
+            VStack(alignment: .leading, spacing: 12) {
+                if snapshot.hasEnoughData {
+                    Text(name.isEmpty ? L("Tu salud financiera") : L("%@, tu salud financiera", name))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        Text(snapshot.health.emoji)
+                            .font(.system(size: 34))
+                        Text(snapshot.health.title)
+                            .font(.title.bold())
+                            .foregroundStyle(snapshot.health.color)
+                    }
+                    Text(snapshot.health.summary)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HealthLevelLadder(current: snapshot.health)
+                        .padding(.top, 2)
+                } else {
+                    Text("🩺")
+                        .font(.system(size: 44))
+                    Text("Anota tus ingresos para conocer tu salud financiera")
+                        .font(.title3.bold())
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(snapshot.sourceText)
-                    .font(.subheadline)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, 6)
+        }
+
+        if snapshot.hasEnoughData {
+            Section {
+                SnapshotLineRow(line: snapshot.nextStep, bold: true)
+            } header: {
+                if let next = snapshot.health.next {
+                    Text(L("Para pasar a %@ %@", next.emoji, next.title))
+                } else {
+                    Text("Tu siguiente reto")
+                }
+            }
+
+            Section("Lo que medimos") {
+                ForEach(snapshot.indicators) { indicator in
+                    HStack(spacing: 10) {
+                        Circle()
+                            .fill(indicator.level.color)
+                            .frame(width: 10, height: 10)
+                        Text(indicator.title)
+                            .font(.subheadline)
+                        Spacer(minLength: 8)
+                        Text(indicator.value)
+                            .font(.subheadline.weight(.semibold))
+                            .multilineTextAlignment(.trailing)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
         }
 
         if let alert = snapshot.debtAlert {
@@ -67,6 +116,46 @@ struct FinancialSnapshotSections: View {
                  ? L("MonAvi te va a recordar tus pagos fijos y te avisará cómo vas. Puedes volver a ver este análisis en Análisis > Tu salud financiera.")
                  : L("Se calcula con tus pagos fijos, deudas y cuentas en MonAvi. Si algo cambió, actualízalo y vuelve aquí."))
         }
+    }
+}
+
+extension FinancialSnapshot.Health {
+    var color: Color {
+        switch self {
+        case .atRisk: return .red
+        case .needsWork: return .orange
+        case .onTrack: return Color(red: 0.85, green: 0.65, blue: 0.0)
+        case .healthy: return MonAviBrand.primary
+        }
+    }
+}
+
+/// Los 4 niveles en fila; el actual resaltado.
+struct HealthLevelLadder: View {
+    let current: FinancialSnapshot.Health
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 4) {
+                ForEach(FinancialSnapshot.Health.allCases) { level in
+                    Capsule()
+                        .fill(level.color.opacity(level == current ? 1 : 0.2))
+                        .frame(height: level == current ? 10 : 8)
+                }
+            }
+            HStack(spacing: 4) {
+                ForEach(FinancialSnapshot.Health.allCases) { level in
+                    Text(level.title)
+                        .font(.caption2.weight(level == current ? .bold : .regular))
+                        .foregroundStyle(level == current ? level.color : Color.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("Nivel: %@", current.title))
     }
 }
 

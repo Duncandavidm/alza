@@ -331,6 +331,26 @@
         }
       }
     },
+    "%@ de gastos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of expenses"
+          }
+        }
+      }
+    },
+    "%@ de lo que te entra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of what you take in"
+          }
+        }
+      }
+    },
     "%@ de tus ingresos": {
       "localizations": {
         "en": {
@@ -747,6 +767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, usually %@. Did you already pay it? Press and hold to log it; if it was a different amount, choose “I paid a different amount.”"
+          }
+        }
+      }
+    },
+    "%@, tu salud financiera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, your financial health"
           }
         }
       }
@@ -1337,6 +1367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pay extra toward %@ first: it’s your most expensive debt (%@%% a month)."
+          }
+        }
+      }
+    },
+    "Abona extra a tus deudas, empezando por la más cara, y no tomes deuda nueva.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay extra on your debts, starting with the most expensive, and don't take on new debt."
           }
         }
       }
@@ -1961,6 +2001,26 @@
         }
       }
     },
+    "Ahorras algo y tus deudas están bajo control.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You save something and your debts are under control."
+          }
+        }
+      }
+    },
+    "Ahorras cada mes, tienes fondo de emergencia y pocas deudas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You save every month, have an emergency fund and little debt."
+          }
+        }
+      }
+    },
     "Ahorro": {
       "localizations": {
         "en": {
@@ -2331,6 +2391,26 @@
         }
       }
     },
+    "Anota tus ingresos para conocer tu salud financiera": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log your income to see your financial health"
+          }
+        }
+      }
+    },
+    "Anota tus ingresos y gastos de un mes para confirmar cuánto ahorras de verdad.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log a month of income and expenses to confirm how much you really save."
+          }
+        }
+      }
+    },
     "Anota tus movimientos al menos %@ días del mes (llevas %@).": {
       "localizations": {
         "en": {
@@ -2637,6 +2717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI analysis of your spending"
+          }
+        }
+      }
+    },
+    "Aparta %@ al mes apenas cobres (el 5%% de lo que te entra), antes de gastar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set aside %@ a month as soon as you get paid (5%% of what you take in), before spending."
           }
         }
       }
@@ -3051,12 +3141,52 @@
         }
       }
     },
+    "Baja %@ a menos de %@ (30%% del cupo) y no la uses para el día a día.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring %@ below %@ (30%% of the limit) and don't use it for everyday spending."
+          }
+        }
+      }
+    },
+    "Baja %@ a menos de %@ (30%% del cupo).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring %@ below %@ (30%% of the limit)."
+          }
+        }
+      }
+    },
     "Baja %@ a menos de %@ (30%% del cupo). Mientras tanto, evita usarla para gastos del día a día.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Pay %@ down to less than %@ (30%% of your limit). In the meantime, avoid using it for everyday expenses."
+          }
+        }
+      }
+    },
+    "Baja tus gastos fijos a la mitad de tu ingreso (%@ al mes).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring your fixed expenses down to half your income (%@ a month)."
+          }
+        }
+      }
+    },
+    "Baja tus pagos fijos y de deudas a menos del 70%% de tu ingreso (%@ al mes).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bring your fixed and debt payments below 70%% of your income (%@ a month)."
           }
         }
       }
@@ -4087,6 +4217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Complete the previous steps."
+          }
+        }
+      }
+    },
+    "Completa tu fondo de emergencia: 3 meses de gastos son %@. Te faltan %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete your emergency fund: 3 months of expenses is %@. You need %@ more."
           }
         }
       }
@@ -6741,6 +6881,16 @@
         }
       }
     },
+    "En camino": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On track"
+          }
+        }
+      }
+    },
     "En compras desde %@": {
       "localizations": {
         "en": {
@@ -6787,6 +6937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "In restructuring"
+          }
+        }
+      }
+    },
+    "En riesgo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At risk"
           }
         }
       }
@@ -7781,6 +7941,16 @@
         }
       }
     },
+    "Falta un mes de movimientos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs a month of activity"
+          }
+        }
+      }
+    },
     "Falta una cuenta": {
       "localizations": {
         "en": {
@@ -7867,6 +8037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ends on %@ — you have full access until then."
+          }
+        }
+      }
+    },
+    "Fondo de emergencia": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emergency fund"
           }
         }
       }
@@ -8041,12 +8221,42 @@
         }
       }
     },
+    "Gasta %@ menos al mes, o gana eso de más, para dejar de vivir de deuda o de tus ahorros.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spend %@ less a month, or earn that much more, to stop living on debt or your savings."
+          }
+        }
+      }
+    },
     "Gastas en promedio %@ al mes: el %@ de lo que te entra.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "You spend an average of %@ a month: %@ of what comes in."
+          }
+        }
+      }
+    },
+    "Gastas más de lo que entra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You spend more than you take in"
+          }
+        }
+      }
+    },
+    "Gastas más de lo que entra o tus deudas pesan demasiado.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You spend more than you take in, or your debts weigh too much."
           }
         }
       }
@@ -8811,6 +9021,16 @@
         }
       }
     },
+    "Junta %@ de fondo de emergencia, un mes de tus gastos. Te faltan %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build an emergency fund of %@, one month of your expenses. You need %@ more."
+          }
+        }
+      }
+    },
     "La compra fallo: %@": {
       "localizations": {
         "en": {
@@ -9161,6 +9381,16 @@
         }
       }
     },
+    "Llegas justo y todavía no tienes un colchón para imprevistos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You barely make it and don't have a cushion for emergencies yet."
+          }
+        }
+      }
+    },
     "Llegaste a tu meta «%@». Tu yo del futuro te lo agradece.": {
       "localizations": {
         "en": {
@@ -9341,6 +9571,16 @@
         }
       }
     },
+    "Lo que ahorras": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you save"
+          }
+        }
+      }
+    },
     "Lo que ahorras en un mes tiene que caber en lo que registraste ese mes (ingresos menos gastos). Anota tus ingresos.": {
       "localizations": {
         "en": {
@@ -9357,6 +9597,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "What you owe today"
+          }
+        }
+      }
+    },
+    "Lo que medimos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What we measure"
           }
         }
       }
@@ -9757,6 +10007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Less than what a ☕ coffee costs per week."
+          }
+        }
+      }
+    },
+    "Menos de un mes de gastos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less than a month of expenses"
           }
         }
       }
@@ -10547,6 +10807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Level and badges"
+          }
+        }
+      }
+    },
+    "Nivel: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level: %@"
           }
         }
       }
@@ -11731,6 +12001,16 @@
         }
       }
     },
+    "No tomes deuda nueva y abona extra a la deuda más cara hasta que los pagos sean menos del 36% de tu ingreso.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't take on new debt and pay extra on the most expensive one until payments are under 36% of your income."
+          }
+        }
+      }
+    },
     "No volver a preguntar": {
       "localizations": {
         "en": {
@@ -12661,6 +12941,16 @@
         }
       }
     },
+    "Para pasar a %@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To reach %@ %@"
+          }
+        }
+      }
+    },
     "Para plazos fijos o ahorros que se liberan en una fecha (ej. diciembre). Ese día te preguntamos si ya está disponible y te ayudamos a pasarlo a otra cuenta. Si no tiene bloqueo, el dinero siempre está disponible.": {
       "localizations": {
         "en": {
@@ -13071,6 +13361,16 @@
         }
       }
     },
+    "Ponte al día con %@. La mora suma intereses y recargos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catch up on %@. Late payments add interest and fees."
+          }
+        }
+      }
+    },
     "Ponte al día con %@: está en mora y eso sube los intereses y daña tu historial.": {
       "localizations": {
         "en": {
@@ -13097,6 +13397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "To confirm · %@ of %@"
+          }
+        }
+      }
+    },
+    "Por mejorar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs work"
           }
         }
       }
@@ -13951,6 +14261,16 @@
         }
       }
     },
+    "Recorta %@ al mes en gastos fijos: tus pagos fijos y de deudas superan lo que te entra.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cut %@ a month from fixed expenses: your fixed and debt payments are more than you take in."
+          }
+        }
+      }
+    },
     "Recuerda tu pago de %@ por %@ — vence en %@ día%@%@.": {
       "localizations": {
         "en": {
@@ -14431,6 +14751,16 @@
         }
       }
     },
+    "Saludable": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Healthy"
+          }
+        }
+      }
+    },
     "Sano: menos de 20% · Cuidado: 20 a 36% · Sobreendeudado: más de 36% de tus ingresos": {
       "localizations": {
         "en": {
@@ -14901,6 +15231,26 @@
         }
       }
     },
+    "Sigue ahorrando cada mes apenas cobres.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep saving every month as soon as you get paid."
+          }
+        }
+      }
+    },
+    "Sigue así. Tu próximo reto: llevar tu fondo de emergencia a 6 meses e invertir parte de lo que ahorras.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it up. Your next challenge: grow your emergency fund to 6 months and invest part of what you save."
+          }
+        }
+      }
+    },
     "Sigue pagando a tiempo y no sumes deudas nuevas para gustos.": {
       "localizations": {
         "en": {
@@ -15267,6 +15617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Its balance stops counting; if that money still exists, move it first with “Move to another account.”"
+          }
+        }
+      }
+    },
+    "Sube tu ahorro al 10%% de lo que te entra: %@ al mes, apenas cobres.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raise your savings to 10%% of what you take in: %@ a month, as soon as you get paid."
           }
         }
       }
@@ -16017,6 +16377,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keep it handy at checkout, and Wallet reminds you when you walk near the store."
+          }
+        }
+      }
+    },
+    "Termina de pagar %@: es tu deuda más cara (%@%% al mes).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay off %@: it's your most expensive debt (%@%% a month)."
           }
         }
       }
@@ -16981,12 +17351,32 @@
         }
       }
     },
+    "Tu salud financiera: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your financial health: %@"
+          }
+        }
+      }
+    },
     "Tu sesión se cerró. Entra de nuevo a MonAvi e inténtalo otra vez.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Your session ended. Sign in to MonAvi again and try once more."
+          }
+        }
+      }
+    },
+    "Tu siguiente reto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your next challenge"
           }
         }
       }

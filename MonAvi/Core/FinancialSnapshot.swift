@@ -16,24 +16,45 @@ struct FinancialSnapshot {
         var isOverdue: Bool = false
     }
 
-    enum Health: Equatable {
-        case good, fair, attention
+    /// «Tu salud financiera» (1.1.5): 4 niveles, sin puntos ni números,
+    /// para que se entienda de un vistazo cómo está la persona.
+    enum Health: Int, Comparable, CaseIterable, Identifiable {
+        case atRisk, needsWork, onTrack, healthy
+
+        var id: Int { rawValue }
+
+        static func < (lhs: Health, rhs: Health) -> Bool { lhs.rawValue < rhs.rawValue }
 
         var title: String {
             switch self {
-            case .good: return L("Vas bien")
-            case .fair: return L("Vas bien, con cosas por ajustar")
-            case .attention: return L("Hay que poner orden")
+            case .atRisk: return L("En riesgo")
+            case .needsWork: return L("Por mejorar")
+            case .onTrack: return L("En camino")
+            case .healthy: return L("Saludable")
             }
         }
 
         var emoji: String {
             switch self {
-            case .good: return "💪"
-            case .fair: return "👀"
-            case .attention: return "🚨"
+            case .atRisk: return "🔴"
+            case .needsWork: return "🟠"
+            case .onTrack: return "🟡"
+            case .healthy: return "🟢"
             }
         }
+
+        /// Qué significa el nivel, en una frase.
+        var summary: String {
+            switch self {
+            case .atRisk: return L("Gastas más de lo que entra o tus deudas pesan demasiado.")
+            case .needsWork: return L("Llegas justo y todavía no tienes un colchón para imprevistos.")
+            case .onTrack: return L("Ahorras algo y tus deudas están bajo control.")
+            case .healthy: return L("Ahorras cada mes, tienes fondo de emergencia y pocas deudas.")
+            }
+        }
+
+        /// El nivel de arriba (nil si ya es el mejor).
+        var next: Health? { Health(rawValue: rawValue + 1) }
     }
 
     struct Line: Identifiable, Equatable {
@@ -204,17 +225,163 @@ struct FinancialSnapshot {
 
     // MARK: - Diagnóstico
 
+    /// Lo que se gasta al mes: lo real si hay movimientos; si no, los
+    /// pagos fijos y de deudas.
+    var monthlySpending: Decimal {
+        if usesRealData, let spending = realSpending, spending > 0 { return spending }
+        return commitments
+    }
+
+    /// Parte de lo que entra que queda sin gastar (lo que se ahorra), con
+    /// movimientos reales. nil sin al menos un mes de movimientos.
+    var savingsRate: Double? {
+        guard usesRealData, let real = realIncome, let spending = realSpending else { return nil }
+        return ratio(real - spending, real)
+    }
+
+    /// Para cuántos meses de gastos alcanza lo que hay en cuentas y ahorros.
+    var reserveMonths: Double? { ratio(cash + savings, monthlySpending) }
+
+    /// true si hay con qué medir (al menos un ingreso).
+    var hasEnoughData: Bool { income > 0 }
+
+    /// Fondo de emergencia de `months` meses de gastos.
+    func emergencyGoal(months: Int) -> Decimal {
+        (max(monthlySpending, 0) * Decimal(months)).roundedTo(0)
+    }
+
+    private var riskReasons: Bool {
+        !overdueDebts.isEmpty || overspending != nil || (income > 0 && freeMoney < 0)
+            || (commitmentShare ?? 0) > 0.7 || (creditUtilization ?? 0) > 0.7 || debtLevel >= .high
+    }
+
+    private var needsWorkReasons: Bool {
+        (reserveMonths ?? 0) < 1 || (savingsRate.map { $0 < 0.05 } ?? false)
+            || debtLevel == .caution || (creditUtilization ?? 0) > 0.3 || (commitmentShare ?? 0) > 0.5
+    }
+
+    private var onTrackReasons: Bool {
+        (reserveMonths ?? 0) < 3 || (savingsRate ?? 0) < 0.1 || !expensiveDebts.isEmpty
+    }
+
+    /// El nivel: el peor de lo que se mide (ahorro, fondo de emergencia,
+    /// deudas, balance del mes). Sin un mes de movimientos reales no se
+    /// sabe si de verdad ahorra, así que no pasa de «En camino».
     var health: Health {
-        let commitment = commitmentShare ?? 0
-        let utilization = creditUtilization ?? 0
-        if !overdueDebts.isEmpty || (income > 0 && freeMoney < 0) || commitment > 0.7 || utilization > 0.7
-            || overspending != nil || debtLevel >= .high {
-            return .attention
+        if riskReasons { return .atRisk }
+        if needsWorkReasons { return .needsWork }
+        if onTrackReasons { return .onTrack }
+        return .healthy
+    }
+
+    /// La tarjeta con más uso del cupo y cuánto debería deber (30%).
+    private var mostUsedCard: (debt: DebtInput, use: Double, target: Decimal)? {
+        debts
+            .compactMap { debt -> (debt: DebtInput, use: Double, target: Decimal)? in
+                guard let use = Self.utilization(of: debt), let limit = debt.creditLimit else { return nil }
+                return (debt: debt, use: use, target: (limit * Decimal(30) / Decimal(100)).roundedTo(0))
+            }
+            .max { $0.use < $1.use }
+    }
+
+    /// Un solo paso: lo que más ayuda a subir al siguiente nivel.
+    var nextStep: Line {
+        switch health {
+        case .atRisk:
+            if let overdue = overdueDebts.first {
+                return Line("⏰", L("Ponte al día con %@. La mora suma intereses y recargos.", overdue.name))
+            }
+            if let over = overspending {
+                return Line("✂️", L("Gasta %@ menos al mes, o gana eso de más, para dejar de vivir de deuda o de tus ahorros.", Self.money(over)))
+            }
+            if income > 0, freeMoney < 0 {
+                return Line("✂️", L("Recorta %@ al mes en gastos fijos: tus pagos fijos y de deudas superan lo que te entra.", Self.money(-freeMoney)))
+            }
+            if let card = mostUsedCard, card.use > 0.7 {
+                return Line("💳", L("Baja %@ a menos de %@ (30%% del cupo) y no la uses para el día a día.", card.debt.name, Self.money(card.target)))
+            }
+            if debtLevel >= .high {
+                return Line("🛑", L("No tomes deuda nueva y abona extra a la deuda más cara hasta que los pagos sean menos del 36% de tu ingreso."))
+            }
+            return Line("🏠", L("Baja tus pagos fijos y de deudas a menos del 70%% de tu ingreso (%@ al mes).", Self.money((income * Decimal(7) / Decimal(10)).roundedTo(0))))
+
+        case .needsWork:
+            if (reserveMonths ?? 0) < 1 {
+                let goal = max(emergencyGoal(months: 1), 100)
+                let missing = max(goal - (cash + savings), 0)
+                return Line("🛟", L("Junta %@ de fondo de emergencia, un mes de tus gastos. Te faltan %@.", Self.money(goal), Self.money(missing)))
+            }
+            if let rate = savingsRate, rate < 0.05 {
+                let monthly = max((income * Decimal(5) / Decimal(100)).roundedTo(0), 5)
+                return Line("🐷", L("Aparta %@ al mes apenas cobres (el 5%% de lo que te entra), antes de gastar.", Self.money(monthly)))
+            }
+            if let card = mostUsedCard, card.use > 0.3 {
+                return Line("💳", L("Baja %@ a menos de %@ (30%% del cupo).", card.debt.name, Self.money(card.target)))
+            }
+            if debtLevel == .caution {
+                return Line("💳", L("Abona extra a tus deudas, empezando por la más cara, y no tomes deuda nueva."))
+            }
+            return Line("🏠", L("Baja tus gastos fijos a la mitad de tu ingreso (%@ al mes).", Self.money((income / 2).roundedTo(0))))
+
+        case .onTrack:
+            if !usesRealData {
+                return Line("📝", L("Anota tus ingresos y gastos de un mes para confirmar cuánto ahorras de verdad."))
+            }
+            if (reserveMonths ?? 0) < 3 {
+                let goal = emergencyGoal(months: 3)
+                let missing = max(goal - (cash + savings), 0)
+                return Line("🛟", L("Completa tu fondo de emergencia: 3 meses de gastos son %@. Te faltan %@.", Self.money(goal), Self.money(missing)))
+            }
+            if (savingsRate ?? 0) < 0.1 {
+                let monthly = max((income / 10).roundedTo(0), 5)
+                return Line("🐷", L("Sube tu ahorro al 10%% de lo que te entra: %@ al mes, apenas cobres.", Self.money(monthly)))
+            }
+            if let expensive = expensiveDebts.max(by: { ($0.monthlyRate ?? 0) < ($1.monthlyRate ?? 0) }) {
+                return Line("🔥", L("Termina de pagar %@: es tu deuda más cara (%@%% al mes).", expensive.name, Self.decimalText(expensive.monthlyRate ?? 0)))
+            }
+            return Line("🎯", L("Sigue ahorrando cada mes apenas cobres."))
+
+        case .healthy:
+            return Line("🌱", L("Sigue así. Tu próximo reto: llevar tu fondo de emergencia a 6 meses e invertir parte de lo que ahorras."))
         }
-        if commitment > 0.5 || utilization > 0.3 || (emergencyMonths ?? 0) < 1 || !expensiveDebts.isEmpty || debtLevel == .caution {
-            return .fair
+    }
+
+    /// Lo que se mide, cada cosa con su propio nivel.
+    struct Indicator: Identifiable, Equatable {
+        let id: String
+        let title: String
+        let value: String
+        let level: Health
+    }
+
+    var indicators: [Indicator] {
+        var items: [Indicator] = []
+        if let rate = savingsRate {
+            let level: Health = rate < 0 ? .atRisk : rate < 0.05 ? .needsWork : rate < 0.1 ? .onTrack : .healthy
+            items.append(Indicator(
+                id: "savings",
+                title: L("Lo que ahorras"),
+                value: rate < 0 ? L("Gastas más de lo que entra") : L("%@ de lo que te entra", Self.percent(rate)),
+                level: level
+            ))
+        } else {
+            items.append(Indicator(id: "savings", title: L("Lo que ahorras"), value: L("Falta un mes de movimientos"), level: .onTrack))
         }
-        return .good
+        let months = reserveMonths ?? 0
+        items.append(Indicator(
+            id: "reserve",
+            title: L("Fondo de emergencia"),
+            value: months < 1 ? L("Menos de un mes de gastos") : L("%@ de gastos", Self.months(months)),
+            level: months < 1 ? .needsWork : months < 3 ? .onTrack : .healthy
+        ))
+        let debtHealth: Health
+        switch debtLevel {
+        case .none, .healthy: debtHealth = expensiveDebts.isEmpty ? .healthy : .onTrack
+        case .caution: debtHealth = .needsWork
+        case .high, .critical: debtHealth = .atRisk
+        }
+        items.append(Indicator(id: "debts", title: L("Deudas"), value: debtLevel.title, level: debtHealth))
+        return items
     }
 
     /// De dónde salen los números, para decirlo claro.

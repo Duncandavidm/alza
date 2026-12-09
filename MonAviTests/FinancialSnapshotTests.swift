@@ -22,7 +22,9 @@ final class FinancialSnapshotTests: XCTestCase {
         )
         XCTAssertEqual(snapshot.freeMoney, 1300)
         XCTAssertEqual(snapshot.fixedShare ?? 0, 0.35, accuracy: 0.001)
-        XCTAssertEqual(snapshot.health, .good)
+        // Sin un mes de movimientos reales no pasa de «En camino» (1.1.5).
+        XCTAssertEqual(snapshot.health, .onTrack)
+        XCTAssertEqual(snapshot.nextStep.emoji, "📝")
         XCTAssertFalse(snapshot.plan.isEmpty)
         XCTAssertLessThanOrEqual(snapshot.plan.count, 3)
     }
@@ -31,7 +33,7 @@ final class FinancialSnapshotTests: XCTestCase {
         let card = FinancialSnapshot.DebtInput(name: "Tarjeta", balance: 1600, creditLimit: 2000, minimumPayment: 80)
         let snapshot = FinancialSnapshot(monthlyIncome: 1500, fixedExpenses: 650, debts: [card], cash: 300, savings: 0)
         XCTAssertEqual(snapshot.creditUtilization ?? 0, 0.8, accuracy: 0.001)
-        XCTAssertEqual(snapshot.health, .attention)
+        XCTAssertEqual(snapshot.health, .atRisk)
         XCTAssertTrue(snapshot.plan.contains { $0.text.contains("Baja Tarjeta a menos de $600") })
         XCTAssertTrue(snapshot.observations.contains { $0.text.contains("usas el 80%") })
     }
@@ -39,7 +41,7 @@ final class FinancialSnapshotTests: XCTestCase {
     func testOverdueDebtComesFirstInPlan() {
         let loan = FinancialSnapshot.DebtInput(name: "Préstamo", balance: 900, minimumPayment: 120, isOverdue: true)
         let snapshot = FinancialSnapshot(monthlyIncome: 1200, fixedExpenses: 400, debts: [loan], cash: 100, savings: 0)
-        XCTAssertEqual(snapshot.health, .attention)
+        XCTAssertEqual(snapshot.health, .atRisk)
         XCTAssertTrue(snapshot.plan.first?.text.contains("Ponte al día con Préstamo") ?? false)
     }
 
@@ -51,7 +53,7 @@ final class FinancialSnapshotTests: XCTestCase {
     func testCommitmentsAboveIncome() {
         let snapshot = FinancialSnapshot(monthlyIncome: 800, fixedExpenses: 950, debts: [], cash: 0, savings: 0)
         XCTAssertEqual(snapshot.freeMoney, -150)
-        XCTAssertEqual(snapshot.health, .attention)
+        XCTAssertEqual(snapshot.health, .atRisk)
         XCTAssertTrue(snapshot.plan.contains { $0.text.contains("Recorta $150") })
     }
 
@@ -199,7 +201,7 @@ final class FinancialSnapshotTests: XCTestCase {
         XCTAssertEqual(snapshot.income, 1100)
         XCTAssertEqual(snapshot.overspending, 200)
         XCTAssertEqual(snapshot.debtAlert?.title, "Estás gastando más de lo que ganas")
-        XCTAssertEqual(snapshot.health, .attention)
+        XCTAssertEqual(snapshot.health, .atRisk)
         XCTAssertTrue(snapshot.observations.contains { $0.text.contains("Es menos que el ingreso fijo que nos dijiste") })
     }
 
@@ -263,5 +265,70 @@ final class FinancialSnapshotTests: XCTestCase {
         let february = CreditCardSchedule.nextDueDate(paymentDay: 31, now: date(2027, 2, 3), calendar: calendar)
         XCTAssertEqual(february.map { calendar.component(.day, from: $0) }, 28)
         XCTAssertEqual(CreditCardSchedule.daysUntil(later!, now: now, calendar: calendar), 4)
+    }
+
+    // MARK: - Tu salud financiera: 4 niveles (1.1.5)
+
+    func testHealthyWithRealData() {
+        let snapshot = FinancialSnapshot(
+            monthlyIncome: 2000, fixedExpenses: 700, debts: [], cash: 1000, savings: 4000,
+            realIncome: 2000, realSpending: 1600, realMonths: 3
+        )
+        XCTAssertEqual(snapshot.savingsRate ?? 0, 0.2, accuracy: 0.001)
+        XCTAssertEqual(snapshot.health, .healthy)
+        XCTAssertNil(snapshot.health.next)
+        XCTAssertEqual(snapshot.nextStep.emoji, "🌱")
+        XCTAssertTrue(snapshot.indicators.allSatisfy { $0.level == .healthy })
+    }
+
+    func testNoCushionNeedsWork() {
+        let snapshot = FinancialSnapshot(
+            monthlyIncome: 1500, fixedExpenses: 600, debts: [], cash: 800, savings: 0,
+            realIncome: 1500, realSpending: 1450, realMonths: 2
+        )
+        XCTAssertEqual(snapshot.health, .needsWork)
+        XCTAssertEqual(snapshot.health.next, .onTrack)
+        XCTAssertTrue(snapshot.nextStep.text.contains("Te faltan $650"), snapshot.nextStep.text)
+    }
+
+    func testShortFundIsOnTrack() {
+        let snapshot = FinancialSnapshot(
+            monthlyIncome: 2000, fixedExpenses: 700, debts: [], cash: 500, savings: 2500,
+            realIncome: 2000, realSpending: 1700, realMonths: 3
+        )
+        XCTAssertEqual(snapshot.health, .onTrack)
+        XCTAssertTrue(snapshot.nextStep.text.contains("$5,100"), snapshot.nextStep.text)
+        XCTAssertTrue(snapshot.nextStep.text.contains("Te faltan $2,100"), snapshot.nextStep.text)
+    }
+
+    func testOverspendingIsAtRiskAndSaysHowMuch() {
+        let snapshot = FinancialSnapshot(
+            monthlyIncome: 1200, fixedExpenses: 500, debts: [], cash: 3000, savings: 3000,
+            realIncome: 1200, realSpending: 1350, realMonths: 2
+        )
+        XCTAssertEqual(snapshot.health, .atRisk)
+        XCTAssertTrue(snapshot.nextStep.text.contains("$150"), snapshot.nextStep.text)
+        XCTAssertEqual(snapshot.indicators.first { $0.id == "savings" }?.level, .atRisk)
+    }
+
+    func testCardAboveThirtyPercentNeedsWork() {
+        let card = FinancialSnapshot.DebtInput(name: "Visa", balance: 500, creditLimit: 1000, minimumPayment: 25)
+        let snapshot = FinancialSnapshot(
+            monthlyIncome: 2500, fixedExpenses: 700, debts: [card], cash: 2000, savings: 6000,
+            realIncome: 2500, realSpending: 2000, realMonths: 3
+        )
+        XCTAssertEqual(snapshot.health, .needsWork)
+        XCTAssertTrue(snapshot.nextStep.text.contains("Baja Visa a menos de $300"), snapshot.nextStep.text)
+    }
+
+    func testWithoutIncomeThereIsNoLevel() {
+        let snapshot = FinancialSnapshot(monthlyIncome: 0, fixedExpenses: 300, debts: [], cash: 0, savings: 0)
+        XCTAssertFalse(snapshot.hasEnoughData)
+    }
+
+    func testLevelsAreOrdered() {
+        XCTAssertEqual(FinancialSnapshot.Health.allCases, [.atRisk, .needsWork, .onTrack, .healthy])
+        XCTAssertLessThan(FinancialSnapshot.Health.atRisk, .healthy)
+        XCTAssertEqual(FinancialSnapshot.Health.needsWork.next, .onTrack)
     }
 }

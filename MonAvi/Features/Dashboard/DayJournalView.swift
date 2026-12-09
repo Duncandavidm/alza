@@ -74,6 +74,8 @@ struct DayJournalView: View {
     /// "Te estás sobreendeudando" / "Gastas más de lo que ganas" (estudio
     /// real, ver FinancialHealthLoader).
     @State private var healthAlert: FinancialSnapshot.Alert?
+    /// Nivel de «Tu salud financiera» (1.1.5). nil sin ingresos anotados.
+    @State private var healthLevel: FinancialSnapshot.Health?
     /// La X del aviso: lo oculta 7 días (si sigue igual, vuelve a salir).
     @AppStorage("monavi.debtAlertDismissedTitle") private var debtAlertDismissedTitle = ""
     @AppStorage("monavi.debtAlertDismissedAt") private var debtAlertDismissedAt: Double = 0
@@ -143,6 +145,12 @@ struct DayJournalView: View {
                         // mostrar en Ajustes).
                         if !hideSavingsCard && !isSearching {
                             savingsCard
+                        }
+
+                        // «Tu salud financiera» en una línea (1.1.5). Si ya
+                        // está el aviso rojo de deudas, ese lo dice.
+                        if let level = healthLevel, viewModel.isViewingToday && !isSearching, !isHealthAlertShowing {
+                            healthLevelRow(level)
                         }
 
                         // Presupuestos: siempre a la vista, antes de avisos y movimientos.
@@ -855,6 +863,40 @@ struct DayJournalView: View {
         .background(RoundedRectangle(cornerRadius: 14).fill(Color.red.opacity(0.1)))
     }
 
+    /// «🟡 Tu salud financiera · En camino ›». Toca para ver el detalle
+    /// y el siguiente paso.
+    private func healthLevelRow(_ level: FinancialSnapshot.Health) -> some View {
+        NavigationLink {
+            FinancialHealthView()
+        } label: {
+            HStack(spacing: 10) {
+                Text(level.emoji)
+                Text("Tu salud financiera")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Spacer(minLength: 4)
+                Text(level.title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(level.color)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14).fill(level.color.opacity(0.12)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L("Tu salud financiera: %@", level.title))
+    }
+
+    /// true si el aviso rojo de deudas está a la vista (no se repite el nivel).
+    private var isHealthAlertShowing: Bool {
+        guard let alert = healthAlert else { return false }
+        return !isDebtAlertDismissed(alert)
+    }
+
     private func isDebtAlertDismissed(_ alert: FinancialSnapshot.Alert) -> Bool {
         debtAlertDismissedTitle == alert.title
             && Date().timeIntervalSince1970 - debtAlertDismissedAt < 7 * 24 * 3600
@@ -1182,6 +1224,7 @@ struct DayJournalView: View {
         guard let userId = appState.currentUserId,
               let result = try? await FinancialHealthLoader.load(userId: userId) else { return }
         healthAlert = result.snapshot.debtAlert
+        healthLevel = result.snapshot.hasEnoughData ? result.snapshot.health : nil
     }
 
     /// "Tus cuentas": el saldo de cada una (banco, efectivo, ahorros,

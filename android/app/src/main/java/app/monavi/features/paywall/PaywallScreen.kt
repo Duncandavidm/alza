@@ -48,6 +48,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.monavi.R
 import app.monavi.core.Config
+import app.monavi.core.i18n.tr
 import app.monavi.ui.components.IosActivityIndicator
 import app.monavi.ui.components.MarqueeChip
 import app.monavi.ui.components.MarqueeRow
@@ -65,18 +66,18 @@ import app.monavi.ui.theme.systemFont
 import app.monavi.ui.theme.weight
 import kotlinx.coroutines.launch
 
-private val topChips = listOf(
-    MarqueeChip("💬", "Pregunta lo que sea sobre tu dinero"),
-    MarqueeChip("🔔", "Alertas antes de que venza una cuenta"),
-    MarqueeChip("📈", "Prioriza qué deuda pagar primero"),
-    MarqueeChip("🎁", "Cashback por tus facturas"),
+private val topChips get() = listOf(
+    MarqueeChip("💬", tr("Pregunta lo que sea sobre tu dinero")),
+    MarqueeChip("🔔", tr("Alertas antes de que venza una cuenta")),
+    MarqueeChip("📈", tr("Prioriza qué deuda pagar primero")),
+    MarqueeChip("🎁", tr("Cashback por tus facturas")),
 )
 
-private val bottomChips = listOf(
-    MarqueeChip("♾️", "Transacciones y cuentas ilimitadas"),
-    MarqueeChip("🤖", "Análisis con IA de tus gastos"),
-    MarqueeChip("🎙️", "Anota gastos con tu voz"),
-    MarqueeChip("🎯", "Metas de ahorro que sí se cumplen"),
+private val bottomChips get() = listOf(
+    MarqueeChip("♾️", tr("Transacciones y cuentas ilimitadas")),
+    MarqueeChip("🤖", tr("Análisis con IA de tus gastos")),
+    MarqueeChip("🎙️", tr("Anota gastos con tu voz")),
+    MarqueeChip("🎯", tr("Metas de ahorro que sí se cumplen")),
 )
 
 /**
@@ -130,14 +131,14 @@ fun PaywallScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Text(
-                "Todo tu dinero bajo control: dashboard completo, metas, consejos de IA y cashback por tus compras.",
+                tr("Todo tu dinero bajo control: dashboard completo, metas, consejos de IA y cashback por tus compras."),
                 style = type.subheadline.rounded(),
                 color = colors.secondaryLabel,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
             PricingCard(store, onSelect = { plan -> scope.launch { store.selectPlan(plan) } })
-            Text("Menos de lo que cuesta un ☕ café a la semana.", style = type.footnote, color = colors.secondaryLabel)
+            Text(tr("Menos de lo que cuesta un ☕ café a la semana."), style = type.footnote, color = colors.secondaryLabel)
             CtaButton(store) {
                 scope.launch { if (store.purchase(userId)) onEntitlementMayHaveChanged() }
             }
@@ -152,18 +153,18 @@ fun PaywallScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                FooterLink("Privacidad") { uri.openUri(Config.PRIVACY_POLICY_URL) }
-                FooterLink("Términos") { uri.openUri(Config.TERMS_OF_USE_URL) }
-                FooterLink("Contacto") { uri.openUri("mailto:${Config.SUPPORT_EMAIL}") }
+                FooterLink(tr("Privacidad")) { uri.openUri(Config.PRIVACY_POLICY_URL) }
+                FooterLink(tr("Términos")) { uri.openUri(Config.TERMS_OF_USE_URL) }
+                FooterLink(tr("Contacto")) { uri.openUri("mailto:${Config.SUPPORT_EMAIL}") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                TextAction("Restaurar compras") {
+                TextAction(tr("Restaurar compras")) {
                     scope.launch {
                         store.restore()
                         onEntitlementMayHaveChanged()
                     }
                 }
-                TextAction("Canjear código") {
+                TextAction(tr("Canjear código")) {
                     scope.launch { if (store.redeemCode()) onEntitlementMayHaveChanged() }
                 }
             }
@@ -182,7 +183,7 @@ fun PaywallScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Logout, null, tint = colors.secondaryLabel, modifier = Modifier.size(16.dp))
-                        Text("Cerrar sesión", style = type.footnote, color = colors.secondaryLabel)
+                        Text(tr("Cerrar sesión"), style = type.footnote, color = colors.secondaryLabel)
                     }
                 }
             }
@@ -193,11 +194,11 @@ fun PaywallScreen(
 @Composable
 private fun Header(modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Image(painterResource(R.drawable.monavi_mark_color), contentDescription = "MonAvi", modifier = Modifier.size(44.dp))
+        Image(painterResource(R.drawable.monavi_mark_color), contentDescription = tr("MonAvi"), modifier = Modifier.size(44.dp))
         Text(
             buildAnnotatedString {
-                withStyle(SpanStyle(color = MonAviTheme.colors.label)) { append("Hazte ") }
-                withStyle(SpanStyle(color = MonAviBrand.primary)) { append("Pro") }
+                withStyle(SpanStyle(color = MonAviTheme.colors.label)) { append(tr("Hazte ")) }
+                withStyle(SpanStyle(color = MonAviBrand.primary)) { append(tr("Pro")) }
             },
             style = MonAviTheme.type.largeTitle.rounded().weight(FontWeight.Black),
         )
@@ -220,7 +221,7 @@ private fun PricingCard(store: PaywallStore, onSelect: (SubscriptionPlan) -> Uni
                     PlanOption(
                         plan = SubscriptionPlan.Annual,
                         product = annual,
-                        badge = "Mejor precio",
+                        badge = tr("Mejor precio"),
                         savings = monthly?.let { PaywallStore.annualSavingsText(annual, it) },
                         isSelected = store.selectedPlan == SubscriptionPlan.Annual,
                         onClick = { onSelect(SubscriptionPlan.Annual) },
@@ -246,7 +247,7 @@ private fun PricingCard(store: PaywallStore, onSelect: (SubscriptionPlan) -> Uni
         else -> Box(
             Modifier.fillMaxWidth().height(140.dp).clip(MonAviShapes.xxl).background(colors.secondarySystemBackground),
             contentAlignment = Alignment.Center,
-        ) { Text("No se pudo cargar el precio", style = MonAviTheme.type.body, color = MonAviBrand.alert) }
+        ) { Text(tr("No se pudo cargar el precio"), style = MonAviTheme.type.body, color = MonAviBrand.alert) }
     }
 }
 
@@ -289,7 +290,7 @@ private fun RowScope.PlanOption(
                 .padding(horizontal = 10.dp, vertical = 4.dp),
         )
         Text(
-            if (plan == SubscriptionPlan.Annual) "12 meses" else "Mensual",
+            if (plan == SubscriptionPlan.Annual) tr("12 meses") else tr("Mensual"),
             style = type.subheadline.rounded().weight(FontWeight.SemiBold),
             color = colors.label,
         )
@@ -301,7 +302,7 @@ private fun RowScope.PlanOption(
                 minimumScaleFactor = 0.6f,
                 modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
             )
-            Text("/ mes", style = type.caption, color = colors.secondaryLabel, modifier = Modifier.alignByBaseline())
+            Text(tr("/ mes"), style = type.caption, color = colors.secondaryLabel, modifier = Modifier.alignByBaseline())
         }
         if (savings != null) {
             Text(
@@ -323,9 +324,9 @@ private fun CommitmentCaption(store: PaywallStore) {
     val product = store.selectedProduct ?: return
     Text(
         if (store.selectedPlan == SubscriptionPlan.Annual) {
-            "Cobro anual — compromiso de 12 meses, ${PaywallStore.formattedPrice(product)} en total"
+            tr("Cobro anual — compromiso de 12 meses, %@ en total", PaywallStore.formattedPrice(product))
         } else {
-            "Cobro mensual, cancela cuando quieras"
+            tr("Cobro mensual, cancela cuando quieras")
         },
         style = MonAviTheme.type.caption,
         color = MonAviTheme.colors.secondaryLabel,
@@ -355,10 +356,10 @@ private fun CtaButton(store: PaywallStore, onClick: () -> Unit) {
             IosActivityIndicator(color = Color.White)
             Spacer(Modifier.weight(1f))
         } else if (duration != null) {
-            Text("Empieza gratis", style = type.headline.rounded().weight(FontWeight.Bold), color = Color.White)
+            Text(tr("Empieza gratis"), style = type.headline.rounded().weight(FontWeight.Bold), color = Color.White)
             Spacer(Modifier.weight(1f))
             Text(
-                "$duration gratis",
+                tr("%@ gratis", duration),
                 style = type.caption.weight(FontWeight.Bold),
                 color = Color.White,
                 modifier = Modifier
@@ -368,7 +369,7 @@ private fun CtaButton(store: PaywallStore, onClick: () -> Unit) {
             )
         } else {
             Text(
-                "Suscribirme",
+                tr("Suscribirme"),
                 style = type.headline.rounded().weight(FontWeight.Bold),
                 color = Color.White,
                 textAlign = TextAlign.Center,
@@ -383,14 +384,14 @@ private fun ConfirmationNote(store: PaywallStore) {
     val product = store.selectedProduct ?: return
     if (store.freeTrialDurationText == null) return
     val price = PaywallStore.formattedPrice(product)
-    val cadence = if (store.selectedPlan == SubscriptionPlan.Annual) "al año" else "al mes"
+    val cadence = if (store.selectedPlan == SubscriptionPlan.Annual) tr("al año") else tr("al mes")
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Verified, null, tint = MonAviBrand.primary, modifier = Modifier.size(16.dp))
-            Text("Hoy no pagas nada.", style = MonAviTheme.type.footnote.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
+            Text(tr("Hoy no pagas nada."), style = MonAviTheme.type.footnote.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
         }
         Text(
-            "Se renueva automáticamente a $price $cadence después de la prueba. Cancela cuando quieras.",
+            tr("Se renueva automáticamente a %@ %@ después de la prueba. Cancela cuando quieras.", price, cadence),
             style = MonAviTheme.type.caption,
             color = MonAviTheme.colors.secondaryLabel,
             textAlign = TextAlign.Center,

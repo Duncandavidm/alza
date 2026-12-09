@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.components.GroupedSection
 import app.monavi.ui.components.IosSwitch
 import app.monavi.ui.components.LargeNavigationTitle
@@ -27,15 +28,15 @@ import kotlinx.coroutines.launch
 
 /** Textos de Ajustes > Seguridad (adaptados: en iOS hablan de "tu iPhone"). */
 object SecuritySettingsText {
-    const val HEADER = "Acceso rápido y seguro"
-    const val VERIFY_ERROR = "No se pudo verificar tu identidad. Intenta de nuevo."
+    val HEADER get() = tr("Acceso rápido y seguro")
+    val VERIFY_ERROR get() = tr("No se pudo verificar tu identidad. Intenta de nuevo.")
 
-    fun toggleTitle(methodName: String) = "Desbloquear con $methodName"
+    fun toggleTitle(methodName: String) = tr("Desbloquear con %@", methodName)
 
     fun footer(isAvailable: Boolean, methodName: String): String = if (isAvailable) {
-        "Cada vez que abres MonAvi o vuelves a ella, te pide $methodName. Si no funciona, puedes usar el PIN, patrón o contraseña de tu teléfono. Mientras cambias de app, tu información queda oculta."
+        tr("Cada vez que abres MonAvi o vuelves a ella, te pide %@. Si no funciona, puedes usar el PIN, patrón o contraseña de tu teléfono. Mientras cambias de app, tu información queda oculta.", methodName)
     } else {
-        "Configura tu huella, tu rostro o un bloqueo de pantalla en los Ajustes de tu teléfono para usar esta opción."
+        tr("Configura tu huella, tu rostro o un bloqueo de pantalla en los Ajustes de tu teléfono para usar esta opción.")
     }
 }
 
@@ -61,7 +62,7 @@ fun SecuritySettingsScreen(
             .statusBarsPadding()
             .verticalScroll(rememberScrollState()),
     ) {
-        LargeNavigationTitle("Seguridad")
+        LargeNavigationTitle(tr("Seguridad"))
         GroupedSection(
             header = SecuritySettingsText.HEADER,
             footer = SecuritySettingsText.footer(isAvailable, method),

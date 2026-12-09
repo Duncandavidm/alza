@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.monavi.core.EmailVerificationLogic
+import app.monavi.core.i18n.tr
 import app.monavi.data.repo.EmailNotMarkedException
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
@@ -68,7 +69,7 @@ class EmailVerificationModel(
         hasStarted = true
         email = gateway.currentEmail()
         if (email == null) {
-            errorMessage = "No encontramos un correo en tu cuenta. Cierra sesión y vuelve a entrar."
+            errorMessage = tr("No encontramos un correo en tu cuenta. Cierra sesión y vuelve a entrar.")
             return
         }
         sendCode()
@@ -88,7 +89,7 @@ class EmailVerificationModel(
             val message = EmailVerificationLogic.sendErrorMessage(authErrorText(error))
             errorMessage = message
             // Si Supabase dijo "espera", igual arrancar la espera para no insistir.
-            if (message.startsWith("Ya te enviamos")) startCooldown()
+            if (message == tr("Ya te enviamos un código hace poco. Espera un momento antes de pedir otro.")) startCooldown()
         } finally {
             isSending = false
         }
@@ -115,7 +116,7 @@ class EmailVerificationModel(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             errorMessage = if (error is EmailNotMarkedException) {
-                "Tu código se aceptó, pero no pudimos guardar la verificación. Pide un código nuevo e inténtalo otra vez."
+                tr("Tu código se aceptó, pero no pudimos guardar la verificación. Pide un código nuevo e inténtalo otra vez.")
             } else {
                 EmailVerificationLogic.verifyErrorMessage(authErrorText(error))
             }
@@ -186,22 +187,22 @@ fun EmailVerificationSheet(onDismiss: () -> Unit, onVerified: () -> Unit = {}) {
 internal fun EmailVerificationContent(model: EmailVerificationModel, onCancel: () -> Unit) {
     val scope = rememberCoroutineScope()
     val type = MonAviTheme.type
-    IosSheetScaffold(title = "Verificar correo", onCancel = onCancel) {
+    IosSheetScaffold(title = tr("Verificar correo"), onCancel = onCancel) {
         Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Icon(Icons.Filled.MarkEmailUnread, contentDescription = null, tint = MonAviBrand.primary, modifier = Modifier.size(48.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Confirma tu correo", style = type.title2.rounded().bold(), color = MonAviTheme.colors.label)
+                Text(tr("Confirma tu correo"), style = type.title2.rounded().bold(), color = MonAviTheme.colors.label)
                 Text(model.explanation, style = type.subheadline.rounded(), color = MonAviTheme.colors.secondaryLabel)
             }
             SixDigitCodeField(
                 value = model.code,
                 onValueChange = model::codeChanged,
-                accessibilityLabel = "Código de 6 dígitos",
+                accessibilityLabel = tr("Código de 6 dígitos"),
                 enabled = !model.isVerifying,
             )
             when {
-                model.isVerifying -> ProgressRow("Verificando…")
-                model.isSending -> ProgressRow("Enviando código…")
+                model.isVerifying -> ProgressRow(tr("Verificando…"))
+                model.isSending -> ProgressRow(tr("Enviando código…"))
             }
             AlertText(model.errorMessage)
             TintTextButton(
@@ -211,7 +212,7 @@ internal fun EmailVerificationContent(model: EmailVerificationModel, onCancel: (
                 style = type.subheadline.rounded().weight(FontWeight.SemiBold).monospacedDigit(),
             )
             Text(
-                "Puede tardar unos minutos en llegar. Revisa también la carpeta de spam o promociones.",
+                tr("Puede tardar unos minutos en llegar. Revisa también la carpeta de spam o promociones."),
                 style = type.caption,
                 color = MonAviTheme.colors.secondaryLabel,
             )

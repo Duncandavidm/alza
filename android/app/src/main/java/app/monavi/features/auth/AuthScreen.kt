@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.monavi.R
 import app.monavi.core.PasswordPolicy
+import app.monavi.core.i18n.tr
 import app.monavi.ui.components.AuthHeaderShape
 import app.monavi.ui.components.BrandLoadingView
 import app.monavi.ui.components.IosActivityIndicator
@@ -153,15 +154,15 @@ private fun AuthForm(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    "Bienvenido",
+                    tr("Bienvenido"),
                     style = MonAviTheme.type.largeTitle.rounded().bold(),
                     color = MonAviTheme.colors.label,
                 )
                 Text(
                     if (viewModel.emailAuthMode == EmailAuthMode.SignUp) {
-                        "Crea tu cuenta en segundos."
+                        tr("Crea tu cuenta en segundos.")
                     } else {
-                        "Tus gastos, tu ahorro y tus premios, en un solo lugar."
+                        tr("Tus gastos, tu ahorro y tus premios, en un solo lugar.")
                     },
                     style = MonAviTheme.type.subheadline.rounded(),
                     color = MonAviTheme.colors.secondaryLabel,
@@ -185,11 +186,11 @@ private fun AuthHeader(modifier: Modifier = Modifier) {
         ) {
             Image(
                 painterResource(R.drawable.monavi_mark_white),
-                contentDescription = "MonAvi",
+                contentDescription = tr("MonAvi"),
                 modifier = Modifier.size(52.dp),
             )
             Text(
-                "Ordena. Ahorra. Avanza.",
+                tr("Ordena. Ahorra. Avanza."),
                 style = MonAviTheme.type.subheadline.rounded(),
                 color = MonAviBrand.onDarkSurface.copy(alpha = 0.75f),
             )
@@ -224,10 +225,10 @@ private fun EmailForm(viewModel: AuthViewModel, enabled: Boolean, onForgotPasswo
         AuthTextField(
             value = viewModel.email,
             onValueChange = { if (enabled) viewModel.email = it },
-            placeholder = "Correo",
+            placeholder = tr("Correo"),
         )
         RevealablePasswordField(
-            title = "Contraseña",
+            title = tr("Contraseña"),
             value = viewModel.password,
             onValueChange = { if (enabled) viewModel.password = it },
             imeAction = if (signUp) ImeAction.Next else ImeAction.Done,
@@ -240,27 +241,27 @@ private fun EmailForm(viewModel: AuthViewModel, enabled: Boolean, onForgotPasswo
                 modifier = Modifier.fillMaxWidth(),
             )
             RevealablePasswordField(
-                title = "Confirma tu contraseña",
+                title = tr("Confirma tu contraseña"),
                 value = viewModel.confirmPassword,
                 onValueChange = { if (enabled) viewModel.confirmPassword = it },
             )
         }
 
         ProminentButton(
-            text = if (signUp) "Crear cuenta" else "Iniciar sesión",
+            text = if (signUp) tr("Crear cuenta") else tr("Iniciar sesión"),
             onClick = viewModel::submitEmailForm,
             enabled = viewModel.isEmailFormValid && enabled,
         )
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TintTextButton(
-                if (signUp) "¿Ya tienes cuenta? Inicia sesión" else "¿No tienes cuenta? Créala",
+                if (signUp) tr("¿Ya tienes cuenta? Inicia sesión") else tr("¿No tienes cuenta? Créala"),
                 onClick = viewModel::toggleMode,
                 enabled = enabled,
             )
             Spacer(Modifier.weight(1f))
             if (!signUp) {
-                TintTextButton("¿Olvidaste tu contraseña?", onClick = onForgotPassword, enabled = enabled)
+                TintTextButton(tr("¿Olvidaste tu contraseña?"), onClick = onForgotPassword, enabled = enabled)
             }
         }
     }

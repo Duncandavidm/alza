@@ -49,6 +49,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.ui.components.IosActivityIndicator
 import app.monavi.ui.components.iosClickable
 import app.monavi.ui.components.pressable
@@ -253,7 +254,7 @@ fun IosSheetScaffold(
         Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp)) {
             if (onCancel != null) {
                 TintTextButton(
-                    "Cancelar",
+                    tr("Cancelar"),
                     onClick = onCancel,
                     enabled = cancelEnabled,
                     style = MonAviTheme.type.body,

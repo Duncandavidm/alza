@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import app.monavi.core.i18n.tr
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.lang.ref.WeakReference
 import kotlin.coroutines.resume
@@ -71,7 +72,7 @@ class BiometricLock internal constructor(
 
     /** Activa o desactiva. Para activar pide autenticar primero. */
     suspend fun setEnabled(enabled: Boolean): Boolean {
-        if (enabled && !authenticate("Activa el desbloqueo de MonAvi")) return false
+        if (enabled && !authenticate(tr("Activa el desbloqueo de MonAvi"))) return false
         isEnabled = enabled
         store.setEnabled(enabled)
         if (!enabled) isLocked = false
@@ -86,7 +87,7 @@ class BiometricLock internal constructor(
 
     suspend fun unlock() {
         if (!isLocked || isAuthenticating) return
-        if (authenticate("Desbloquea MonAvi")) isLocked = false
+        if (authenticate(tr("Desbloquea MonAvi"))) isLocked = false
     }
 
     /**
@@ -134,11 +135,11 @@ class BiometricLock internal constructor(
         }
 
         fun methodName(kind: Kind): String = when (kind) {
-            Kind.Fingerprint -> "tu huella"
-            Kind.Face -> "tu rostro"
-            Kind.Biometric -> "tu huella o rostro"
-            Kind.ScreenLock -> "el bloqueo de pantalla"
-            Kind.None -> "tu huella"
+            Kind.Fingerprint -> tr("tu huella")
+            Kind.Face -> tr("tu rostro")
+            Kind.Biometric -> tr("tu huella o rostro")
+            Kind.ScreenLock -> tr("el bloqueo de pantalla")
+            Kind.None -> tr("tu huella")
         }
 
         fun detectKind(context: Context): Kind {

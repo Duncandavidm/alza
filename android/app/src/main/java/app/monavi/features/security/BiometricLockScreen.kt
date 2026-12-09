@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.features.auth.ProminentButton
 import app.monavi.ui.components.BrandLoadingView
 import app.monavi.ui.theme.MonAviBrand
@@ -54,7 +55,7 @@ fun BiometricLockScreen(
         if (interactive) {
             val kind = lock.availableKind
             ProminentButton(
-                text = "Desbloquear con ${BiometricLock.methodName(kind)}",
+                text = tr("Desbloquear con %@", BiometricLock.methodName(kind)),
                 onClick = { scope.launch { lock.unlock() } },
                 enabled = !lock.isAuthenticating,
                 height = 52.dp,

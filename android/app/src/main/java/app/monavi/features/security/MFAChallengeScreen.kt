@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.features.auth.AuthGateway
 import app.monavi.features.auth.ProminentButton
 import app.monavi.features.auth.SupabaseAuthGateway
@@ -63,14 +64,14 @@ class MFAChallengeModel(private val gateway: AuthGateway = SupabaseAuthGateway) 
         try {
             val factorId = gateway.firstVerifiedFactorId()
             if (factorId == null) {
-                errorMessage = "No se encontró tu factor de verificación."
+                errorMessage = tr("No se encontró tu factor de verificación.")
                 return false
             }
             gateway.verifyMfa(factorId, code)
             return true
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
-            errorMessage = "Código incorrecto o expirado. Intenta de nuevo."
+            errorMessage = tr("Código incorrecto o expirado. Intenta de nuevo.")
             return false
         } finally {
             isVerifying = false
@@ -106,9 +107,9 @@ fun MFAChallengeScreen(
         Spacer(Modifier.weight(1f))
         Icon(Icons.Filled.Security, contentDescription = null, tint = MonAviBrand.primary, modifier = Modifier.size(52.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Verificación en 2 pasos", style = type.title3.rounded().bold(), color = colors.label)
+            Text(tr("Verificación en 2 pasos"), style = type.title3.rounded().bold(), color = colors.label)
             Text(
-                "Escribe el código de 6 dígitos de tu app de autenticación.",
+                tr("Escribe el código de 6 dígitos de tu app de autenticación."),
                 style = type.subheadline,
                 color = colors.secondaryLabel,
                 textAlign = TextAlign.Center,
@@ -125,7 +126,7 @@ fun MFAChallengeScreen(
             contentAlignment = Alignment.Center,
         ) {
             if (model.code.isEmpty()) {
-                Text("Código de 6 dígitos", style = fieldStyle, color = colors.tertiaryLabel, modifier = Modifier.fillMaxWidth())
+                Text(tr("Código de 6 dígitos"), style = fieldStyle, color = colors.tertiaryLabel, modifier = Modifier.fillMaxWidth())
             }
             BasicTextField(
                 value = model.code,
@@ -134,14 +135,14 @@ fun MFAChallengeScreen(
                 textStyle = fieldStyle.copy(color = colors.label),
                 cursorBrush = SolidColor(MonAviBrand.primary),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Código de 6 dígitos" },
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = tr("Código de 6 dígitos") },
             )
         }
         model.errorMessage?.let {
             Text(it, style = type.footnote, color = MonAviBrand.alert, textAlign = TextAlign.Center)
         }
         ProminentButton(
-            text = "Verificar",
+            text = tr("Verificar"),
             onClick = { scope.launch { if (model.verify()) onVerified() } },
             enabled = model.canVerify || model.isVerifying,
             isLoading = model.isVerifying,
@@ -154,7 +155,7 @@ fun MFAChallengeScreen(
                 IosActivityIndicator()
             } else {
                 Text(
-                    "Cerrar sesión",
+                    tr("Cerrar sesión"),
                     style = type.footnote,
                     color = colors.systemRed,
                     modifier = Modifier.iosClickable {

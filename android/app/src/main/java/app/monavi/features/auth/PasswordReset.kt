@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import app.monavi.core.EmailVerificationLogic
 import app.monavi.core.PasswordPolicy
 import app.monavi.core.PasswordResetLogic
+import app.monavi.core.i18n.tr
 import app.monavi.ui.components.iosClickable
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
@@ -116,7 +117,7 @@ class PasswordResetModel(
     suspend fun sendCode() {
         val target = if (step == Step.Email) PasswordResetLogic.trimmedEmail(email) else sentToEmail
         if (!PasswordResetLogic.isPlausibleEmail(target)) {
-            errorMessage = "Escribe un correo válido."
+            errorMessage = tr("Escribe un correo válido.")
             return
         }
         if (isSending || cooldownRemaining != 0) return
@@ -130,7 +131,7 @@ class PasswordResetModel(
             val message = EmailVerificationLogic.sendErrorMessage(authErrorText(error))
             // Si Supabase dijo "espera", puede que ya tenga un código de hace
             // un momento: pasar al paso 2 igual y arrancar la espera.
-            if (message.startsWith("Ya te enviamos")) moveToResetStep(target)
+            if (message == tr("Ya te enviamos un código hace poco. Espera un momento antes de pedir otro.")) moveToResetStep(target)
             errorMessage = message
         } finally {
             isSending = false
@@ -179,7 +180,7 @@ class PasswordResetModel(
     suspend fun changePassword() {
         if (isWorking) return
         if (!codeVerified && !EmailVerificationLogic.isComplete(code)) {
-            errorMessage = "Escribe el código de 6 dígitos que te enviamos."
+            errorMessage = tr("Escribe el código de 6 dígitos que te enviamos.")
             return
         }
         PasswordResetLogic.newPasswordError(newPassword, confirmPassword)?.let {
@@ -221,13 +222,13 @@ class PasswordResetModel(
             try {
                 val factorId = gateway.firstVerifiedFactorId()
                 if (factorId == null) {
-                    errorMessage = "No encontramos tu verificación en 2 pasos. Inténtalo de nuevo."
+                    errorMessage = tr("No encontramos tu verificación en 2 pasos. Inténtalo de nuevo.")
                     return
                 }
                 gateway.verifyMfa(factorId, submitted)
             } catch (error: Throwable) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
-                errorMessage = "El código de tu app de autenticación no es correcto. Inténtalo de nuevo."
+                errorMessage = tr("El código de tu app de autenticación no es correcto. Inténtalo de nuevo.")
                 twoFactorCode = ""
                 return
             }
@@ -338,7 +339,7 @@ fun PasswordResetSheet(
 internal fun PasswordResetContent(model: PasswordResetModel, onCancel: () -> Unit) {
     val scope = rememberCoroutineScope()
     IosSheetScaffold(
-        title = "Recuperar contraseña",
+        title = tr("Recuperar contraseña"),
         onCancel = if (model.step != PasswordResetModel.Step.Done) onCancel else null,
         cancelEnabled = !model.isWorking,
     ) {
@@ -361,19 +362,19 @@ internal fun PasswordResetContent(model: PasswordResetModel, onCancel: () -> Uni
 private fun EmailStep(model: PasswordResetModel, onSend: () -> Unit) {
     SheetHeader(
         Icons.Filled.Key,
-        "¿Olvidaste tu contraseña?",
-        "Escribe tu correo y te enviaremos un código de 6 dígitos para crear una nueva.",
+        tr("¿Olvidaste tu contraseña?"),
+        tr("Escribe tu correo y te enviaremos un código de 6 dígitos para crear una nueva."),
     )
     AuthTextField(
         value = model.email,
         onValueChange = { model.email = it },
-        placeholder = "Correo",
+        placeholder = tr("Correo"),
         imeAction = ImeAction.Send,
         onImeAction = onSend,
     )
     AlertText(model.errorMessage)
     ProminentButton(
-        text = "Enviar código",
+        text = tr("Enviar código"),
         onClick = onSend,
         enabled = model.canSendFirstCode,
         isLoading = model.isSending,
@@ -385,13 +386,13 @@ private fun ResetStep(model: PasswordResetModel, onResend: () -> Unit, onSubmit:
     var revealed by remember { mutableStateOf(false) }
     val colors = MonAviTheme.colors
     val type = MonAviTheme.type
-    SheetHeader(Icons.Filled.MarkEmailUnread, "Revisa tu correo", model.codeSentMessage)
+    SheetHeader(Icons.Filled.MarkEmailUnread, tr("Revisa tu correo"), model.codeSentMessage)
     if (!model.codeVerified) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SixDigitCodeField(
                 value = model.code,
                 onValueChange = model::codeChanged,
-                accessibilityLabel = "Código de 6 dígitos",
+                accessibilityLabel = tr("Código de 6 dígitos"),
                 enabled = !model.isWorking,
             )
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -402,28 +403,28 @@ private fun ResetStep(model: PasswordResetModel, onResend: () -> Unit, onSubmit:
                     style = type.footnote.rounded().weight(FontWeight.SemiBold).monospacedDigit(),
                 )
                 Spacer(Modifier.weight(1f))
-                TintTextButton("Cambiar correo", onClick = model::editEmail, enabled = !model.isWorking)
+                TintTextButton(tr("Cambiar correo"), onClick = model::editEmail, enabled = !model.isWorking)
             }
             Text(
-                "Puede tardar unos minutos en llegar. Revisa también la carpeta de spam o promociones.",
+                tr("Puede tardar unos minutos en llegar. Revisa también la carpeta de spam o promociones."),
                 style = type.caption,
                 color = colors.secondaryLabel,
             )
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Nueva contraseña", style = type.headline.rounded(), color = colors.label)
+        Text(tr("Nueva contraseña"), style = type.headline.rounded(), color = colors.label)
         AuthTextField(
             value = model.newPassword,
             onValueChange = { model.newPassword = it },
-            placeholder = "Nueva contraseña",
+            placeholder = tr("Nueva contraseña"),
             keyboardType = KeyboardType.Password,
             isPassword = !revealed,
         )
         AuthTextField(
             value = model.confirmPassword,
             onValueChange = { model.confirmPassword = it },
-            placeholder = "Confirma la contraseña",
+            placeholder = tr("Confirma la contraseña"),
             keyboardType = KeyboardType.Password,
             imeAction = ImeAction.Done,
             onImeAction = { if (model.canSubmit) onSubmit() },
@@ -438,7 +439,7 @@ private fun ResetStep(model: PasswordResetModel, onResend: () -> Unit, onSubmit:
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.size(8.dp))
-            val label = if (revealed) "Ocultar contraseña" else "Mostrar contraseña"
+            val label = if (revealed) tr("Ocultar contraseña") else tr("Mostrar contraseña")
             Icon(
                 if (revealed) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                 contentDescription = null,
@@ -452,7 +453,7 @@ private fun ResetStep(model: PasswordResetModel, onResend: () -> Unit, onSubmit:
     }
     AlertText(model.errorMessage)
     ProminentButton(
-        text = "Cambiar contraseña",
+        text = tr("Cambiar contraseña"),
         onClick = onSubmit,
         enabled = model.canSubmit,
         isLoading = model.isWorking,
@@ -463,16 +464,16 @@ private fun ResetStep(model: PasswordResetModel, onResend: () -> Unit, onSubmit:
 private fun TwoFactorStep(model: PasswordResetModel) {
     SheetHeader(
         Icons.Filled.Security,
-        "Verificación en 2 pasos",
-        "Para cambiar la contraseña, escribe el código de 6 dígitos de tu app de autenticación.",
+        tr("Verificación en 2 pasos"),
+        tr("Para cambiar la contraseña, escribe el código de 6 dígitos de tu app de autenticación."),
     )
     SixDigitCodeField(
         value = model.twoFactorCode,
         onValueChange = model::twoFactorCodeChanged,
-        accessibilityLabel = "Código de tu app de autenticación",
+        accessibilityLabel = tr("Código de tu app de autenticación"),
         enabled = !model.isWorking,
     )
-    if (model.isWorking) ProgressRow("Verificando…")
+    if (model.isWorking) ProgressRow(tr("Verificando…"))
     AlertText(model.errorMessage)
 }
 
@@ -485,7 +486,7 @@ private fun DoneStep() {
     ) {
         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MonAviBrand.primary, modifier = Modifier.size(72.dp))
         Text(
-            "¡Listo! Tu contraseña se cambió.",
+            tr("¡Listo! Tu contraseña se cambió."),
             style = MonAviTheme.type.title3.rounded().bold(),
             color = MonAviTheme.colors.label,
             textAlign = TextAlign.Center,

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ajustes > Exportar / Importar CSV: el archivo exportado se comparte desde cache/exports. -->
+<paths>
+    <cache-path name="exports" path="exports/" />
+</paths>

@@ -24,7 +24,7 @@ import app.monavi.ui.components.MonAviTab
 import app.monavi.ui.components.MonAviTabBar
 import app.monavi.ui.components.MonAviTabBarDefaults
 import app.monavi.ui.components.TabBarStyle
-import app.monavi.ui.settings.SettingsScreen
+import app.monavi.features.settings.SettingsScreen
 import app.monavi.ui.summary.SummaryScreen
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.today.TodayScreen

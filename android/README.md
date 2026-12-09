@@ -22,6 +22,8 @@ cd android
 - Onboarding corto (nombre, cuenta principal, ahorros, primer presupuesto).
 - Hoy, Anotar movimiento (con el guardián de saldo negativo), Resumen del mes y Presupuestos.
 - Ajustes: documentos legales, soporte, cerrar sesión y eliminar cuenta.
+- Recordatorios locales como en iPhone (cuentas por pagar, fijos, tarjetas, ahorro, anotar el día,
+  factura): `app/src/main/java/app/monavi/system/reminders/README.md`.
 
 ## Pendiente antes de publicar
 

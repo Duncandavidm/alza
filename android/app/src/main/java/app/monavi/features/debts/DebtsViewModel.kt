@@ -166,6 +166,8 @@ class DebtsViewModel(private val backend: DebtsBackend = SupabaseDebtsBackend) :
         val paid = amount.min(debt.balance)
         val paidOff = backend.payDebt(debt, paid, accountId, userId)
         CardPaymentTracker.markPaid(debt.id)
+        // Ya pagó: fuera el "Hoy vence tu tarjeta" de este mes (solo con las deudas cargadas).
+        if (debts.isNotEmpty()) GroupDHooks.scheduleCardPayments(debts)
         if (paidOff) {
             CelebrationCenter.celebrate(
                 CelebrationEvent(

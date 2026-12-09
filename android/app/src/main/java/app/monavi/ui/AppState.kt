@@ -22,6 +22,7 @@ import app.monavi.data.repo.ProfileRepository
 import app.monavi.features.auth.SupabaseAuthGateway
 import app.monavi.system.widgets.MonAviWidgets
 import app.monavi.core.AppCountry
+import app.monavi.system.reminders.Reminders
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.Flow
@@ -212,7 +213,8 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
 
     /** Empieza el onboarding: lo que este teléfono guardó de antes se borra. */
     fun startFreshOnThisDevice() {
-        // TODO(etapa 3): NotificationManager.removeAllScheduled() (avisos locales de Android) y los widgets.
+        // NotificationManager.removeAllScheduled(): nada de lo programado antes debe llegar.
+        Reminders.removeAllScheduled()
         PrimaryAccount.cache(null)
         DetectedMovementStore().clearAll()
         MonAviStores.standard.remove(DEBT_EXTRA_PAYMENT_KEY)
@@ -234,6 +236,9 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
         // Los widgets ("Tu día", presupuestos) no siguen mostrando la cuenta anterior.
         MonAviWidgets.clear()
         DetectedMovementStore().clearAll()
+        // Solo Android: al cerrar sesión no deben llegar los avisos de esta cuenta (iOS los borra
+        // al empezar de cero; aquí también al salir, por si entra otra persona).
+        Reminders.removeAllScheduled()
     }
 
     /** La sesión guardada es de una cuenta que ya no existe: se descarta solo aquí. */

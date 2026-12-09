@@ -23,8 +23,8 @@ enum class NotificationAuthStatus { NOT_DETERMINED, DENIED, AUTHORIZED }
 
 /**
  * Lo de Core/NotificationManager.swift que usa Ajustes: estado del permiso, pedirlo, abrir los
- * ajustes del sistema y el aviso de prueba. Programar los recordatorios (ReminderScheduler) llega
- * después; aquí solo se guardan las preferencias con las mismas claves.
+ * ajustes del sistema y el aviso de prueba. Aquí solo se guardan las preferencias con las mismas
+ * claves; los recordatorios los programa system/reminders (`ReminderSystem` vigila esas claves).
  */
 object SettingsNotifications {
     /** Mismo `threadIdentifier` que iOS: un solo canal para los recordatorios. */

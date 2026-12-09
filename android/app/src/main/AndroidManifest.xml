@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Ajustes > Notificaciones (Android 13+): recordatorios y el aviso de prueba. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Recordatorios locales (system/reminders): volver a programar las alarmas al reiniciar. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Facturas que suman (grupo E): leer el QR de la factura con la cámara. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -109,6 +111,20 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+        <!-- Recordatorios locales (system/reminders): alarma de cada aviso y sus botones. -->
+        <receiver
+            android:name=".system.reminders.ReminderAlarmReceiver"
+            android:exported="false" />
+        <!-- Reiniciar el teléfono o actualizar la app borra las alarmas: se vuelven a programar. -->
+        <receiver
+            android:name=".system.reminders.ReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
         <!-- Ajustes > Exportar CSV: compartir el archivo exportado (features/settings). -->
         <provider
             android:name="androidx.core.content.FileProvider"

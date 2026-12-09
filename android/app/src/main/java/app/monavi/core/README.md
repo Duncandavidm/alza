@@ -157,7 +157,7 @@ No se omitió ninguna. Las pocas que en iOS dependen de tipos de Apple se portar
 
 No tienen pruebas en `MonAviTests`:
 
-- Programar o borrar avisos con `UNUserNotificationCenter`. En `NotificationManager` solo se portaron las reglas: topes, fechas, ids, presentación en primer plano e ids obsoletos.
+- Programar o borrar avisos con `UNUserNotificationCenter`. En `NotificationManager` solo se portaron las reglas: topes, fechas, ids, presentación en primer plano e ids obsoletos. La programación real vive en `system/reminders` (ver su README).
 - Leer PDF e imágenes con PDFKit/Vision en `InvoiceFileReader`. Solo se portó la parte que, a partir del texto, encuentra el QR o el CUFE.
 - `AppStore.requestReview` y la espera de 2 s de `ReviewPrompter`. Solo se portó cuándo pedir la reseña.
 - Las llamadas de red de los ViewModels: `OnboardingViewModel.finish()`, `DgiInvoiceLookupService.lookup` y `CategoryUsageService` con su lectura de movimientos. Esas llamadas viven en `data/repo`.

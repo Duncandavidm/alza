@@ -276,7 +276,8 @@ private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit, onBack: (() -> Uni
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         prefs.putBool(SettingsKeys.NOTIFICATIONS_PERMISSION_ASKED, true)
         notificationStatus = SettingsNotifications.status(context, prefs)
-        // TODO: ReminderScheduler.refreshAll(userId) cuando se porte la programación de avisos.
+        // ReminderScheduler.refreshAll: con el permiso recién dado, se programan los recordatorios.
+        app.monavi.system.reminders.ReminderSystem.requestRefresh(context, force = true)
     }
 
     val purposes = listOf(ConsentPurpose.ESTUDIO_MERCADO, ConsentPurpose.OFERTAS, ConsentPurpose.IA)

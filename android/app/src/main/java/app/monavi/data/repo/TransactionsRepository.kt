@@ -36,6 +36,12 @@ object TransactionsRepository {
      */
     @Volatile var onAdded: ((FinanceTransaction) -> Unit)? = null
 
+    /**
+     * Se llama después de borrar de verdad un movimiento. En iOS `delete` cancela el aviso
+     * «Escanea la factura de este pago»; aquí lo conecta `ReminderSystem` (system/reminders).
+     */
+    @Volatile var onDeleted: ((FinanceTransaction) -> Unit)? = null
+
     suspend fun fetchToday(userId: String): List<FinanceTransaction> = fetchDay(userId, Instant.now())
 
     /**
@@ -225,6 +231,7 @@ object TransactionsRepository {
             select(Columns.list("id"))
         }.decodeList<DeletedRow>()
         if (deleted.isEmpty()) return
+        onDeleted?.invoke(transaction)
         applyToAccountBalance(transaction.accountId, transaction.amount.negate())
     }
 

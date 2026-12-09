@@ -136,7 +136,7 @@ object AccountsRepository {
     /**
      * Mueve dinero entre dos cuentas: dos movimientos `transferencia` (sale
      * de una, entra a la otra). Si la de origen ya paso su fecha de
-     * bloqueo, se le quita. (iOS ademas borra el aviso de esa fecha.)
+     * bloqueo, se le quita, y se borra el aviso de esa fecha.
      */
     suspend fun transfer(amount: BigDecimal, source: Account, destination: Account, userId: String) {
         val value = amount.abs()
@@ -166,6 +166,8 @@ object AccountsRepository {
         if (source.availableOn != null && !SavingsAvailability.isLocked(source)) {
             runCatching { setAvailableOn(null, source.id) }
         }
+        // NotificationManager.removeSavingsAvailability de iOS: ya movió el dinero.
+        app.monavi.system.reminders.Reminders.removeSavingsAvailability(source.id)
     }
 
     /** Fecha de bloqueo del dinero ("yyyy-MM-dd"); null explicito para quitarla. */

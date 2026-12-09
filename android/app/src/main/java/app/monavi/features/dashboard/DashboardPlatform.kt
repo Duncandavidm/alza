@@ -80,11 +80,3 @@ object WidgetRefresher {
     /** Los presupuestos que cargó Hoy (iOS: `budgetsViewModel.refresh` publica el snapshot). */
     fun publishBudgets(progresses: List<BudgetProgress>) = MonAviWidgets.publishBudgets(progresses)
 }
-
-/** Notificaciones locales de iOS (recordatorios del día, tarjetas): en Android no hacen nada aún. */
-interface ReminderScheduler {
-    fun scheduleDailyReminders() = Unit
-    fun refreshCardReminders() = Unit
-
-    object NoOp : ReminderScheduler
-}

@@ -29,6 +29,7 @@ import app.monavi.data.model.RecurringTransaction
 import app.monavi.data.model.SavingsAvailability
 import app.monavi.data.model.SavingsGoal
 import app.monavi.data.model.WelcomeMissionStatus
+import app.monavi.system.reminders.Reminders
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -150,6 +151,9 @@ class DayJournalModel(
             transactions = backend.fetchDay(userId, day).sortedByDescending { it.occurredAt }
             accounts = backend.accounts(userId)
             debts = runCatching { backend.debts(userId) }.getOrDefault(debts)
+            // DayJournalViewModel.refresh de iOS: avisos de pago/corte de tarjetas y ahorro que se libera.
+            Reminders.scheduleCardPayments(debts)
+            Reminders.scheduleSavingsAvailability(accounts)
             errorMessage = null
         } catch (e: Exception) {
             errorMessage = "No se pudo cargar tu día: ${e.localizedMessage ?: e}"
@@ -181,6 +185,12 @@ class DayJournalModel(
         if (recent != null) {
             guardTransactions = recent
             suggestions = recurringSuggestions(userId, recent)
+            // RecurringSuggestionsModel de iOS: "¿Ya pagaste X este mes?".
+            Reminders.scheduleSuggestedRecurring(suggestions)
+        }
+        // DayJournalView.refreshGuard de iOS: "«Cuenta» sigue en negativo" mañana a las 9.
+        Reminders.scheduleNegativeBalanceReminder(moneyGuard.negativeAccounts)
+        if (recent != null) {
             healthSnapshot = runCatching {
                 val bits = backend.healthBits(userId)
                 val healthSince = calendar.addDays(clock(), -92)

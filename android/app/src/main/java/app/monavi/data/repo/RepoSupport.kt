@@ -95,18 +95,18 @@ internal fun functionErrorBody(error: Throwable): String? = (error as? RestExcep
  */
 object AIErrorMessage {
     /** El mensaje del servidor si el error es un 429 con `{"error": ...}`; null en cualquier otro caso. */
-    fun userMessage(error: Throwable): String? {
-        if (functionStatusCode(error) != 429) return null
-        return message(fromBody = functionErrorBody(error))
-    }
+    fun userMessage(error: Throwable): String? = app.monavi.core.AIErrorMessage.userMessage(failure(error))
 
     /** Decodifica `{"error": "..."}`; null si el cuerpo no trae un texto util. */
-    fun message(fromBody: String?): String? {
-        if (fromBody.isNullOrEmpty()) return null
-        val obj = runCatching { MonAviJson.parseToJsonElement(fromBody).jsonObject }.getOrNull() ?: return null
-        val message = (obj["error"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
-        return message?.takeIf { it.isNotEmpty() }
-    }
+    fun message(fromBody: String?): String? = app.monavi.core.AIErrorMessage.message(fromBody)
+
+    /** `InsightsViewModel.friendlyAIError`: el error de IA en palabras normales. */
+    fun friendlyAIError(error: Throwable, action: String): String =
+        app.monavi.core.AIErrorMessage.friendlyAIError(failure(error), action)
+
+    /** Clasifica el error de la Edge Function para la logica pura de core. */
+    fun failure(error: Throwable): app.monavi.core.AIFailure =
+        app.monavi.core.AIFailure.from(error) { e -> functionStatusCode(e)?.let { it to functionErrorBody(e) } }
 }
 
 internal fun JsonElement?.isJsonNull(): Boolean = this == null || this is JsonNull

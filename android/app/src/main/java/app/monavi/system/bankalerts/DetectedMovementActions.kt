@@ -19,6 +19,7 @@ import app.monavi.data.model.NewTransaction
 import app.monavi.data.model.TransactionCategory
 import app.monavi.data.repo.AccountsRepository
 import app.monavi.data.repo.TransactionsRepository
+import app.monavi.system.reminders.Reminders
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.status.SessionStatus
 import kotlinx.coroutines.flow.first
@@ -157,6 +158,13 @@ object DetectedMovementActions {
         store.remove(movement.id)
         BankAlertNotifications.cancelDetected(context, movement.id)
         notifyChanged()
+        if (!income && movement.source == BankNotificationReader.WALLET_SOURCE) {
+            // Pago con Wallet: a la hora, «Escanea la factura de este pago y gana 1%», unida a este gasto.
+            Reminders.scheduleReceiptScanReminder(created.id, movement.counterpart, magnitude, movement.partnerName, movement.detectedAt)
+        } else if (!income && movement.partnerName != null) {
+            // Pago en un comercio aliado: recordar escanear la factura (cashback).
+            Reminders.sendPartnerCardPaymentHint(movement.partnerName)
+        }
         return created
     }
 

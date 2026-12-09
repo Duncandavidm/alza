@@ -212,7 +212,6 @@ private fun DayJournalHost(backend: DashboardBackend) {
     val scope = rememberCoroutineScope()
     val model = remember { DayJournalModel(backend) }
     val ui = remember { HoyUiState() }
-    val automation = SavingsAutomationCenter.shared
     var route by remember { mutableStateOf<HoyRoute?>(null) }
     var sheet by remember { mutableStateOf<HoySheet?>(null) }
     var pendingDeletion by remember { mutableStateOf<FinanceTransaction?>(null) }
@@ -395,7 +394,6 @@ private fun DayJournalHost(backend: DashboardBackend) {
             onScanInvoice = if (current.existing == null && current.initialType == null) { expense -> startInvoiceScan(expense.id) } else null,
             initialMovementType = current.initialType,
             initialAccountId = current.initialAccountId,
-            onSaved = { created -> automation.didAdd(created, scope) },
         )
         HoySheet.DebtPayment -> userId?.let { uid ->
             CardPaymentSheet(uid, backend, preselectedDebtId = null, onDone = { sheet = null; afterSheet() }, onDismiss = { sheet = null; afterSheet() }, initialDebts = model.debts, initialAccounts = model.accounts)

@@ -1,18 +1,27 @@
 package app.monavi
 
 import android.app.Application
-import app.monavi.core.MonAviStores
 import app.monavi.data.Backend
-import app.monavi.data.SharedPreferencesKeyValueStore
+import app.monavi.data.repo.TransactionsRepository
+import app.monavi.features.dashboard.DashboardStores
+import app.monavi.features.dashboard.SavingsAutomationCenter
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 class MonAviApp : Application() {
+    /** Vive lo que la app: «Págate primero» y el redondeo terminan aunque se cierre la hoja. */
+    private val appScope = MainScope()
+
     override fun onCreate() {
         super.onCreate()
-        // UserDefaults de iOS para core (metas, retos, redondeo, cuenta principal...).
-        val store = SharedPreferencesKeyValueStore(this)
-        MonAviStores.standard = store
-        // App Group de iOS (país, pedidos de escanear): en Android, el mismo archivo.
-        MonAviStores.shared = store
+        // UserDefaults de iOS (y el App Group: país, pedidos de escanear) para core y todas las
+        // pantallas: el archivo único de SharedPreferences "monavi", desde el arranque.
+        DashboardStores.install(this)
+        // «Págate primero» y «Redondeo» después de cada movimiento nuevo, venga de donde venga
+        // (iOS lo hace en TransactionsRepository.add).
+        TransactionsRepository.onAdded = { created ->
+            appScope.launch { SavingsAutomationCenter.shared.didAdd(created, appScope) }
+        }
         // Crea el cliente al arrancar para recuperar la sesión guardada.
         Backend.client
     }

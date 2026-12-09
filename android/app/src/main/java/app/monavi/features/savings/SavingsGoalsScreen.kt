@@ -51,7 +51,7 @@ import app.monavi.features.settings.IosSheet
 import app.monavi.features.settings.MenuPickerRow
 import app.monavi.features.settings.SegmentedControl
 import app.monavi.features.settings.SettingsPage
-import app.monavi.features.settings.SheetNavBar
+import app.monavi.features.insights.GroupDSheetNavBar
 import app.monavi.features.settings.formatAbbreviatedDate
 import app.monavi.features.settings.rememberBoolPreference
 import app.monavi.ui.components.AmountField
@@ -345,7 +345,7 @@ fun ContributeToGoalContent(
     onSave: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        SheetNavBar(
+        GroupDSheetNavBar(
             if (withdraw) L("Retirar") else L("Agregar aporte"),
             leading = { GlassTextButton("Cancelar", onCancel) },
             trailing = { GlassTextButton("Guardar", onSave, enabled = canSave, prominent = true) },

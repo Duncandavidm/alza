@@ -27,7 +27,7 @@ import app.monavi.features.onboarding.FormSection
 import app.monavi.features.onboarding.FormToggle
 import app.monavi.features.settings.GlassTextButton
 import app.monavi.features.settings.IosSheet
-import app.monavi.features.settings.SheetNavBar
+import app.monavi.features.insights.GroupDSheetNavBar
 import app.monavi.ui.components.IosActivityIndicator
 import app.monavi.ui.components.IosTextField
 import app.monavi.ui.theme.MonAviDimens
@@ -133,7 +133,7 @@ fun AddDebtContent(
     onSave: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        SheetNavBar(
+        GroupDSheetNavBar(
             title,
             leading = { GlassTextButton("Cancelar", onCancel) },
             trailing = {

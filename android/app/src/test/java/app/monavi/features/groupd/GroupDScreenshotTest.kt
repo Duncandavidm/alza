@@ -30,6 +30,7 @@ import app.monavi.core.savings.SavingsChallengeState
 import app.monavi.data.model.AIInsight
 import app.monavi.data.model.DebtPayoffStrategy
 import app.monavi.data.model.InsightKind
+import app.monavi.data.model.MovementType
 import app.monavi.data.model.SavingsContribution
 import app.monavi.features.debts.AddDebtContent
 import app.monavi.features.debts.AddDebtForm
@@ -294,7 +295,19 @@ class GroupDScreenshotTest {
 
     @Test fun challenges_1() = shot("d19_retos_1") { SavingsChallengesContent(challenges, onBack = {}) }
 
-    @Test fun challenges_2() = shot("d20_retos_2", scrollTo = "30 días sin delivery") { SavingsChallengesContent(challenges, onBack = {}) }
+    // Solo "Fin de semana sin gastos" activo: 2 fines de semana limpios y uno con gasto (sábado 21 nov).
+    @Test fun challenges_2() = shot("d20_retos_2", dark = true) {
+        SavingsChallengesContent(
+            SavingsChallengesUiState(
+                state = SavingsChallengeState(
+                    started = mapOf(SavingsChallenge.NO_SPEND_WEEKEND to Instant.parse("2026-11-09T15:00:00Z").toEpochMilli()),
+                ),
+                expenseDates = listOf(Instant.parse("2026-11-21T18:00:00Z")),
+                now = now,
+            ),
+            onBack = {},
+        )
+    }
 
     // ---------- Análisis ----------
 
@@ -389,7 +402,11 @@ class GroupDScreenshotTest {
     private val progress: HabitEngine.Progress by lazy {
         val calendar = MonAviCalendar(ZoneId.of("America/Panama"))
         val days = (0 until 40).map { now.minusSeconds(it * 86_400L) }
-        val transactions = days.mapIndexed { i, d -> expense("t$i", "-12", "Comida", d) }
+        // Ingresos en octubre y diciembre (noviembre sin ingreso, para mostrar un aporte que "no cuadra").
+        val incomes = listOf("2026-10-01T14:00:00Z", "2026-12-01T14:00:00Z").mapIndexed { i, d ->
+            expense("in$i", "1500", "Salario", Instant.parse(d), type = MovementType.INGRESO)
+        }
+        val transactions = days.mapIndexed { i, d -> expense("t$i", "-12", "Comida", d) } + incomes
         val contributions = listOf(
             SavingsContribution("c1", USER, "g0", BigDecimal(50), Instant.parse("2026-10-01T15:00:00Z")),
             SavingsContribution("c2", USER, "g0", BigDecimal(50), Instant.parse("2026-11-25T15:00:00Z")),
@@ -404,5 +421,5 @@ class GroupDScreenshotTest {
 
     @Test fun levels_3() = shot("d37_nivel_3", scrollTo = "Tus aportes de ahorro") { LevelsContent(progress, goals.associateBy { it.id }, false, null, onBack = {}) }
 
-    @Test fun levels_4() = shot("d38_nivel_4", scrollTo = "Para que tu ahorro cuente") { LevelsContent(progress, goals.associateBy { it.id }, false, null, onBack = {}) }
+    @Test fun levels_4() = shot("d38_nivel_4", dark = true) { LevelsContent(progress, goals.associateBy { it.id }, false, null, onBack = {}) }
 }

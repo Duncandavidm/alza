@@ -30,9 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.monavi.BuildConfig
@@ -46,6 +50,7 @@ import app.monavi.ui.components.CelebrationHost
 import app.monavi.ui.components.iosClickable
 import app.monavi.ui.theme.ContinuousRoundedShape
 import app.monavi.ui.theme.MonAviBrand
+import app.monavi.ui.theme.MonAviDimens
 import app.monavi.ui.theme.MonAviShapes
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.bold
@@ -287,6 +292,49 @@ fun LabeledFieldRow(
                 )
             }
             if (suffix != null) Text(suffix, style = MonAviTheme.type.body.weight(FontWeight.SemiBold), color = colors.secondaryLabel)
+        }
+    }
+}
+
+/**
+ * Barra de hoja como la de iOS (`.navigationBarTitleDisplayMode(.inline)` con toolbar): el título
+ * queda centrado y, si los botones son anchos ("Registrar pago"), se recorta con "…" en vez de
+ * quedar debajo de ellos. Misma altura y tipografía que [app.monavi.features.settings.SheetNavBar].
+ */
+@Composable
+internal fun GroupDSheetNavBar(
+    title: String,
+    leading: @Composable () -> Unit,
+    trailing: @Composable () -> Unit,
+) {
+    Layout(
+        content = {
+            Box { leading() }
+            Text(
+                title,
+                style = MonAviTheme.type.headline,
+                color = MonAviTheme.colors.label,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+            Box { trailing() }
+        },
+        modifier = Modifier.fillMaxWidth().height(60.dp).padding(horizontal = MonAviDimens.screenPadding),
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val lead = measurables[0].measure(loose)
+        val trail = measurables[2].measure(loose)
+        val gap = 8.dp.roundToPx()
+        val side = maxOf(lead.width, trail.width) + gap
+        val titleMax = (constraints.maxWidth - 2 * side).coerceAtLeast(0)
+        val titleP = measurables[1].measure(loose.copy(maxWidth = titleMax))
+        val h = constraints.maxHeight
+        layout(constraints.maxWidth, h) {
+            lead.place(0, (h - lead.height) / 2)
+            trail.place(constraints.maxWidth - trail.width, (h - trail.height) / 2)
+            titleP.place((constraints.maxWidth - titleP.width) / 2, (h - titleP.height) / 2)
         }
     }
 }

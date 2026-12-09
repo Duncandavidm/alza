@@ -40,7 +40,7 @@ import app.monavi.features.settings.GlassTextButton
 import app.monavi.features.settings.IosSheet
 import app.monavi.features.settings.LabeledRow
 import app.monavi.features.settings.MenuPickerRow
-import app.monavi.features.settings.SheetNavBar
+import app.monavi.features.insights.GroupDSheetNavBar
 import app.monavi.ui.components.AmountField
 import app.monavi.ui.components.iosClickable
 import app.monavi.ui.theme.MonAviBrand
@@ -173,7 +173,7 @@ fun QuickDebtPaymentContent(
     val amount = QuickDebtPaymentLogic.amount(amountText)
     val canSave = amount.signum() > 0 && selectedDebtId != null && selectedAccountId != null && !isSaving
     Column(Modifier.fillMaxSize()) {
-        SheetNavBar(
+        GroupDSheetNavBar(
             if (selected?.isCard == true) L("Pagar tarjeta") else L("Pago de deuda"),
             leading = { GlassTextButton("Cancelar", onCancel) },
             trailing = { GlassTextButton("Registrar pago", onSave, enabled = canSave, prominent = true) },

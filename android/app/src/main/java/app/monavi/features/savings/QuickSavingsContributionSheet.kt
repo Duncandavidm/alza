@@ -27,7 +27,7 @@ import app.monavi.features.settings.GlassTextButton
 import app.monavi.features.settings.IosSheet
 import app.monavi.features.settings.LabeledRow
 import app.monavi.features.settings.MenuPickerRow
-import app.monavi.features.settings.SheetNavBar
+import app.monavi.features.insights.GroupDSheetNavBar
 import app.monavi.ui.components.AmountField
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviDimens
@@ -105,7 +105,7 @@ fun QuickSavingsContributionContent(
 ) {
     val amount = RecurringAmountParser.parse(amountText) ?: BigDecimal.ZERO
     Column(Modifier.fillMaxSize()) {
-        SheetNavBar(
+        GroupDSheetNavBar(
             "Aportar a meta",
             leading = { GlassTextButton("Cancelar", onCancel) },
             trailing = { GlassTextButton("Guardar", onSave, enabled = amount.signum() > 0 && selectedGoalId != null && !isSaving, prominent = true) },

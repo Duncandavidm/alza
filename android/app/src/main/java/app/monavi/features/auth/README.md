@@ -51,9 +51,10 @@ features/GroupAScreenshotTest.kt → android/screenshots-a/.
 - **Onboarding, paso 14 ("Registra sin esfuerzo")**: copia exacta de iOS, que habla del Centro de
   control, el doble toque atrás del iPhone y widgets. En Android serían Ajustes rápidos y widgets:
   decisión de producto pendiente.
-- `startFreshOnThisDevice`, el cierre de sesión y el arranque dejan `TODO(core)`: avisos
-  programados, widgets, movimientos detectados, `PrimaryAccount`, `UserCategoriesStore`, borrar el
-  token de push antes de cerrar sesión, registro del dispositivo y DeviceCheck.
+- `startFreshOnThisDevice`, el cierre de sesión y el arranque ya usan core (`PrimaryAccount`,
+  `DetectedMovementStore.clearAll`, `EmergencyFund`/redondeo/`SavingsChallengeStore`). Quedan
+  `TODO(etapa 3)` porque no están en core: avisos programados, widgets, borrar el token de push
+  antes de cerrar sesión, registro del dispositivo y DeviceCheck.
 - Idioma fijo "es" (`AppState.APP_LANGUAGE`); no hay cambio de idioma ni "reinicio".
 - Sin hápticos en las hojas de Entrar; la fiesta del onboarding sí usa `CelebrationFeedback`.
 - «Págate primero» (alerta de RootView) y la `.celebration` global no están en la raíz: son de otros grupos.

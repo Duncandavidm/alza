@@ -6,6 +6,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.monavi.core.MonAviStores
+import app.monavi.core.PrimaryAccount
+import app.monavi.core.bankalerts.DetectedMovementStore
+import app.monavi.core.savings.EmergencyFund
+import app.monavi.core.savings.SavingsAutomation
+import app.monavi.core.savings.SavingsChallengeStore
 import app.monavi.data.Backend
 import app.monavi.data.model.AppFlags
 import app.monavi.data.model.EntitlementRow
@@ -187,8 +193,8 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
     }
 
     suspend fun signOut() {
-        // TODO(core): reemplazar por core.PushTokenService.removeCurrentToken() antes de cerrar sesión
-        // (la RLS pide al dueño). Sin FCM todavía, no hay token que borrar.
+        // TODO(etapa 3): PushTokenService.removeCurrentToken() antes de cerrar sesión (la RLS pide al
+        // dueño). No está en core: sin FCM todavía, no hay token que borrar.
         backend.signOut()
         clearLocalAccountData()
     }
@@ -199,18 +205,27 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
         if (country != newCountry) country = newCountry
     }
 
-    /**
-     * Empieza el onboarding: lo que este teléfono guardó de antes se borra.
-     * TODO(core): reemplazar por core.NotificationManager.removeAllScheduled(),
-     * PrimaryAccount.cache(null), DetectedMovementStore.clearAll(), los widgets,
-     * EmergencyFund/SavingsAutomation/SavingsChallengeStore.clearLocal(userId).
-     */
-    fun startFreshOnThisDevice() = Unit
+    /** Empieza el onboarding: lo que este teléfono guardó de antes se borra. */
+    fun startFreshOnThisDevice() {
+        // TODO(etapa 3): NotificationManager.removeAllScheduled() (avisos locales de Android) y los widgets.
+        PrimaryAccount.cache(null)
+        DetectedMovementStore().clearAll()
+        MonAviStores.standard.remove(DEBT_EXTRA_PAYMENT_KEY)
+        currentUserId?.let { userId ->
+            EmergencyFund.clearLocal(userId)
+            // SavingsAutomation.clearLocal(userId) de iOS: el redondeo juntado y su meta.
+            MonAviStores.standard.remove(SavingsAutomation.pendingKey(userId))
+            MonAviStores.standard.remove(SavingsAutomation.ROUND_UP_GOAL_KEY)
+            SavingsChallengeStore.clear(userId)
+        }
+    }
 
     private fun clearLocalAccountData() {
         AppCountryLocal.current = AppCountryLocal.PANAMA
+        PrimaryAccount.cache(null)
         country = AppCountryLocal.current
-        // TODO(core): reemplazar por core.PrimaryAccount.cache(null), widgets y DetectedMovementStore.clearAll().
+        // TODO(etapa 3): borrar los widgets ("Tu día", presupuestos) cuando existan en Android.
+        DetectedMovementStore().clearAll()
     }
 
     /** La sesión guardada es de una cuenta que ya no existe: se descarta solo aquí. */
@@ -286,8 +301,8 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
             val saved = AppCountryLocal.fromCode(row.country)
             if (saved != null && row.onboardingCompletedAt != null) applyCountry(saved)
             onboardingStatus = if (row.onboardingCompletedAt != null) OnboardingStatus.Completed else OnboardingStatus.Pending
-            // TODO(core): reemplazar por core.PrimaryAccount.cache(row.primaryAccountId) y el registro
-            // del dispositivo (IncomeVerificationService.registerDevice).
+            if (row.primaryAccountId != PrimaryAccount.id) PrimaryAccount.cache(row.primaryAccountId)
+            // TODO(etapa 3): registro del dispositivo (IncomeVerificationService.registerDevice, DeviceCheck).
             // La IA, los avisos y los correos hablan en el idioma de la app (por ahora solo español).
             if (row.language != APP_LANGUAGE) backend.saveLanguagePreference(userId, APP_LANGUAGE)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
@@ -309,8 +324,11 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
     }
 
     companion object {
-        /** TODO(core): reemplazar por core.AppLanguage.current cuando haya más idiomas. */
+        /** `AppLanguage.current` de iOS (no está en core): por ahora solo español. TODO(etapa 3) si hay más idiomas. */
         const val APP_LANGUAGE = "es"
+
+        /** La clave de `DebtsKeys.EXTRA_PAYMENT` (Deudas), que iOS borra al empezar de cero. */
+        private const val DEBT_EXTRA_PAYMENT_KEY = "monavi.debtExtraPayment"
     }
 }
 

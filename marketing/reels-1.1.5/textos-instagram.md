@@ -2,7 +2,7 @@
 
 > No publicar hasta escribir "aprobado".
 
-## Reel 1: Novedades (voz humana, 34 s)
+## Reel 1: Novedades con voz (32 s)
 **Texto:**
 ¿Llegas justo a fin de mes? 👀
 MonAvi se actualizó: tu salud financiera en 4 niveles, metas según lo que de verdad te queda libre, primero salir de deudas, fondo de emergencia por escalones y ahorro automático.

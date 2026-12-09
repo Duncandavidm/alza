@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.monavi.core.PasswordPolicy
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -33,7 +35,7 @@ class AuthViewModel(
      */
     var showsSignInOverlay by mutableStateOf(false)
         private set
-    var signInOverlayMessage by mutableStateOf("Bienvenido")
+    var signInOverlayMessage by mutableStateOf(tr("Bienvenido"))
         private set
 
     var emailAuthMode by mutableStateOf(EmailAuthMode.SignIn)
@@ -80,14 +82,14 @@ class AuthViewModel(
             errorMessage = when {
                 emailAuthMode == EmailAuthMode.SignUp && !PasswordPolicy.isValid(password) ->
                     PasswordPolicy.failureReason(password)
-                emailAuthMode == EmailAuthMode.SignUp && password != confirmPassword -> "Las contraseñas no coinciden."
-                else -> "Escribe un correo valido."
+                emailAuthMode == EmailAuthMode.SignUp && password != confirmPassword -> tr("Las contraseñas no coinciden.")
+                else -> tr("Escribe un correo valido.")
             }
             return
         }
 
         isSigningIn = true
-        showSignInOverlay(if (emailAuthMode == EmailAuthMode.SignIn) "Bienvenido" else "Creando tu cuenta…")
+        showSignInOverlay(if (emailAuthMode == EmailAuthMode.SignIn) tr("Bienvenido") else tr("Creando tu cuenta…"))
         try {
             when (emailAuthMode) {
                 EmailAuthMode.SignIn -> {
@@ -97,11 +99,11 @@ class AuthViewModel(
                 EmailAuthMode.SignUp -> {
                     // Sin confirmación de correo: signUp ya trae la sesión y AppRoot
                     // reacciona. El idioma viaja en los datos del usuario.
-                    val hasSession = gateway.signUp(trimmedEmail, password, language = "es")
+                    val hasSession = gateway.signUp(trimmedEmail, password, language = AppLanguage.current.code)
                     if (!hasSession) {
                         // Respaldo por si "Confirm email" sigue encendido.
                         hideSignInOverlay()
-                        infoMessage = "Te mandamos un correo a $trimmedEmail para confirmar tu cuenta. Confirma y vuelve a iniciar sesión."
+                        infoMessage = tr("Te mandamos un correo a %@ para confirmar tu cuenta. Confirma y vuelve a iniciar sesión.", trimmedEmail)
                         emailAuthMode = EmailAuthMode.SignIn
                         password = ""
                         confirmPassword = ""
@@ -115,11 +117,11 @@ class AuthViewModel(
             hideSignInOverlay()
             val detail = authErrorText(error).lowercase()
             errorMessage = if ("weak" in detail || "pwned" in detail || "leaked" in detail || "easy to guess" in detail) {
-                "Esa contraseña es muy común o apareció en filtraciones de otros sitios. Elige otra (por ejemplo, una frase con números)."
+                tr("Esa contraseña es muy común o apareció en filtraciones de otros sitios. Elige otra (por ejemplo, una frase con números).")
             } else if (emailAuthMode == EmailAuthMode.SignIn) {
-                "No se pudo iniciar sesión: ${userMessage(error)}"
+                tr("No se pudo iniciar sesión: %@", userMessage(error))
             } else {
-                "No se pudo crear la cuenta: ${userMessage(error)}"
+                tr("No se pudo crear la cuenta: %@", userMessage(error))
             }
         } finally {
             isSigningIn = false

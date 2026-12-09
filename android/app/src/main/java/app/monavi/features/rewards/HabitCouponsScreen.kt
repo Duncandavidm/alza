@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.monavi.core.i18n.tr
 import app.monavi.core.rewards.HabitCouponsMath
 import app.monavi.data.model.FinancialMonth
 import app.monavi.data.model.HabitCouponRule
@@ -77,16 +78,16 @@ fun HabitCouponsContent(
     onMyRedemptions: () -> Unit,
     onSavingsGoals: () -> Unit,
 ) {
-    SettingsPage(title = "Cupones por hábitos", onBack = onBack) {
+    SettingsPage(title = tr("Cupones por hábitos"), onBack = onBack) {
         response.thisMonth?.let { HealthCard(it) }
         GroupedSection(
-            header = "Cupones que puedes ganar",
-            footer = "Los cupones los paga MonAvi y se entregan solos cuando cumples. Te avisamos y aparecen en Mis cupones y canjes con su código para caja.",
+            header = tr("Cupones que puedes ganar"),
+            footer = tr("Los cupones los paga MonAvi y se entregan solos cuando cumples. Te avisamos y aparecen en Mis cupones y canjes con su código para caja."),
         ) {
             when {
                 !hasLoaded -> Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) { IosActivityIndicator() }
                 response.rules.isEmpty() -> Text(
-                    "Pronto habrá cupones para ganar con tus buenos hábitos. Mientras tanto, sigue anotando tus movimientos y ahorrando.",
+                    tr("Pronto habrá cupones para ganar con tus buenos hábitos. Mientras tanto, sigue anotando tus movimientos y ahorrando."),
                     style = MonAviTheme.type.body,
                     color = MonAviTheme.colors.secondaryLabel,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
@@ -98,9 +99,9 @@ fun HabitCouponsContent(
             }
         }
         GroupedSection {
-            ListRow("Mis cupones y canjes", icon = Icons.Filled.ConfirmationNumber, showsChevron = true, onClick = onMyRedemptions)
+            ListRow(tr("Mis cupones y canjes"), icon = Icons.Filled.ConfirmationNumber, showsChevron = true, onClick = onMyRedemptions)
             RowSeparator(52.dp)
-            ListRow("Metas de ahorro", icon = Icons.Filled.Payments, showsChevron = true, onClick = onSavingsGoals)
+            ListRow(tr("Metas de ahorro"), icon = Icons.Filled.Payments, showsChevron = true, onClick = onSavingsGoals)
         }
     }
 }
@@ -117,17 +118,17 @@ private fun HealthCard(month: FinancialMonth) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Tu salud financiera este mes", style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.onDarkSurface.copy(alpha = 0.9f))
+        Text(tr("Tu salud financiera este mes"), style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.onDarkSurface.copy(alpha = 0.9f))
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("${month.score.roundToInt()}", style = type.largeTitle.rounded().copy(fontSize = 44.sp, lineHeight = 48.sp, fontWeight = FontWeight.Bold), color = MonAviBrand.onDarkSurface, modifier = Modifier.alignByBaseline())
             Text("/ 100", style = type.headline, color = MonAviBrand.accentOnDark, modifier = Modifier.alignByBaseline())
         }
         IosProgressBar(progress = (month.score.coerceIn(0.0, 100.0) / 100.0).toFloat(), tint = MonAviBrand.accentOnDark, track = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.2f))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Metric("Ahorro", month.savingsRate?.let { "${it.roundToInt()}%" } ?: "—")
-            Metric("Días", "${month.loggedDays}")
-            Metric("Presupuestos", "${month.budgetsMet}/${month.budgets}")
-            Metric("Facturas", "${month.receipts}")
+            Metric(tr("Ahorro"), month.savingsRate?.let { "${it.roundToInt()}%" } ?: "—")
+            Metric(tr("Días"), "${month.loggedDays}")
+            Metric(tr("Presupuestos"), "${month.budgetsMet}/${month.budgets}")
+            Metric(tr("Facturas"), "${month.receipts}")
         }
     }
 }
@@ -151,7 +152,7 @@ private fun CouponRow(rule: HabitCouponRule, month: FinancialMonth?) {
     ) {
         RemoteMerchantLogo(rule.photoUrl ?: rule.merchantLogoUrl, rule.merchant, 44.dp)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("${rule.coupon} en ${rule.merchant}", style = type.body.weight(FontWeight.SemiBold), color = colors.label)
+            Text(tr("%@ en %@", rule.coupon, rule.merchant), style = type.body.weight(FontWeight.SemiBold), color = colors.label)
             Text(rule.reason.take(1).uppercase() + rule.reason.drop(1), style = type.subheadline, color = colors.secondaryLabel)
             Text(HabitCouponsMath.progressText(rule, month), style = type.caption.weight(FontWeight.Medium), color = MonAviBrand.primaryDark)
             HabitCouponsMath.loggedDaysHint(rule, month)?.let { Text(it, style = type.caption, color = colors.secondaryLabel) }

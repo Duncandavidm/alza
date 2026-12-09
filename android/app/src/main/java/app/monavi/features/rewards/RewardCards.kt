@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.monavi.core.i18n.tr
 import app.monavi.core.rewards.PartnerMerchantSummary
 import app.monavi.data.model.BenefitEntry
 import app.monavi.data.model.BenefitState
@@ -148,28 +149,28 @@ fun BenefitCard(
                 Text(description, style = MonAviTheme.type.subheadline, color = colors.secondaryLabel)
             }
             IconLabel(
-                "Por ser de MonAvi · ${BenefitsMath.limitText(item.perUserLimit, item.perUserPeriod)}",
+                tr("Por ser de MonAvi · %@", BenefitsMath.limitText(item.perUserLimit, item.perUserPeriod)),
                 Icons.Filled.Verified,
                 MonAviTheme.type.caption.weight(FontWeight.Medium),
                 colors.secondaryLabel,
             )
         }
         val (title, icon, enabled) = when (state) {
-            BenefitState.Locked -> Triple("Desbloquear", Icons.Filled.QrCodeScanner, true)
-            is BenefitState.Active -> Triple("Ver mi código", Icons.Filled.QrCode2, true)
-            BenefitState.Available -> Triple("Usar", Icons.Filled.Percent, true)
-            is BenefitState.Cooldown, BenefitState.UsedUp -> Triple("Usado", Icons.Filled.Check, false)
+            BenefitState.Locked -> Triple(tr("Desbloquear"), Icons.Filled.QrCodeScanner, true)
+            is BenefitState.Active -> Triple(tr("Ver mi código"), Icons.Filled.QrCode2, true)
+            BenefitState.Available -> Triple(tr("Usar"), Icons.Filled.Percent, true)
+            is BenefitState.Cooldown, BenefitState.UsedUp -> Triple(tr("Usado"), Icons.Filled.Check, false)
         }
         val footnote = when (state) {
-            BenefitState.Locked -> "Escanea tu primera factura fiscal para usarlo"
-            is BenefitState.Active -> "Tienes un código listo para usar"
+            BenefitState.Locked -> tr("Escanea tu primera factura fiscal para usarlo")
+            is BenefitState.Active -> tr("Tienes un código listo para usar")
             BenefitState.Available -> null
             is BenefitState.Cooldown -> BenefitsMath.availableAgainText(state.until)
-            BenefitState.UsedUp -> "Ya usaste este descuento"
+            BenefitState.UsedUp -> tr("Ya usaste este descuento")
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                RewardActionButton("Cómo llegar", Icons.Filled.Map, prominent = false, onClick = onDirections, modifier = Modifier.weight(1f))
+                RewardActionButton(tr("Cómo llegar"), Icons.Filled.Map, prominent = false, onClick = onDirections, modifier = Modifier.weight(1f))
                 RewardActionButton(title, icon, prominent = true, onClick = onPrimary, modifier = Modifier.weight(1f), enabled = enabled && !isWorking)
             }
             if (footnote != null) {
@@ -199,12 +200,12 @@ fun BenefitsUnlockCard(bestDiscount: String?, onScan: () -> Unit, modifier: Modi
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("🧾", fontSize = 34.sp)
             Text(
-                if (bestDiscount != null) "Desbloquea descuentos de $bestDiscount" else "Desbloquea tus descuentos",
+                if (bestDiscount != null) tr("Desbloquea descuentos de %@", bestDiscount) else tr("Desbloquea tus descuentos"),
                 style = MonAviTheme.type.headline.rounded().weight(FontWeight.Bold),
                 color = MonAviTheme.colors.label,
             )
         }
-        RewardActionButton("Escanear mi factura", Icons.Filled.QrCodeScanner, prominent = true, onClick = onScan, modifier = Modifier.fillMaxWidth())
+        RewardActionButton(tr("Escanear mi factura"), Icons.Filled.QrCodeScanner, prominent = true, onClick = onScan, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -222,7 +223,7 @@ fun AskForInvoiceTip(modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Outlined.FindInPage, contentDescription = null, tint = MonAviBrand.primary, modifier = Modifier.size(24.dp))
         Text(
-            "Pide siempre tu factura fiscal al pagar y escanéala: cada factura te da cashback para canjear premios.",
+            tr("Pide siempre tu factura fiscal al pagar y escanéala: cada factura te da cashback para canjear premios."),
             style = MonAviTheme.type.footnote,
             color = MonAviTheme.colors.secondaryLabel,
         )
@@ -263,9 +264,9 @@ fun RewardItemCard(
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                RewardActionButton("Cómo llegar", Icons.Filled.Map, prominent = false, onClick = onDirections, modifier = Modifier.weight(1f))
+                RewardActionButton(tr("Cómo llegar"), Icons.Filled.Map, prominent = false, onClick = onDirections, modifier = Modifier.weight(1f))
                 RewardActionButton(
-                    if (item.isUnlockable) "Desbloquear" else "Canjear",
+                    if (item.isUnlockable) tr("Desbloquear") else tr("Canjear"),
                     if (item.isUnlockable) Icons.Filled.LockOpen else Icons.Filled.CardGiftcard,
                     prominent = true,
                     onClick = onRedeem,
@@ -282,13 +283,13 @@ fun RewardItemCard(
 internal fun partnerSummaryText(summary: PartnerMerchantSummary, balance: Int): String {
     val parts = mutableListOf<String>()
     summary.benefits.firstOrNull()?.let { benefit ->
-        parts += if (summary.benefits.size == 1) benefit.name else "${summary.benefits.size} descuentos"
+        parts += if (summary.benefits.size == 1) benefit.name else tr("%@ descuentos", summary.benefits.size)
     }
     val affordable = summary.items.count { RewardsMath.canAfford(it.pointsCost, balance) }
     if (summary.items.isNotEmpty()) {
         val costs = summary.items.map { it.pointsCost }.toSortedSet().take(3)
         var text = costs.joinToString(" · ") { summary.currency.format(it) }
-        if (affordable > 0) text += if (affordable == 1) " · 1 desbloqueado 🔓" else " · $affordable desbloqueados 🔓"
+        if (affordable > 0) text += if (affordable == 1) tr(" · 1 desbloqueado 🔓") else tr(" · %@ desbloqueados 🔓", affordable)
         parts += text
     }
     return parts.joinToString(" · ")
@@ -330,9 +331,9 @@ fun PartnerMerchantRow(
         )
         if (nextGoal != null) RewardProgressBar(balance, nextGoal.pointsCost, nextGoal.currency)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RewardActionButton("Cómo llegar", Icons.Filled.Map, prominent = false, onClick = onDirections, modifier = Modifier.weight(1f))
+            RewardActionButton(tr("Cómo llegar"), Icons.Filled.Map, prominent = false, onClick = onDirections, modifier = Modifier.weight(1f))
             RewardActionButton(
-                if (summary.items.isEmpty()) "Ver descuentos" else "Ver premios",
+                if (summary.items.isEmpty()) tr("Ver descuentos") else tr("Ver premios"),
                 if (summary.items.isEmpty()) Icons.Filled.Percent else Icons.Filled.CardGiftcard,
                 prominent = true,
                 onClick = onShowRewards,

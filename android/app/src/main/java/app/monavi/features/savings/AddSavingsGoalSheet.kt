@@ -38,6 +38,7 @@ import app.monavi.core.FinancialSnapshot
 import app.monavi.core.L
 import app.monavi.core.RecurringAmountParser
 import app.monavi.core.dividedBy
+import app.monavi.core.i18n.tr
 import app.monavi.core.savings.GoalPlanner
 import app.monavi.core.swiftDescription
 import app.monavi.data.Backend
@@ -195,35 +196,35 @@ fun AddSavingsGoalContent(
     Column(Modifier.fillMaxSize()) {
         GroupDSheetNavBar(
             title,
-            leading = { GlassTextButton("Cancelar", onCancel) },
-            trailing = { GlassTextButton("Guardar", onSave, enabled = draft.canSave && !isSaving, prominent = true) },
+            leading = { GlassTextButton(tr("Cancelar"), onCancel) },
+            trailing = { GlassTextButton(tr("Guardar"), onSave, enabled = draft.canSave && !isSaving, prominent = true) },
         )
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(MonAviDimens.listSectionSpacing),
         ) {
-            FormSection(header = "¿Qué estás ahorrando?") {
+            FormSection(header = tr("¿Qué estás ahorrando?")) {
                 row { EmojiPicker(draft.emoji) { onChange(draft.copy(emoji = it)) } }
-                row { IosTextField(draft.name, { onChange(draft.copy(name = it)) }, "Nombre (ej. Carro nuevo)", Modifier.fillMaxWidth()) }
+                row { IosTextField(draft.name, { onChange(draft.copy(name = it)) }, tr("Nombre (ej. Carro nuevo)"), Modifier.fillMaxWidth()) }
             }
-            FormSection(header = "Meta") {
+            FormSection(header = tr("Meta")) {
                 row { AmountField(L("Monto objetivo"), draft.targetAmountText, { onChange(draft.copy(targetAmountText = it)) }, Modifier.fillMaxWidth()) }
-                row { DateFieldRow("Fecha límite", draft.targetDate, minDate = today) { onChange(draft.copy(targetDate = it)) } }
+                row { DateFieldRow(tr("Fecha límite"), draft.targetDate, minDate = today) { onChange(draft.copy(targetDate = it)) } }
             }
-            FormSection(footer = "Si eliges una cuenta, cada aporte que registres también se anota como movimiento ahí.") {
+            FormSection(footer = tr("Si eliges una cuenta, cada aporte que registres también se anota como movimiento ahí.")) {
                 row(padded = false) {
                     MenuPickerRow(
-                        title = "Cuenta (opcional)",
+                        title = tr("Cuenta (opcional)"),
                         selected = draft.accountId,
                         options = listOf<String?>(null) + accounts.map { it.id },
-                        label = { id -> accounts.firstOrNull { it.id == id }?.name ?: "Ninguna" },
+                        label = { id -> accounts.firstOrNull { it.id == id }?.name ?: tr("Ninguna") },
                         onSelect = { onChange(draft.copy(accountId = it)) },
                     )
                 }
             }
             if (draft.targetAmount.signum() > 0) {
                 val months = draft.monthsRemaining(today)
-                FormSection(header = "Cuota sugerida") {
+                FormSection(header = tr("Cuota sugerida")) {
                     row {
                         Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(money(monthly), style = type.title2.bold(), color = MonAviBrand.primary)
@@ -301,10 +302,10 @@ internal fun DateFieldRow(label: String, date: LocalDate, minDate: LocalDate? = 
                 TextButton(onClick = {
                     state.selectedDateMillis?.let { onChange(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     showsPicker = false
-                }) { Text("OK", color = MonAviBrand.primary, style = MonAviTheme.type.body.weight(FontWeight.SemiBold)) }
+                }) { Text(tr("OK"), color = MonAviBrand.primary, style = MonAviTheme.type.body.weight(FontWeight.SemiBold)) }
             },
             dismissButton = {
-                TextButton(onClick = { showsPicker = false }) { Text("Cancelar", color = MonAviBrand.primary, style = MonAviTheme.type.body) }
+                TextButton(onClick = { showsPicker = false }) { Text(tr("Cancelar"), color = MonAviBrand.primary, style = MonAviTheme.type.body) }
             },
             colors = pickerColors,
         ) {

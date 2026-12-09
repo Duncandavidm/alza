@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import app.monavi.core.L
 import app.monavi.core.PrimaryAccount
 import app.monavi.core.RecurringAmountParser
+import app.monavi.core.i18n.tr
 import app.monavi.core.roundedTo
 import app.monavi.core.swiftDescription
 import app.monavi.data.Backend
@@ -175,15 +176,15 @@ fun QuickDebtPaymentContent(
     Column(Modifier.fillMaxSize()) {
         GroupDSheetNavBar(
             if (selected?.isCard == true) L("Pagar tarjeta") else L("Pago de deuda"),
-            leading = { GlassTextButton("Cancelar", onCancel) },
-            trailing = { GlassTextButton("Registrar pago", onSave, enabled = canSave, prominent = true) },
+            leading = { GlassTextButton(tr("Cancelar"), onCancel) },
+            trailing = { GlassTextButton(tr("Registrar pago"), onSave, enabled = canSave, prominent = true) },
         )
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(MonAviDimens.listSectionSpacing),
         ) {
             if (debts.isEmpty() && !isLoading) {
-                FormSection { row { Text("No tienes deudas activas registradas.", style = MonAviTheme.type.body, color = colors.secondaryLabel) } }
+                FormSection { row { Text(tr("No tienes deudas activas registradas."), style = MonAviTheme.type.body, color = colors.secondaryLabel) } }
             } else {
                 FormSection {
                     row(padded = false) {
@@ -200,23 +201,23 @@ fun QuickDebtPaymentContent(
                         }
                     }
                     if (selected != null) {
-                        row(padded = false) { LabeledRow("Debes", money(selected.balance)) }
+                        row(padded = false) { LabeledRow(tr("Debes"), money(selected.balance)) }
                         val limit = selected.creditLimit
                         val available = selected.availableCredit
                         if (limit != null && limit.signum() > 0 && available != null) {
-                            row(padded = false) { LabeledRow("Cupo disponible", L("%@ de %@", money(available), money(limit))) }
+                            row(padded = false) { LabeledRow(tr("Cupo disponible"), L("%@ de %@", money(available), money(limit))) }
                         }
-                        selected.paymentDay?.let { day -> row(padded = false) { LabeledRow("Vence", L("el día %@ de cada mes", "$day")) } }
+                        selected.paymentDay?.let { day -> row(padded = false) { LabeledRow(tr("Vence"), L("el día %@ de cada mes", "$day")) } }
                     }
                 }
-                FormSection(header = "¿Cuánto pagas?") {
+                FormSection(header = tr("¿Cuánto pagas?")) {
                     if (selected != null) {
                         row {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 QuickAmountButton(L("Mínimo"), selected.estimatedMinimum, Modifier.weight(1f)) {
                                     onAmountChange(QuickDebtPaymentLogic.amountText(selected.estimatedMinimum))
                                 }
-                                QuickAmountButton("Todo", selected.balance, Modifier.weight(1f)) {
+                                QuickAmountButton(tr("Todo"), selected.balance, Modifier.weight(1f)) {
                                     onAmountChange(QuickDebtPaymentLogic.amountText(selected.balance))
                                 }
                             }
@@ -224,25 +225,25 @@ fun QuickDebtPaymentContent(
                     }
                     row { AmountField(L("Monto del pago"), amountText, onAmountChange, Modifier.fillMaxWidth()) }
                     if (selected != null && amount.signum() > 0 && amount < selected.estimatedMinimum) {
-                        row { CaptionText("Es menos que el mínimo: puede generar recargos e intereses de mora.", color = colors.systemOrange) }
+                        row { CaptionText(tr("Es menos que el mínimo: puede generar recargos e intereses de mora."), color = colors.systemOrange) }
                     }
                 }
                 FormSection(
-                    header = "¿De dónde sale el dinero?",
-                    footer = "El pago baja de esa cuenta y reduce lo que debes. No cuenta como gasto nuevo: lo que compraste con la tarjeta ya se contó.",
+                    header = tr("¿De dónde sale el dinero?"),
+                    footer = tr("El pago baja de esa cuenta y reduce lo que debes. No cuenta como gasto nuevo: lo que compraste con la tarjeta ya se contó."),
                 ) {
                     row(padded = false) {
                         val account = accounts.firstOrNull { it.id == selectedAccountId }
                         if (account != null) {
                             MenuPickerRow(
-                                title = "Sale de",
+                                title = tr("Sale de"),
                                 selected = account,
                                 options = accounts,
                                 label = { "${it.name} · ${currencyText(it.balance, it.currency)}" },
                                 onSelect = { onSelectAccount(it.id) },
                             )
                         } else {
-                            LabeledRow("Sale de", "")
+                            LabeledRow(tr("Sale de"), "")
                         }
                     }
                 }

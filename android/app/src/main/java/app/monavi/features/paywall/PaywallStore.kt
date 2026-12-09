@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import kotlinx.coroutines.CancellationException
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -45,7 +47,7 @@ class PaywallStore(private val billing: BillingGateway = StubBillingGateway) {
                 loaded.firstOrNull { it.plan == plan }?.let { products[plan] = it }
             }
             if (products.isEmpty()) {
-                purchaseError = "No se encontraron los productos de suscripcion. Revisa que existan en App Store Connect (o en el archivo .storekit local) con esos Product IDs exactos."
+                purchaseError = tr("No se encontraron los productos de suscripcion. Revisa que existan en App Store Connect (o en el archivo .storekit local) con esos Product IDs exactos.")
             } else if (products[selectedPlan] == null) {
                 // Si el plan preferido (anual) no cargó, cae al otro que sí.
                 selectedPlan = SubscriptionPlan.entries.firstOrNull { products[it] != null } ?: selectedPlan
@@ -53,7 +55,7 @@ class PaywallStore(private val billing: BillingGateway = StubBillingGateway) {
             refreshFreeTrialEligibility()
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
-            purchaseError = "No se pudo cargar el producto: ${error.message ?: error::class.simpleName}"
+            purchaseError = tr("No se pudo cargar el producto: %@", error.message ?: error::class.simpleName)
         } finally {
             isLoadingProduct = false
         }
@@ -84,7 +86,7 @@ class PaywallStore(private val billing: BillingGateway = StubBillingGateway) {
             return handle(billing.purchase(product, userId))
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
-            purchaseError = "La compra fallo: ${error.message ?: error::class.simpleName}"
+            purchaseError = tr("La compra fallo: %@", error.message ?: error::class.simpleName)
             return false
         } finally {
             isPurchasing = false
@@ -97,7 +99,7 @@ class PaywallStore(private val billing: BillingGateway = StubBillingGateway) {
             handle(billing.restore())
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
-            purchaseError = "No se pudo restaurar: ${error.message ?: error::class.simpleName}"
+            purchaseError = tr("No se pudo restaurar: %@", error.message ?: error::class.simpleName)
             false
         }
     }
@@ -111,11 +113,11 @@ class PaywallStore(private val billing: BillingGateway = StubBillingGateway) {
         PurchaseOutcome.Success -> true
         PurchaseOutcome.Cancelled -> false
         PurchaseOutcome.Pending -> {
-            purchaseError = "La compra quedo pendiente de aprobacion (ej. control parental)."
+            purchaseError = tr("La compra quedo pendiente de aprobacion (ej. control parental).")
             false
         }
         PurchaseOutcome.Unverified -> {
-            purchaseError = "No se pudo verificar la compra."
+            purchaseError = tr("No se pudo verificar la compra.")
             false
         }
         PurchaseOutcome.NotAvailable -> {
@@ -132,9 +134,9 @@ class PaywallStore(private val billing: BillingGateway = StubBillingGateway) {
 
     companion object {
         /** Texto propio de Android mientras no haya Google Play Billing. */
-        const val NOT_AVAILABLE_MESSAGE = "Las suscripciones desde Android todavía no están disponibles. Pronto podrás suscribirte desde Google Play."
+        val NOT_AVAILABLE_MESSAGE get() = tr("Las suscripciones desde Android todavía no están disponibles. Pronto podrás suscribirte desde Google Play.")
 
-        private val priceLocale: Locale = Locale.forLanguageTag("es-US")
+        private val priceLocale: Locale get() = AppLanguage.current.formattingLocale
 
         /** `price.formatted(product.priceFormatStyle)`: "$4.99". */
         fun formattedPrice(price: BigDecimal, currencyCode: String): String {
@@ -159,16 +161,16 @@ class PaywallStore(private val billing: BillingGateway = StubBillingGateway) {
             val saved = twelveMonths.subtract(annual.price)
             if (saved.signum() <= 0 || twelveMonths.signum() <= 0) return null
             val percent = Math.round(saved.toDouble() / twelveMonths.toDouble() * 100).toInt()
-            return "Ahorras ${formattedPrice(saved, annual.currencyCode)} al año ($percent%)"
+            return tr("Ahorras %@ al año (%@)", formattedPrice(saved, annual.currencyCode), "$percent%")
         }
 
         fun formattedPeriod(period: BillingPeriod): String {
             val v = period.value
             return when (period.unit) {
-                BillingPeriod.Unit.Day -> if (v == 1) "1 día" else "$v días"
-                BillingPeriod.Unit.Week -> if (v == 1) "1 semana" else "$v semanas"
-                BillingPeriod.Unit.Month -> if (v == 1) "1 mes" else "$v meses"
-                BillingPeriod.Unit.Year -> if (v == 1) "1 año" else "$v años"
+                BillingPeriod.Unit.Day -> if (v == 1) tr("1 día") else tr("%@ días", v)
+                BillingPeriod.Unit.Week -> if (v == 1) tr("1 semana") else tr("%@ semanas", v)
+                BillingPeriod.Unit.Month -> if (v == 1) tr("1 mes") else tr("%@ meses", v)
+                BillingPeriod.Unit.Year -> if (v == 1) tr("1 año") else tr("%@ años", v)
             }
         }
     }

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.monavi.core.L
 import app.monavi.core.RecurringAmountParser
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.SavingsGoal
 import app.monavi.features.insights.localizedDescription
@@ -106,9 +107,9 @@ fun QuickSavingsContributionContent(
     val amount = RecurringAmountParser.parse(amountText) ?: BigDecimal.ZERO
     Column(Modifier.fillMaxSize()) {
         GroupDSheetNavBar(
-            "Aportar a meta",
-            leading = { GlassTextButton("Cancelar", onCancel) },
-            trailing = { GlassTextButton("Guardar", onSave, enabled = amount.signum() > 0 && selectedGoalId != null && !isSaving, prominent = true) },
+            tr("Aportar a meta"),
+            leading = { GlassTextButton(tr("Cancelar"), onCancel) },
+            trailing = { GlassTextButton(tr("Guardar"), onSave, enabled = amount.signum() > 0 && selectedGoalId != null && !isSaving, prominent = true) },
         )
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 32.dp),
@@ -118,7 +119,7 @@ fun QuickSavingsContributionContent(
                 if (openGoals.isEmpty() && !isLoading) {
                     row {
                         Text(
-                            "No tienes metas de ahorro pendientes. Crea una en Ajustes > Metas de ahorro.",
+                            tr("No tienes metas de ahorro pendientes. Crea una en Ajustes > Metas de ahorro."),
                             style = MonAviTheme.type.body,
                             color = MonAviTheme.colors.secondaryLabel,
                         )
@@ -128,14 +129,14 @@ fun QuickSavingsContributionContent(
                         val selected = openGoals.firstOrNull { it.id == selectedGoalId }
                         if (selected != null) {
                             MenuPickerRow(
-                                title = "Meta",
+                                title = tr("Meta"),
                                 selected = selected,
                                 options = openGoals,
                                 label = { "${it.emoji} ${it.name}" },
                                 onSelect = { onSelectGoal(it.id) },
                             )
                         } else {
-                            LabeledRow("Meta", "")
+                            LabeledRow(tr("Meta"), "")
                         }
                     }
                     row { AmountField(L("Monto del aporte"), amountText, onAmountChange, Modifier.fillMaxWidth()) }

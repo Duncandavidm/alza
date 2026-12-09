@@ -3,6 +3,7 @@ package app.monavi.features.rewards
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.monavi.core.i18n.tr
 import app.monavi.core.rewards.PartnerMerchantSummary
 import app.monavi.data.model.BenefitEntry
 import app.monavi.data.model.BenefitState
@@ -48,10 +49,17 @@ object SupabaseRewardsBackend : RewardsBackend {
 }
 
 /** `RewardsView.Mode`: "Descuentos", "Premios" (los de un comercio) o "Comercios". */
-enum class RewardsMode(val title: String) {
-    Benefits("Descuentos"),
-    Rewards("Premios"),
-    Merchants("Comercios");
+enum class RewardsMode {
+    Benefits,
+    Rewards,
+    Merchants;
+
+    val title: String
+        get() = when (this) {
+            Benefits -> tr("Descuentos")
+            Rewards -> tr("Premios")
+            Merchants -> tr("Comercios")
+        }
 
     companion object {
         /** Pestañas visibles: "Premios" ya no tiene pestaña propia (se abre desde cada comercio). */
@@ -94,9 +102,9 @@ data class RewardsUiState(
 
     val navigationTitle: String
         get() = when (mode) {
-            RewardsMode.Benefits -> "Descuentos para ti"
-            RewardsMode.Rewards -> "Canjea tus premios"
-            RewardsMode.Merchants -> "Dónde canjear"
+            RewardsMode.Benefits -> tr("Descuentos para ti")
+            RewardsMode.Rewards -> tr("Canjea tus premios")
+            RewardsMode.Merchants -> tr("Dónde canjear")
         }
 
     /** Categorías de la pestaña actual, en el orden del panel. */
@@ -142,22 +150,24 @@ data class RewardsUiState(
 
     /** Nombre del comercio del filtro ("Comercio" si no se encuentra). */
     fun merchantName(merchantId: String): String =
-        (items + benefitItems).firstOrNull { it.merchantId.equals(merchantId, ignoreCase = true) }?.merchantName ?: "Comercio"
+        (items + benefitItems).firstOrNull { it.merchantId.equals(merchantId, ignoreCase = true) }?.merchantName ?: tr("Comercio")
 
     val confirmationTitle: String
         get() {
-            val item = pendingItem ?: return "¿Canjear este producto?"
+            val item = pendingItem ?: return tr("¿Canjear este producto?")
             if (item.isUnlockable) {
-                return "¿Desbloquear ${item.name} en ${item.merchantName} por ${item.formattedCost} de cashback? " +
-                    "Lo usas en caja en los próximos ${item.unlockValidDays ?: 7} días."
+                return tr(
+                    "¿Desbloquear %@ en %@ por %@ de cashback? Lo usas en caja en los próximos %@ días.",
+                    item.name, item.merchantName, item.formattedCost, "${item.unlockValidDays ?: 7}",
+                )
             }
             return RewardsMath.confirmationTitle(item.name, item.merchantName, item.pointsCost, item.currency)
         }
 
     fun confirmButtonTitle(item: RewardItem): String =
-        if (item.isUnlockable) "Desbloquear por ${item.formattedCost}" else "Canjear por ${item.formattedCost}"
+        if (item.isUnlockable) tr("Desbloquear por %@", item.formattedCost) else tr("Canjear por %@", item.formattedCost)
 
-    val redeemingText: String get() = if (pendingItem?.isUnlockable == true) "Desbloqueando…" else "Canjeando…"
+    val redeemingText: String get() = if (pendingItem?.isUnlockable == true) tr("Desbloqueando…") else tr("Canjeando…")
 }
 
 /** Qué hacer al tocar "Cómo llegar". */
@@ -194,7 +204,7 @@ class RewardsModel(
             state = try {
                 state.copy(items = backend.fetchItems(), errorMessage = null)
             } catch (e: Exception) {
-                state.copy(errorMessage = "No pudimos cargar los comercios aliados. Desliza hacia abajo para intentar de nuevo.")
+                state.copy(errorMessage = tr("No pudimos cargar los comercios aliados. Desliza hacia abajo para intentar de nuevo."))
             }
             state = state.copy(
                 balance = balanceTask.await(),

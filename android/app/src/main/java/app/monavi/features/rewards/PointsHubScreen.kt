@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.BrandCampaign
 import app.monavi.data.model.PointsBalance
@@ -153,7 +154,7 @@ fun PointsHubContent(
     onReceipts: () -> Unit = {},
     onReferral: () -> Unit = {},
 ) {
-    SettingsPage(title = "Cashback y cupones", onBack = onBack) {
+    SettingsPage(title = tr("Cashback y cupones"), onBack = onBack) {
         Box(Modifier.padding(horizontal = MonAviDimens.screenPadding)) { RewardBalancesHeader(state.balance) }
         // Prueba gratis: se ven, pero se desbloquean con el plan pagado.
         if (state.isInFreeTrial) {
@@ -161,9 +162,9 @@ fun PointsHubContent(
         }
         GroupedSection(
             footer = if (state.activeCodesCount > 0) {
-                "Toca Mis cupones y canjes para ver tu código y muéstralo en caja. Pide siempre tu factura fiscal."
+                tr("Toca Mis cupones y canjes para ver tu código y muéstralo en caja. Pide siempre tu factura fiscal.")
             } else {
-                "Mis cupones y canjes se activa cuando ganes un cupón o canjees un premio. Te avisaremos."
+                tr("Mis cupones y canjes se activa cuando ganes un cupón o canjees un premio. Te avisaremos.")
             },
         ) {
             RewardsCardRow(onRewards)
@@ -171,18 +172,18 @@ fun PointsHubContent(
             MyCouponsRow(state.activeCodesCount, onMyRedemptions)
         }
         GroupedSection(
-            header = "Gana cupones",
-            footer = "Ahorrar parte de tus ingresos, cumplir tus metas a tiempo y tus presupuestos te da cupones de descuento en comercios aliados.",
+            header = tr("Gana cupones"),
+            footer = tr("Ahorrar parte de tus ingresos, cumplir tus metas a tiempo y tus presupuestos te da cupones de descuento en comercios aliados."),
         ) {
-            ListRow("Metas de ahorro", icon = Icons.Filled.Payments, showsChevron = true, onClick = onSavingsGoals)
+            ListRow(tr("Metas de ahorro"), icon = Icons.Filled.Payments, showsChevron = true, onClick = onSavingsGoals)
         }
-        GroupedSection(header = "Gana cashback", footer = "Ganas 1% de cashback de cada factura que escaneas.") {
-            ListRow("Facturas que suman", icon = Icons.Filled.QrCodeScanner, showsChevron = true, onClick = onReceipts)
+        GroupedSection(header = tr("Gana cashback"), footer = tr("Ganas 1% de cashback de cada factura que escaneas.")) {
+            ListRow(tr("Facturas que suman"), icon = Icons.Filled.QrCodeScanner, showsChevron = true, onClick = onReceipts)
             RowSeparator(52.dp)
-            ListRow("Invita amigos y gana cashback", icon = Icons.Filled.PersonAddAlt1, showsChevron = true, onClick = onReferral)
+            ListRow(tr("Invita amigos y gana cashback"), icon = Icons.Filled.PersonAddAlt1, showsChevron = true, onClick = onReferral)
         }
         if (state.brandCampaigns.isNotEmpty()) {
-            GroupedSection(header = "Ofertas de marcas") {
+            GroupedSection(header = tr("Ofertas de marcas")) {
                 state.brandCampaigns.forEachIndexed { index, campaign ->
                     if (index > 0) RowSeparator()
                     BrandCampaignCard(campaign, Modifier.trialLocked(state.isInFreeTrial))
@@ -214,8 +215,8 @@ private fun RewardsCardRow(onClick: () -> Unit) {
             Icon(Icons.Filled.Storefront, contentDescription = null, tint = MonAviBrand.accentOnDark, modifier = Modifier.size(22.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("Dónde canjear", style = type.headline.rounded().weight(FontWeight.Bold), color = colors.label)
-            Text("Comercios aliados con descuentos por ser de MonAvi y premios con tu cashback", style = type.caption, color = colors.secondaryLabel)
+            Text(tr("Dónde canjear"), style = type.headline.rounded().weight(FontWeight.Bold), color = colors.label)
+            Text(tr("Comercios aliados con descuentos por ser de MonAvi y premios con tu cashback"), style = type.caption, color = colors.secondaryLabel)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.tertiaryLabel, modifier = Modifier.size(20.dp))
     }
@@ -226,7 +227,7 @@ private fun RewardsCardRow(onClick: () -> Unit) {
 private fun MyCouponsRow(count: Int, onClick: () -> Unit) {
     if (count > 0) {
         ListRow(
-            "Mis cupones y canjes",
+            tr("Mis cupones y canjes"),
             icon = Icons.Filled.ConfirmationNumber,
             showsChevron = true,
             onClick = onClick,
@@ -247,9 +248,9 @@ private fun MyCouponsRow(count: Int, onClick: () -> Unit) {
             },
         )
     } else {
-        Box(Modifier.semantics(mergeDescendants = true) { contentDescription = "Mis cupones y canjes, bloqueado: aún no tienes cupones" }) {
+        Box(Modifier.semantics(mergeDescendants = true) { contentDescription = tr("Mis cupones y canjes, bloqueado: aún no tienes cupones") }) {
             ListRow(
-                "Mis cupones y canjes",
+                tr("Mis cupones y canjes"),
                 icon = Icons.Filled.ConfirmationNumber,
                 iconTint = MonAviTheme.colors.secondaryLabel,
                 titleColor = MonAviTheme.colors.secondaryLabel,

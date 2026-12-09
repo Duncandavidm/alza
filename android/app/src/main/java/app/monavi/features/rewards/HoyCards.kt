@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.monavi.core.Cashback
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.PointsBalance
 import app.monavi.data.model.RewardItem
 import app.monavi.data.model.RewardsMath
@@ -87,7 +88,7 @@ data class FeaturedRewards(val items: List<RewardItem>, val balance: PointsBalan
 @Composable
 fun RewardsForYouCard(items: List<RewardItem>, balance: PointsBalance, onOpenRewards: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        MarketplaceHeader("Premios para ti", "Ver todos", onOpenRewards)
+        MarketplaceHeader(tr("Premios para ti"), tr("Ver todos"), onOpenRewards)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
             items.forEach { item -> RewardForYouTile(item, balance, onOpenRewards) }
         }
@@ -139,22 +140,22 @@ class WelcomeMissionModel(
         try {
             val result = claimCall()
             if (!result.ok) {
-                errorMessage = result.error ?: "No se pudo entregar tu premio. Intenta de nuevo."
+                errorMessage = result.error ?: tr("No se pudo entregar tu premio. Intenta de nuevo.")
                 refresh()
                 return null
             }
             val reward = result.reward
             val merchant = result.merchant
             val message = if (result.kind == "cupon" && reward != null && merchant != null) {
-                "Te ganaste $reward en $merchant. Lo tienes en «Mis canjes»."
+                tr("Te ganaste %@ en %@. Lo tienes en «Mis canjes».", reward, merchant)
             } else {
-                "Te ganaste ${Cashback.format(result.cashbackCents ?: 0)} de cashback. ¡Sigue así!"
+                tr("Te ganaste %@ de cashback. ¡Sigue así!", Cashback.format(result.cashbackCents ?: 0))
             }
             // TODO: ReviewPrompter.happyMoment(WELCOME_MISSION) cuando haya reseñas en la app (etapa 3).
             refresh()
-            return CelebrationEvent(emoji = "🎁", title = "¡Misión cumplida!", message = message)
+            return CelebrationEvent(emoji = "🎁", title = tr("¡Misión cumplida!"), message = message)
         } catch (e: Exception) {
-            errorMessage = "No se pudo entregar tu premio. Intenta de nuevo."
+            errorMessage = tr("No se pudo entregar tu premio. Intenta de nuevo.")
             return null
         } finally {
             isClaiming = false
@@ -163,7 +164,7 @@ class WelcomeMissionModel(
 
     companion object {
         fun rewardText(status: WelcomeMissionStatus): String =
-            status.reward?.let { "Premio: $it" } ?: "Premio: ${Cashback.format(status.cashbackCents)} de cashback"
+            status.reward?.let { tr("Premio: %@", it) } ?: tr("Premio: %@ de cashback", Cashback.format(status.cashbackCents))
     }
 }
 
@@ -198,15 +199,15 @@ fun WelcomeMissionCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("🎯", style = type.headline)
-            Text("Misión de bienvenida", style = type.headline.rounded().weight(FontWeight.Bold), color = colors.label, modifier = Modifier.weight(1f))
-            Text("${status.doneCount} de 3", style = type.subheadline.weight(FontWeight.SemiBold).monospacedDigit(), color = MonAviBrand.primaryDark)
+            Text(tr("Misión de bienvenida"), style = type.headline.rounded().weight(FontWeight.Bold), color = colors.label, modifier = Modifier.weight(1f))
+            Text(tr("%@ de 3", status.doneCount), style = type.subheadline.weight(FontWeight.SemiBold).monospacedDigit(), color = MonAviBrand.primaryDark)
             Box(
                 Modifier
                     .size(26.dp)
                     .clip(CircleShape)
                     .background(colors.systemBackground.copy(alpha = 0.7f))
                     .iosClickable(onClick = onHide)
-                    .semantics { contentDescription = "Ocultar misión de bienvenida" },
+                    .semantics { contentDescription = tr("Ocultar misión de bienvenida") },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.Close, contentDescription = null, tint = colors.secondaryLabel, modifier = Modifier.size(13.dp))
@@ -216,9 +217,9 @@ fun WelcomeMissionCard(
             Box(Modifier.fillMaxHeight().width(maxWidth * (status.doneCount / 3f)).clip(MonAviShapes.capsule).background(MonAviBrand.primary))
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TaskRow(status.expenses >= 3, "Anota 3 gastos (${minOf(status.expenses, 3)}/3)", Icons.Filled.EditNote, onAddExpense)
-            TaskRow(status.invoice, "Escanea tu primera factura", Icons.Filled.QrCodeScanner, onScanInvoice)
-            TaskRow(status.budget, "Crea un presupuesto", Icons.Outlined.AccountBalanceWallet, onAddBudget)
+            TaskRow(status.expenses >= 3, tr("Anota 3 gastos (%@/3)", minOf(status.expenses, 3)), Icons.Filled.EditNote, onAddExpense)
+            TaskRow(status.invoice, tr("Escanea tu primera factura"), Icons.Filled.QrCodeScanner, onScanInvoice)
+            TaskRow(status.budget, tr("Crea un presupuesto"), Icons.Outlined.AccountBalanceWallet, onAddBudget)
         }
         if (status.isComplete) {
             Row(
@@ -235,7 +236,7 @@ fun WelcomeMissionCard(
                     IosActivityIndicator(color = Color.White)
                 } else {
                     Text("🎁", style = type.headline)
-                    Text("Reclamar mi premio", style = type.headline, color = Color.White)
+                    Text(tr("Reclamar mi premio"), style = type.headline, color = Color.White)
                 }
             }
         } else {

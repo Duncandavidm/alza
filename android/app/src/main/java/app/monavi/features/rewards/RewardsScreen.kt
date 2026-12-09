@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.core.rewards.PartnerMerchantSummary
 import app.monavi.data.Backend
 import app.monavi.data.model.BenefitEntry
@@ -153,9 +154,9 @@ fun RewardsScreen(
         if (state.isConfirmingBenefit && pendingBenefit != null) {
             ConfirmationDialog(
                 title = BenefitsMath.confirmationTitle(pendingBenefit),
-                message = "Úsalo en caja antes de pagar: el código dura 15 minutos. Pide tu factura fiscal para ganar cashback también.",
+                message = tr("Úsalo en caja antes de pagar: el código dura 15 minutos. Pide tu factura fiscal para ganar cashback también."),
                 actions = listOf(
-                    DialogAction("Generar mi código") {
+                    DialogAction(tr("Generar mi código")) {
                         scope.launch { model.useBenefit(pendingBenefit, onError = view::errorHaptic) }
                     },
                 ),
@@ -164,7 +165,7 @@ fun RewardsScreen(
         }
         if (state.directionsChoices.isNotEmpty()) {
             ConfirmationDialog(
-                title = "¿A qué sucursal vas?",
+                title = tr("¿A qué sucursal vas?"),
                 actions = state.directionsChoices.map { option ->
                     DialogAction(option.subtitle?.let { "${option.title} — $it" } ?: option.title) { context.openUrl(option.url) }
                 },
@@ -173,9 +174,9 @@ fun RewardsScreen(
         }
         state.redeemErrorMessage?.let { message ->
             IosAlert(
-                title = "No se pudo canjear",
+                title = tr("No se pudo canjear"),
                 message = message,
-                buttons = listOf(AlertButton("OK", bold = true, onClick = model::dismissRedeemError)),
+                buttons = listOf(AlertButton(tr("OK"), bold = true, onClick = model::dismissRedeemError)),
                 onDismissRequest = model::dismissRedeemError,
             )
         }
@@ -223,7 +224,7 @@ fun RewardsContent(state: RewardsUiState, actions: RewardsActions) {
         title = state.navigationTitle,
         onBack = actions::back,
         trailing = {
-            GlassCircleButton(Icons.Filled.ConfirmationNumber, "Mis cupones y canjes", onClick = actions::openMyRedemptions, tint = MonAviBrand.primary)
+            GlassCircleButton(Icons.Filled.ConfirmationNumber, tr("Mis cupones y canjes"), onClick = actions::openMyRedemptions, tint = MonAviBrand.primary)
         },
         onRefresh = actions::refresh,
     ) {
@@ -267,7 +268,7 @@ private fun ReferralBanner(onClick: () -> Unit) {
     ) {
         Icon(Icons.Filled.CardGiftcard, contentDescription = null, tint = MonAviBrand.primary, modifier = Modifier.size(22.dp))
         Text(
-            "Invita amigos y gana cashback",
+            tr("Invita amigos y gana cashback"),
             style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold),
             color = colors.label,
             modifier = Modifier.weight(1f),
@@ -282,7 +283,7 @@ private fun CategoryChips(state: RewardsUiState, actions: RewardsActions) {
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FilterChipPill("Todos", selected = state.selectedCategory == null, onClick = { actions.selectCategory(null) })
+        FilterChipPill(tr("Todos"), selected = state.selectedCategory == null, onClick = { actions.selectCategory(null) })
         state.chipCategories.forEach { category ->
             FilterChipPill(
                 RewardsMath.categoryTitle(category, state.categoryInfo),
@@ -299,14 +300,14 @@ private fun ColumnScope.RewardsBody(state: RewardsUiState, actions: RewardsActio
     when {
         state.mode == RewardsMode.Benefits -> BenefitsBody(state, actions)
         state.mode == RewardsMode.Merchants && state.merchantSummaries.isNotEmpty() -> MerchantsList(state, actions)
-        !state.hasLoaded && state.items.isEmpty() -> LoadingLabel("Cargando comercios…", Modifier.padding(top = 40.dp))
+        !state.hasLoaded && state.items.isEmpty() -> LoadingLabel(tr("Cargando comercios…"), Modifier.padding(top = 40.dp))
         state.errorMessage != null && state.items.isEmpty() -> UnavailableView(
-            title = "Algo salió mal",
+            title = tr("Algo salió mal"),
             icon = Icons.Filled.WifiOff,
             description = state.errorMessage,
             modifier = Modifier.padding(top = 24.dp),
         ) {
-            RewardActionButton("Reintentar", icon = null, prominent = true, onClick = actions::retry, height = 36.dp)
+            RewardActionButton(tr("Reintentar"), icon = null, prominent = true, onClick = actions::retry, height = 36.dp)
         }
         state.items.isEmpty() -> EmptyState(state)
         state.mode == RewardsMode.Merchants -> MerchantsList(state, actions)
@@ -327,16 +328,16 @@ private fun ColumnScope.RewardsBody(state: RewardsUiState, actions: RewardsActio
 private fun EmptyState(state: RewardsUiState) {
     if (state.items.isEmpty()) {
         UnavailableView(
-            title = "Pronto habrá comercios aliados",
+            title = tr("Pronto habrá comercios aliados"),
             icon = Icons.Outlined.CardGiftcard,
-            description = "Pronto verás aquí los comercios aliados donde canjear tu cashback.",
+            description = tr("Pronto verás aquí los comercios aliados donde canjear tu cashback."),
             modifier = Modifier.padding(top = 24.dp),
         )
     } else {
         UnavailableView(
-            title = "Nada en esta categoría",
+            title = tr("Nada en esta categoría"),
             icon = Icons.Filled.FilterList,
-            description = "Prueba con otra categoría o toca \"Todos\".",
+            description = tr("Prueba con otra categoría o toca \"Todos\"."),
             modifier = Modifier.padding(top = 24.dp),
         )
     }
@@ -359,7 +360,7 @@ private fun MerchantsList(state: RewardsUiState, actions: RewardsActions) {
 private fun BenefitsBody(state: RewardsUiState, actions: RewardsActions) {
     val response = state.benefits
     if (!state.hasLoaded && response.benefits.isEmpty()) {
-        LoadingLabel("Cargando descuentos…", Modifier.padding(top = 40.dp))
+        LoadingLabel(tr("Cargando descuentos…"), Modifier.padding(top = 40.dp))
         return
     }
     if (!response.unlocked && response.benefits.isNotEmpty()) {
@@ -367,9 +368,9 @@ private fun BenefitsBody(state: RewardsUiState, actions: RewardsActions) {
     }
     when {
         response.benefits.isEmpty() -> UnavailableView(
-            title = "Pronto habrá descuentos",
+            title = tr("Pronto habrá descuentos"),
             icon = Icons.Filled.Percent,
-            description = "Aquí verás los descuentos que te dan los comercios aliados por ser de MonAvi.",
+            description = tr("Aquí verás los descuentos que te dan los comercios aliados por ser de MonAvi."),
             modifier = Modifier.padding(top = 12.dp),
         )
         state.merchantFilter == null && state.selectedCategory == null -> Marketplace(state, actions)
@@ -406,7 +407,7 @@ private fun Marketplace(state: RewardsUiState, actions: RewardsActions) {
     val stores = PartnerMerchantSummary.group(state.items, state.benefitItems)
     if (stores.isNotEmpty()) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            MarketplaceHeader("Comercios", "Ver todos", actions::showAllMerchants)
+            MarketplaceHeader(tr("Comercios"), tr("Ver todos"), actions::showAllMerchants)
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -449,7 +450,7 @@ private fun Marketplace(state: RewardsUiState, actions: RewardsActions) {
     val known = categories.toSet()
     val uncategorized: (RewardItem) -> Boolean = { item -> (item.merchant?.category?.trim() ?: "") !in known }
     MarketplaceRow(
-        title = "Más beneficios",
+        title = tr("Más beneficios"),
         entries = state.benefits.benefits.filter { uncategorized(it.item) },
         items = state.items.filter(uncategorized),
         unlocked = unlocked,
@@ -471,7 +472,7 @@ private fun MarketplaceRow(
 ) {
     if (entries.isEmpty() && items.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        MarketplaceHeader(title, if (seeAll == null) null else "Ver todo", seeAll ?: {})
+        MarketplaceHeader(title, if (seeAll == null) null else tr("Ver todo"), seeAll ?: {})
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -487,18 +488,18 @@ private fun MarketplaceRow(
 @Composable
 private fun BenefitTile(entry: BenefitEntry, unlocked: Boolean, state: RewardsUiState, actions: RewardsActions) {
     val (title, enabled) = when (BenefitsMath.state(entry, unlocked)) {
-        BenefitState.Locked -> "Desbloquear" to true
-        BenefitState.Available -> "Usar" to true
-        is BenefitState.Active -> "Ver código" to true
-        is BenefitState.Cooldown -> "Disponible pronto" to false
-        BenefitState.UsedUp -> "Ya lo usaste" to false
+        BenefitState.Locked -> tr("Desbloquear") to true
+        BenefitState.Available -> tr("Usar") to true
+        is BenefitState.Active -> tr("Ver código") to true
+        is BenefitState.Cooldown -> tr("Disponible pronto") to false
+        BenefitState.UsedUp -> tr("Ya lo usaste") to false
     }
     MarketplaceOfferTile(
         photoUrl = entry.item.photoUrl,
         kind = entry.item.kind,
         merchantName = entry.item.merchantName,
         title = entry.item.name,
-        costText = "Gratis",
+        costText = tr("Gratis"),
         buttonTitle = title,
         buttonEnabled = enabled && !state.isRedeeming,
         progress = null,
@@ -517,7 +518,7 @@ private fun CashbackTile(item: RewardItem, state: RewardsUiState, actions: Rewar
         merchantName = item.merchantName,
         title = item.name,
         costText = item.formattedCost,
-        buttonTitle = if (affordable) (if (item.isUnlockable) "Desbloquear" else "Canjear") else "Ver",
+        buttonTitle = if (affordable) (if (item.isUnlockable) tr("Desbloquear") else tr("Canjear")) else tr("Ver"),
         buttonEnabled = !state.isRedeeming,
         progress = if (affordable) null else TileProgress(balance, item.pointsCost, item.currency),
         onClick = { if (affordable) actions.askToRedeem(item) else actions.showMerchantRewards(item.merchantId) },

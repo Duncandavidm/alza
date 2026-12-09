@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import app.monavi.core.dgi.ProductPrices
 import app.monavi.core.dgi.PurchaseComparison
 import app.monavi.core.L
+import app.monavi.core.i18n.tr
 import app.monavi.data.repo.DgiReceiptsRepository
 import app.monavi.features.rewards.PushedScreen
 import app.monavi.features.rewards.Refreshable
@@ -88,17 +89,17 @@ fun PurchasesContent(
 ) {
     val type = MonAviTheme.type
     val colors = MonAviTheme.colors
-    SettingsPage(title = "Tus compras", onBack = onBack) {
-        SearchPill(query, "Busca un producto, ej. leche", onQueryChange, Modifier.padding(horizontal = 16.dp))
+    SettingsPage(title = tr("Tus compras"), onBack = onBack) {
+        SearchPill(query, tr("Busca un producto, ej. leche"), onQueryChange, Modifier.padding(horizontal = 16.dp))
         when {
             !hasLoaded -> Box(Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center) { IosActivityIndicator() }
             products.isEmpty() -> UnavailableView(
-                title = "Todavía no hay productos",
+                title = tr("Todavía no hay productos"),
                 icon = Icons.Filled.ShoppingCart,
-                description = "Cuando escanees facturas, aquí verás lo que compraste y cuánto pagaste en cada comercio.",
+                description = tr("Cuando escanees facturas, aquí verás lo que compraste y cuánto pagaste en cada comercio."),
                 modifier = Modifier.padding(top = 12.dp),
             )
-            else -> GroupedSection(footer = "Precios por unidad de tus facturas de los últimos 6 meses.") {
+            else -> GroupedSection(footer = tr("Precios por unidad de tus facturas de los últimos 6 meses.")) {
                 filterProducts(products, query).forEachIndexed { index, product ->
                     if (index > 0) RowSeparator()
                     ProductRow(product, onClick = { onOpen(product) })
@@ -122,7 +123,7 @@ private fun ProductRow(product: ProductPrices, onClick: () -> Unit) {
             Text(PurchaseComparison.summary(product), style = type.caption, color = if (compares) MonAviBrand.primary else colors.secondaryLabel)
             if (compares && product.savingsPerUnit > 0) {
                 Text(
-                    "Ahorras ${PurchaseComparison.price(product.savingsPerUnit)} por unidad frente a ${product.offers.lastOrNull()?.merchant.orEmpty()}",
+                    tr("Ahorras %@ por unidad frente a %@", PurchaseComparison.price(product.savingsPerUnit), product.offers.lastOrNull()?.merchant.orEmpty()),
                     style = type.caption2,
                     color = colors.secondaryLabel,
                 )
@@ -162,7 +163,7 @@ internal fun SearchPill(query: String, prompt: String, onQueryChange: (String) -
         if (query.isNotEmpty()) {
             Icon(
                 Icons.Filled.Cancel,
-                contentDescription = "Borrar",
+                contentDescription = tr("Borrar"),
                 tint = colors.tertiaryLabel,
                 modifier = Modifier.size(18.dp).iosClickable { onQueryChange("") },
             )
@@ -176,7 +177,7 @@ fun ProductPricesDetail(product: ProductPrices, onBack: () -> Unit) {
     val type = MonAviTheme.type
     val colors = MonAviTheme.colors
     SettingsPage(title = product.name.swiftCapitalized(), onBack = onBack, large = false) {
-        GroupedSection(header = "Dónde lo compraste") {
+        GroupedSection(header = tr("Dónde lo compraste")) {
             product.offers.forEachIndexed { index, offer ->
                 if (index > 0) RowSeparator()
                 val isCheapest = offer == product.cheapest && product.offers.size > 1
@@ -201,7 +202,7 @@ fun ProductPricesDetail(product: ProductPrices, onBack: () -> Unit) {
 
 /** "3 compras · lo más bajo: $1.10 · última: 9 dic 2026". */
 fun offerDetail(offer: ProductPrices.Offer): String {
-    val parts = mutableListOf(if (offer.purchases == 1) "1 compra" else "${offer.purchases} compras")
+    val parts = mutableListOf(if (offer.purchases == 1) tr("1 compra") else tr("%@ compras", offer.purchases))
     if (offer.lowestPrice < offer.lastPrice) parts += L("lo más bajo: %@", PurchaseComparison.price(offer.lowestPrice))
     offer.lastDate?.let { parts += L("última: %@", RewardDates.abbreviated(it)) }
     return parts.joinToString(" · ")

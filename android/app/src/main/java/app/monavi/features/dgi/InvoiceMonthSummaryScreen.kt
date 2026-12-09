@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import app.monavi.core.Config
 import app.monavi.core.dgi.InvoiceMonthSummaryText
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.InvoiceMonthSummary
 import app.monavi.data.repo.DgiReceiptsRepository
 import app.monavi.data.repo.ReferralRepository
@@ -146,10 +147,10 @@ fun InvoiceMonthSummaryContent(
     val type = MonAviTheme.type
     val colors = MonAviTheme.colors
     val isCurrent = selectedMonth == months.firstOrNull()
-    SettingsPage(title = "Resumen del mes", onBack = onBack) {
+    SettingsPage(title = tr("Resumen del mes"), onBack = onBack) {
         GroupedSection {
             MenuPickerRow(
-                title = "Mes",
+                title = tr("Mes"),
                 selected = selectedMonth,
                 options = months,
                 label = { InvoiceMonthSummaryText.monthName(it).swiftCapitalized() },
@@ -159,17 +160,17 @@ fun InvoiceMonthSummaryContent(
         when {
             summary != null -> {
                 InvoiceShareCard(summary, isCurrent, referralCode, Modifier.padding(horizontal = 16.dp))
-                GroupedSection(header = "Tu mes con factura") {
-                    LabeledRow("Facturas escaneadas", "${summary.receipts}")
+                GroupedSection(header = tr("Tu mes con factura")) {
+                    LabeledRow(tr("Facturas escaneadas"), "${summary.receipts}")
                     RowSeparator()
-                    LabeledRow("Gastaste con factura", InvoiceMonthSummaryText.money(summary.spent))
+                    LabeledRow(tr("Gastaste con factura"), InvoiceMonthSummaryText.money(summary.spent))
                     RowSeparator()
-                    LabeledRow("Cashback ganado", InvoiceMonthSummaryText.money(cents = summary.cashbackCents))
+                    LabeledRow(tr("Cashback ganado"), InvoiceMonthSummaryText.money(cents = summary.cashbackCents))
                     RowSeparator()
-                    LabeledRow("Comercios", "${summary.merchantCount}")
+                    LabeledRow(tr("Comercios"), "${summary.merchantCount}")
                 }
                 if (summary.merchants.isNotEmpty()) {
-                    GroupedSection(header = "Donde más compraste") {
+                    GroupedSection(header = tr("Donde más compraste")) {
                         summary.merchants.forEachIndexed { index, line ->
                             if (index > 0) RowSeparator()
                             Row(
@@ -178,7 +179,7 @@ fun InvoiceMonthSummaryContent(
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(line.name, style = type.body, color = colors.label)
-                                    Text(if (line.receipts == 1) "1 factura" else "${line.receipts} facturas", style = type.caption, color = colors.secondaryLabel)
+                                    Text(if (line.receipts == 1) tr("1 factura") else tr("%@ facturas", line.receipts), style = type.caption, color = colors.secondaryLabel)
                                 }
                                 Text(InvoiceMonthSummaryText.money(line.amount), style = type.body, color = colors.secondaryLabel)
                             }
@@ -186,23 +187,23 @@ fun InvoiceMonthSummaryContent(
                     }
                 }
                 GroupedSection {
-                    ListRow("Tus compras: dónde sale más barato", icon = Icons.Filled.ShoppingCart, showsChevron = true, onClick = onPurchases)
+                    ListRow(tr("Tus compras: dónde sale más barato"), icon = Icons.Filled.ShoppingCart, showsChevron = true, onClick = onPurchases)
                 }
                 GroupedSection(
                     footer = if (referralCode == null) {
-                        "Se comparte como imagen con el enlace de descarga."
+                        tr("Se comparte como imagen con el enlace de descarga.")
                     } else {
-                        "Se comparte como imagen con tu código de invitación: si tus amigos se unen con él, los dos ganan cashback."
+                        tr("Se comparte como imagen con tu código de invitación: si tus amigos se unen con él, los dos ganan cashback.")
                     },
                 ) {
-                    ButtonRow("Compartir en redes", onClick = { onShare(summary) }, icon = Icons.Filled.IosShare, enabled = summary.receipts > 0, centered = true)
+                    ButtonRow(tr("Compartir en redes"), onClick = { onShare(summary) }, icon = Icons.Filled.IosShare, enabled = summary.receipts > 0, centered = true)
                 }
             }
             isLoading -> Box(Modifier.fillMaxWidth().padding(top = 12.dp), contentAlignment = Alignment.Center) { IosActivityIndicator() }
             else -> UnavailableView(
-                title = "Sin datos",
+                title = tr("Sin datos"),
                 icon = Icons.Filled.FindInPage,
-                description = "No pudimos cargar el resumen. Desliza hacia abajo para reintentar.",
+                description = tr("No pudimos cargar el resumen. Desliza hacia abajo para reintentar."),
                 modifier = Modifier.padding(top = 12.dp),
             )
         }
@@ -240,19 +241,19 @@ fun InvoiceShareCard(summary: InvoiceMonthSummary, isCurrent: Boolean, code: Str
             color = Color.White,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ShareStat("${summary.receipts}", if (summary.receipts == 1) "factura" else "facturas", Modifier.weight(1f))
-            ShareStat(InvoiceMonthSummaryText.money(cents = summary.cashbackCents), "cashback", Modifier.weight(1f))
-            ShareStat("${summary.merchantCount}", if (summary.merchantCount == 1) "comercio" else "comercios", Modifier.weight(1f))
+            ShareStat("${summary.receipts}", if (summary.receipts == 1) tr("factura") else tr("facturas"), Modifier.weight(1f))
+            ShareStat(InvoiceMonthSummaryText.money(cents = summary.cashbackCents), tr("cashback"), Modifier.weight(1f))
+            ShareStat("${summary.merchantCount}", if (summary.merchantCount == 1) tr("comercio") else tr("comercios"), Modifier.weight(1f))
         }
         Spacer(Modifier.weight(1f))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (!code.isNullOrEmpty()) {
-                Text("Únete con mi código", style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium), color = Color.White.copy(alpha = 0.85f))
+                Text(tr("Únete con mi código"), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium), color = Color.White.copy(alpha = 0.85f))
                 Text(code, style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, letterSpacing = 4.sp), color = Color.White)
             } else {
-                Text("Pide factura y gana cashback", style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Color.White)
+                Text(tr("Pide factura y gana cashback"), style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold), color = Color.White)
             }
-            Text("Descárgala en Google Play", style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium), color = Color.White.copy(alpha = 0.8f))
+            Text(tr("Descárgala en Google Play"), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Medium), color = Color.White.copy(alpha = 0.8f))
         }
     }
 }
@@ -343,9 +344,9 @@ internal object InvoiceShareImage {
         y += headline.height + 14f
 
         val stats = listOf(
-            "${summary.receipts}" to if (summary.receipts == 1) "factura" else "facturas",
-            InvoiceMonthSummaryText.money(cents = summary.cashbackCents) to "cashback",
-            "${summary.merchantCount}" to if (summary.merchantCount == 1) "comercio" else "comercios",
+            "${summary.receipts}" to if (summary.receipts == 1) tr("factura") else tr("facturas"),
+            InvoiceMonthSummaryText.money(cents = summary.cashbackCents) to tr("cashback"),
+            "${summary.merchantCount}" to if (summary.merchantCount == 1) tr("comercio") else tr("comercios"),
         )
         val statWidth = (W - pad * 2 - 20f) / 3f
         stats.forEachIndexed { index, (value, label) ->
@@ -357,14 +358,14 @@ internal object InvoiceShareImage {
 
         // Pie: código de invitación o llamada, y la tienda.
         var bottom = H - pad
-        canvas.drawText("Descárgala en Google Play", pad, bottom, paint(12f, 500, 0.8f))
+        canvas.drawText(tr("Descárgala en Google Play"), pad, bottom, paint(12f, 500, 0.8f))
         bottom -= 20f
         if (!code.isNullOrEmpty()) {
             val codePaint = paint(26f, 700, mono = true).apply { letterSpacing = 4f / 26f }
             canvas.drawText(code, pad, bottom, codePaint)
-            canvas.drawText("Únete con mi código", pad, bottom - 32f, paint(13f, 500, 0.85f))
+            canvas.drawText(tr("Únete con mi código"), pad, bottom - 32f, paint(13f, 500, 0.85f))
         } else {
-            canvas.drawText("Pide factura y gana cashback", pad, bottom, paint(15f, 600))
+            canvas.drawText(tr("Pide factura y gana cashback"), pad, bottom, paint(15f, 600))
         }
         return bitmap
     }

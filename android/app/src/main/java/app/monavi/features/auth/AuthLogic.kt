@@ -1,5 +1,6 @@
 package app.monavi.features.auth
 
+import app.monavi.core.i18n.tr
 import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.exceptions.RestException
@@ -24,7 +25,7 @@ internal fun authErrorText(error: Throwable): String {
 
 /** Texto del error para la persona (el `localizedDescription` de iOS). */
 internal fun userMessage(error: Throwable): String = when {
-    isNetworkError(error) -> "Parece que no hay conexión a Internet."
+    isNetworkError(error) -> tr("Parece que no hay conexión a Internet.")
     error is RestException -> error.description ?: error.error
     else -> error.message ?: error.toString()
 }

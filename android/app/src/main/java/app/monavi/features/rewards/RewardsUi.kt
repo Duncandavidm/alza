@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import app.monavi.ui.components.IosActivityIndicator
 import app.monavi.ui.components.ScaledText
 import app.monavi.ui.components.iosClickable
@@ -61,25 +63,38 @@ import java.time.ZoneId
 // ui/components (ContentUnavailableView, confirmationDialog, botones .bordered grandes con
 // icono, .refreshable y los formatos de fecha de `Locale.monavi`).
 
-/** `Date.formatted(date:time:locale: .monavi)` con es_US, como lo escribe iOS. */
+/**
+ * `Date.formatted(date:time:locale: .monavi)` como lo escribe iOS: es_US en
+ * español y en_US con la app en inglés ("Dec 9, 2026 at 3:04 PM").
+ */
 object RewardDates {
-    /** `.abbreviated` sin hora: "9 dic 2026". */
+    private val english: Boolean get() = AppLanguage.current == AppLanguage.ENGLISH
+
+    /** `.abbreviated` sin hora: "9 dic 2026" ("Dec 9, 2026"). */
     fun abbreviated(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-        SpanishDates.format(instant, zone, "d MMM yyyy")
+        SpanishDates.format(instant, zone, if (english) "MMM d, yyyy" else "d MMM yyyy")
 
-    /** `.abbreviated` + `.shortened`: "9 dic 2026, 3:04 p.m.". */
+    /** `.abbreviated` + `.shortened`: "9 dic 2026, 3:04 p.m." ("Dec 9, 2026 at 3:04 PM"). */
     fun abbreviatedTime(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-        "${abbreviated(instant, zone)}, ${time(instant, zone)}"
+        "${abbreviated(instant, zone)}${if (english) " at " else ", "}${time(instant, zone)}"
 
-    /** `.long` + `.shortened`: "9 de diciembre de 2026, 3:04 p.m.". */
+    /** `.long` + `.shortened`: "9 de diciembre de 2026, 3:04 p.m." ("December 9, 2026 at 3:04 PM"). */
     fun longTime(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-        "${SpanishDates.format(instant, zone, "d 'de' MMMM 'de' yyyy")}, ${time(instant, zone)}"
+        if (english) {
+            "${SpanishDates.format(instant, zone, "MMMM d, yyyy")} at ${time(instant, zone)}"
+        } else {
+            "${SpanishDates.format(instant, zone, "d 'de' MMMM 'de' yyyy")}, ${time(instant, zone)}"
+        }
 
-    /** `.shortened` (es_US): "3:04 p.m.". */
+    /** `.shortened`: "3:04 p.m." ("3:04 PM" en inglés). */
     fun time(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
         val local = instant.atZone(zone)
         val hour12 = (local.hour % 12).let { if (it == 0) 12 else it }
-        val suffix = if (local.hour < 12) "a.m." else "p.m."
+        val suffix = if (english) {
+            if (local.hour < 12) "AM" else "PM"
+        } else {
+            if (local.hour < 12) "a.m." else "p.m."
+        }
         return "%d:%02d %s".format(hour12, local.minute, suffix)
     }
 }
@@ -211,7 +226,7 @@ fun ConfirmationDialog(
     actions: List<DialogAction>,
     onDismiss: () -> Unit,
     message: String? = null,
-    cancelTitle: String = "Cancelar",
+    cancelTitle: String = tr("Cancelar"),
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         ConfirmationDialogContent(title, actions, onDismiss, message, cancelTitle)
@@ -224,7 +239,7 @@ fun ConfirmationDialogContent(
     actions: List<DialogAction>,
     onDismiss: () -> Unit,
     message: String? = null,
-    cancelTitle: String = "Cancelar",
+    cancelTitle: String = tr("Cancelar"),
 ) {
     val colors = MonAviTheme.colors
     val shape = ContinuousRoundedShape(14.dp)

@@ -34,6 +34,7 @@ import app.monavi.core.budgets.BudgetAdvice
 import app.monavi.core.budgets.BudgetAdvisor
 import app.monavi.core.budgets.BudgetPlanContext
 import app.monavi.core.budgets.BudgetRecommender
+import app.monavi.core.i18n.tr
 import app.monavi.core.roundedTo
 import app.monavi.data.model.Budget
 import app.monavi.data.Backend
@@ -185,16 +186,16 @@ internal fun AddBudgetForm(
     SheetForm(
         header = {
             SheetLargeHeader(
-                "Nuevo presupuesto",
-                leading = { ToolbarTextButton("Cancelar", onDismiss) },
-                trailing = { ToolbarTextButton("Guardar", ::save, enabled = limitText.isNotEmpty() && !isSaving, prominent = true) },
+                tr("Nuevo presupuesto"),
+                leading = { ToolbarTextButton(tr("Cancelar"), onDismiss) },
+                trailing = { ToolbarTextButton(tr("Guardar"), ::save, enabled = limitText.isNotEmpty() && !isSaving, prominent = true) },
             )
         },
     ) {
         val options = budgetCategoryOptions(custom)
-        CardSection(footer = "¿No está la que necesitas? Crea categorías propias en Ajustes > Categorías.") {
+        CardSection(footer = tr("¿No está la que necesitas? Crea categorías propias en Ajustes > Categorías.")) {
             MenuPickerRow(
-                title = "Categoría",
+                title = tr("Categoría"),
                 selected = category,
                 options = options.map { it.first },
                 label = { raw -> options.firstOrNull { it.first == raw }?.second ?: raw },
@@ -207,11 +208,11 @@ internal fun AddBudgetForm(
             }
             ListSeparator()
             FormFieldRow {
-                IosTextField(limitText, { limitText = it }, "Límite", keyboardType = KeyboardType.Decimal)
+                IosTextField(limitText, { limitText = it }, tr("Límite"), keyboardType = KeyboardType.Decimal)
             }
         }
         if (group != null) {
-            CardSection(footer = "Es una sugerencia: pon el monto que quieras.") {
+            CardSection(footer = tr("Es una sugerencia: pon el monto que quieras.")) {
                 FormFieldRow {
                     Text(
                         L("Entra en «%@»: lo recomendado para ese grupo es el %@ de tus ingresos.", group.title, BudgetRecommender.capPercent(group)),

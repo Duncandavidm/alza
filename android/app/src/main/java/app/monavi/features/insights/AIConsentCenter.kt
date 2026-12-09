@@ -40,6 +40,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.monavi.core.Config
 import app.monavi.core.L
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.ConsentPurpose
 import app.monavi.data.repo.ConsentRepository
@@ -184,14 +185,15 @@ fun AIConsentSheet(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Icon(Icons.Filled.AutoAwesome, null, tint = MonAviBrand.primary, modifier = Modifier.padding(top = 8.dp).size(44.dp))
-            Text("Funciones con IA", style = type.title2.weight(FontWeight.Bold).rounded(), color = colors.label)
+            Text(tr("Funciones con IA"), style = type.title2.weight(FontWeight.Bold).rounded(), color = colors.label)
             Text(
                 buildAnnotatedString {
-                    append("Para responder tus preguntas, preparar tu análisis y entender tus notas por voz, MonAvi usa ")
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Claude") }
-                    append(", la inteligencia artificial de ")
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("Anthropic") }
-                    append(".")
+                    // Las partes entre ** van en negrita (como el Markdown de iOS).
+                    tr("Para responder tus preguntas, preparar tu análisis y entender tus notas por voz, MonAvi usa **Claude**, la inteligencia artificial de **Anthropic**.")
+                        .split("**")
+                        .forEachIndexed { index, part ->
+                            if (index % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) } else append(part)
+                        }
                 },
                 style = type.body,
                 color = colors.label,
@@ -210,7 +212,7 @@ fun AIConsentSheet(
             errorMessage?.let { Text(it, style = type.footnote, color = colors.systemRed) }
             Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MonAviButton(
-                    "Permitir",
+                    tr("Permitir"),
                     onClick = {
                         launch {
                             isSaving = true
@@ -226,7 +228,7 @@ fun AIConsentSheet(
                     fillMaxWidth = true,
                 )
                 MonAviButton(
-                    "Ahora no",
+                    tr("Ahora no"),
                     onClick = onDecline,
                     style = MonAviButtonStyle.Bordered,
                     size = MonAviButtonSize.Large,
@@ -235,7 +237,7 @@ fun AIConsentSheet(
                 )
             }
             Text(
-                "Ver política de privacidad",
+                tr("Ver política de privacidad"),
                 style = type.footnote,
                 color = MonAviBrand.primary,
                 modifier = Modifier.align(Alignment.CenterHorizontally).iosClickable { uriHandler.openUri(Config.PRIVACY_POLICY_URL) },

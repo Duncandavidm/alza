@@ -40,7 +40,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.monavi.core.AppCountry
 import app.monavi.core.L
-import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.Account
 import app.monavi.data.model.Bill
@@ -63,6 +63,7 @@ import app.monavi.features.budgets.SheetLargeHeader
 import app.monavi.features.budgets.ToolbarIconButton
 import app.monavi.features.budgets.ToolbarTextButton
 import app.monavi.features.budgets.appMoney
+import app.monavi.features.rewards.RewardDates
 import app.monavi.features.settings.ErrorAlert
 import app.monavi.features.settings.GlassCircleButton
 import app.monavi.features.settings.IosSheet
@@ -136,17 +137,17 @@ fun BillsContent(
 ) {
     BackHandler(onBack = onBack)
     LargeTitleListPage(
-        title = "Cuentas por pagar",
-        leading = { GlassCircleButton(Icons.AutoMirrored.Filled.ArrowBackIos, "Atrás", onBack) },
-        trailing = { ToolbarIconButton(Icons.Filled.Add, "Agregar cuenta por pagar", onAdd) },
+        title = tr("Cuentas por pagar"),
+        leading = { GlassCircleButton(Icons.AutoMirrored.Filled.ArrowBackIos, tr("Atrás"), onBack) },
+        trailing = { ToolbarIconButton(Icons.Filled.Add, tr("Agregar cuenta por pagar"), onAdd) },
         onRefresh = onRefresh,
     ) {
         if (pending.isEmpty() && !isLoading) {
             CardSection {
                 EmptyStateView(
-                    "Sin cuentas por pagar",
+                    tr("Sin cuentas por pagar"),
                     Icons.Filled.Inbox,
-                    "Agrega una factura o recibo pendiente para que MonAvi te ayude a priorizar los pagos.",
+                    tr("Agrega una factura o recibo pendiente para que MonAvi te ayude a priorizar los pagos."),
                 )
             }
         }
@@ -166,9 +167,9 @@ fun BillsContent(
     }
 }
 
-/** `bill.dueDateValue.formatted(date: .abbreviated)` con locale español: "8 dic 2026". */
+/** `bill.dueDateValue.formatted(date: .abbreviated)`: "8 dic 2026" ("Dec 8, 2026" en inglés). */
 internal fun billDueText(bill: Bill, zone: ZoneId = ZoneId.systemDefault()): String =
-    SpanishDates.format(bill.dueDateValue, zone, "d MMM yyyy")
+    RewardDates.abbreviated(bill.dueDateValue, zone)
 
 @Composable
 private fun BillRow(bill: Bill, onMarkPaid: (Bill) -> Unit, now: Instant, zone: ZoneId) {
@@ -183,7 +184,7 @@ private fun BillRow(bill: Bill, onMarkPaid: (Bill) -> Unit, now: Instant, zone: 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(billDueText(bill, zone), style = MonAviTheme.type.caption, color = colors.secondaryLabel)
                 if (bill.isOverdue(now, zone)) {
-                    Text("Vencida", style = MonAviTheme.type.caption.weight(FontWeight.SemiBold), color = colors.systemRed)
+                    Text(tr("Vencida"), style = MonAviTheme.type.caption.weight(FontWeight.SemiBold), color = colors.systemRed)
                 }
             }
         }
@@ -199,7 +200,7 @@ private fun BillRow(bill: Bill, onMarkPaid: (Bill) -> Unit, now: Instant, zone: 
         Box(
             Modifier
                 .iosClickable { onMarkPaid(bill) }
-                .semantics { contentDescription = "Marcar como pagada" },
+                .semantics { contentDescription = tr("Marcar como pagada") },
         ) {
             Icon(Icons.Filled.CheckCircle, null, tint = colors.systemGreen, modifier = Modifier.size(28.dp))
         }
@@ -250,21 +251,21 @@ internal fun AddBillForm(
     SheetForm(
         header = {
             SheetLargeHeader(
-                "Nueva cuenta por pagar",
-                leading = { ToolbarTextButton("Cancelar", onDismiss) },
-                trailing = { ToolbarTextButton("Guardar", ::save, enabled = canSave, prominent = true) },
+                tr("Nueva cuenta por pagar"),
+                leading = { ToolbarTextButton(tr("Cancelar"), onDismiss) },
+                trailing = { ToolbarTextButton(tr("Guardar"), ::save, enabled = canSave, prominent = true) },
             )
         },
     ) {
         CardSection {
-            FormFieldRow { IosTextField(name, { name = it }, "Nombre (ej. Recibo de luz)") }
+            FormFieldRow { IosTextField(name, { name = it }, tr("Nombre (ej. Recibo de luz)")) }
             ListSeparator()
-            FormFieldRow { IosTextField(amountText, { amountText = it }, "Monto", keyboardType = KeyboardType.Decimal) }
+            FormFieldRow { IosTextField(amountText, { amountText = it }, tr("Monto"), keyboardType = KeyboardType.Decimal) }
             ListSeparator()
-            DateRow("Vence", SpanishDates.format(dueDate, zone, "d MMM yyyy")) { pickingDate = true }
+            DateRow(tr("Vence"), RewardDates.abbreviated(dueDate, zone)) { pickingDate = true }
             ListSeparator()
             MenuPickerRow(
-                title = "Cuenta",
+                title = tr("Cuenta"),
                 selected = selectedAccountId,
                 options = accounts.map { it.id },
                 label = { id -> accounts.firstOrNull { it.id == id }?.name ?: "" },
@@ -272,15 +273,15 @@ internal fun AddBillForm(
             )
             ListSeparator()
             MenuPickerRow(
-                title = "Tipo",
+                title = tr("Tipo"),
                 selected = movementType,
                 options = listOf(MovementType.GASTO, MovementType.PAGO_PROVEEDOR),
-                label = { if (it == MovementType.GASTO) "Gasto" else "Pago a proveedor" },
+                label = { if (it == MovementType.GASTO) tr("Gasto") else tr("Pago a proveedor") },
                 onSelect = { movementType = it },
             )
             ListSeparator()
             MenuPickerRow(
-                title = "Categoría",
+                title = tr("Categoría"),
                 selected = category,
                 options = TransactionCategory.entries,
                 label = { "${it.emoji} ${it.displayName}" },
@@ -288,7 +289,7 @@ internal fun AddBillForm(
             )
             ListSeparator()
             MenuPickerRow(
-                title = "Prioridad",
+                title = tr("Prioridad"),
                 selected = priority,
                 options = BillPriority.entries,
                 label = { it.displayName },
@@ -350,7 +351,7 @@ internal fun PaymentAdviceContent(
     }
 
     Column(Modifier.fillMaxSize().background(colors.systemGroupedBackground)) {
-        SheetLargeHeader("Consejo de MonAvi", trailing = { ToolbarTextButton("Listo", onDismiss, prominent = true) })
+        SheetLargeHeader(tr("Consejo de MonAvi"), trailing = { ToolbarTextButton(tr("Listo"), onDismiss, prominent = true) })
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 32.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(MonAviDimens.listSectionSpacing),
@@ -365,7 +366,7 @@ internal fun PaymentAdviceContent(
                     Text(advice, style = MonAviTheme.type.subheadline, color = colors.label)
                 }
             }
-            CardSection(header = "En qué orden pagar") {
+            CardSection(header = tr("En qué orden pagar")) {
                 items.forEachIndexed { index, item ->
                     if (index > 0) ListSeparator()
                     AdviceRow(item, payingId) { markPaid(item) }
@@ -399,7 +400,7 @@ private fun AdviceRow(item: PaymentAdviceItem, payingId: String?, onPay: () -> U
             if (payingId == item.id) {
                 IosActivityIndicator()
             } else {
-                CapsuleButton("Pagar", onClick = onPay, small = true, enabled = payingId == null, textStyle = MonAviTheme.type.subheadline)
+                CapsuleButton(tr("Pagar"), onClick = onPay, small = true, enabled = payingId == null, textStyle = MonAviTheme.type.subheadline)
             }
         }
     }

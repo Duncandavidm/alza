@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.monavi.core.L
 import app.monavi.core.RecurringAmountParser
+import app.monavi.core.i18n.tr
 import app.monavi.core.savings.EmergencyFund
 import app.monavi.core.savings.SavingsAutomation
 import app.monavi.core.savings.SavingsAutomationMath
@@ -159,15 +160,15 @@ fun SavingsGoalsScreen(onBack: () -> Unit, viewModel: SavingsGoalsViewModel = vi
 @Composable
 fun SavingsGoalsContent(state: SavingsGoalsUiState, onBack: (() -> Unit)?, actions: SavingsGoalsActions = SavingsGoalsActions()) {
     SettingsPage(
-        title = "Metas de ahorro",
+        title = tr("Metas de ahorro"),
         onBack = onBack,
-        trailing = { GlassCircleButton(Icons.Filled.Add, contentDescription = "Agregar meta de ahorro", onClick = actions.onAdd, tint = MonAviBrand.primary) },
+        trailing = { GlassCircleButton(Icons.Filled.Add, contentDescription = tr("Agregar meta de ahorro"), onClick = actions.onAdd, tint = MonAviBrand.primary) },
     ) {
         if (state.goals.isEmpty() && !state.isLoading) {
             ContentUnavailable(
-                "Sin metas de ahorro",
+                tr("Sin metas de ahorro"),
                 Icons.Outlined.TrackChanges,
-                "Crea una meta — un carro, un TV, un viaje — y MonAvi te dice cuánto ahorrar cada mes para llegar a tiempo.",
+                tr("Crea una meta — un carro, un TV, un viaje — y MonAvi te dice cuánto ahorrar cada mes para llegar a tiempo."),
             )
         }
         if (state.goals.isNotEmpty()) {
@@ -266,7 +267,7 @@ private fun GoalRow(goal: SavingsGoal, caption: String?, now: java.time.Instant,
             }
             Icon(
                 Icons.Filled.AddCircle,
-                contentDescription = "Abonar a la meta",
+                contentDescription = tr("Abonar a la meta"),
                 tint = MonAviBrand.primary.copy(alpha = if (goal.isAchieved) 0.4f else 1f),
                 modifier = Modifier.size(28.dp).iosClickable(enabled = !goal.isAchieved, onClick = onContribute),
             )
@@ -274,15 +275,15 @@ private fun GoalRow(goal: SavingsGoal, caption: String?, now: java.time.Instant,
         IosProgressBar(goal.progress.toFloat(), tint = if (goal.isAchieved) colors.systemGreen else MonAviBrand.primary)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${money(goal.currentAmount)} de ${money(goal.targetAmount)}",
+                tr("%1$@ de %2$@", money(goal.currentAmount), money(goal.targetAmount)),
                 style = type.caption,
                 color = colors.secondaryLabel,
                 modifier = Modifier.weight(1f),
             )
             if (goal.isAchieved) {
-                Text("¡Meta cumplida! 🎉", style = type.caption.bold(), color = colors.systemGreen)
+                Text(tr("¡Meta cumplida! 🎉"), style = type.caption.bold(), color = colors.systemGreen)
             } else {
-                Text("${money(goal.monthlyContributionNeeded(now))}/mes", style = type.caption.bold(), color = MonAviBrand.primary)
+                Text(tr("%@/mes", money(goal.monthlyContributionNeeded(now))), style = type.caption.bold(), color = MonAviBrand.primary)
             }
         }
     }
@@ -347,23 +348,23 @@ fun ContributeToGoalContent(
     Column(Modifier.fillMaxSize()) {
         GroupDSheetNavBar(
             if (withdraw) L("Retirar") else L("Agregar aporte"),
-            leading = { GlassTextButton("Cancelar", onCancel) },
-            trailing = { GlassTextButton("Guardar", onSave, enabled = canSave, prominent = true) },
+            leading = { GlassTextButton(tr("Cancelar"), onCancel) },
+            trailing = { GlassTextButton(tr("Guardar"), onSave, enabled = canSave, prominent = true) },
         )
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(MonAviDimens.listSectionSpacing),
         ) {
             val footer = buildList {
-                if (goal.accountId != null) add("Se registrará también como movimiento en la cuenta vinculada.")
-                if (withdraw) add("Retirar hace que los aportes de los últimos 30 días de esta meta no cuenten para tu nivel.")
+                if (goal.accountId != null) add(tr("Se registrará también como movimiento en la cuenta vinculada."))
+                if (withdraw) add(tr("Retirar hace que los aportes de los últimos 30 días de esta meta no cuenten para tu nivel."))
             }.joinToString("\n").ifEmpty { null }
-            FormSection(header = "${goal.emoji} ${goal.name} — llevas ${money(goal.currentAmount)}", footer = footer) {
+            FormSection(header = tr("%@ %@ — llevas %@", goal.emoji, goal.name, money(goal.currentAmount)), footer = footer) {
                 row {
                     SegmentedControl(
                         options = listOf(false, true),
                         selected = withdraw,
-                        label = { if (it) "Retirar" else "Aportar" },
+                        label = { if (it) tr("Retirar") else tr("Aportar") },
                         onSelect = { if (goal.currentAmount.signum() > 0) onWithdrawChange(it) },
                     )
                 }

@@ -48,6 +48,7 @@ import app.monavi.core.CategoryDisplay
 import app.monavi.core.L
 import app.monavi.core.budgets.BudgetAdvice
 import app.monavi.core.budgets.BudgetAdvisor
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.BudgetProgress
 import app.monavi.features.settings.GlassCircleButton
@@ -241,11 +242,11 @@ internal fun BudgetDetailContent(
     Column(Modifier.fillMaxSize().background(colors.systemGroupedBackground)) {
         SheetInlineBar(
             label,
-            leading = { GlassCircleButton(Icons.Filled.Close, "Cerrar", onDismiss) },
+            leading = { GlassCircleButton(Icons.Filled.Close, tr("Cerrar"), onDismiss) },
             trailing = {
                 GlassProminentCircleButton(
                     Icons.Filled.Check,
-                    "Guardar",
+                    tr("Guardar"),
                     ::save,
                     enabled = limitText.isNotEmpty() && !isSaving,
                     loading = isSaving,
@@ -268,14 +269,14 @@ internal fun BudgetDetailContent(
                 Text(label, style = MonAviTheme.type.title3.rounded().weight(FontWeight.Bold), color = colors.label)
                 val avg = averageMonthly
                 if (avg != null) {
-                    Text("prom. ${BudgetCandyBarFormat.compactAmount(avg.toDouble())} / mes", style = MonAviTheme.type.caption, color = colors.secondaryLabel)
+                    Text(tr("prom. %@ / mes", BudgetCandyBarFormat.compactAmount(avg.toDouble())), style = MonAviTheme.type.caption, color = colors.secondaryLabel)
                 } else {
                     IosActivityIndicator(size = 16.dp)
                 }
             }
 
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Color del presupuesto", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label)
+                Text(tr("Color del presupuesto"), style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     val ringColor = colors.label
                     BudgetColorPalette.swatches.forEach { swatch ->
@@ -298,7 +299,7 @@ internal fun BudgetDetailContent(
             }
 
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Límite ${progress.budget.period.displayName.lowercase()}", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label)
+                Text(tr("Límite %@", progress.budget.period.displayName.lowercase()), style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label)
                 LargeAmountField(L("Límite"), limitText) { limitText = it }
             }
 
@@ -329,7 +330,7 @@ internal fun BudgetDetailContent(
                     .iosClickable(enabled = !isSaving, onClick = ::delete),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Eliminar presupuesto", style = MonAviTheme.type.headline.rounded(), color = MonAviBrand.alert)
+                Text(tr("Eliminar presupuesto"), style = MonAviTheme.type.headline.rounded(), color = MonAviBrand.alert)
             }
         }
     }

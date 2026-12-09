@@ -8,6 +8,7 @@ import app.monavi.core.DateInterval
 import app.monavi.core.L
 import app.monavi.core.MonAviCalendar
 import app.monavi.core.dividedBy
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.FinanceTransaction
 import app.monavi.data.model.MovementType
 import app.monavi.data.repo.TransactionsRepository
@@ -73,7 +74,7 @@ object SpendingInsightsMath {
     /** `.number.precision(.fractionLength(0))`. */
     fun wholeNumber(value: BigDecimal): String = value.setScale(0, RoundingMode.HALF_EVEN).toPlainString().let { if (it == "-0") "0" else it }
 
-    fun deltaText(delta: BigDecimal): String = "${if (delta.signum() >= 0) "+" else ""}${wholeNumber(delta)}% vs anterior"
+    fun deltaText(delta: BigDecimal): String = tr("%@%@%% vs anterior", if (delta.signum() >= 0) "+" else "", wholeNumber(delta))
 }
 
 class SpendingInsightsViewModel(

@@ -78,14 +78,14 @@ conecta `MonAviStores.standard/shared` a ese archivo (idempotente; lo llama `Mon
 ## Solo Apple → Android
 
 - **WidgetKit:** `WidgetRefresher.refresh()` no hace nada (TODO widget de Android).
-- **Notificaciones locales** (recordatorio del día, tarjetas, saldo negativo): `ReminderScheduler.NoOp`; la etapa 3 lo implementa.
+- **Notificaciones locales** (recordatorio del día, tarjetas, ahorro disponible, sugeridos, saldo negativo): Hoy llama a `Reminders` de `system/reminders`, como iOS a `NotificationManager`.
 - **Live Activities, Siri / Atajos, Wallet, Tocar atrás:** omitidos (por eso no está `VoiceCaptureView`).
 - **Hápticos:** las fiestas y el «guardado» usan `CelebrationFeedback` de `ui/components`.
 - **Voz:** `SFSpeechRecognizer` → `SpeechRecognizer` de Android (es-PA). El manifiesto ganó el permiso `RECORD_AUDIO` y el `<queries>` de `RecognitionService` (Android 11+). El permiso se pide la primera vez que se toca el micrófono.
 
 ## Diferencias con iOS (y por qué)
 
-- **Pestañas / enlaces profundos:** la barra de `DashboardTabView` vive en `ui/main/MainScreen.kt`, que también atiende `NotificationRouter` para monavi://scan, monavi://add, monavi://voice y las facturas compartidas (`ui/main/AppLinks.kt`). monavi://voice abre Anotar escuchando (no hay `VoiceCaptureView`). Los destinos de las notificaciones push (Premios, Canjes, pagar tarjeta, pasar dinero) llegan con las push (etapa 3).
+- **Pestañas / enlaces profundos:** la barra de `DashboardTabView` vive en `ui/main/MainScreen.kt`, que también atiende `NotificationRouter` para monavi://scan, monavi://add, monavi://voice y las facturas compartidas (`ui/main/AppLinks.kt`). monavi://voice abre Anotar escuchando (no hay `VoiceCaptureView`). Los destinos de los avisos locales (Premios, Canjes, pagar tarjeta, pasar dinero, escanear factura) los abre `ReminderHost` de `system/reminders`; los de las push llegan con las push.
 - **DetectedMovementsCard** (alertas del banco) omitida: es de la etapa 3.
 - **Aviso de cancelación de la suscripción:** necesita `willAutoRenew` de Play Billing; queda el gancho `HoyUiState.showCancellation` sin datos.
 - **Consentimiento de IA en la voz:** como iOS, `AIConsentCenter.requestIfNeeded` muestra la hoja de permiso (el `AIConsentHost` de `MainScreen`) y, si dice que no, el mensaje de error.

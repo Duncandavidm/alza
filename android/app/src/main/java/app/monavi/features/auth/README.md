@@ -53,8 +53,9 @@ features/GroupAScreenshotTest.kt → android/screenshots-a/.
   decisión de producto pendiente.
 - `startFreshOnThisDevice`, el cierre de sesión y el arranque ya usan core (`PrimaryAccount`,
   `DetectedMovementStore.clearAll`, `EmergencyFund`/redondeo/`SavingsChallengeStore`). Quedan
-  `TODO(etapa 3)` porque no están en core: avisos programados, widgets, borrar el token de push
-  antes de cerrar sesión, registro del dispositivo y DeviceCheck.
+  `TODO(etapa 3)` porque no están en core: widgets, borrar el token de push antes de cerrar
+  sesión, registro del dispositivo y DeviceCheck. Los avisos programados se borran con
+  `Reminders.removeAllScheduled()` al reiniciar la cuenta y también al cerrar sesión (solo Android).
 - Idioma fijo "es" (`AppState.APP_LANGUAGE`; `AppLanguage` no está en core); no hay cambio de idioma ni "reinicio".
 - El país es `core.AppCountry` (guardado en el almacén compartido), así que el formato de montos de
   todas las pantallas que usan `core.MoneyFormat` sigue el país que elige la raíz. Leer montos usa

@@ -96,8 +96,9 @@ object WidgetRefresher {
 }
 
 /**
- * Lo que iOS hace con `NotificationManager` desde estas pantallas (avisos locales). La etapa 3
- * pone la implementación real; por defecto no programa nada.
+ * Lo que iOS hace con `NotificationManager` desde estas pantallas (avisos locales).
+ * `ReminderSystem.install` (system/reminders) pone la implementación real; por defecto (pruebas,
+ * vistas previas) no programa nada.
  */
 interface GroupCReminders {
     fun scheduleRecurringReminders(items: List<RecurringTransaction>) = Unit
@@ -106,7 +107,7 @@ interface GroupCReminders {
     fun sendSurplusAdvice(message: String) = Unit
 
     companion object {
-        /** El que usan las pantallas; la etapa 3 lo reemplaza. */
+        /** El que usan las pantallas; lo reemplaza `ReminderSystem.install`. */
         @Volatile var current: GroupCReminders = object : GroupCReminders {}
     }
 }

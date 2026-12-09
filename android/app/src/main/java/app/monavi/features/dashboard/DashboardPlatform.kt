@@ -74,11 +74,3 @@ object DashboardKeys {
 object WidgetRefresher {
     fun refresh() = Unit
 }
-
-/** Notificaciones locales de iOS (recordatorios del día, tarjetas): en Android no hacen nada aún. */
-interface ReminderScheduler {
-    fun scheduleDailyReminders() = Unit
-    fun refreshCardReminders() = Unit
-
-    object NoOp : ReminderScheduler
-}

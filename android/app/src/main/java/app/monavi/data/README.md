@@ -99,7 +99,7 @@ business-logos.
   consultas propias (reusan los repositorios).
 
 Efectos laterales de los repositorios iOS que quedan para quien llama:
-notificaciones locales (`NotificationManager`), `SavingsAutomation.didAdd` (este sí: `TransactionsRepository.onAdded`, que conecta `MonAviApp`),
+notificaciones locales (`NotificationManager`: las conecta `system/reminders`, con `TransactionsRepository.onAdded/onDeleted`), `SavingsAutomation.didAdd` (este sí: `TransactionsRepository.onAdded`, que conecta `MonAviApp`),
 `CardPaymentTracker`, `CelebrationCenter`, `ReviewPrompter`, `EmergencyFund`,
 widgets, y recordar en el teléfono "ya se subió el token / ya se celebró".
 `DgiInvoiceLookupLogic.outcome`, `SurplusAdviceService.buildAdvice` y

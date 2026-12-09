@@ -56,8 +56,9 @@ Hoy la empuja desde el engrane (como el `NavigationLink` de iOS).
 - **Textos cambiados por la plataforma:** "Califica MonAvi en Google Play" (App Store),
   "Activar en Ajustes de Android" (iOS) y enlaces compartidos a la ficha de Google Play.
 - **Notificaciones:** se guardan las preferencias y se pide el permiso (Android 13+); el aviso de
-  prueba llega a los 5 s por el canal `monavi-recordatorios` con el sonido de MonAvi. Programar los
-  recordatorios (ReminderScheduler) y quitar el token de push al cerrar sesión llegan después
+  prueba llega a los 5 s por el canal `monavi-recordatorios` con el sonido de MonAvi. Los
+  recordatorios los programa `system/reminders`, que vuelve a calcularlos al cambiar estas
+  preferencias o al dar el permiso. Quitar el token de push al cerrar sesión llega después
   (`TODO`). La hora se elige con el selector de hora de Material.
 - **Seguridad:** la pantalla, sus textos y el bloqueo son de features/security (grupo A); Ajustes
   solo la abre.

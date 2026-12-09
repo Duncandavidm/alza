@@ -84,8 +84,8 @@ class BillsViewModel(private val backend: BillsBackend = BillsBackend.Supabase) 
         bills = bills.map { if (it.id == bill.id) it.copy(status = BillStatus.PAGADA) else it }
         GroupCReminders.current.scheduleBillReminders(bills)
         if (pending.isEmpty()) {
-            // TODO(etapa 3): SurplusAdviceService.buildAdvice (no está en core) y
-            // NotificationManager.sendSurplusAdvice. Por ahora no se avisa nada.
+            // TODO(etapa 3): SurplusAdviceService.buildAdvice (no está en core). El aviso ya existe:
+            // GroupCReminders.current.sendSurplusAdvice(mensaje). Por ahora no se avisa nada.
         }
     }
 

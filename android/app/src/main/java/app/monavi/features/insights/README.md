@@ -76,8 +76,8 @@ queda en memoria, igual que en iOS.
   `ui/components`, a través de `CelebrationCenter`.
 - **Widgets** (`WidgetCenter.reloadAllTimelines`): `WidgetRefresher.refresh()` no hace nada (etapa 3).
 - **Notificaciones locales** del día de pago de tarjetas
-  (`NotificationManager.scheduleCardPayments`): `GroupDHooks.scheduleCardPayments` no hace nada
-  hasta que alguien lo asigne (etapa 3).
+  (`NotificationManager.scheduleCardPayments`): `GroupDHooks.scheduleCardPayments` lo asigna
+  `ReminderSystem.install` (`system/reminders`).
 - **Reseña** (StoreKit `requestReview`): `GroupDHooks.happyMoment` cuenta el momento con `core`
   `ReviewPrompter`. `GroupDHooks.requestReview` no hace nada hasta conectar Play In-App Review.
 - **Live Activities, Siri / App Intents y Wallet**: omitidos. La pregunta por voz queda como

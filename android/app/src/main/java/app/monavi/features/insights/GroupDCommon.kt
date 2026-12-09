@@ -107,7 +107,7 @@ fun CelebrationCenterHost(modifier: Modifier = Modifier, content: @Composable Bo
 
 /** Lo que iOS hace con APIs de Apple y en Android llega en la etapa 3. */
 object GroupDHooks {
-    /** `NotificationManager.scheduleCardPayments(debts)`: avisos locales del día de pago (etapa 3). */
+    /** `NotificationManager.scheduleCardPayments(debts)`: lo asigna `ReminderSystem.install` (system/reminders). */
     @Volatile var scheduleCardPayments: (List<Debt>) -> Unit = {}
 
     /** Pedir la reseña (StoreKit en iOS; Play In-App Review en la etapa 3). */

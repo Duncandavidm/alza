@@ -37,27 +37,29 @@ GoalPlanner, CategorySuggester, ReviewPrompter, …).
 
 ## Composables de entrada (públicos)
 
-- `DashboardScreen(destinations = DashboardDestinations(), backend = RepositoryDashboardBackend)` — la pestaña Hoy. Ya se envuelve en `AppOverlays` y llama a `DashboardStores.install(context)`.
-- `AccountsEntry(onBack, backend = …)` — pantalla Cuentas (Ajustes > Cuentas la necesita: `SettingsDestinations(accounts = { AccountsEntry(onBack = it) })`).
+- `DashboardScreen(destinations = DashboardDestinations(), backend = RepositoryDashboardBackend)` — la pestaña Hoy. Se envuelve en `AppOverlays` (no hace nada si `MainScreen` ya lo montó) y llama a `DashboardStores.install(context)` (también lo hace `MonAviApp`).
+- `AccountsEntry(onBack, backend = …)` — pantalla Cuentas (también Ajustes > Cuentas).
+- `QuickAddEntry(onDismiss, existing, initialMovementType, accounts)` — Anotar/editar fuera de Hoy (Resumen; «Registrar ingreso» de la revisión de una factura).
 - `AccountDetailEntry(account, onBack, onChanged = {}, backend = …)` — detalle de una cuenta.
-- `AppOverlays(automation = SavingsAutomationCenter.shared, showPayYourselfFirst = true) { … }` — si el integrador quiere las fiestas y «¿Te pagas primero?» sobre toda la app.
-- `CelebrationCenter.celebrate(…)` y `SavingsAutomationCenter.shared.didAdd(transaction, scope)` — otros grupos que guardan movimientos deben llamar `didAdd` (como iOS) para ofrecer Págate primero y el redondeo.
+- `AppOverlays(automation = SavingsAutomationCenter.shared, showPayYourselfFirst = true) { … }` — las fiestas y «¿Te pagas primero?» sobre toda la app; `MainScreen` lo monta una vez.
+- `CelebrationCenter.celebrate(…)` (la misma fuente que `features/insights`) y `SavingsAutomationCenter.shared.didAdd(transaction, scope)` — `didAdd` lo llama `TransactionsRepository.onAdded` después de cada movimiento nuevo (como iOS en `TransactionsRepository.add`), conectado en `MonAviApp`; nadie más tiene que llamarlo.
+- `HoyRequests.pendingQuickAdd` — pedido de abrir Anotar (monavi://add, monavi://voice); lo llena `MainScreen`.
 
 ## Destinos de otros grupos (`DashboardDestinations`)
 
-Por defecto muestran «Próximamente»; el integrador los pasa en `DashboardScreen(destinations = …)`.
+Ya conectados a las pantallas reales (las pruebas pueden pasar otros en `DashboardScreen(destinations = …)`).
 
 | Destino | Tipo | Grupo |
 |---|---|---|
-| `settings` | push (`onBack`) | F — por defecto ya abre `SettingsScreen` con Cuentas conectada |
-| `pointsHub` (regalo de la barra, «Canjear premios») | push | E |
-| `invoiceScan(linkTo, onDismiss)` (botón de escanear, «¿Te dieron factura?», primera factura) | hoja | E |
-| `dgiConsent(onAccepted, onDismiss)` (antes del primer escaneo) | hoja | E |
-| `addBudget`, `budgetDetail(budgetId)` | hoja | C |
-| `bills` (Cuentas por pagar) | push | C |
-| `paymentAdvice(advice, items, onDismiss)` (después de anotar un ingreso) | hoja | C |
-| `savingsGoals`, `financialHealth`, `spendingInsights` | push | D |
-| `savingsContribution` («Aportar a meta», menú del +) | hoja | D |
+| `settings` | push (`onBack`) | F — `SettingsScreen(onBack)`, con «atrás» en la raíz |
+| `pointsHub` (regalo de la barra, «Canjear premios») | push | E — `PointsEntry` |
+| `invoiceScan(linkTo: FinanceTransaction?, onDismiss)` (botón de escanear, «¿Te dieron factura?», primera factura) | hoja | E — `DgiScanEntry` |
+| `dgiConsent(onAccepted, onDismiss)` (antes del primer escaneo) | hoja | E — `DgiConsentEntry` |
+| `addBudget(progresses)`, `budgetDetail(budgetId, progresses)` | hoja | C — `AddBudgetEntry`, `BudgetDetailByIdEntry` |
+| `bills` (Cuentas por pagar) | push | C — `BillsEntry` |
+| `paymentAdvice(advice, items, onDismiss)` (después de anotar un ingreso) | hoja | C — `PaymentAdviceEntry` |
+| `savingsGoals`, `financialHealth`, `spendingInsights` | push | D — `SavingsGoalsEntry`, `FinancialHealthEntry`, `SpendingInsightsEntry` |
+| `savingsContribution` («Aportar a meta», menú del +) | hoja | D — `QuickSavingsContributionSheet` |
 | `incomeVerification` | push | ya existe en features/settings |
 
 «Pago de deuda» (menú del +) usa la hoja propia `CardPaymentSheet`, igual que iOS.
@@ -71,8 +73,7 @@ Archivo `"monavi"` con las claves de `UserDefaults` de iOS (`DashboardKeys`):
 `monavi.debtAlertDismissedTitle/At`, `monavi.closedDays.<UUID>`,
 `monavi.recurringSuggestions.dismissed.<UUID>`, `monavi.celebrated.budgetMonth.<año>-<mes>`, y las
 de core (cuenta principal, Págate primero, redondeo, estrategia de deudas). `DashboardStores.install`
-conecta `MonAviStores.standard/shared` a ese archivo (idempotente; el integrador puede moverlo a
-`MonAviApp.onCreate`).
+conecta `MonAviStores.standard/shared` a ese archivo (idempotente; lo llama `MonAviApp.onCreate`).
 
 ## Solo Apple → Android
 
@@ -84,7 +85,7 @@ conecta `MonAviStores.standard/shared` a ese archivo (idempotente; el integrador
 
 ## Diferencias con iOS (y por qué)
 
-- **Pestañas / enlaces profundos:** `DashboardTabView` y el `NotificationRouter` (abrir Anotar desde un aviso o widget) no se portaron: la barra de pestañas vive en `MainScreen.kt`, que es de otro dueño.
+- **Pestañas / enlaces profundos:** la barra de `DashboardTabView` vive en `ui/main/MainScreen.kt`, que también atiende `NotificationRouter` para monavi://scan, monavi://add, monavi://voice y las facturas compartidas (`ui/main/AppLinks.kt`). monavi://voice abre Anotar escuchando (no hay `VoiceCaptureView`). Los destinos de las notificaciones push (Premios, Canjes, pagar tarjeta, pasar dinero) llegan con las push (etapa 3).
 - **DetectedMovementsCard** (alertas del banco) omitida: es de la etapa 3.
 - **Aviso de cancelación de la suscripción:** necesita `willAutoRenew` de Play Billing; queda el gancho `HoyUiState.showCancellation` sin datos.
 - **Consentimiento de IA en la voz:** en vez de la hoja de iOS se revisa el consentimiento y, si falta, se muestra un mensaje de error.

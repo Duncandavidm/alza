@@ -33,7 +33,7 @@ ViewModel tienen pruebas en `GroupDLogicTest`.
 | Features/Levels/LevelsViewModel.swift | levels/LevelsViewModel.kt (`LevelsBackend`) |
 | Features/Levels/HabitEngine.swift | ya estaba en `core/levels/HabitEngine.kt` (no se tocó) |
 | `WidgetCenter`, `NotificationManager.scheduleCardPayments`, `ReviewPrompter` + StoreKit | insights/GroupDCommon.kt (`WidgetRefresher`, `GroupDHooks`) |
-| `UserDefaults` / App Group para core | data/SharedPreferencesKeyValueStore.kt + MonAviApp.kt (`MonAviStores.standard/shared`) |
+| `UserDefaults` / App Group para core | MonAviApp.kt → `DashboardStores.install` (features/dashboard; `MonAviStores.standard/shared` sobre el archivo "monavi") |
 
 Las piezas de UIKit genéricas (barra de navegación, hoja, alerta, segmentado, menú) se toman
 de `features/settings` (`SettingsPage`, `IosSheet`, `GlassTextButton`, `MenuPickerRow`...) y los
@@ -55,9 +55,8 @@ de iOS, en vez de quedar debajo de un botón ancho como "Registrar pago".
 | `VoiceQuestionAnswerer().answer(pregunta)` | voz de Hoy (`VoiceListeningView`): devuelve `Answered(VoiceAnswer)` o `Failed(mensaje)` |
 | `AIConsentHost()` + `AIConsentCenter.requestIfNeeded(userId)` | cualquier función con IA |
 
-Ajustes (grupo F) todavía pasa "Próximamente" para Deudas y Metas de ahorro en
-`SettingsDestinations`. Para conectarlas basta con pasar `DebtsEntry` y `SavingsGoalsEntry` (no se
-editó ese paquete). Lo mismo para Hoy, Presupuestos, Puntos y Cupones con las hojas de arriba.
+Ajustes, Hoy, Presupuestos, Puntos y Cupones ya abren estas pantallas (`DebtsEntry`,
+`SavingsGoalsEntry`, `QuickSavingsContributionSheet`, `FinancialHealthEntry`, `SpendingInsightsEntry`).
 
 **Destinos que este grupo necesita de otros: ninguno.** Las pantallas de iOS del grupo D solo
 abren pantallas del mismo grupo. Por ejemplo, Niveles → Metas de ahorro y Metas → Retos de ahorro.
@@ -90,11 +89,12 @@ queda en memoria, igual que en iOS.
 - Al deslizar un análisis, el botón dice "Eliminar" (con papelera) y no "Descartar". El texto lo
   fija `ui/components/SwipeActionsRow`, que este grupo no edita. La acción es la misma (descartar).
 - `AIConsentHost()` tiene que estar montado para que salga la hoja de permiso. Si no hay ninguno,
-  `requestIfNeeded` devuelve `false` y la función dice que falta el permiso. `InsightsScreen` lo
-  monta. Otros grupos con IA (voz de Hoy, escáner) deben montarlo en su raíz o una vez en
-  `MainScreen`.
-- `CelebrationCenterHost` envuelve cada pantalla de este grupo. iOS lo tiene una sola vez en
-  `RootView`. El integrador puede subirlo a la raíz y quitarlo de aquí.
+  `requestIfNeeded` devuelve `false` y la función dice que falta el permiso. `MainScreen` lo monta
+  una vez para toda la app (voz de Hoy, Análisis); el de `InsightsScreen` no hace nada debajo de
+  ese (`LocalAIConsentHostMounted`).
+- `CelebrationCenter` es la única fuente de fiestas de la app (Hoy usa la misma). `MainScreen` la
+  dibuja una vez con `AppOverlays`, como `RootView` en iOS; `CelebrationCenterHost` solo la dibuja
+  si no hay un host más arriba (`LocalCelebrationHostMounted`: pantallas sueltas y capturas).
 - La cuota de preguntas (`askQuota`) se carga pero no se muestra. iOS tampoco la muestra.
 - En las capturas de Robolectric el emoji 🛟 (Emoji 14, fondo de emergencia) sale como un cuadro.
   Es la fuente del simulador. En teléfonos con Android 12L o superior se ve bien.

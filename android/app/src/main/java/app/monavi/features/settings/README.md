@@ -35,10 +35,12 @@ las mismas. `monavi.biometricLock.enabled` la escribe y lee solo `BiometricLock`
 
 ## Destinos de otros grupos
 
-`SettingsDestinations` recibe las pantallas que porta otro grupo; por defecto muestran
-"Próximamente": Cuentas (DashboardView), Cuentas por pagar, Deudas, Cashback (PointsHubView),
-Recurrentes, Metas de ahorro, Movimientos del banco (BankAlerts, etapa 3) y la hoja
-Verificar correo (EmailVerificationSheet, grupo A). Al integrarlas: `SettingsScreen(SettingsDestinations(accounts = { onBack -> ... }, ...))` en `ui/main/MainScreen.kt`.
+`SettingsDestinations` abre las pantallas que porta otro grupo, ya conectadas: Cuentas
+(`AccountsEntry`), Cuentas por pagar (`BillsEntry`), Deudas (`DebtsEntry`), Cashback
+(`CashbackEntry`), Recurrentes (`RecurringEntry`), Metas de ahorro (`SavingsGoalsEntry`) y la hoja
+Verificar correo (`EmailVerificationSheet`). Solo "Movimientos del banco" (BankAlerts) sigue en
+"Próximamente": es de la etapa 3. `SettingsScreen(onBack = …)` muestra «atrás» en la raíz cuando
+Hoy la empuja desde el engrane (como el `NavigationLink` de iOS).
 
 ## Diferencias con iOS (y por qué)
 

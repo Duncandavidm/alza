@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import app.monavi.core.dgi.InvoiceFileReader
+import app.monavi.core.i18n.tr
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
@@ -109,7 +110,7 @@ object MlKitQrScanner : QrScanner {
         // Como iOS: el permiso se pide al abrir la cámara por primera vez.
         val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
             granted = ok
-            if (!ok) currentError("No se pudo acceder a la cámara.")
+            if (!ok) currentError(tr("No se pudo acceder a la cámara."))
         }
         LaunchedEffect(Unit) { if (!granted) launcher.launch(Manifest.permission.CAMERA) }
         Box(modifier.background(Color.Black)) {
@@ -135,7 +136,7 @@ object MlKitQrScanner : QrScanner {
             var lastScanAt = 0L
             providerFuture.addListener({
                 val provider = runCatching { providerFuture.get() }.getOrNull() ?: run {
-                    currentError("No se pudo acceder a la cámara.")
+                    currentError(tr("No se pudo acceder a la cámara."))
                     return@addListener
                 }
                 val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
@@ -164,7 +165,7 @@ object MlKitQrScanner : QrScanner {
                 runCatching {
                     provider.unbindAll()
                     provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
-                }.onFailure { currentError("No se pudo configurar el escaneo.") }
+                }.onFailure { currentError(tr("No se pudo configurar el escaneo.")) }
             }, ContextCompat.getMainExecutor(context))
             onDispose {
                 runCatching { providerFuture.get().unbindAll() }

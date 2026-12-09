@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.monavi.core.FinancialSnapshot
 import app.monavi.core.L
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.features.onboarding.FinancialSnapshotSections
 import app.monavi.features.settings.SettingsPage
@@ -50,10 +51,10 @@ fun FinancialHealthScreen(onBack: (() -> Unit)?) {
 /** FinancialHealthView sin estado (también la usan las capturas). */
 @Composable
 fun FinancialHealthContent(snapshot: FinancialSnapshot?, name: String, errorMessage: String?, onBack: (() -> Unit)?, animate: Boolean = true) {
-    SettingsPage(title = "Tu salud financiera", onBack = onBack, large = false) {
+    SettingsPage(title = tr("Tu salud financiera"), onBack = onBack, large = false) {
         when {
             snapshot != null -> FinancialSnapshotSections(snapshot, name = name, showRevisitHint = false, animate = animate)
-            errorMessage != null -> ContentUnavailable("No se pudo cargar", Icons.Outlined.WifiOff, errorMessage)
+            errorMessage != null -> ContentUnavailable(tr("No se pudo cargar"), Icons.Outlined.WifiOff, errorMessage)
             else -> MonAviCatLoader(L("Analizando tus números…"), Modifier.fillMaxWidth().padding(vertical = 40.dp).align(Alignment.CenterHorizontally))
         }
     }

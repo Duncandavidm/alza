@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.monavi.core.FinancialSnapshot
 import app.monavi.core.L
+import app.monavi.core.i18n.tr
 import app.monavi.core.plan.FinancialPlan
 import app.monavi.core.plan.FinancialPlanLoader as FinancialPlanMath
 import app.monavi.data.Backend
@@ -106,11 +107,11 @@ fun FinancialPlanScreen(onBack: (() -> Unit)?) {
 @Composable
 fun FinancialPlanContent(plan: FinancialPlan?, errorMessage: String?, onBack: (() -> Unit)?, initiallyExpanded: Int? = null) {
     var expandedStep by remember { mutableStateOf(initiallyExpanded) }
-    SettingsPage(title = "Tu plan", onBack = onBack, large = false) {
+    SettingsPage(title = tr("Tu plan"), onBack = onBack, large = false) {
         when {
             plan != null -> {
                 HeaderSection(plan)
-                FormSection(header = "Los 7 pasos") {
+                FormSection(header = tr("Los 7 pasos")) {
                     plan.steps.forEach { step ->
                         row {
                             StepRow(
@@ -126,14 +127,14 @@ fun FinancialPlanContent(plan: FinancialPlan?, errorMessage: String?, onBack: ((
                 FormSection {
                     row {
                         Text(
-                            "El Método MonAvi es educación financiera general. No es asesoría de inversión ni recomienda productos o entidades.",
+                            tr("El Método MonAvi es educación financiera general. No es asesoría de inversión ni recomienda productos o entidades."),
                             style = MonAviTheme.type.caption,
                             color = MonAviTheme.colors.secondaryLabel,
                         )
                     }
                 }
             }
-            errorMessage != null -> ContentUnavailable("No se pudo cargar", Icons.Outlined.WifiOff, errorMessage)
+            errorMessage != null -> ContentUnavailable(tr("No se pudo cargar"), Icons.Outlined.WifiOff, errorMessage)
             else -> MonAviCatLoader(L("Armando tu plan…"), Modifier.fillMaxWidth().padding(vertical = 40.dp).align(Alignment.CenterHorizontally))
         }
     }
@@ -146,14 +147,14 @@ private fun HeaderSection(plan: FinancialPlan) {
     FormSection {
         row {
             Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("MÉTODO MONAVI", style = type.caption.weight(FontWeight.Bold), color = MonAviBrand.primary)
+                Text(tr("Método MonAvi").uppercase(), style = type.caption.weight(FontWeight.Bold), color = MonAviBrand.primary)
                 Text(
                     plan.currentStep?.let { L("Vas en el paso %@: %@", "${it.number}", it.title) } ?: L("¡Completaste los 7 pasos! 🎉"),
                     style = type.title3.weight(FontWeight.Bold),
                     color = colors.label,
                 )
                 IosProgressBar(plan.completedCount / 7f)
-                Text("${plan.completedCount} de 7 pasos listos", style = type.footnote, color = colors.secondaryLabel)
+                Text(tr("%@ de 7 pasos listos", plan.completedCount), style = type.footnote, color = colors.secondaryLabel)
                 plan.currentStep?.let { current ->
                     Row(
                         Modifier
@@ -253,13 +254,13 @@ private fun ReadinessSection(readiness: FinancialPlan.Readiness) {
                 if (readiness.isReady) {
                     readiness.monthlyAmount?.let { amount ->
                         Text(
-                            "Como referencia, podrías destinar unos ${FinancialSnapshot.money(amount)} al mes (la mitad de tu dinero libre), sin tocar tu colchón.",
+                            tr("Como referencia, podrías destinar unos %@ al mes (la mitad de tu dinero libre), sin tocar tu colchón.", FinancialSnapshot.money(amount)),
                             style = type.subheadline,
                             color = colors.label,
                         )
                     }
                     Text(
-                        "Empieza aprendiendo las opciones básicas y compara riesgo, plazo, comisiones y que la entidad esté regulada.",
+                        tr("Empieza aprendiendo las opciones básicas y compara riesgo, plazo, comisiones y que la entidad esté regulada."),
                         style = type.footnote,
                         color = colors.secondaryLabel,
                     )

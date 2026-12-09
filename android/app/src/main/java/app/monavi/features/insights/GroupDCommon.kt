@@ -45,6 +45,7 @@ import app.monavi.BuildConfig
 import app.monavi.core.AppCountry
 import app.monavi.core.MoneyFormat
 import app.monavi.core.ReviewPrompter
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.Debt
 import app.monavi.features.settings.rememberSettingsPreferences
 import app.monavi.ui.components.CelebrationEvent
@@ -233,8 +234,8 @@ fun TextFieldAlertCard(
         }
         Spacer(Modifier.height(18.dp))
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            listOf("Cancelar" to onCancel, "Guardar" to onSave).forEach { (label, action) ->
-                val bold = label == "Guardar"
+            listOf(tr("Cancelar") to onCancel, tr("Guardar") to onSave).forEach { (label, action) ->
+                val bold = label == tr("Guardar")
                 Box(
                     Modifier
                         .weight(1f)

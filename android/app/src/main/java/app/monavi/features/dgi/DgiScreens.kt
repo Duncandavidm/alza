@@ -56,6 +56,8 @@ import app.monavi.core.PrimaryAccount
 import app.monavi.core.dgi.DgiInvoiceItem
 import app.monavi.core.dgi.DgiLookupOutcome
 import app.monavi.core.dgi.DgiReceiptValidation
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.Account
 import app.monavi.data.model.DgiReceipt
@@ -94,7 +96,6 @@ import app.monavi.ui.theme.weight
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.text.NumberFormat
-import java.util.Locale
 
 // Port de MonAvi/Features/DgiReceipts: DgiConsentView, DgiReceiptsListView, ScanInvoiceView,
 // ScanReviewView e InvoiceScanLauncher.
@@ -149,19 +150,19 @@ fun DgiConsentContent(errorMessage: String?, isSaving: Boolean, onCancel: () -> 
     val type = MonAviTheme.type
     val colors = MonAviTheme.colors
     Column(Modifier.fillMaxSize().background(colors.systemGroupedBackground)) {
-        SheetNavBar("Facturas que suman", leading = { GlassTextButton("Cancelar", onCancel) })
+        SheetNavBar(tr("Facturas que suman"), leading = { GlassTextButton(tr("Cancelar"), onCancel) })
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Text("📠", fontSize = 56.sp)
-            Text("Antes de escanear tu primera factura", style = type.title2.weight(FontWeight.Bold), color = colors.label)
+            Text(tr("Antes de escanear tu primera factura"), style = type.title2.weight(FontWeight.Bold), color = colors.label)
             listOf(
-                "Guardamos el CUFE (código único), el RUC, la sucursal y la fecha de la factura — no guardamos la foto del recibo.",
-                "Ganas 1% de cashback de cada factura verificada: por una factura de \$84.25 recibes \$0.84 para canjear en comercios aliados.",
-                "Verificamos tu factura al escanearla: si ya está publicada, tu cashback se suma enseguida. Si todavía no aparece, la revisamos de nuevo en 24 horas y el cashback queda pendiente hasta confirmarla.",
-                "Verificamos cada factura con la información oficial de facturación electrónica de Panamá.",
-                "Cada factura solo se puede registrar una vez en toda la app, aunque la escanee otra persona.",
+                tr("Guardamos el CUFE (código único), el RUC, la sucursal y la fecha de la factura — no guardamos la foto del recibo."),
+                tr("Ganas 1% de cashback de cada factura verificada: por una factura de $84.25 recibes $0.84 para canjear en comercios aliados."),
+                tr("Verificamos tu factura al escanearla: si ya está publicada, tu cashback se suma enseguida. Si todavía no aparece, la revisamos de nuevo en 24 horas y el cashback queda pendiente hasta confirmarla."),
+                tr("Verificamos cada factura con la información oficial de facturación electrónica de Panamá."),
+                tr("Cada factura solo se puede registrar una vez en toda la app, aunque la escanee otra persona."),
             ).forEach { text ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("•", style = type.body.weight(FontWeight.Bold), color = colors.label)
@@ -173,7 +174,7 @@ fun DgiConsentContent(errorMessage: String?, isSaving: Boolean, onCancel: () -> 
                 if (isSaving) {
                     Box(Modifier.fillMaxWidth().height(34.dp), contentAlignment = Alignment.Center) { app.monavi.ui.components.IosActivityIndicator() }
                 } else {
-                    RewardActionButton("Entendido, continuar", icon = null, prominent = true, onClick = onAccept, height = 34.dp, modifier = Modifier.fillMaxWidth())
+                    RewardActionButton(tr("Entendido, continuar"), icon = null, prominent = true, onClick = onAccept, height = 34.dp, modifier = Modifier.fillMaxWidth())
                 }
             }
         }
@@ -239,24 +240,24 @@ fun DgiReceiptsListContent(
     onDelete: (DgiReceipt) -> Unit = {},
 ) {
     SettingsPage(
-        title = "Facturas que suman",
+        title = tr("Facturas que suman"),
         onBack = onBack,
-        trailing = { GlassCircleButton(Icons.Filled.QrCodeScanner, "Escanear factura", onClick = onScan, tint = MonAviBrand.primary) },
+        trailing = { GlassCircleButton(Icons.Filled.QrCodeScanner, tr("Escanear factura"), onClick = onScan, tint = MonAviBrand.primary) },
     ) {
         GroupedSection {
-            ListRow("Resumen del mes", icon = Icons.Filled.BarChart, showsChevron = true, onClick = onMonthSummary)
+            ListRow(tr("Resumen del mes"), icon = Icons.Filled.BarChart, showsChevron = true, onClick = onMonthSummary)
             RowSeparator(52.dp)
-            ListRow("Tus compras: dónde sale más barato", icon = Icons.Filled.ShoppingCart, showsChevron = true, onClick = onPurchases)
+            ListRow(tr("Tus compras: dónde sale más barato"), icon = Icons.Filled.ShoppingCart, showsChevron = true, onClick = onPurchases)
         }
         if (receipts.isEmpty() && !isLoading) {
             UnavailableView(
-                title = "Sin facturas escaneadas",
+                title = tr("Sin facturas escaneadas"),
                 icon = Icons.Filled.QrCodeScanner,
-                description = "Escanea el QR de una factura electrónica y la registramos como gasto de una vez. Ganas 1% de cashback de cada factura verificada.",
+                description = tr("Escanea el QR de una factura electrónica y la registramos como gasto de una vez. Ganas 1% de cashback de cada factura verificada."),
                 modifier = Modifier.padding(top = 12.dp),
             )
         } else if (receipts.isNotEmpty()) {
-            GroupedSection(header = "Tus facturas") {
+            GroupedSection(header = tr("Tus facturas")) {
                 receipts.forEachIndexed { index, receipt ->
                     if (index > 0) RowSeparator()
                     SwipeToDeleteRow(onDelete = { onDelete(receipt) }) { ReceiptRow(receipt) }
@@ -285,11 +286,11 @@ private fun ReceiptRow(receipt: DgiReceipt) {
             )
             StatusBadge(receipt.status)
         }
-        if (receipt.hasMerchantName) Text("RUC ${receipt.ruc}", style = type.caption, color = colors.secondaryLabel)
+        if (receipt.hasMerchantName) Text(tr("RUC %@", receipt.ruc), style = type.caption, color = colors.secondaryLabel)
         Text(receiptDateText(receipt), style = type.caption, color = colors.secondaryLabel)
         Text(receipt.statusExplanationText, style = type.caption, color = colors.secondaryLabel)
         val payment = receipt.paymentMethod
-        if (!payment.isNullOrEmpty()) Text("Forma de pago: $payment", style = type.caption, color = colors.secondaryLabel)
+        if (!payment.isNullOrEmpty()) Text(tr("Forma de pago: %@", payment), style = type.caption, color = colors.secondaryLabel)
     }
 }
 
@@ -364,7 +365,7 @@ data class ScanInvoiceUiState(
     val isFromFile: Boolean = false,
     val savedCount: Int = 0,
     val isProcessing: Boolean = false,
-    val progressText: String = "Validando...",
+    val progressText: String = tr("Validando..."),
     val invalidMessage: String? = null,
 )
 
@@ -395,12 +396,12 @@ fun ScanInvoiceScreen(
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return
         if (trimmed in savedPayloads) {
-            ui = ui.copy(invalidMessage = "Esa factura ya la guardaste. Apunta a la siguiente.")
+            ui = ui.copy(invalidMessage = tr("Esa factura ya la guardaste. Apunta a la siguiente."))
             return
         }
         val userId = currentUserId(appState?.currentUserId) ?: return
         scope.launch {
-            ui = ui.copy(isProcessing = true, progressText = if (ui.isFromFile) "Revisando tu factura…" else "Leyendo tu factura…", invalidMessage = null)
+            ui = ui.copy(isProcessing = true, progressText = if (ui.isFromFile) tr("Revisando tu factura…") else tr("Leyendo tu factura…"), invalidMessage = null)
             when (val result = model.scanAndLookup(trimmed, userId)) {
                 is ScanProcessResult.Invalid -> ui = ui.copy(invalidMessage = result.message)
                 is ScanProcessResult.Ready -> {
@@ -433,7 +434,7 @@ fun ScanInvoiceScreen(
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
             val payload = scanner.scanImage(context, uri)
-            if (payload == null) ui = ui.copy(invalidMessage = "No se encontró un código QR en esa foto.") else handleScan(payload)
+            if (payload == null) ui = ui.copy(invalidMessage = tr("No se encontró un código QR en esa foto.")) else handleScan(payload)
         }
     }
 
@@ -474,8 +475,8 @@ fun ScanInvoiceContent(
     val colors = MonAviTheme.colors
     Column(Modifier.fillMaxSize().background(colors.systemBackground)) {
         SheetNavBar(
-            if (ui.isFromFile) "Tu factura" else "Escanear factura",
-            leading = { GlassTextButton(if (ui.savedCount > 0) "Listo" else "Cancelar", onClose) },
+            if (ui.isFromFile) tr("Tu factura") else tr("Escanear factura"),
+            leading = { GlassTextButton(if (ui.savedCount > 0) tr("Listo") else tr("Cancelar"), onClose) },
         )
         if (ui.isFromFile) {
             Column(
@@ -487,9 +488,9 @@ fun ScanInvoiceContent(
                 if (message != null && !ui.isProcessing) {
                     Icon(Icons.Filled.FindInPage, contentDescription = null, tint = MonAviBrand.primary, modifier = Modifier.size(48.dp))
                     Text(message, style = type.body, color = colors.label, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 32.dp))
-                    RewardActionButton("Cerrar", icon = null, prominent = true, onClick = onClose, height = 34.dp)
+                    RewardActionButton(tr("Cerrar"), icon = null, prominent = true, onClick = onClose, height = 34.dp)
                 } else {
-                    MonAviCatLoader(message = if (ui.isProcessing) ui.progressText else "Abriendo tu factura…")
+                    MonAviCatLoader(message = if (ui.isProcessing) ui.progressText else tr("Abriendo tu factura…"))
                 }
             }
         } else {
@@ -508,7 +509,7 @@ fun ScanInvoiceContent(
                     ) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                         Text(
-                            if (ui.savedCount == 1) "1 factura guardada · escanea la siguiente" else "${ui.savedCount} facturas guardadas · escanea la siguiente",
+                            if (ui.savedCount == 1) tr("1 factura guardada · escanea la siguiente") else tr("%@ facturas guardadas · escanea la siguiente", ui.savedCount),
                             style = type.subheadline.weight(FontWeight.SemiBold),
                             color = Color.White,
                         )
@@ -527,7 +528,7 @@ fun ScanInvoiceContent(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                    Text("Desde una foto", style = type.subheadline.weight(FontWeight.SemiBold), color = Color.White)
+                    Text(tr("Desde una foto"), style = type.subheadline.weight(FontWeight.SemiBold), color = Color.White)
                 }
             }
             val message = ui.invalidMessage
@@ -628,26 +629,26 @@ fun ScanReviewContent(
         ?: RewardDates.abbreviated(DgiReceiptDateFormat.date(fields.fechaISO))
     Column(Modifier.fillMaxSize().background(colors.systemGroupedBackground)) {
         SheetNavBar(
-            "Confirmar factura",
-            leading = { GlassTextButton("Cancelar", onCancel) },
+            tr("Confirmar factura"),
+            leading = { GlassTextButton(tr("Cancelar"), onCancel) },
             trailing = {
-                GlassTextButton("Aceptar", onAccept, enabled = selectedAccountId != null && !isSaving && !draft.isDuplicate, prominent = true)
+                GlassTextButton(tr("Aceptar"), onAccept, enabled = selectedAccountId != null && !isSaving && !draft.isDuplicate, prominent = true)
             },
         )
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(MonAviDimens.listSectionSpacing),
         ) {
-            GroupedSection(header = "Factura") {
-                LabeledRow("Comercio", draft.merchantDisplayName ?: "Sin identificar (RUC ${fields.ruc})")
+            GroupedSection(header = tr("Factura")) {
+                LabeledRow(tr("Comercio"), draft.merchantDisplayName ?: tr("Sin identificar (RUC %@)", fields.ruc))
                 RowSeparator()
-                LabeledRow("Fecha", dateText)
+                LabeledRow(tr("Fecha"), dateText)
                 RowSeparator()
-                LabeledRow("Sucursal", fields.sucursal)
+                LabeledRow(tr("Sucursal"), fields.sucursal)
                 val methods = draft.invoiceDetails?.paymentMethods.orEmpty()
                 if (methods.isNotEmpty()) {
                     RowSeparator()
-                    LabeledRow(if (methods.size > 1) "Formas de pago" else "Forma de pago", methods.joinToString(", "))
+                    LabeledRow(if (methods.size > 1) tr("Formas de pago") else tr("Forma de pago"), methods.joinToString(", "))
                 }
             }
 
@@ -656,7 +657,7 @@ fun ScanReviewContent(
                 var expanded by remember { mutableStateOf(false) }
                 GroupedSection {
                     ListRow(
-                        "Productos (${items.size})",
+                        tr("Productos (%@)", items.size),
                         onClick = { expanded = !expanded },
                         trailing = {
                             Icon(
@@ -679,29 +680,29 @@ fun ScanReviewContent(
             LookupNotice(draft.lookup, accounts.isEmpty(), onRegisterIncome)
 
             GroupedSection(
-                header = "Monto y categoría",
+                header = tr("Monto y categoría"),
                 footer = DgiReceiptValidation.tierMessage(draft.cashbackTier)
-                    ?: "El gasto se registra de una vez. Verificamos tu factura al guardarla: si ya está publicada, tu cashback (1%) se suma enseguida; si no, la volvemos a revisar en 24 horas y queda pendiente hasta confirmarla.",
+                    ?: tr("El gasto se registra de una vez. Verificamos tu factura al guardarla: si ya está publicada, tu cashback (1%) se suma enseguida; si no, la volvemos a revisar en 24 horas y queda pendiente hasta confirmarla."),
             ) {
                 AmountRow(draft, onDraftChange)
                 val linked = draft.linkedTransaction
                 if (linked != null) {
                     RowSeparator()
-                    LabeledRow("Se une a tu gasto", linked.description ?: "Gasto de hoy")
+                    LabeledRow(tr("Se une a tu gasto"), linked.description ?: tr("Gasto de hoy"))
                 } else {
                     if (!draft.isSplitting) {
                         RowSeparator()
                         MenuPickerRow(
-                            title = "Categoría",
+                            title = tr("Categoría"),
                             selected = draft.category,
                             options = listOf<TransactionCategory?>(null) + TransactionCategory.entries,
-                            label = { it?.let { c -> "${c.emoji} ${c.displayName}" } ?: "Sin categoría" },
+                            label = { it?.let { c -> "${c.emoji} ${c.displayName}" } ?: tr("Sin categoría") },
                             onSelect = { onDraftChange(draft.copy(category = it)) },
                         )
                     }
                     RowSeparator()
                     MenuPickerRow(
-                        title = "Cuenta",
+                        title = tr("Cuenta"),
                         selected = accounts.firstOrNull { it.id == selectedAccountId },
                         options = accounts,
                         label = { it?.name ?: "" },
@@ -711,7 +712,7 @@ fun ScanReviewContent(
             }
 
             if (draft.canSplitByCategory && draft.linkedTransaction == null) {
-                GroupedSection(header = "Gastos que se registran", footer = "Se registra un gasto por cada categoría, con la misma cuenta y fecha.") {
+                GroupedSection(header = tr("Gastos que se registran"), footer = tr("Se registra un gasto por cada categoría, con la misma cuenta y fecha.")) {
                     draft.splitPreview().forEachIndexed { index, line ->
                         if (index > 0) RowSeparator()
                         LabeledRow("${line.category?.emoji ?: "🏷️"} ${CategoryDisplay.label(line.categoryName)}", usd(line.amount), valueColor = colors.label)
@@ -734,7 +735,7 @@ private fun AmountRow(draft: ScanDraft, onDraftChange: (ScanDraft) -> Unit) {
     val colors = MonAviTheme.colors
     if (draft.isAmountEditable) {
         AmountField(
-            placeholder = "Monto de la factura",
+            placeholder = tr("Monto de la factura"),
             value = draft.amountText,
             onValueChange = { onDraftChange(draft.copy(amountText = it)) },
             modifier = Modifier.fillMaxWidth().heightIn(min = MonAviDimens.listRowMinHeight).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -745,10 +746,10 @@ private fun AmountRow(draft: ScanDraft, onDraftChange: (ScanDraft) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Monto", style = type.body, color = colors.label, modifier = Modifier.weight(1f))
+            Text(tr("Monto"), style = type.body, color = colors.label, modifier = Modifier.weight(1f))
             Text(usd(draft.amount), style = type.body.weight(FontWeight.SemiBold), color = colors.label)
             Text(
-                "Editar",
+                tr("Editar"),
                 style = type.body,
                 color = MonAviBrand.primary,
                 modifier = Modifier.iosClickable(pressedAlpha = 0.5f) { onDraftChange(draft.copy(isAmountEditable = true)) },
@@ -767,7 +768,7 @@ private fun LookupNotice(lookup: DgiLookupOutcome, noAccounts: Boolean, onRegist
         }
         DgiLookupOutcome.RateLimited -> GroupedSection {
             Text(
-                "No pudimos leer tu factura ahorita. Puedes guardarla sin monto: la verificamos después y el gasto toma el valor que diga la DGI.",
+                tr("No pudimos leer tu factura ahorita. Puedes guardarla sin monto: la verificamos después y el gasto toma el valor que diga la DGI."),
                 style = type.footnote,
                 color = colors.secondaryLabel,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
@@ -776,7 +777,7 @@ private fun LookupNotice(lookup: DgiLookupOutcome, noAccounts: Boolean, onRegist
         is DgiLookupOutcome.Manual -> GroupedSection {
             NoticeRow(Icons.Filled.Schedule, colors.systemOrange) {
                 Text(
-                    "Tu factura aún no aparece publicada. Puedes guardarla sin escribir el monto: la volvemos a revisar en 24 horas y el gasto se actualiza solo con el valor que diga la DGI. Tu cashback queda pendiente hasta confirmarla.",
+                    tr("Tu factura aún no aparece publicada. Puedes guardarla sin escribir el monto: la volvemos a revisar en 24 horas y el gasto se actualiza solo con el valor que diga la DGI. Tu cashback queda pendiente hasta confirmarla."),
                     style = type.footnote,
                     color = colors.label,
                 )
@@ -789,13 +790,13 @@ private fun LookupNotice(lookup: DgiLookupOutcome, noAccounts: Boolean, onRegist
             Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 NoticeRow(Icons.Filled.Info, colors.systemBlue) {
                     Text(
-                        "Tu gasto se registra igual. Para recibir el cashback de esta factura, registra tus ingresos del mes: el cashback se respalda con lo que ganas.",
+                        tr("Tu gasto se registra igual. Para recibir el cashback de esta factura, registra tus ingresos del mes: el cashback se respalda con lo que ganas."),
                         style = type.subheadline,
                         color = colors.label,
                     )
                 }
                 RewardActionButton(
-                    "Registrar ingreso",
+                    tr("Registrar ingreso"),
                     icon = null,
                     prominent = false,
                     onClick = onRegisterIncome,
@@ -824,11 +825,11 @@ private fun ItemRow(item: DgiInvoiceItem) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(item.description, style = type.subheadline, color = colors.label)
             item.quantity?.let { quantity ->
-                val text = NumberFormat.getNumberInstance(Locale.forLanguageTag("es-US")).apply {
+                val text = NumberFormat.getNumberInstance(AppLanguage.current.formattingLocale).apply {
                     minimumFractionDigits = 0
                     maximumFractionDigits = 3
                 }.format(quantity)
-                Text("Cant. $text", style = type.caption, color = colors.secondaryLabel)
+                Text(tr("Cant. %@", text), style = type.caption, color = colors.secondaryLabel)
             }
         }
         item.total?.let { Text(usd(it), style = type.subheadline, color = colors.label) }

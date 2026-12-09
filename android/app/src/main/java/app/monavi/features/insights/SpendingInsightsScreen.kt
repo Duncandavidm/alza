@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.monavi.core.CategoryDisplay
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.features.onboarding.FormSection
 import app.monavi.features.settings.ErrorAlert
@@ -79,7 +80,7 @@ fun SpendingInsightsContent(
     onBack: (() -> Unit)?,
 ) {
     val total = spends.fold(BigDecimal.ZERO) { acc, c -> acc + c.total }
-    SettingsPage(title = "Gastos por categoría", onBack = onBack) {
+    SettingsPage(title = tr("Gastos por categoría"), onBack = onBack) {
         FormSection {
             row {
                 SegmentedControl(options = SpendingPeriod.entries.toList(), selected = period, label = { it.displayName }, onSelect = onPeriodChange)
@@ -87,18 +88,18 @@ fun SpendingInsightsContent(
         }
         if (spends.isEmpty() && !isLoading) {
             ContentUnavailable(
-                "Sin gastos en este periodo",
+                tr("Sin gastos en este periodo"),
                 Icons.Outlined.PieChart,
-                "Cuando registres gastos, aquí verás en qué se te va el dinero.",
+                tr("Cuando registres gastos, aquí verás en qué se te va el dinero."),
             )
         } else {
-            FormSection(header = "Total gastado: ${money(total)}") {
+            FormSection(header = tr("Total gastado: %@", money(total))) {
                 row { DonutChart(spends) }
             }
-            FormSection(header = "Top 3 categorías") {
+            FormSection(header = tr("Top 3 categorías")) {
                 spends.sortedByDescending { it.total }.take(3).forEach { item -> row { CategoryRow(item, total) } }
             }
-            FormSection(header = "Todas las categorías") {
+            FormSection(header = tr("Todas las categorías")) {
                 spends.forEach { item -> row { CategoryRow(item, total) } }
             }
         }
@@ -177,7 +178,7 @@ private fun CategoryRow(item: CategorySpend, total: BigDecimal) {
             Text(CategoryDisplay.label(item.category), style = type.subheadline.weight(FontWeight.Medium), color = colors.label)
             if (total.signum() > 0) {
                 val percent = item.total.multiply(BigDecimal(100)).divide(total, 10, java.math.RoundingMode.HALF_EVEN)
-                Text("${SpendingInsightsMath.wholeNumber(percent)}% del total", style = type.caption, color = colors.secondaryLabel)
+                Text(tr("%@%% del total", SpendingInsightsMath.wholeNumber(percent)), style = type.caption, color = colors.secondaryLabel)
             }
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {

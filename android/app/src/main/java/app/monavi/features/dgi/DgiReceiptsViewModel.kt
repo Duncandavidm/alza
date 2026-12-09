@@ -1,5 +1,6 @@
 package app.monavi.features.dgi
 
+import app.monavi.core.i18n.tr
 import app.monavi.system.reminders.Reminders
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,14 +38,14 @@ import java.time.Instant
 /** Texto claro por cada motivo de rechazo del parser — nunca un error técnico crudo. */
 val DgiUrlParseError.userMessage: String
     get() = when (this) {
-        DgiUrlParseError.NOT_DGI_HOST -> "Ese código no es de una factura electrónica."
-        DgiUrlParseError.MISSING_PARAMS -> "El código QR está incompleto."
-        DgiUrlParseError.NOT_PRODUCTION -> "Ese código es de ambiente de pruebas, no de una factura real."
+        DgiUrlParseError.NOT_DGI_HOST -> tr("Ese código no es de una factura electrónica.")
+        DgiUrlParseError.MISSING_PARAMS -> tr("El código QR está incompleto.")
+        DgiUrlParseError.NOT_PRODUCTION -> tr("Ese código es de ambiente de pruebas, no de una factura real.")
         DgiUrlParseError.CUFE_WRONG_LENGTH, DgiUrlParseError.CUFE_BAD_PREFIX, DgiUrlParseError.CUFE_MALFORMED ->
-            "El código de la factura (CUFE) no tiene el formato esperado."
+            tr("El código de la factura (CUFE) no tiene el formato esperado.")
         DgiUrlParseError.AMBIENTE_MISMATCH, DgiUrlParseError.JWT_FIELD_MISMATCH ->
-            "Los datos del código QR no coinciden entre sí — podría estar alterado."
-        DgiUrlParseError.JWT_MALFORMED -> "No se pudo leer la firma del código QR."
+            tr("Los datos del código QR no coinciden entre sí — podría estar alterado.")
+        DgiUrlParseError.JWT_MALFORMED -> tr("No se pudo leer la firma del código QR.")
     }
 
 /** Lo que pide el flujo de facturas al servidor (falso en las pruebas). */
@@ -227,7 +228,7 @@ class DgiReceiptsModel(
             backend.giveConsent(userId)
             hasConsented = true
         } catch (e: Exception) {
-            errorMessage = "No se pudo guardar tu confirmación: ${e.localizedMessage ?: e}"
+            errorMessage = tr("No se pudo guardar tu confirmación: %@", e.localizedMessage ?: e)
         }
     }
 
@@ -239,14 +240,14 @@ class DgiReceiptsModel(
         }
         val tier = when (val freshness = DgiReceiptValidation.checkFreshness(parsed.fields.fechaISO, now())) {
             DgiReceiptValidation.FreshnessResult.Future ->
-                return ScanProcessResult.Invalid("Esta factura tiene fecha futura — revisa que sea el código correcto.")
+                return ScanProcessResult.Invalid(tr("Esta factura tiene fecha futura — revisa que sea el código correcto."))
             DgiReceiptValidation.FreshnessResult.TooOld -> return ScanProcessResult.Invalid(
-                "Esta factura es de un mes anterior — solo se pueden registrar facturas del mes en curso (o del mes pasado durante los primeros ${DgiReceiptValidation.PREVIOUS_MONTH_GRACE_DAYS} días del mes).",
+                tr("Esta factura es de un mes anterior — solo se pueden registrar facturas del mes en curso (o del mes pasado durante los primeros %@ días del mes).", DgiReceiptValidation.PREVIOUS_MONTH_GRACE_DAYS),
             )
-            DgiReceiptValidation.FreshnessResult.InvalidDate -> return ScanProcessResult.Invalid("No se pudo leer la fecha de la factura.")
+            DgiReceiptValidation.FreshnessResult.InvalidDate -> return ScanProcessResult.Invalid(tr("No se pudo leer la fecha de la factura."))
             is DgiReceiptValidation.FreshnessResult.Ok -> freshness.tier
         }
-        if (backend.isAlreadyScannedByMe(parsed.cufe, userId)) return ScanProcessResult.Invalid("Ya escaneaste esta factura antes.")
+        if (backend.isAlreadyScannedByMe(parsed.cufe, userId)) return ScanProcessResult.Invalid(tr("Ya escaneaste esta factura antes."))
         val merchant = backend.merchant(parsed.fields.ruc)
         return ScanProcessResult.Ready(
             ScanDraft(parsed = parsed, merchant = merchant, cashbackTier = tier, category = TransactionCategory.fromRaw(merchant?.category)),
@@ -341,7 +342,7 @@ class DgiReceiptsModel(
             backend.deleteReceipt(receipt)
             receipts = receipts.filterNot { it.id == receipt.id }
         } catch (e: Exception) {
-            errorMessage = "No se pudo borrar: ${e.localizedMessage ?: e}"
+            errorMessage = tr("No se pudo borrar: %@", e.localizedMessage ?: e)
         }
     }
 

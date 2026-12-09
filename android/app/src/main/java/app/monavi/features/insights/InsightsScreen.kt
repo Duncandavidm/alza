@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.monavi.core.L
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.AIInsight
 import app.monavi.features.onboarding.FormSection
@@ -132,23 +133,23 @@ fun InsightsContent(state: InsightsUiState, actions: InsightsActions = InsightsA
     val colors = MonAviTheme.colors
     val type = MonAviTheme.type
     SettingsPage(
-        title = "Análisis",
+        title = tr("Análisis"),
         onBack = null,
         trailing = {
             if (state.isGenerating) {
                 Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { IosActivityIndicator() }
             } else {
-                GlassCircleButton(Icons.Filled.AutoFixHigh, contentDescription = "Generar", onClick = actions.onGenerate, tint = MonAviBrand.primary)
+                GlassCircleButton(Icons.Filled.AutoFixHigh, contentDescription = tr("Generar"), onClick = actions.onGenerate, tint = MonAviBrand.primary)
             }
         },
     ) {
         FormSection {
-            row(padded = false) { ListRow("Tu plan en 7 pasos", icon = Icons.Filled.Map, showsChevron = true, onClick = { actions.onOpen(InsightsRoute.PLAN) }) }
-            row(padded = false) { ListRow("Tu salud financiera", icon = Icons.Filled.Favorite, showsChevron = true, onClick = { actions.onOpen(InsightsRoute.HEALTH) }) }
-            row(padded = false) { ListRow("Gastos por categoría", icon = Icons.Filled.PieChart, showsChevron = true, onClick = { actions.onOpen(InsightsRoute.SPENDING) }) }
+            row(padded = false) { ListRow(tr("Tu plan en 7 pasos"), icon = Icons.Filled.Map, showsChevron = true, onClick = { actions.onOpen(InsightsRoute.PLAN) }) }
+            row(padded = false) { ListRow(tr("Tu salud financiera"), icon = Icons.Filled.Favorite, showsChevron = true, onClick = { actions.onOpen(InsightsRoute.HEALTH) }) }
+            row(padded = false) { ListRow(tr("Gastos por categoría"), icon = Icons.Filled.PieChart, showsChevron = true, onClick = { actions.onOpen(InsightsRoute.SPENDING) }) }
         }
 
-        FormSection(header = "Pregunta lo que sea") {
+        FormSection(header = tr("Pregunta lo que sea")) {
             row {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     QuestionField(
@@ -165,7 +166,7 @@ fun InsightsContent(state: InsightsUiState, actions: InsightsActions = InsightsA
                         val enabled = state.question.trim().isNotEmpty()
                         Icon(
                             Icons.Filled.ArrowCircleUp,
-                            contentDescription = "Enviar pregunta",
+                            contentDescription = tr("Enviar pregunta"),
                             tint = if (enabled) MonAviBrand.primary else colors.tertiaryLabel,
                             modifier = Modifier.size(28.dp).iosClickable(enabled = enabled, onClick = actions.onAsk),
                         )
@@ -179,17 +180,17 @@ fun InsightsContent(state: InsightsUiState, actions: InsightsActions = InsightsA
                 row {
                     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(answer, style = type.subheadline, color = colors.label)
-                        Text("Cerrar", style = type.caption, color = MonAviBrand.primary, modifier = Modifier.iosClickable(onClick = actions.onClearAnswer))
+                        Text(tr("Cerrar"), style = type.caption, color = MonAviBrand.primary, modifier = Modifier.iosClickable(onClick = actions.onClearAnswer))
                     }
                 }
             }
         }
 
-        FormSection(header = "Análisis") {
+        FormSection(header = tr("Análisis")) {
             if (state.isGenerating) {
                 row { MonAviCatLoader(L("Analizando tus cuentas y movimientos…"), Modifier.fillMaxWidth().padding(vertical = 12.dp), size = 200.dp) }
             } else if (state.insights.isEmpty() && !state.isLoading) {
-                row { Text("Genera un análisis con IA de tus cuentas y movimientos.", style = type.body, color = colors.secondaryLabel) }
+                row { Text(tr("Genera un análisis con IA de tus cuentas y movimientos."), style = type.body, color = colors.secondaryLabel) }
             }
             state.insights.forEach { insight ->
                 row(onDelete = { actions.onDismiss(insight) }) {
@@ -208,7 +209,7 @@ fun InsightsContent(state: InsightsUiState, actions: InsightsActions = InsightsA
 private fun QuestionField(value: String, onValueChange: (String) -> Unit, onSubmit: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MonAviTheme.colors
     Box(modifier, contentAlignment = Alignment.CenterStart) {
-        if (value.isEmpty()) Text("ej. ¿Cuánto gasté en comida este mes?", style = MonAviTheme.type.body, color = colors.tertiaryLabel, maxLines = 1)
+        if (value.isEmpty()) Text(tr("ej. ¿Cuánto gasté en comida este mes?"), style = MonAviTheme.type.body, color = colors.tertiaryLabel, maxLines = 1)
         BasicTextField(
             value = value,
             onValueChange = onValueChange,

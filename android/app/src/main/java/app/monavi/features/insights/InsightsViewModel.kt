@@ -4,7 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import app.monavi.core.AIFailure
 import app.monavi.core.L
+import app.monavi.core.i18n.AppLanguage
 import app.monavi.core.trimSwift
 import app.monavi.core.voice.VoiceAnswer
 import app.monavi.data.model.AIInsight
@@ -13,6 +15,9 @@ import app.monavi.data.model.AskFinancesResponse
 import app.monavi.data.repo.AIErrorMessage
 import app.monavi.data.repo.InsightsRepository
 import java.math.BigDecimal
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 // Port de MonAvi/Features/Insights/InsightsViewModel.swift (+ la pregunta por voz de
 // VoiceTransactionRecognizer.answerQuestion).
@@ -37,8 +42,38 @@ object SupabaseInsightsBackend : InsightsBackend {
     override suspend fun askByVoice(question: String) = InsightsRepository.askByVoice(question)
     override suspend fun fetchAskQuota() = InsightsRepository.fetchAskQuota()
     override suspend fun requestConsent() = AIConsentCenter.requestIfNeeded()
-    override fun friendlyAIError(error: Throwable, action: String) = AIErrorMessage.friendlyAIError(error, action)
-    override fun serverMessage(error: Throwable) = AIErrorMessage.userMessage(error)
+    override fun friendlyAIError(error: Throwable, action: String) =
+        InsightsAIErrorText.english(error) ?: AIErrorMessage.friendlyAIError(error, action)
+    override fun serverMessage(error: Throwable) = InsightsAIErrorText.english(error) ?: AIErrorMessage.userMessage(error)
+}
+
+/**
+ * Core/AIErrorMessage.swift (1.1.0): el 429 de las Edge Functions de IA trae
+ * `{"error": "<mensaje en español>", "code": ...}`. En inglés se muestra el
+ * equivalente según `code` en vez del texto del servidor.
+ */
+object InsightsAIErrorText {
+    /** El mensaje en inglés si la app está en inglés y el error es un 429 con texto; null si no. */
+    fun english(error: Throwable): String? {
+        if (AppLanguage.current != AppLanguage.ENGLISH) return null
+        val http = AIErrorMessage.failure(error) as? AIFailure.Http ?: return null
+        return englishMessage(http.code, http.body)
+    }
+
+    fun englishMessage(status: Int, body: String?): String? {
+        if (status != 429 || AIErrorMessage.message(body) == null) return null
+        val code = runCatching {
+            ((Json.parseToJsonElement(body!!) as? JsonObject)?.get("code") as? JsonPrimitive)?.takeIf { it.isString }?.content
+        }.getOrNull()
+        return englishMessage(code)
+    }
+
+    fun englishMessage(code: String?): String = when (code) {
+        "ai_consent" -> "To use this feature you need to allow AI. You can turn it on in Settings > Privacy."
+        "ai_budget" -> "AI features are paused for today due to high demand. They'll be back tomorrow. You can keep logging by hand."
+        "ai_quota" -> "You've reached the limit for this feature. It renews at the start of your next period."
+        else -> "Too many requests. Please try again in a few minutes."
+    }
 }
 
 class InsightsViewModel(private val backend: InsightsBackend = SupabaseInsightsBackend) : ViewModel() {

@@ -80,7 +80,7 @@ ya formateados (`String`) y callbacks.
 | `.lineLimit(1).minimumScaleFactor(x)` | `ScaledText` | |
 | `.shadow(color:radius:x:y:)`, `.strokeBorder(...)` | `Modifier.iosShadow(...)`, `Modifier.strokeBorder(...)` | Sombra con blur gaussiano como Core Animation. |
 | `DashboardTabView` (Features/Dashboard/DashboardTabView.swift) | `MainShell` / `MainScreen` (`ui/main/MainScreen.kt`) + `MonAviTabBar` | 5 pestañas: Hoy, Resumen, Presupuestos, Análisis, Ajustes. `MonAviTabBar(tabs, selectedIndex, onSelect, style, tint)`. |
-| pestaña Análisis | `features/insights/InsightsScreen.kt` | Marcador "Próximamente" hasta portar la pantalla. |
+| pestaña Análisis | `features/insights/InsightsScreen.kt` | La pantalla real (grupo D). |
 
 ## Ícono y arranque
 

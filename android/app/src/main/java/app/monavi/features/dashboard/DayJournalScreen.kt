@@ -123,8 +123,8 @@ private sealed interface HoySheet {
     ) : HoySheet
     data object DebtPayment : HoySheet
     data object SavingsContribution : HoySheet
-    data class DgiConsent(val linkTo: String?) : HoySheet
-    data class InvoiceScan(val linkTo: String?) : HoySheet
+    data class DgiConsent(val linkTo: FinanceTransaction?) : HoySheet
+    data class InvoiceScan(val linkTo: FinanceTransaction?) : HoySheet
     data object AddBudget : HoySheet
     data class BudgetDetail(val budgetId: String) : HoySheet
     data class Transfer(val sourceId: String?) : HoySheet
@@ -278,7 +278,7 @@ private fun DayJournalHost(backend: DashboardBackend) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    fun startInvoiceScan(linkTo: String?) {
+    fun startInvoiceScan(linkTo: FinanceTransaction?) {
         sheet = if (model.hasDgiConsent) HoySheet.InvoiceScan(linkTo) else HoySheet.DgiConsent(linkTo)
     }
 
@@ -391,7 +391,7 @@ private fun DayJournalHost(backend: DashboardBackend) {
             backend = backend,
             autoStartVoice = current.voice,
             existingTransaction = current.existing,
-            onScanInvoice = if (current.existing == null && current.initialType == null) { expense -> startInvoiceScan(expense.id) } else null,
+            onScanInvoice = if (current.existing == null && current.initialType == null) { expense -> startInvoiceScan(expense) } else null,
             initialMovementType = current.initialType,
             initialAccountId = current.initialAccountId,
         )
@@ -405,10 +405,11 @@ private fun DayJournalHost(backend: DashboardBackend) {
             AccountTransferSheet(uid, backend, preselectedSourceId = current.sourceId, onDone = { sheet = null; afterSheet() }, onDismiss = { sheet = null; afterSheet() }, initialAccounts = model.accounts)
         }
         HoySheet.SavingsContribution -> destinations.savingsContribution { sheet = null; afterSheet() }
-        is HoySheet.DgiConsent -> destinations.dgiConsent({ sheet = HoySheet.InvoiceScan(current.linkTo) }, { sheet = null })
+        // Al aceptar, el permiso cede su lugar al escáner (iOS: onAccepted() y luego dismiss()).
+        is HoySheet.DgiConsent -> destinations.dgiConsent({ sheet = HoySheet.InvoiceScan(current.linkTo) }, { if (sheet == current) sheet = null })
         is HoySheet.InvoiceScan -> destinations.invoiceScan(current.linkTo) { sheet = null; afterSheet() }
-        HoySheet.AddBudget -> destinations.addBudget { sheet = null; afterSheet() }
-        is HoySheet.BudgetDetail -> destinations.budgetDetail(current.budgetId) { sheet = null; afterSheet() }
+        HoySheet.AddBudget -> destinations.addBudget(model.budgets) { sheet = null; afterSheet() }
+        is HoySheet.BudgetDetail -> destinations.budgetDetail(current.budgetId, model.budgets) { sheet = null; afterSheet() }
         is HoySheet.DayClose -> DayCloseSummarySheet(current.summary) {
             sheet = null
             userId?.let { model.markDayClosed(it, if (current.summary.headline == null) Instant.now() else MonAviCalendar.current.addDays(Instant.now(), -1)) }

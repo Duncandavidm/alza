@@ -88,6 +88,40 @@ fun BudgetDetailEntry(
     })
 }
 
+/**
+ * La hoja de un presupuesto abierta por su id (Hoy: barra de presupuestos y avisos del
+ * guardián). Con `progresses` ya cargados se abre de una vez; si no está ahí, los carga.
+ */
+@Composable
+fun BudgetDetailByIdEntry(
+    budgetId: String,
+    onDismiss: () -> Unit,
+    progresses: List<BudgetProgress> = emptyList(),
+    onChanged: () -> Unit = {},
+) {
+    val viewModel = remember { BudgetsViewModel().also { it.load(progresses) } }
+    viewModel.store = rememberMonAviPrefs()
+    var looked by remember { mutableStateOf(progresses.any { it.id == budgetId }) }
+    LaunchedEffect(budgetId) {
+        val userId = Backend.userId
+        if (userId != null) {
+            if (!looked) viewModel.refresh(userId)
+            viewModel.loadPlan(userId)
+        }
+        looked = true
+    }
+    val progress = viewModel.progresses.firstOrNull { it.id == budgetId }
+    if (progress != null) {
+        BudgetDetailSheet(viewModel, progress, { Backend.userId }, onDismiss = {
+            onDismiss()
+            onChanged()
+        })
+    } else if (looked) {
+        // Ya no existe (lo borraron en otro lado): no hay nada que mostrar.
+        LaunchedEffect(Unit) { onDismiss() }
+    }
+}
+
 @Composable
 internal fun BudgetDetailSheet(
     viewModel: BudgetsViewModel,

@@ -696,6 +696,32 @@ internal fun QuickAddSheet(
     }
 }
 
+/**
+ * Anotar / editar un movimiento fuera de Hoy (QuickAddView con su propio DayJournalViewModel, como
+ * el Resumen de iOS, o AddTransactionView(initialMovementType: .ingreso) desde la revisión de una
+ * factura). Carga sus cuentas y deudas; `accounts` las adelanta si quien abre ya las tiene.
+ * «Págate primero» y el redondeo salen solos al guardar (TransactionsRepository.add).
+ */
+@Composable
+fun QuickAddEntry(
+    onDismiss: () -> Unit,
+    existing: FinanceTransaction? = null,
+    initialMovementType: MovementType? = null,
+    accounts: List<Account> = emptyList(),
+    backend: DashboardBackend = RepositoryDashboardBackend,
+) {
+    val userId = currentUserId()
+    val model = remember { DayJournalModel(backend).also { if (accounts.isNotEmpty()) it.accounts = accounts } }
+    LaunchedEffect(userId) { if (userId != null) model.refresh(userId) }
+    QuickAddSheet(
+        model = model,
+        onDismiss = onDismiss,
+        backend = backend,
+        existingTransaction = existing,
+        initialMovementType = initialMovementType,
+    )
+}
+
 /** El formulario sin estado de pantalla (para Hoy y para las capturas). */
 @Composable
 internal fun QuickAddContent(

@@ -62,6 +62,7 @@ import app.monavi.data.model.DgiReceipt
 import app.monavi.data.model.DgiReceiptDateFormat
 import app.monavi.data.model.DgiReceiptStatus
 import app.monavi.data.model.FinanceTransaction
+import app.monavi.data.model.MovementType
 import app.monavi.data.model.TransactionCategory
 import app.monavi.features.rewards.LoadingLabel
 import app.monavi.features.rewards.PushedScreen
@@ -69,7 +70,7 @@ import app.monavi.features.rewards.Refreshable
 import app.monavi.features.rewards.RewardActionButton
 import app.monavi.features.rewards.RewardDates
 import app.monavi.features.rewards.UnavailableView
-import app.monavi.features.settings.ComingSoonScreen
+import app.monavi.features.dashboard.QuickAddEntry
 import app.monavi.features.settings.SwipeToDeleteRow
 import app.monavi.features.settings.ErrorAlert
 import app.monavi.features.settings.GlassCircleButton
@@ -98,17 +99,14 @@ import java.util.Locale
 // Port de MonAvi/Features/DgiReceipts: DgiConsentView, DgiReceiptsListView, ScanInvoiceView,
 // ScanReviewView e InvoiceScanLauncher.
 
-/**
- * Pantallas de otros grupos que abre el flujo de facturas. Por defecto "Próximamente"; el
- * integrador conecta las reales.
- */
+/** Pantallas de otros grupos que abre el flujo de facturas (ya conectadas a las reales). */
 class DgiDestinations(
-    /** AddTransactionView(initialMovementType: .ingreso) como hoja ("Registrar ingreso", grupo B). */
-    val addIncome: @Composable (accounts: List<Account>, onDismiss: () -> Unit) -> Unit = { _, onDismiss ->
-        IosSheet(onDismissRequest = onDismiss) {
-            SheetNavBar("Nuevo ingreso", leading = { GlassTextButton("Cancelar", onDismiss) })
-            ComingSoonScreen("Nuevo ingreso", onBack = null, inline = true)
-        }
+    /**
+     * AddTransactionView(initialMovementType: .ingreso) como hoja ("Registrar ingreso"): el
+     * formulario de Anotar de Hoy (grupo B) en modo ingreso.
+     */
+    val addIncome: @Composable (accounts: List<Account>, onDismiss: () -> Unit) -> Unit = { accounts, onDismiss ->
+        QuickAddEntry(onDismiss = onDismiss, initialMovementType = MovementType.INGRESO, accounts = accounts)
     },
 )
 

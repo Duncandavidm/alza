@@ -36,7 +36,9 @@ import app.monavi.core.budgets.BudgetPlanContext
 import app.monavi.core.budgets.BudgetRecommender
 import app.monavi.core.roundedTo
 import app.monavi.data.model.Budget
+import app.monavi.data.Backend
 import app.monavi.data.model.BudgetPeriod
+import app.monavi.data.model.BudgetProgress
 import app.monavi.data.model.NewBudget
 import app.monavi.data.model.TransactionCategory
 import app.monavi.data.model.UserCategory
@@ -101,6 +103,22 @@ internal object AddBudgetLogic {
         val limit = AppCountry.parseAmount(limitText) ?: return null
         return BudgetAdvisor.advice(category, period, BigDecimal.ZERO, limit, others, plan)
     }
+}
+
+/**
+ * «Nuevo presupuesto» desde fuera de la pestaña (Hoy: invitación, misión de bienvenida). Carga los
+ * presupuestos y el plan para que los consejos de BudgetAdviceCard salgan igual que en la pestaña.
+ */
+@Composable
+fun AddBudgetEntry(onDismiss: () -> Unit, progresses: List<BudgetProgress> = emptyList()) {
+    val viewModel = remember { BudgetsViewModel().also { it.load(progresses) } }
+    viewModel.store = rememberMonAviPrefs()
+    LaunchedEffect(Unit) {
+        val userId = Backend.userId ?: return@LaunchedEffect
+        viewModel.refresh(userId)
+        viewModel.loadPlan(userId)
+    }
+    AddBudgetSheet(viewModel, { Backend.userId }, onDismiss)
 }
 
 @Composable

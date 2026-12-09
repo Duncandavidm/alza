@@ -41,7 +41,7 @@ import app.monavi.core.CategoryDisplay
 import app.monavi.data.Backend
 import app.monavi.data.model.BudgetProgress
 import app.monavi.features.recurring.RecurringEntry
-import app.monavi.features.settings.ComingSoonScreen
+import app.monavi.features.debts.DebtsEntry
 import app.monavi.features.settings.ErrorAlert
 import app.monavi.ui.components.IosProgressBar
 import app.monavi.ui.components.SwipeActionsRow
@@ -62,12 +62,12 @@ import kotlinx.coroutines.launch
 const val RECOMMENDED_CARD_HIDDEN_KEY = "monavi.recommendedBudgetCardHidden"
 
 /**
- * Pantallas de otros grupos que se abren desde Presupuestos. Por defecto, "Próximamente".
- * - `debts`: DebtsView (paso «deudas» del plan para equilibrarse).
+ * Pantallas que se abren desde Presupuestos.
+ * - `debts`: DebtsView (paso «deudas» del plan para equilibrarse, grupo D).
  * - `recurring`: RecurringTransactionsView (de este grupo).
  */
 class BudgetsDestinations(
-    val debts: @Composable (onBack: () -> Unit) -> Unit = { onBack -> ComingSoonScreen("Deudas", onBack = onBack) },
+    val debts: @Composable (onBack: () -> Unit) -> Unit = { onBack -> DebtsEntry(onBack = onBack) },
     val recurring: @Composable (onBack: () -> Unit) -> Unit = { onBack -> RecurringEntry(onBack = onBack) },
 )
 

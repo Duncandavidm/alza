@@ -59,6 +59,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import app.monavi.core.SpanishDates
 import app.monavi.features.insights.AIConsentCenter
+import app.monavi.features.auth.EmailVerificationSheet
+import app.monavi.features.bills.BillsEntry
+import app.monavi.features.dashboard.AccountsEntry
+import app.monavi.features.debts.DebtsEntry
+import app.monavi.features.recurring.RecurringEntry
+import app.monavi.features.rewards.CashbackEntry
+import app.monavi.features.savings.SavingsGoalsEntry
 import app.monavi.ui.theme.MonAviShapes
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -91,33 +98,31 @@ enum class SettingsRoute {
 }
 
 /**
- * Pantallas de otras carpetas de iOS que Ajustes abre (las porta otro grupo). Por defecto,
- * "Próximamente"; quien integre pasa aquí la pantalla real.
+ * Pantallas de otras carpetas de iOS que Ajustes abre (las porta otro grupo), ya conectadas a las
+ * reales. Solo "Movimientos del banco" sigue en "Próximamente": las alertas del banco son de la
+ * etapa 3 (NotificationListenerService).
  */
 class SettingsDestinations(
     /** DashboardView ("Cuentas"). */
-    val accounts: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Cuentas", it, Icons.Filled.CreditCard) },
+    val accounts: @Composable (onBack: () -> Unit) -> Unit = { AccountsEntry(onBack = it) },
     /** BillsView ("Cuentas por pagar"). */
-    val bills: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Cuentas por pagar", it, Icons.Filled.Inbox) },
+    val bills: @Composable (onBack: () -> Unit) -> Unit = { BillsEntry(onBack = it) },
     /** DebtsView ("Deudas"). */
-    val debts: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Deudas", it, Icons.Filled.CreditCardOff) },
+    val debts: @Composable (onBack: () -> Unit) -> Unit = { DebtsEntry(onBack = it) },
     /** PointsHubView ("Cashback"). */
-    val cashback: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Cashback", it, Icons.Filled.Star) },
+    val cashback: @Composable (onBack: () -> Unit) -> Unit = { CashbackEntry(onBack = it) },
     /** RecurringTransactionsView ("Recurrentes"). */
-    val recurring: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Recurrentes", it, Icons.Filled.Autorenew) },
+    val recurring: @Composable (onBack: () -> Unit) -> Unit = { RecurringEntry(onBack = it) },
     /** SavingsGoalsView ("Metas de ahorro"). */
-    val savingsGoals: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Metas de ahorro", it, Icons.Filled.TrackChanges) },
+    val savingsGoals: @Composable (onBack: () -> Unit) -> Unit = { SavingsGoalsEntry(onBack = it) },
     /** BankAlertsGuideView: llega con NotificationListenerService (etapa 3). */
     val bankAlerts: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Movimientos del banco", it, Icons.Filled.NotificationsActive, inline = true) },
     /**
      * EmailVerificationSheet (Features/Auth, grupo A). Se muestra como hoja desde "Mi perfil";
      * recibe `onVerified` y `onDismiss`.
      */
-    val emailVerification: @Composable (onVerified: () -> Unit, onDismiss: () -> Unit) -> Unit = { _, onDismiss ->
-        IosSheet(onDismissRequest = onDismiss) {
-            SheetNavBar("Verificar correo", leading = { GlassTextButton("Cancelar", onDismiss) })
-            ComingSoonScreen("Verificar correo", onBack = null, icon = Icons.Filled.Email, inline = true)
-        }
+    val emailVerification: @Composable (onVerified: () -> Unit, onDismiss: () -> Unit) -> Unit = { onVerified, onDismiss ->
+        EmailVerificationSheet(onDismiss = onDismiss, onVerified = onVerified)
     },
 )
 
@@ -195,7 +200,11 @@ internal fun Context.shareText(text: String) {
  * animación lateral de iOS; atrás con el botón o el gesto/tecla del sistema).
  */
 @Composable
-fun SettingsScreen(destinations: SettingsDestinations = remember { SettingsDestinations() }) {
+fun SettingsScreen(
+    destinations: SettingsDestinations = remember { SettingsDestinations() },
+    /** Solo cuando Hoy la empuja (NavigationLink de DayJournalView): la raíz muestra «atrás». */
+    onBack: (() -> Unit)? = null,
+) {
     var stackText by rememberSaveable { mutableStateOf("") }
     val stack = if (stackText.isEmpty()) emptyList() else stackText.split("/").map { SettingsRoute.valueOf(it) }
     fun push(route: SettingsRoute) { stackText = (stack + route).joinToString("/") { it.name } }
@@ -217,7 +226,7 @@ fun SettingsScreen(destinations: SettingsDestinations = remember { SettingsDesti
     ) { current ->
         Box(Modifier.fillMaxSize()) {
             when (current.lastOrNull()) {
-                null -> SettingsRoot(onNavigate = ::push)
+                null -> SettingsRoot(onNavigate = ::push, onBack = onBack)
                 SettingsRoute.Profile -> ProfileSettingsScreen(onBack = ::pop, onNavigate = ::push, destinations = destinations)
                 SettingsRoute.Referral -> ReferralScreen(onBack = ::pop)
                 SettingsRoute.IncomeVerification -> IncomeVerificationScreen(onBack = ::pop)
@@ -240,7 +249,7 @@ fun SettingsScreen(destinations: SettingsDestinations = remember { SettingsDesti
 
 /** La raíz (SettingsView) con su estado real: preferencias, permiso, consentimientos y suscripción. */
 @Composable
-private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit) {
+private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val prefs = rememberSettingsPreferences()
     val scope = rememberCoroutineScope()
@@ -366,7 +375,7 @@ private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit) {
             }
         },
     )
-    SettingsContent(state, actions)
+    SettingsContent(state, actions, onBack = onBack)
 
     if (showTimePicker) {
         DailyLogTimePickerDialog(
@@ -392,9 +401,9 @@ internal fun formatAbbreviatedDate(instant: Instant, zone: ZoneId = ZoneId.syste
 
 /** Pantalla raíz de Ajustes, sin estado propio (también la usan las capturas). */
 @Composable
-fun SettingsContent(state: SettingsUiState, actions: SettingsActions) {
+fun SettingsContent(state: SettingsUiState, actions: SettingsActions, onBack: (() -> Unit)? = null) {
     val colors = MonAviTheme.colors
-    SettingsPage(title = "Ajustes", onBack = null) {
+    SettingsPage(title = "Ajustes", onBack = onBack) {
         SettingsSection {
             ListRow("Mi perfil", icon = Icons.Filled.AccountCircle, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Profile) })
             Sep()

@@ -1,22 +1,17 @@
 package app.monavi.features.rewards
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Payments
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import app.monavi.data.model.BrandCampaign
 import app.monavi.data.model.RewardRedemption
-import app.monavi.features.settings.ComingSoonScreen
+import app.monavi.features.savings.SavingsGoalsEntry
 
 // Puntos de entrada públicos de Premios / Cashback (grupo E) para las demás pantallas.
 
-/**
- * Pantallas de otros grupos que abren las de Premios. Por defecto "Próximamente"; el integrador
- * conecta las reales al unir las ramas.
- */
+/** Pantallas de otros grupos que abren las de Premios (ya conectadas a las reales). */
 class RewardsDestinations(
-    /** SavingsGoalsView ("Metas de ahorro"). */
-    val savingsGoals: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Metas de ahorro", it, Icons.Filled.Payments) },
+    /** SavingsGoalsView ("Metas de ahorro", grupo D). */
+    val savingsGoals: @Composable (onBack: () -> Unit) -> Unit = { SavingsGoalsEntry(onBack = it) },
 )
 
 /** "Dónde canjear" (RewardsView, pestaña Comercios). */

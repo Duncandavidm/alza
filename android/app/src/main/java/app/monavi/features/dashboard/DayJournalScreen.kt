@@ -123,8 +123,8 @@ private sealed interface HoySheet {
     ) : HoySheet
     data object DebtPayment : HoySheet
     data object SavingsContribution : HoySheet
-    data class DgiConsent(val linkTo: String?) : HoySheet
-    data class InvoiceScan(val linkTo: String?) : HoySheet
+    data class DgiConsent(val linkTo: FinanceTransaction?) : HoySheet
+    data class InvoiceScan(val linkTo: FinanceTransaction?) : HoySheet
     data object AddBudget : HoySheet
     data class BudgetDetail(val budgetId: String) : HoySheet
     data class Transfer(val sourceId: String?) : HoySheet
@@ -132,6 +132,17 @@ private sealed interface HoySheet {
     data class Snooze(val account: Account) : HoySheet
     data class DayClose(val summary: DayCloseSummary) : HoySheet
     data object DatePicker : HoySheet
+}
+
+/**
+ * Pedidos de fuera para Hoy (iOS: `NotificationRouter.quickAddRequestedAt` y la captura por voz):
+ * monavi://add abre Anotar movimiento y monavi://voice lo abre escuchando. Lo llena `MainScreen`;
+ * Hoy lo atiende en cuanto está en pantalla.
+ */
+object HoyRequests {
+    data class QuickAdd(val voice: Boolean)
+
+    var pendingQuickAdd by mutableStateOf<QuickAdd?>(null)
 }
 
 /** Lo que vive solo en la pantalla (no en el modelo): buscar, "ocultar por ahora", etc. */
@@ -189,7 +200,7 @@ class HoyActions(
 
 /**
  * Pestaña "Hoy" (DayJournalView.swift): el cuaderno del día con todo lo que Hoy muestra
- * y abre. Las pantallas de otros grupos llegan por [destinations] (por defecto "Próximamente").
+ * y abre. Las pantallas de otros grupos llegan por [destinations] (por defecto, las pantallas reales).
  */
 @Composable
 fun DashboardScreen(
@@ -212,7 +223,6 @@ private fun DayJournalHost(backend: DashboardBackend) {
     val scope = rememberCoroutineScope()
     val model = remember { DayJournalModel(backend) }
     val ui = remember { HoyUiState() }
-    val automation = SavingsAutomationCenter.shared
     var route by remember { mutableStateOf<HoyRoute?>(null) }
     var sheet by remember { mutableStateOf<HoySheet?>(null) }
     var pendingDeletion by remember { mutableStateOf<FinanceTransaction?>(null) }
@@ -279,7 +289,7 @@ private fun DayJournalHost(backend: DashboardBackend) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    fun startInvoiceScan(linkTo: String?) {
+    fun startInvoiceScan(linkTo: FinanceTransaction?) {
         sheet = if (model.hasDgiConsent) HoySheet.InvoiceScan(linkTo) else HoySheet.DgiConsent(linkTo)
     }
 
@@ -346,6 +356,15 @@ private fun DayJournalHost(backend: DashboardBackend) {
         onSavingsContribution = { sheet = HoySheet.SavingsContribution },
     )
 
+    // monavi://add o monavi://voice: Hoy vuelve a su raíz y abre Anotar (encima de lo que hubiera).
+    val externalQuickAdd = HoyRequests.pendingQuickAdd
+    LaunchedEffect(externalQuickAdd) {
+        val request = externalQuickAdd ?: return@LaunchedEffect
+        HoyRequests.pendingQuickAdd = null
+        route = null
+        sheet = HoySheet.QuickAdd(voice = request.voice)
+    }
+
     LaunchedEffect(model.searchQuery) {
         val uid = userId ?: return@LaunchedEffect
         if (ui.isSearching) model.search(uid)
@@ -392,10 +411,9 @@ private fun DayJournalHost(backend: DashboardBackend) {
             backend = backend,
             autoStartVoice = current.voice,
             existingTransaction = current.existing,
-            onScanInvoice = if (current.existing == null && current.initialType == null) { expense -> startInvoiceScan(expense.id) } else null,
+            onScanInvoice = if (current.existing == null && current.initialType == null) { expense -> startInvoiceScan(expense) } else null,
             initialMovementType = current.initialType,
             initialAccountId = current.initialAccountId,
-            onSaved = { created -> automation.didAdd(created, scope) },
         )
         HoySheet.DebtPayment -> userId?.let { uid ->
             CardPaymentSheet(uid, backend, preselectedDebtId = null, onDone = { sheet = null; afterSheet() }, onDismiss = { sheet = null; afterSheet() }, initialDebts = model.debts, initialAccounts = model.accounts)
@@ -407,10 +425,11 @@ private fun DayJournalHost(backend: DashboardBackend) {
             AccountTransferSheet(uid, backend, preselectedSourceId = current.sourceId, onDone = { sheet = null; afterSheet() }, onDismiss = { sheet = null; afterSheet() }, initialAccounts = model.accounts)
         }
         HoySheet.SavingsContribution -> destinations.savingsContribution { sheet = null; afterSheet() }
-        is HoySheet.DgiConsent -> destinations.dgiConsent({ sheet = HoySheet.InvoiceScan(current.linkTo) }, { sheet = null })
+        // Al aceptar, el permiso cede su lugar al escáner (iOS: onAccepted() y luego dismiss()).
+        is HoySheet.DgiConsent -> destinations.dgiConsent({ sheet = HoySheet.InvoiceScan(current.linkTo) }, { if (sheet == current) sheet = null })
         is HoySheet.InvoiceScan -> destinations.invoiceScan(current.linkTo) { sheet = null; afterSheet() }
-        HoySheet.AddBudget -> destinations.addBudget { sheet = null; afterSheet() }
-        is HoySheet.BudgetDetail -> destinations.budgetDetail(current.budgetId) { sheet = null; afterSheet() }
+        HoySheet.AddBudget -> destinations.addBudget(model.budgets) { sheet = null; afterSheet() }
+        is HoySheet.BudgetDetail -> destinations.budgetDetail(current.budgetId, model.budgets) { sheet = null; afterSheet() }
         is HoySheet.DayClose -> DayCloseSummarySheet(current.summary) {
             sheet = null
             userId?.let { model.markDayClosed(it, if (current.summary.headline == null) Instant.now() else MonAviCalendar.current.addDays(Instant.now(), -1)) }

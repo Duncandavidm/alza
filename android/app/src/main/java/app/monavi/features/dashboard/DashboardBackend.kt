@@ -8,7 +8,6 @@ import app.monavi.data.model.AccountType
 import app.monavi.data.model.AskFinancesResponse
 import app.monavi.data.model.Bill
 import app.monavi.data.model.BudgetProgress
-import app.monavi.data.model.ConsentPurpose
 import app.monavi.data.model.Debt
 import app.monavi.data.model.FinanceTransaction
 import app.monavi.data.model.IncomeStatus
@@ -27,11 +26,11 @@ import app.monavi.data.repo.AccountsRepository
 import app.monavi.data.repo.BillsRepository
 import app.monavi.data.repo.BudgetsRepository
 import app.monavi.data.repo.CardPointsRepository
-import app.monavi.data.repo.ConsentRepository
 import app.monavi.data.repo.DebtsRepository
 import app.monavi.data.repo.IncomeVerificationRepository
 import app.monavi.data.repo.InsightsRepository
 import app.monavi.data.repo.PaymentAdviceRepository
+import app.monavi.features.insights.AIConsentCenter
 import app.monavi.data.repo.ProfileRepository
 import app.monavi.data.repo.RecurringRepository
 import app.monavi.data.repo.RewardsRepository
@@ -91,6 +90,10 @@ interface DashboardBackend {
     suspend fun hasDgiConsent(userId: String): Boolean
     suspend fun userCategories(): List<UserCategory>
 
+    /**
+     * Permiso de IA para la voz (iOS: `AIConsentCenter.shared.requestIfNeeded()`): true si ya lo dio;
+     * si no, lo pide con la hoja de `AIConsentHost` (montado en MainScreen) y espera la respuesta.
+     */
     suspend fun hasAIConsent(userId: String): Boolean
     suspend fun parseVoice(transcript: String): ParsedVoiceTransaction
     suspend fun askByVoice(question: String): AskFinancesResponse
@@ -156,8 +159,7 @@ object RepositoryDashboardBackend : DashboardBackend {
     override suspend fun hasDgiConsent(userId: String) = ProfileRepository.hasDgiScanConsent(userId)
     override suspend fun userCategories() = UserCategoriesRepository.fetchAll()
 
-    override suspend fun hasAIConsent(userId: String) =
-        runCatching { ConsentRepository.current(userId, ConsentPurpose.IA)?.granted == true }.getOrDefault(false)
+    override suspend fun hasAIConsent(userId: String) = AIConsentCenter.requestIfNeeded(userId)
     override suspend fun parseVoice(transcript: String) = UtilityFunctionsRepository.parseVoiceTransaction(transcript)
     override suspend fun askByVoice(question: String) = InsightsRepository.askByVoice(question)
     override suspend fun paymentAdvice(userId: String, incomeAmount: BigDecimal): PaymentAdviceResponse {

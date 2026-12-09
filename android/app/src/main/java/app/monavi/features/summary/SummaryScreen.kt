@@ -76,7 +76,7 @@ import app.monavi.features.budgets.EmptyStateView
 import app.monavi.features.budgets.InlineTitleBar
 import app.monavi.features.budgets.IosConfirmationDialog
 import app.monavi.features.budgets.categoryColor
-import app.monavi.features.settings.ComingSoonScreen
+import app.monavi.features.dashboard.QuickAddEntry
 import app.monavi.features.settings.ErrorAlert
 import app.monavi.features.settings.GlassTextButton
 import app.monavi.features.settings.IosSheet
@@ -100,16 +100,13 @@ import kotlinx.coroutines.launch
 // Port de MonAvi/Features/Summary/SummaryView.swift (pestaña «Resumen»).
 
 /**
- * Pantallas de otros grupos que abre el Resumen. Por defecto, "Próximamente".
- * - `quickAdd`: QuickAddView (grupo B). `existing` = null para anotar uno nuevo (botón +),
- *   o el movimiento a editar. Debe llamar `onDismiss` al cerrarse (el Resumen recarga).
+ * Pantallas de otros grupos que abre el Resumen.
+ * - `quickAdd`: QuickAddView (grupo B) en hoja. `existing` = null para anotar uno nuevo (botón +),
+ *   o el movimiento a editar. Llama `onDismiss` al cerrarse (el Resumen recarga).
  */
 class SummaryDestinations(
     val quickAdd: @Composable (existing: FinanceTransaction?, onDismiss: () -> Unit) -> Unit = { existing, onDismiss ->
-        IosSheet(onDismissRequest = onDismiss) {
-            SheetNavBar(if (existing == null) "Anotar movimiento" else "Editar movimiento", leading = { GlassTextButton("Cancelar", onDismiss) })
-            ComingSoonScreen("Anotar movimiento", onBack = null, icon = Icons.Filled.Add, inline = true)
-        }
+        QuickAddEntry(onDismiss = onDismiss, existing = existing)
     },
 )
 

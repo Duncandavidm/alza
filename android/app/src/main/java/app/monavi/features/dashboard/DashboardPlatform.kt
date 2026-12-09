@@ -31,8 +31,8 @@ class SharedPreferencesKeyValueStore(private val prefs: SharedPreferences) : Key
 }
 
 /**
- * Conecta `MonAviStores` (InMemory por defecto) al archivo "monavi". Lo llama la pantalla Hoy
- * al aparecer; el integrador puede moverlo a `MonAviApp.onCreate`. Idempotente.
+ * Conecta `MonAviStores` (InMemory por defecto) al archivo "monavi". Lo llama `MonAviApp.onCreate`
+ * (y Hoy al aparecer, para las pruebas). Idempotente.
  */
 object DashboardStores {
     const val PREFS_FILE = "monavi"

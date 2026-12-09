@@ -19,12 +19,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -65,8 +67,11 @@ import java.math.RoundingMode
 
 /**
  * `CelebrationCenter.shared` de iOS: la fiesta global (meta cumplida, escalón del fondo de
- * emergencia, reto cumplido, deuda pagada). En iOS la muestra RootView; aquí la muestra
- * [CelebrationCenterHost] en cada pantalla de este grupo (el integrador puede subirlo a la raíz).
+ * emergencia, reto cumplido, deuda pagada, mes en presupuesto, misión, «Te pagaste primero»).
+ * Una sola para toda la app (Hoy usa la misma a través de `features/dashboard`). En iOS la
+ * muestra RootView; aquí la monta una vez `MainScreen` (con `AppOverlays`), y
+ * [CelebrationCenterHost] solo la dibuja si no hay un host más arriba (pantallas sueltas,
+ * capturas).
  */
 object CelebrationCenter {
     private val state = MutableStateFlow<CelebrationEvent?>(null)
@@ -81,11 +86,23 @@ object CelebrationCenter {
     }
 }
 
-/** `.celebration($center.event)`: la fiesta de [CelebrationCenter] encima de `content`. */
+/** true debajo de un host de la fiesta: los de más abajo no la dibujan otra vez. */
+val LocalCelebrationHostMounted = staticCompositionLocalOf { false }
+
+/**
+ * `.celebration($center.event)`: la fiesta de [CelebrationCenter] encima de `content`. Si ya hay
+ * un host más arriba (el de toda la app en `MainScreen`), solo dibuja `content`.
+ */
 @Composable
 fun CelebrationCenterHost(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    if (LocalCelebrationHostMounted.current) {
+        Box(modifier, content = content)
+        return
+    }
     val event by CelebrationCenter.event.collectAsState()
-    CelebrationHost(event = event, onDismiss = { CelebrationCenter.dismiss() }, modifier = modifier, content = content)
+    CelebrationHost(event = event, onDismiss = { CelebrationCenter.dismiss() }, modifier = modifier) {
+        CompositionLocalProvider(LocalCelebrationHostMounted provides true) { content() }
+    }
 }
 
 /** Lo que iOS hace con APIs de Apple y en Android llega en la etapa 3. */

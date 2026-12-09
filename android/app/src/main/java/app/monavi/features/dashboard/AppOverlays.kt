@@ -3,6 +3,8 @@ package app.monavi.features.dashboard
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -18,6 +20,8 @@ import app.monavi.core.savings.SavingsAutomationMath
 import app.monavi.data.model.FinanceTransaction
 import app.monavi.data.model.MovementType
 import app.monavi.data.model.SavingsGoal
+import app.monavi.features.insights.LocalCelebrationHostMounted
+import app.monavi.features.insights.CelebrationCenter as SharedCelebrationCenter
 import app.monavi.ui.components.CelebrationEvent
 import app.monavi.ui.components.CelebrationHost
 import kotlinx.coroutines.CoroutineScope
@@ -26,17 +30,16 @@ import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.time.Instant
 
-/** CelebrationCenter.swift: una fiesta a la vez para toda la app (meta, mes en presupuesto, misión). */
+/**
+ * CelebrationCenter.swift: una fiesta a la vez para toda la app (meta, mes en presupuesto, misión).
+ * Es la misma de `features/insights` (una sola fuente, como `CelebrationCenter.shared` de iOS).
+ */
 object CelebrationCenter {
-    var event by mutableStateOf<CelebrationEvent?>(null)
+    val event: CelebrationEvent? get() = SharedCelebrationCenter.event.value
 
-    fun celebrate(event: CelebrationEvent) {
-        this.event = event
-    }
+    fun celebrate(event: CelebrationEvent) = SharedCelebrationCenter.celebrate(event)
 
-    fun dismiss() {
-        event = null
-    }
+    fun dismiss() = SharedCelebrationCenter.dismiss()
 }
 
 /** «Págate primero» pendiente: entró un ingreso y se propone apartar una parte. */
@@ -172,7 +175,8 @@ class SavingsAutomationCenter(
 
 /**
  * Lo que RootView.swift pone encima de todo: las fiestas (CelebrationCenter) y el
- * aviso «¿Te pagas primero?». Envuelve el contenido de la app.
+ * aviso «¿Te pagas primero?». Envuelve el contenido de la app; `MainScreen` lo monta una vez.
+ * Si ya hay uno más arriba ([LocalCelebrationHostMounted]), solo dibuja `content`.
  */
 @Composable
 fun AppOverlays(
@@ -180,9 +184,16 @@ fun AppOverlays(
     showPayYourselfFirst: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    if (LocalCelebrationHostMounted.current) {
+        content()
+        return
+    }
     val scope = rememberCoroutineScope()
-    CelebrationHost(event = CelebrationCenter.event, onDismiss = CelebrationCenter::dismiss) {
-        Box(Modifier.fillMaxSize()) { content() }
+    val event by SharedCelebrationCenter.event.collectAsState()
+    CelebrationHost(event = event, onDismiss = CelebrationCenter::dismiss) {
+        Box(Modifier.fillMaxSize()) {
+            CompositionLocalProvider(LocalCelebrationHostMounted provides true) { content() }
+        }
     }
     val offer = automation.offer
     if (offer != null && showPayYourselfFirst) {

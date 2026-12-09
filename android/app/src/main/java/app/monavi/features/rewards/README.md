@@ -70,12 +70,12 @@ Screens read data through the repositories and backends in `core`/`data`. They n
 - `DgiLinkInvoiceEntry(transaction, onFinished, destinations)`: "¿Te dieron factura?" after logging an expense.
 - `InvoiceMonthSummaryEntry(onBack)`, `PurchasesEntry(onBack)`.
 
-## Destinations from other groups (connected by the integrator)
+## Destinations from other groups (wired)
 
-- `RewardsDestinations.savingsGoals`: "Metas de ahorro" (savings goals). Default is `ComingSoonScreen`.
-- `DgiDestinations.addIncome`: the income form from group B (AddTransaction). Default is a sheet with "Nuevo ingreso" / Próximamente.
-- Movement detail (group B) and Settings (group F): Coming soon placeholders until the branches are merged.
-- Reused imports: `EmailVerificationSheet` (auth) for email gating, `MarketStudyConsentScreen` (settings) for cashback consent, `ComingSoonScreen`, `MenuPickerRow` and `PlayStore.APP_URL` (settings).
+- `RewardsDestinations.savingsGoals`: "Metas de ahorro" → `SavingsGoalsEntry` (group D).
+- `DgiDestinations.addIncome`: the income form from group B (AddTransactionView in income mode) → `QuickAddEntry(initialMovementType = INGRESO)`.
+- `DgiConsentEntry(onAccepted, onDismiss)`: the consent sheet on its own (Hoy shows it before the first scan).
+- Reused imports: `EmailVerificationSheet` (auth) for email gating, `MarketStudyConsentScreen` (settings) for cashback consent, `MenuPickerRow` and `PlayStore.APP_URL` (settings).
 
 ## Gaps compared with iOS (Apple-only or deferred)
 
@@ -90,8 +90,9 @@ Screens read data through the repositories and backends in `core`/`data`. They n
 - **Branch chooser**: the SwiftUI `Menu`/`confirmationDialog` becomes a bottom action sheet.
 - **"Descárgala en el App Store"** becomes "Descárgala en Google Play". The shared text uses the Play Store URL.
 - **Share image**: drawn with `Canvas` (`InvoiceShareImage`) instead of `ImageRenderer`. The on-screen card grows if the headline needs 3 lines (iOS fixes it at 330 pt).
-- **Receiving a QR/PDF shared from another app**: the `ACTION_SEND`/`VIEW` intent filter is left to the integrator (`MainActivity` is not part of this group). It must call `DgiScanEntry(payload = …)`.
-- **Swipe to delete in Settings** (group F, `SwipeToDeleteRow`): its red background shows at the corners when not swiping. DGI uses its own row (`DeleteSwipeRow`) that only paints while swiping. Not fixed in settings because it belongs to another group.
+- **Receiving a QR/PDF shared from another app**: `MainActivity` accepts `ACTION_SEND` / `ACTION_VIEW` with a PDF or photo (the iOS document types) and monavi://scan; it reads the QR with `MlKitQrScanner.payloadFromFile` and `MainScreen` opens `DgiScanEntry(payload = …)` (or the "No encontramos la factura" alert).
+- **Today cards**: iOS 1.1.5 does not place `RewardsForYouCard` or `BrandCampaignsTodayRow` in Hoy, and Hoy uses its own port of `WelcomeMissionCard` (features/dashboard). The ones in `HoyCards.kt` / `BrandCampaigns.kt` stay unused.
+- **Swipe to delete**: DGI uses the shared `SwipeToDeleteRow` from features/settings, which only paints the red background while swiping (so it does not show at the rounded corners of the section).
 
 ## Tests
 

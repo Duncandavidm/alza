@@ -1,89 +1,78 @@
 package app.monavi.features.dashboard
 
-import androidx.activity.compose.BackHandler
-import app.monavi.data.model.PaymentAdviceItem
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CardGiftcard
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Inbox
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Savings
-import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
-import app.monavi.features.settings.ComingSoonScreen
-import app.monavi.features.settings.GlassTextButton
+import app.monavi.data.Backend
+import app.monavi.data.model.BudgetProgress
+import app.monavi.data.model.FinanceTransaction
+import app.monavi.data.model.PaymentAdviceItem
+import app.monavi.features.bills.BillsEntry
+import app.monavi.features.bills.PaymentAdviceEntry
+import app.monavi.features.budgets.AddBudgetEntry
+import app.monavi.features.budgets.BudgetDetailByIdEntry
+import app.monavi.features.dgi.DgiConsentEntry
+import app.monavi.features.dgi.DgiScanEntry
+import app.monavi.features.insights.FinancialHealthEntry
+import app.monavi.features.insights.SpendingInsightsEntry
+import app.monavi.features.rewards.PointsEntry
+import app.monavi.features.savings.QuickSavingsContributionSheet
+import app.monavi.features.savings.SavingsGoalsEntry
 import app.monavi.features.settings.IncomeVerificationScreen
-import app.monavi.features.settings.IosSheet
-import app.monavi.features.settings.SettingsDestinations
 import app.monavi.features.settings.SettingsScreen
-import app.monavi.features.settings.SheetNavBar
 
 /**
- * Pantallas de otros grupos que Hoy abre. Cada una arranca como "Próximamente"; el
- * integrador pasa las reales al crear `DashboardScreen(destinations = …)`.
- *
- * Las de tipo "push" reciben `onBack`; las hojas reciben `onDismiss`.
+ * Pantallas de otros grupos que Hoy abre, ya conectadas a las reales (igual que
+ * DayJournalView.swift: `NavigationLink`/`navigationDestination` = push con `onBack`;
+ * `.sheet` = hoja con `onDismiss`). Las pruebas pueden pasar otras.
  */
 @Immutable
 class DashboardDestinations(
-    /** SettingsView (grupo F). Hoy la empuja desde el engrane del encabezado. */
-    val settings: @Composable (onBack: () -> Unit) -> Unit = { onBack ->
-        BackHandler(onBack = onBack)
-        SettingsScreen(SettingsDestinations(accounts = { AccountsEntry(onBack = it) }))
-    },
-    /** PointsHubView ("Canjear premios", el regalo de la barra) — grupo E. */
-    val pointsHub: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Cashback", it, Icons.Filled.CardGiftcard) },
+    /** SettingsView (grupo F). Hoy la empuja desde el engrane del encabezado (con «atrás»). */
+    val settings: @Composable (onBack: () -> Unit) -> Unit = { onBack -> SettingsScreen(onBack = onBack) },
+    /** PointsHubView ("Canjear premios", el regalo de la barra) — grupo E. Push. */
+    val pointsHub: @Composable (onBack: () -> Unit) -> Unit = { PointsEntry(onBack = it) },
     /**
-     * ScanInvoiceView (grupo E). `linkTo` = id del gasto recién anotado al que se une la factura
-     * (null desde el botón de escanear). Hoja: `onDismiss` al terminar.
+     * ScanInvoiceView (grupo E, con el permiso de la DGI si aún falta). `linkTo` = el gasto recién
+     * anotado al que se une la factura (null desde el botón de escanear). Hoja: `onDismiss` al terminar.
      */
-    val invoiceScan: @Composable (linkTo: String?, onDismiss: () -> Unit) -> Unit = { _, onDismiss ->
-        SheetPlaceholder("Escanear factura", onDismiss)
+    val invoiceScan: @Composable (linkTo: FinanceTransaction?, onDismiss: () -> Unit) -> Unit = { linkTo, onDismiss ->
+        DgiScanEntry(linkTo = linkTo, onFinished = onDismiss)
     },
     /** DgiConsentView (grupo E): se muestra antes del primer escaneo. `onAccepted` sigue al escáner. */
-    val dgiConsent: @Composable (onAccepted: () -> Unit, onDismiss: () -> Unit) -> Unit = { _, onDismiss ->
-        SheetPlaceholder("Facturas DGI", onDismiss)
+    val dgiConsent: @Composable (onAccepted: () -> Unit, onDismiss: () -> Unit) -> Unit = { onAccepted, onDismiss ->
+        DgiConsentEntry(onAccepted = onAccepted, onDismiss = onDismiss)
     },
-    /** AddBudgetView (grupo C), hoja. */
-    val addBudget: @Composable (onDismiss: () -> Unit) -> Unit = { SheetPlaceholder("Nuevo presupuesto", it) },
+    /** AddBudgetView (grupo C), hoja. `progresses` = los presupuestos que Hoy ya cargó. */
+    val addBudget: @Composable (progresses: List<BudgetProgress>, onDismiss: () -> Unit) -> Unit = { progresses, onDismiss ->
+        AddBudgetEntry(onDismiss = onDismiss, progresses = progresses)
+    },
     /** BudgetDetailSheet (grupo C), hoja. */
-    val budgetDetail: @Composable (budgetId: String, onDismiss: () -> Unit) -> Unit = { _, onDismiss -> SheetPlaceholder("Presupuesto", onDismiss) },
-    /** BillsView (grupo C). */
-    val bills: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Cuentas por pagar", it, Icons.Filled.Inbox) },
-    /** PaymentAdviceView (grupo C): consejo de pagos después de anotar un ingreso. Hoja. */
-    val paymentAdvice: @Composable (advice: String, items: List<PaymentAdviceItem>, onDismiss: () -> Unit) -> Unit = { _, _, onDismiss ->
-        SheetPlaceholder("¿Qué pagar primero?", onDismiss)
+    val budgetDetail: @Composable (budgetId: String, progresses: List<BudgetProgress>, onDismiss: () -> Unit) -> Unit = { budgetId, progresses, onDismiss ->
+        BudgetDetailByIdEntry(budgetId = budgetId, onDismiss = onDismiss, progresses = progresses)
     },
-    /** SavingsGoalsView (grupo D). */
-    val savingsGoals: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Metas de ahorro", it, Icons.Filled.TrackChanges) },
+    /** BillsView (grupo C). Push. */
+    val bills: @Composable (onBack: () -> Unit) -> Unit = { BillsEntry(onBack = it) },
+    /** PaymentAdviceView (grupo C): consejo de pagos después de anotar un ingreso. Hoja. */
+    val paymentAdvice: @Composable (advice: String, items: List<PaymentAdviceItem>, onDismiss: () -> Unit) -> Unit = { advice, items, onDismiss ->
+        val userId = currentUserId() ?: Backend.userId
+        if (userId != null) {
+            PaymentAdviceEntry(advice = advice, items = items, userId = userId, onDismiss = onDismiss)
+        } else {
+            LaunchedEffect(Unit) { onDismiss() }
+        }
+    },
+    /** SavingsGoalsView (grupo D). Push. */
+    val savingsGoals: @Composable (onBack: () -> Unit) -> Unit = { SavingsGoalsEntry(onBack = it) },
     /** QuickSavingsContributionView ("Aportar a meta", grupo D). Hoja. */
-    val savingsContribution: @Composable (onDismiss: () -> Unit) -> Unit = { SheetPlaceholder("Aportar a meta", it) },
-    /** FinancialHealthView (grupo D). */
-    val financialHealth: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Tu salud financiera", it, Icons.Filled.Favorite) },
-    /** SpendingInsightsView (grupo D). */
-    val spendingInsights: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("¿En qué se va tu dinero?", it, Icons.Filled.Insights) },
-    /** IncomeVerificationView: ya existe en features/settings. */
+    val savingsContribution: @Composable (onDismiss: () -> Unit) -> Unit = { QuickSavingsContributionSheet(onDismiss = it) },
+    /** FinancialHealthView (grupo D). Push. */
+    val financialHealth: @Composable (onBack: () -> Unit) -> Unit = { FinancialHealthEntry(onBack = it) },
+    /** SpendingInsightsView (grupo D). Push. */
+    val spendingInsights: @Composable (onBack: () -> Unit) -> Unit = { SpendingInsightsEntry(onBack = it) },
+    /** IncomeVerificationView (features/settings). Push. */
     val incomeVerification: @Composable (onBack: () -> Unit) -> Unit = { IncomeVerificationScreen(onBack = it) },
 )
-
-@Composable
-private fun SheetPlaceholder(title: String, onDismiss: () -> Unit) {
-    IosSheet(onDismissRequest = onDismiss) {
-        SheetNavBar(title, leading = { GlassTextButton("Cerrar", onDismiss) })
-        ComingSoonScreen(title, onBack = null, icon = placeholderIcon(title), inline = true)
-    }
-}
-
-private fun placeholderIcon(title: String) = when (title) {
-    "Escanear factura", "Facturas DGI" -> Icons.Filled.QrCodeScanner
-    "Nuevo presupuesto", "Presupuesto" -> Icons.Filled.BarChart
-    "Aportar a meta" -> Icons.Filled.Savings
-    else -> Icons.AutoMirrored.Filled.ReceiptLong
-}
 
 val LocalDashboardDestinations = staticCompositionLocalOf { DashboardDestinations() }

@@ -29,6 +29,13 @@ import java.time.ZoneId
 object TransactionsRepository {
     private const val TABLE = "transactions"
 
+    /**
+     * Se llama con cada movimiento nuevo, después de guardarlo y de mover el saldo. En iOS
+     * `add` llama a `SavingsAutomation.shared.didAdd` («Págate primero» y «Redondeo»); aquí
+     * la app lo conecta en `MonAviApp` (la capa de datos no conoce las pantallas).
+     */
+    @Volatile var onAdded: ((FinanceTransaction) -> Unit)? = null
+
     suspend fun fetchToday(userId: String): List<FinanceTransaction> = fetchDay(userId, Instant.now())
 
     /**
@@ -176,6 +183,7 @@ object TransactionsRepository {
             single()
         }.decodeAs<FinanceTransaction>()
         applyToAccountBalance(new.accountId, new.amount)
+        onAdded?.invoke(created)
         return created
     }
 

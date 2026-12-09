@@ -57,15 +57,15 @@ Also public:
 - `BudgetsViewModel.celebrateLastMonthIfWithinBudget(...)`. It returns a `CelebrationEvent` for Hoy to show.
 - `DeltaBadge` and `FilterChip` from the Resumen screen.
 
-## Destinations needed from other groups (placeholders default to "Próximamente")
+## Destinations from other groups (wired)
 
 | Hook | What it needs | Owner |
 |---|---|---|
-| `SummaryDestinations.quickAdd(existing, onDismiss)` | the quick-add and edit-movement sheet | B (Hoy / movements) |
-| `BudgetsDestinations.debts(onBack)` | the Deudas screen, opened from the recommended-budget plan | debts owner |
+| `SummaryDestinations.quickAdd(existing, onDismiss)` | the quick-add and edit-movement sheet: `QuickAddEntry` | B (Hoy / movements) |
+| `BudgetsDestinations.debts(onBack)` | the Deudas screen, opened from the recommended-budget plan: `DebtsEntry` | D |
 | `BudgetsDestinations.recurring(onBack)` | already wired to `RecurringEntry` | C |
 
-Other groups also need to link Ajustes (F) and Hoy (B) to `RecurringEntry`, `BillsEntry`, `BudgetDetailEntry` and `PaymentAdviceEntry`. No insights destination is needed: the iOS Summary and Budgets screens don't open Análisis.
+Ajustes (F) and Hoy (B) open `RecurringEntry`, `BillsEntry`, `BudgetDetailEntry`/`BudgetDetailByIdEntry`, `AddBudgetEntry` and `PaymentAdviceEntry`. No insights destination is needed: the iOS Summary and Budgets screens don't open Análisis.
 
 ## Apple-only features and how they map
 

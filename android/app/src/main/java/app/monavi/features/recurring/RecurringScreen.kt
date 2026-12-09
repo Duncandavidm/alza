@@ -65,6 +65,7 @@ import app.monavi.ui.theme.MonAviShapes
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.weight
 import kotlinx.coroutines.launch
+import app.monavi.core.i18n.tr
 
 // Port de RecurringTransactionsView.swift y AddRecurringTransactionView.swift.
 
@@ -111,16 +112,16 @@ fun RecurringContent(
     onDelete: (RecurringTransaction) -> Unit = {},
 ) {
     SettingsPage(
-        title = "Recurrentes",
+        title = tr("Recurrentes"),
         onBack = onBack,
-        trailing = { ToolbarIconButton(Icons.Filled.Add, "Agregar movimiento recurrente", onAdd) },
+        trailing = { ToolbarIconButton(Icons.Filled.Add, tr("Agregar movimiento recurrente"), onAdd) },
     ) {
         if (items.isEmpty() && !isLoading) {
             CardSection {
                 EmptyStateView(
-                    "Sin recurrentes todavía",
+                    tr("Sin recurrentes todavía"),
                     Icons.Filled.Autorenew,
-                    "Agrega tus pagos fijos (renta, suscripciones) y te los recordamos cada mes.",
+                    tr("Agrega tus pagos fijos (renta, suscripciones) y te los recordamos cada mes."),
                 )
             }
         }
@@ -162,7 +163,7 @@ private fun RecurringRow(item: RecurringTransaction) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(item.name, style = MonAviTheme.type.body, color = colors.label)
             Text(
-                "${item.category ?: item.movementType.displayName} · ${item.scheduleDescription}",
+                "${item.category?.let { CategoryDisplay.label(it) } ?: item.movementType.displayName} · ${item.scheduleDescription}",
                 style = MonAviTheme.type.caption,
                 color = colors.secondaryLabel,
             )
@@ -219,13 +220,13 @@ internal fun AddRecurringForm(
     SheetForm(
         header = {
             SheetLargeHeader(
-                "Nueva recurrente",
-                leading = { ToolbarTextButton("Cancelar", onDismiss) },
-                trailing = { ToolbarTextButton("Guardar", ::save, enabled = canSave, prominent = true) },
+                tr("Nueva recurrente"),
+                leading = { ToolbarTextButton(tr("Cancelar"), onDismiss) },
+                trailing = { ToolbarTextButton(tr("Guardar"), ::save, enabled = canSave, prominent = true) },
             )
         },
     ) {
-        CardSection { FormFieldRow { IosTextField(name, { name = it }, "Nombre (ej. Streaming, Alquiler)") } }
+        CardSection { FormFieldRow { IosTextField(name, { name = it }, tr("Nombre (ej. Streaming, Alquiler)")) } }
         CardSection {
             Box(Modifier.padding(vertical = 4.dp)) {
                 MovementTypePicker(movementTypeOptions(), movementType.id, { option -> movementType = MovementType.entries.first { it.id == option.id } })
@@ -233,17 +234,17 @@ internal fun AddRecurringForm(
         }
         CardSection {
             MenuPickerRow(
-                title = "Cuenta",
+                title = tr("Cuenta"),
                 selected = selectedAccountId,
                 options = accounts.map { it.id },
                 label = { id -> accounts.firstOrNull { it.id == id }?.name ?: "" },
                 onSelect = { selectedAccountId = it },
             )
             ListSeparator()
-            FormFieldRow { IosTextField(amountText, { amountText = it }, "Monto", keyboardType = KeyboardType.Decimal) }
+            FormFieldRow { IosTextField(amountText, { amountText = it }, tr("Monto"), keyboardType = KeyboardType.Decimal) }
             ListSeparator()
             MenuPickerRow(
-                title = "Categoría (opcional)",
+                title = tr("Categoría (opcional)"),
                 selected = category,
                 options = TransactionCategory.entries,
                 label = { "${it.emoji} ${it.displayName}" },

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.monavi.data.model.AccountType
 import app.monavi.data.model.TransactionCategory
+import app.monavi.core.i18n.tr
 import java.util.UUID
 
 // Borradores de cada paso (OnboardingDrafts.swift). Clases con estado de
@@ -26,9 +27,9 @@ class AccountDraft(name: String = "", balanceText: String = "", type: AccountTyp
         val types = listOf(AccountType.CHECKING, AccountType.CASH, AccountType.SAVINGS)
 
         fun typeLabel(type: AccountType): String = when (type) {
-            AccountType.CASH -> "Efectivo"
-            AccountType.SAVINGS -> "Ahorros"
-            else -> "Banco"
+            AccountType.CASH -> tr("Efectivo")
+            AccountType.SAVINGS -> tr("Ahorros")
+            else -> tr("Banco")
         }
     }
 }
@@ -44,10 +45,10 @@ class CommonBillDraft(name: String, val category: TransactionCategory, isEnabled
 
     companion object {
         fun defaults() = listOf(
-            CommonBillDraft("Luz", TransactionCategory.UTILITIES),
-            CommonBillDraft("Alquiler / Renta", TransactionCategory.HOUSING),
-            CommonBillDraft("Agua", TransactionCategory.UTILITIES),
-            CommonBillDraft("Teléfono", TransactionCategory.UTILITIES),
+            CommonBillDraft(tr("Luz"), TransactionCategory.UTILITIES),
+            CommonBillDraft(tr("Alquiler / Renta"), TransactionCategory.HOUSING),
+            CommonBillDraft(tr("Agua"), TransactionCategory.UTILITIES),
+            CommonBillDraft(tr("Teléfono"), TransactionCategory.UTILITIES),
             CommonBillDraft("Internet", TransactionCategory.UTILITIES),
         )
     }
@@ -131,9 +132,12 @@ class GoalDraft(text: String = "", amountText: String = "") {
 }
 
 /** "¿Cada cuánto te pagan?". */
-enum class PayFrequency(val displayName: String, val amountPlaceholder: String) {
+enum class PayFrequency(private val displayKey: String, private val placeholderKey: String) {
     MONTHLY("Mensual", "¿Cuánto te pagan al mes?"),
     BIWEEKLY("Quincenal", "¿Cuánto te pagan cada quincena?"),
     WEEKLY("Semanal", "¿Cuánto te pagan cada semana?"),
-    DAILY("Diario", "¿Cuánto ganas por día, más o menos?"),
+    DAILY("Diario", "¿Cuánto ganas por día, más o menos?");
+
+    val displayName: String get() = tr(displayKey)
+    val amountPlaceholder: String get() = tr(placeholderKey)
 }

@@ -67,6 +67,7 @@ import app.monavi.ui.theme.MonAviShapes
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.weight
 import kotlinx.coroutines.flow.filter
+import app.monavi.core.i18n.tr
 
 // Piezas del `Form` de iOS para el onboarding: secciones agrupadas con filas
 // separadas, toggles, el picker segmentado, el picker de menú, la rueda del
@@ -343,12 +344,12 @@ fun DayOfMonthField(label: String, day: Int, onDayChange: (Int) -> Unit, initial
     Column(Modifier.fillMaxWidth().animateContentSize(IosMotion.snappy()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MonAviTheme.type.body, color = MonAviTheme.colors.label, modifier = Modifier.weight(1f))
-            DayChip(text = "Día $day", isPlaceholder = false, isExpanded = expanded, onClick = { expanded = !expanded })
+            DayChip(text = tr("Día %@", day.toString()), isPlaceholder = false, isExpanded = expanded, onClick = { expanded = !expanded })
         }
         AnimatedVisibility(expanded, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                WheelPicker((1..31).map { "Día $it" }, day - 1, { onDayChange(it + 1) })
-                if (day > 28) CaptionText("Si el mes tiene menos días, contamos el último día del mes.")
+                WheelPicker((1..31).map { tr("Día %@", it.toString()) }, day - 1, { onDayChange(it + 1) })
+                if (day > 28) CaptionText(tr("Si el mes tiene menos días, contamos el último día del mes."))
             }
         }
     }
@@ -363,14 +364,14 @@ fun OptionalDayOfMonthField(label: String, text: String, onTextChange: (String) 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MonAviTheme.type.body, color = MonAviTheme.colors.label, modifier = Modifier.weight(1f))
             DayChip(
-                text = if (day == 0) "Elegir" else "Día $day",
+                text = if (day == 0) tr("Elegir") else tr("Día %@", day.toString()),
                 isPlaceholder = day == 0,
                 isExpanded = expanded,
                 onClick = { expanded = !expanded },
             )
         }
         AnimatedVisibility(expanded, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
-            WheelPicker(listOf("No lo sé") + (1..31).map { "Día $it" }, day, { onTextChange(if (it == 0) "" else it.toString()) })
+            WheelPicker(listOf(tr("No lo sé")) + (1..31).map { tr("Día %@", it.toString()) }, day, { onTextChange(if (it == 0) "" else it.toString()) })
         }
     }
 }

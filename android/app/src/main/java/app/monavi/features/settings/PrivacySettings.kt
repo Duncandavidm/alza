@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.monavi.core.Config
 import app.monavi.data.Backend
 import app.monavi.data.model.ConsentPurpose
 import app.monavi.data.repo.ConsentRepository
@@ -54,14 +53,15 @@ import app.monavi.ui.theme.bold
 import app.monavi.ui.theme.rounded
 import app.monavi.ui.theme.weight
 import kotlinx.coroutines.launch
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Settings/MarketStudyConsentView.swift: PrivacySettingsSection
 // (Ajustes > Privacidad), ConsentToggleRow, MarketStudyConsentView y MarketStudyConsentPrompt.
 
 internal object PrivacyTexts {
-    const val OFFERS_FOOTER = "Te avisaremos de ofertas de comercios y marcas, y podrás recibir regalos como cashback o productos gratis. Puedes desactivarlo cuando quieras."
-    const val AI_FOOTER = "Las preguntas, el análisis y las notas por voz usan Claude, la IA de Anthropic. Solo se envían los datos necesarios para responder y no se usan para entrenar modelos. Si lo desactivas, no se envía nada."
-    const val PRIVACY_FOOTER = "Usamos tus facturas verificadas solo en estudios agregados y anónimos de al menos 5 personas. Nunca tu nombre, correo ni compras individuales: los comercios y marcas ven tendencias, no personas."
+    val OFFERS_FOOTER: String get() = tr("Te avisaremos de ofertas de comercios y marcas, y podrás recibir regalos como cashback o productos gratis. Puedes desactivarlo cuando quieras.")
+    val AI_FOOTER: String get() = tr("Las preguntas, el análisis y las notas por voz usan Claude, la IA de Anthropic. Solo se envían los datos necesarios para responder y no se usan para entrenar modelos. Si lo desactivas, no se envía nada.")
+    val PRIVACY_FOOTER: String get() = tr("Usamos tus facturas verificadas solo en estudios agregados y anónimos de al menos 5 personas. Nunca tu nombre, correo ni compras individuales: los comercios y marcas ven tendencias, no personas.")
 }
 
 /** Ajustes > Privacidad: estudio de mercado, promociones y regalos, IA y la política. */
@@ -71,23 +71,23 @@ internal fun PrivacySettingsSection(
     onToggle: (ConsentPurpose, Boolean) -> Unit,
     openUrl: (String) -> Unit,
 ) {
-    SettingsSection(header = "Privacidad", footer = PrivacyTexts.PRIVACY_FOOTER) {
-        ConsentToggleRow("Participar en el estudio de mercado anónimo", consents[ConsentPurpose.ESTUDIO_MERCADO]) {
+    SettingsSection(header = tr("Privacidad"), footer = PrivacyTexts.PRIVACY_FOOTER) {
+        ConsentToggleRow(tr("Participar en el estudio de mercado anónimo"), consents[ConsentPurpose.ESTUDIO_MERCADO]) {
             onToggle(ConsentPurpose.ESTUDIO_MERCADO, it)
         }
         Sep(icon = false)
         ListRow(
-            "Ver política de privacidad",
+            tr("Ver política de privacidad"),
             icon = Icons.Filled.PanTool,
             iconTint = MonAviTheme.colors.label,
-            onClick = { openUrl(Config.PRIVACY_POLICY_URL) },
+            onClick = { openUrl(LegalLinks.privacyPolicy) },
         )
     }
     SettingsSection(footer = PrivacyTexts.OFFERS_FOOTER) {
-        ConsentToggleRow("Recibir promociones y regalos", consents[ConsentPurpose.OFERTAS]) { onToggle(ConsentPurpose.OFERTAS, it) }
+        ConsentToggleRow(tr("Recibir promociones y regalos"), consents[ConsentPurpose.OFERTAS]) { onToggle(ConsentPurpose.OFERTAS, it) }
     }
     SettingsSection(footer = PrivacyTexts.AI_FOOTER) {
-        ConsentToggleRow("Usar funciones con IA", consents[ConsentPurpose.IA]) { onToggle(ConsentPurpose.IA, it) }
+        ConsentToggleRow(tr("Usar funciones con IA"), consents[ConsentPurpose.IA]) { onToggle(ConsentPurpose.IA, it) }
     }
 }
 
@@ -158,7 +158,7 @@ fun MarketStudyConsentScreen(onDecided: (Boolean) -> Unit, onDismiss: () -> Unit
                 onDecided(granted)
                 onDismiss()
             } else {
-                errorMessage = "No se pudo guardar tu decisión. Revisa tu conexión e intenta de nuevo."
+                errorMessage = tr("No se pudo guardar tu decisión. Revisa tu conexión e intenta de nuevo.")
             }
         }
     }
@@ -171,7 +171,7 @@ fun MarketStudyConsentScreen(onDecided: (Boolean) -> Unit, onDismiss: () -> Unit
         onAccept = { decide(true) },
         onDecline = { decide(false) },
         onClose = onDismiss,
-        onPrivacyPolicy = { context.openUrl(Config.PRIVACY_POLICY_URL) },
+        onPrivacyPolicy = { context.openUrl(LegalLinks.privacyPolicy) },
     )
 }
 
@@ -191,27 +191,27 @@ internal fun MarketStudyConsentContent(
         Column(Modifier.fillMaxSize()) {
             // Solo si falló el guardado aparece "Cerrar" (para no dejar a nadie atrapado sin red).
             SheetNavBar(
-                "Estudio de mercado",
-                leading = if (errorMessage != null) ({ GlassTextButton("Cerrar", onClose) }) else null,
+                tr("Estudio de mercado"),
+                leading = if (errorMessage != null) ({ GlassTextButton(tr("Cerrar"), onClose) }) else null,
             )
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 Text("🛒", fontSize = 56.sp)
-                Text("Tus compras, anónimas", style = MonAviTheme.type.title2.rounded().bold(), color = colors.label)
+                Text(tr("Tus compras, anónimas"), style = MonAviTheme.type.title2.rounded().bold(), color = colors.label)
                 ConsentItem(
                     Icons.Filled.FindInPage,
-                    "Qué usamos",
-                    "Tus facturas verificadas: comercio, productos, monto, medio de pago, fecha y hora. También tu edad y género, si nos los diste.",
+                    tr("Qué usamos"),
+                    tr("Tus facturas verificadas: comercio, productos, monto, medio de pago, fecha y hora. También tu edad y género, si nos los diste."),
                 )
                 ConsentItem(
                     Icons.Filled.Groups,
-                    "Cómo lo usamos",
-                    "Solo en estudios agregados y anónimos de al menos 5 personas. Nunca tu nombre, tu correo ni tus compras individuales. Los comercios y marcas ven tendencias, no personas.",
+                    tr("Cómo lo usamos"),
+                    tr("Solo en estudios agregados y anónimos de al menos 5 personas. Nunca tu nombre, tu correo ni tus compras individuales. Los comercios y marcas ven tendencias, no personas."),
                 )
-                ConsentItem(Icons.Filled.CardGiftcard, "Qué ganas", "Ayudas a que haya más premios y campañas de marcas en MonAvi.")
-                ConsentItem(Icons.AutoMirrored.Filled.Undo, "Tú decides", "Puedes cambiar de opinión cuando quieras en Ajustes > Privacidad.")
+                ConsentItem(Icons.Filled.CardGiftcard, tr("Qué ganas"), tr("Ayudas a que haya más premios y campañas de marcas en MonAvi."))
+                ConsentItem(Icons.AutoMirrored.Filled.Undo, tr("Tú decides"), tr("Puedes cambiar de opinión cuando quieras en Ajustes > Privacidad."))
 
                 Column(
                     Modifier.fillMaxWidth().clip(MonAviShapes.lg).background(colors.secondarySystemBackground).padding(14.dp),
@@ -221,7 +221,7 @@ internal fun MarketStudyConsentContent(
                         Icon(Icons.Filled.CardGiftcard, null, tint = MonAviBrand.primary, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            "Recibir promociones y regalos",
+                            tr("Recibir promociones y regalos"),
                             style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold),
                             color = colors.label,
                             modifier = Modifier.weight(1f),
@@ -236,9 +236,9 @@ internal fun MarketStudyConsentContent(
                 }
 
                 Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MonAviButton("Acepto participar", onAccept, size = MonAviButtonSize.Large, fillMaxWidth = true, enabled = !isSaving)
+                    MonAviButton(tr("Acepto participar"), onAccept, size = MonAviButtonSize.Large, fillMaxWidth = true, enabled = !isSaving)
                     MonAviButton(
-                        "Ahora no",
+                        tr("Ahora no"),
                         onDecline,
                         style = MonAviButtonStyle.Bordered,
                         size = MonAviButtonSize.Large,
@@ -247,7 +247,7 @@ internal fun MarketStudyConsentContent(
                     )
                 }
                 Text(
-                    "Ver política de privacidad",
+                    tr("Ver política de privacidad"),
                     style = MonAviTheme.type.footnote,
                     color = MonAviBrand.primary,
                     modifier = Modifier.align(Alignment.CenterHorizontally).iosClickable(onClick = onPrivacyPolicy),

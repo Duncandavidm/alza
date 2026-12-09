@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import app.monavi.features.security.BiometricLock
 import app.monavi.features.security.SecuritySettingsScreen
 import app.monavi.ui.theme.MonAviTheme
+import app.monavi.core.i18n.tr
 
 /**
  * Ajustes > Seguridad: la pantalla es la de features/security (grupo A, con [BiometricLock] y su
@@ -30,7 +31,7 @@ internal fun SecuritySettingsRoute(
             .statusBarsPadding(),
     ) {
         // Barra sin título inline: el título grande "Seguridad" lo pone la pantalla de seguridad.
-        SettingsNavBar("Seguridad", onBack, large = true, collapse = 0f)
+        SettingsNavBar(tr("Seguridad"), onBack, large = true, collapse = 0f)
         SecuritySettingsScreen(Modifier.weight(1f), lock)
     }
 }

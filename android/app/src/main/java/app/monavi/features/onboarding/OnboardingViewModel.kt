@@ -43,6 +43,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
+import app.monavi.core.i18n.tr
 
 /** Lo que el onboarding escribe al terminar (los repositorios de data/). */
 interface OnboardingBackend {
@@ -92,7 +93,7 @@ class OnboardingViewModel(
     var occupation by mutableStateOf("")
 
     // Cuenta principal
-    var accountName by mutableStateOf("Cuenta principal")
+    var accountName by mutableStateOf(tr("Cuenta principal"))
     var accountBalanceText by mutableStateOf("")
     val extraAccounts = mutableStateListOf<AccountDraft>()
     val namedExtraAccounts: List<AccountDraft> get() = extraAccounts.filter { it.name.isNotBlank() }
@@ -219,7 +220,7 @@ class OnboardingViewModel(
     /** Pista bajo cada meta: cuánto apartar y cuándo llega. */
     fun goalMonthlyHint(goal: GoalDraft): String? {
         val plan = goalPlans[goal.id] ?: return null
-        return GoalPlanner.text(plan, today().atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()) + " " + "La creamos en tus metas de ahorro."
+        return GoalPlanner.text(plan, today().atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant()) + " " + tr("La creamos en tus metas de ahorro.")
     }
 
     /** El salario según la frecuencia. Quincenal = dos recurrentes mensuales. */
@@ -237,29 +238,29 @@ class OnboardingViewModel(
                 weekday = weekday,
             )
         return when (fixedIncomeFrequency) {
-            PayFrequency.MONTHLY -> listOf(income("Salario / ingreso fijo", fixedIncomeDay))
+            PayFrequency.MONTHLY -> listOf(income(tr("Salario / ingreso fijo"), fixedIncomeDay))
             PayFrequency.BIWEEKLY -> {
                 val days = listOf(fixedIncomeDay, fixedIncomeSecondDay).map { it.coerceIn(1, 31) }
                 val first = days.min()
                 val second = days.max()
                 // Mismo día dos veces no es quincenal: una sola fila mensual.
                 if (first == second) {
-                    listOf(income("Salario / ingreso fijo", first))
+                    listOf(income(tr("Salario / ingreso fijo"), first))
                 } else {
-                    listOf(income("Salario (1ra quincena)", first), income("Salario (2da quincena)", second))
+                    listOf(income(tr("Salario (1ra quincena)"), first), income(tr("Salario (2da quincena)"), second))
                 }
             }
-            PayFrequency.WEEKLY -> listOf(income("Salario semanal", 1, RecurrenceFrequency.WEEKLY, fixedIncomeWeekday.coerceIn(1, 7)))
-            PayFrequency.DAILY -> listOf(income("Ingreso diario", 1, RecurrenceFrequency.DAILY))
+            PayFrequency.WEEKLY -> listOf(income(tr("Salario semanal"), 1, RecurrenceFrequency.WEEKLY, fixedIncomeWeekday.coerceIn(1, 7)))
+            PayFrequency.DAILY -> listOf(income(tr("Ingreso diario"), 1, RecurrenceFrequency.DAILY))
         }
     }
 
     /** Texto del último paso ("Al tocar Terminar creamos…"). */
     val finishExplanation: String
         get() {
-            val accounts = (if (namedExtraAccounts.isEmpty()) "" else ", tus otras cuentas") + (if (hasSavings) " y tu cuenta de ahorros" else "")
-            val budgetsText = if (budgets.any { (amount(it.limitText) ?: BigDecimal.ZERO).signum() > 0 }) ", además de tus presupuestos del mes" else ""
-            return "Al tocar Terminar creamos tu cuenta \"$accountName\"$accounts, y anotamos tus pagos fijos para recordártelos$budgetsText."
+            val accounts = (if (namedExtraAccounts.isEmpty()) "" else tr(", tus otras cuentas")) + (if (hasSavings) tr(" y tu cuenta de ahorros") else "")
+            val budgetsText = if (budgets.any { (amount(it.limitText) ?: BigDecimal.ZERO).signum() > 0 }) tr(", además de tus presupuestos del mes") else ""
+            return tr("Al tocar Terminar creamos tu cuenta \"%@\"%@, y anotamos tus pagos fijos para recordártelos%@.", accountName, accounts, budgetsText)
         }
 
     suspend fun finish(userId: String): Boolean {
@@ -269,14 +270,14 @@ class OnboardingViewModel(
             val accountId = backend.addAccount(
                 NewAccount(
                     userId = userId,
-                    name = accountName.ifEmpty { "Cuenta principal" },
+                    name = accountName.ifEmpty { tr("Cuenta principal") },
                     type = AccountType.CHECKING,
                     balance = amount(accountBalanceText) ?: BigDecimal.ZERO,
                     currency = currency,
                 ),
             )
             if (accountId.isEmpty()) {
-                errorMessage = "No se pudo crear tu cuenta principal."
+                errorMessage = tr("No se pudo crear tu cuenta principal.")
                 return false
             }
             for (extra in namedExtraAccounts) {
@@ -332,7 +333,7 @@ class OnboardingViewModel(
                 backend.addAccount(
                     NewAccount(
                         userId = userId,
-                        name = if (savingsNote.isEmpty()) "Ahorros" else savingsNote.take(40),
+                        name = if (savingsNote.isEmpty()) tr("Ahorros") else savingsNote.take(40),
                         type = AccountType.SAVINGS,
                         balance = savingsAmount,
                         currency = currency,
@@ -392,7 +393,7 @@ class OnboardingViewModel(
             return true
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
-            errorMessage = "No se pudo guardar tu información: ${error.message ?: error::class.simpleName}"
+            errorMessage = tr("No se pudo guardar tu información: %@", error.message ?: error::class.simpleName)
             return false
         } finally {
             isSaving = false

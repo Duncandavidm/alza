@@ -94,6 +94,7 @@ import app.monavi.ui.theme.rounded
 import app.monavi.ui.theme.weight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import app.monavi.core.i18n.tr
 
 // El estudio financiero inicial (Features/Onboarding/OnboardingView.swift):
 // 16 pasos cortos, encabezado con progreso, botón "Continuar" abajo y la
@@ -105,22 +106,22 @@ const val ONBOARDING_TOTAL_STEPS = 16
 internal data class OnboardingStepInfo(val icon: ImageVector, val title: String, val subtitle: String)
 
 internal fun onboardingStepInfo(step: Int): OnboardingStepInfo = when (step) {
-    0 -> OnboardingStepInfo(Icons.Filled.WavingHand, "Bienvenido a MonAvi", "Unas preguntas cortas y tu dinero queda organizado desde hoy.")
-    1 -> OnboardingStepInfo(Icons.Filled.Person, "Sobre ti", "Así te damos consejos para tu etapa de vida.")
-    2 -> OnboardingStepInfo(Icons.Filled.AccountBalance, "Tus cuentas", "¿Dónde tienes tu dinero hoy?")
-    3 -> OnboardingStepInfo(Icons.Filled.Work, "Tu ingreso fijo", "Tu salario o lo que recibes siempre igual.")
-    4 -> OnboardingStepInfo(Icons.AutoMirrored.Filled.TrendingUp, "Ingresos extra", "Ventas, comisiones o trabajos por tu cuenta.")
-    5 -> OnboardingStepInfo(Icons.Filled.Home, "Pagos del mes", "Luz, agua, alquiler… te los recordamos a tiempo.")
-    6 -> OnboardingStepInfo(Icons.Filled.SmartDisplay, "Suscripciones", "Lo que se cobra solo cada mes.")
-    7 -> OnboardingStepInfo(Icons.Filled.EventRepeat, "Otros pagos fijos", "Colegio, mesada, préstamos…")
-    8 -> OnboardingStepInfo(Icons.Filled.CreditCard, "Tus deudas", "Te decimos cuál conviene pagar primero.")
-    9 -> OnboardingStepInfo(Icons.Filled.Payments, "Tus ahorros", "Lo que ya tienes guardado o invertido.")
-    10 -> OnboardingStepInfo(Icons.Filled.PieChart, "Al invertir", "¿Cuánto riesgo te sientes cómodo tomando?")
-    11 -> OnboardingStepInfo(Icons.Filled.Flag, "Metas a corto plazo", "Lo que quieres lograr este año.")
-    12 -> OnboardingStepInfo(Icons.Filled.Terrain, "Metas a largo plazo", "Lo que quieres lograr en 5 años o más.")
-    13 -> OnboardingStepInfo(Icons.Filled.AccountBalanceWallet, "Presupuestos", "Un límite al mes para lo que más gastas.")
-    14 -> OnboardingStepInfo(Icons.Filled.Bolt, "Registra sin esfuerzo", "MonAvi anota contigo, aun sin abrir la app.")
-    else -> OnboardingStepInfo(Icons.Filled.AutoAwesome, "Tu foto financiera", "Así empiezas. Ahora a mejorarla juntos.")
+    0 -> OnboardingStepInfo(Icons.Filled.WavingHand, tr("Bienvenido a MonAvi"), tr("Unas preguntas cortas y tu dinero queda organizado desde hoy."))
+    1 -> OnboardingStepInfo(Icons.Filled.Person, tr("Sobre ti"), tr("Así te damos consejos para tu etapa de vida."))
+    2 -> OnboardingStepInfo(Icons.Filled.AccountBalance, tr("Tus cuentas"), tr("¿Dónde tienes tu dinero hoy?"))
+    3 -> OnboardingStepInfo(Icons.Filled.Work, tr("Tu ingreso fijo"), tr("Tu salario o lo que recibes siempre igual."))
+    4 -> OnboardingStepInfo(Icons.AutoMirrored.Filled.TrendingUp, tr("Ingresos extra"), tr("Ventas, comisiones o trabajos por tu cuenta."))
+    5 -> OnboardingStepInfo(Icons.Filled.Home, tr("Pagos del mes"), tr("Luz, agua, alquiler… te los recordamos a tiempo."))
+    6 -> OnboardingStepInfo(Icons.Filled.SmartDisplay, tr("Suscripciones"), tr("Lo que se cobra solo cada mes."))
+    7 -> OnboardingStepInfo(Icons.Filled.EventRepeat, tr("Otros pagos fijos"), tr("Colegio, mesada, préstamos…"))
+    8 -> OnboardingStepInfo(Icons.Filled.CreditCard, tr("Tus deudas"), tr("Te decimos cuál conviene pagar primero."))
+    9 -> OnboardingStepInfo(Icons.Filled.Payments, tr("Tus ahorros"), tr("Lo que ya tienes guardado o invertido."))
+    10 -> OnboardingStepInfo(Icons.Filled.PieChart, tr("Al invertir"), tr("¿Cuánto riesgo te sientes cómodo tomando?"))
+    11 -> OnboardingStepInfo(Icons.Filled.Flag, tr("Metas a corto plazo"), tr("Lo que quieres lograr este año."))
+    12 -> OnboardingStepInfo(Icons.Filled.Terrain, tr("Metas a largo plazo"), tr("Lo que quieres lograr en 5 años o más."))
+    13 -> OnboardingStepInfo(Icons.Filled.AccountBalanceWallet, tr("Presupuestos"), tr("Un límite al mes para lo que más gastas."))
+    14 -> OnboardingStepInfo(Icons.Filled.Bolt, tr("Registra sin esfuerzo"), tr("MonAvi anota contigo, aun sin abrir la app."))
+    else -> OnboardingStepInfo(Icons.Filled.AutoAwesome, tr("Tu foto financiera"), tr("Así empiezas. Ahora a mejorarla juntos."))
 }
 
 /**
@@ -217,7 +218,7 @@ fun OnboardingScreen(
     viewModel.errorMessage?.let { message ->
         AlertDialog(
             onDismissRequest = { viewModel.errorMessage = null },
-            title = { Text("Algo salió mal", style = MonAviTheme.type.headline, color = colors.label) },
+            title = { Text(tr("Algo salió mal"), style = MonAviTheme.type.headline, color = colors.label) },
             text = { Text(message, style = MonAviTheme.type.footnote, color = colors.label) },
             confirmButton = {
                 TextButton(onClick = { viewModel.errorMessage = null }) {
@@ -250,14 +251,14 @@ private fun OnboardingHeader(step: Int, onBack: () -> Unit, animate: Boolean) {
                     .clip(CircleShape)
                     .background(colors.secondarySystemGroupedBackground)
                     .iosClickable(enabled = step > 0, onClick = onBack)
-                    .semantics { contentDescription = "Atrás" },
+                    .semantics { contentDescription = tr("Atrás") },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.ChevronLeft, null, tint = colors.label, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.weight(1f))
             Text(
-                "Paso ${step + 1} de $ONBOARDING_TOTAL_STEPS",
+                tr("Paso %@ de %@", (step + 1).toString(), ONBOARDING_TOTAL_STEPS.toString()),
                 style = type.footnote.weight(FontWeight.SemiBold).monospacedDigit(),
                 color = colors.secondaryLabel,
             )
@@ -325,7 +326,7 @@ private fun OnboardingBottomBar(isLast: Boolean, isSaving: Boolean, onClick: () 
             if (isSaving) {
                 IosActivityIndicator(color = Color.White)
             } else {
-                Text(if (isLast) "Terminar" else "Continuar", style = MonAviTheme.type.headline, color = Color.White)
+                Text(if (isLast) tr("Terminar") else tr("Continuar"), style = MonAviTheme.type.headline, color = Color.White)
                 Icon(
                     if (isLast) Icons.Filled.Check else Icons.AutoMirrored.Filled.ArrowForward,
                     null,
@@ -385,13 +386,13 @@ internal fun OnboardingCelebration(name: String, onStart: () -> Unit, animate: B
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    if (name.isEmpty()) "¡Todo listo!" else "¡Todo listo, $name!",
+                    if (name.isEmpty()) tr("¡Todo listo!") else tr("¡Todo listo, %@!", name),
                     style = type.largeTitle.weight(FontWeight.ExtraBold).rounded(),
                     color = Color.White,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    "Estás a punto de empezar a ganar premios.",
+                    tr("Estás a punto de empezar a ganar premios."),
                     style = type.title3.weight(FontWeight.SemiBold),
                     color = Color.White.copy(alpha = 0.9f),
                     textAlign = TextAlign.Center,
@@ -409,9 +410,9 @@ internal fun OnboardingCelebration(name: String, onStart: () -> Unit, animate: B
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Perk("🧾", "Escanea tus facturas y gana cashback")
-                Perk("🔓", "Desbloquea descuentos y bonos en comercios aliados")
-                Perk("🏆", "Gana cupones por tus buenos hábitos")
+                Perk("🧾", tr("Escanea tus facturas y gana cashback"))
+                Perk("🔓", tr("Desbloquea descuentos y bonos en comercios aliados"))
+                Perk("🏆", tr("Gana cupones por tus buenos hábitos"))
             }
             Spacer(Modifier.weight(1f))
             val capsule = CircleShape
@@ -427,7 +428,7 @@ internal fun OnboardingCelebration(name: String, onStart: () -> Unit, animate: B
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Empezar a ganar", style = type.headline, color = MonAviBrand.primaryDark)
+                Text(tr("Empezar a ganar"), style = type.headline, color = MonAviBrand.primaryDark)
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MonAviBrand.primaryDark, modifier = Modifier.size(20.dp))
             }
         }

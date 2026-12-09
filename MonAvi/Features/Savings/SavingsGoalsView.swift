@@ -82,7 +82,7 @@ struct SavingsGoalsView: View {
             Toggle(isOn: $payYourselfFirst) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("Págate primero"))
-                    Text(L("Cuando anotes un ingreso, te propongo apartar el 10% a tu meta con un toque."))
+                    Text(L("Cuando anotes un ingreso, te propongo apartar hasta el 10% a tu meta, según lo que te quede libre, con un toque."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

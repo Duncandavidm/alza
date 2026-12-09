@@ -165,6 +165,21 @@ final class OnboardingViewModel: ObservableObject {
         )
     }
 
+    /// Plan de cada meta con monto (1.1.5) según lo que le queda libre
+    /// después de pagos fijos y deudas: primero las de corto plazo (1 año)
+    /// y después las de largo plazo (5 años), repartiendo lo que alcanza.
+    var goalPlans: [UUID: GoalPlanner.Plan] {
+        let drafts = shortTermGoals.map { ($0, 12) } + longTermGoals.map { ($0, 60) }
+        let valid = drafts.compactMap { item -> (id: UUID, request: GoalPlanner.Request)? in
+            let (draft, months) = item
+            guard let target = Self.amount(draft.amountText), target > 0 else { return nil }
+            return (id: draft.id, request: GoalPlanner.Request(target: target, preferredMonths: months))
+        }
+        guard !valid.isEmpty else { return [:] }
+        let plans = GoalPlanner.plan(valid.map { $0.request }, snapshot: snapshot)
+        return Dictionary(zip(valid.map { $0.id }, plans), uniquingKeysWith: { first, _ in first })
+    }
+
     /// El salario segun la frecuencia elegida. Quincenal = dos recurrentes
     /// mensuales con el monto de cada quincena, para que recordatorios y
     /// plan de pagos (que razonan por "dia del mes") funcionen sin cambios.
@@ -398,14 +413,16 @@ final class OnboardingViewModel: ObservableObject {
                 .eq("id", value: userId)
                 .execute()
 
-            // Metas con monto (1.1.5): quedan en Metas de ahorro con su
-            // fecha (corto plazo: 1 año; largo plazo: 5 años), así la app
-            // dice cuánto apartar al mes para llegar.
+            // Metas con monto (1.1.5): quedan en Metas de ahorro con la
+            // fecha en que de verdad llega según lo que le queda libre (y
+            // después de sus deudas, si van primero), no con un plazo fijo.
+            let plans = goalPlans
             for (drafts, years, emoji) in [(shortTermGoals, 1, "🎯"), (longTermGoals, 5, "🏔️")] {
                 for draft in drafts {
                     let name = draft.text.trimmingCharacters(in: .whitespaces)
                     guard !name.isEmpty, let target = Self.amount(draft.amountText), target > 0 else { continue }
-                    let date = Calendar.current.date(byAdding: .year, value: years, to: Date()) ?? Date()
+                    let months = max(plans[draft.id]?.months ?? years * 12, 1)
+                    let date = Calendar.current.date(byAdding: .month, value: months, to: Date()) ?? Date()
                     _ = try? await supabase
                         .from("savings_goals")
                         .insert(NewSavingsGoal(

@@ -681,7 +681,7 @@ struct OnboardingView: View {
                         .onboardingInput()
                     AmountField(placeholder: L("¿Cuánto dinero necesitas?"), text: $goal.amountText)
                         .onboardingInput()
-                    if let hint = goalMonthlyHint(goal, years: 1) {
+                    if let hint = goalMonthlyHint(goal) {
                         Text(hint)
                             .font(.caption)
                             .foregroundStyle(MonAviBrand.primary)
@@ -698,14 +698,12 @@ struct OnboardingView: View {
         }
     }
 
-    /// «Para llegar en 1 año: $100 al mes».
-    private func goalMonthlyHint(_ goal: GoalDraft, years: Int) -> String? {
-        guard let target = OnboardingViewModel.amount(goal.amountText), target > 0 else { return nil }
-        let monthly = target / Decimal(years * 12)
-        let roundedMonthly = EmergencyFundLadder.roundUp(monthly, to: AppCountry.current == .colombia ? 1_000 : 1)
-        return years == 1
-            ? L("Para llegar en 1 año: %@ al mes. La creamos en tus metas de ahorro.", roundedMonthly.formatted(.appCurrency))
-            : L("Para llegar en %@ años: %@ al mes. La creamos en tus metas de ahorro.", "\(years)", roundedMonthly.formatted(.appCurrency))
+    /// Cuánto apartar al mes y cuándo llega, según lo que le queda libre
+    /// después de pagos fijos y deudas (GoalPlanner): no le pide $200 al
+    /// mes a quien le quedan $10, y con deudas caras primero van ellas.
+    private func goalMonthlyHint(_ goal: GoalDraft) -> String? {
+        guard let plan = viewModel.goalPlans[goal.id] else { return nil }
+        return GoalPlanner.text(for: plan) + " " + L("La creamos en tus metas de ahorro.")
     }
 
     private var longTermGoalsStep: some View {
@@ -720,7 +718,7 @@ struct OnboardingView: View {
                         .onboardingInput()
                     AmountField(placeholder: L("¿Cuánto dinero necesitas?"), text: $goal.amountText)
                         .onboardingInput()
-                    if let hint = goalMonthlyHint(goal, years: 5) {
+                    if let hint = goalMonthlyHint(goal) {
                         Text(hint)
                             .font(.caption)
                             .foregroundStyle(MonAviBrand.primary)

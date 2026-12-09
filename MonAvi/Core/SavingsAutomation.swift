@@ -16,13 +16,14 @@ enum SavingsAutomationMath {
     /// Lo juntado del redondeo se aporta al llegar a esto.
     static var roundUpFlushAmount: Decimal { AppCountry.current == .colombia ? 20_000 : 5 }
 
-    /// Cuánto apartar de un ingreso: el 10%, redondeado hacia abajo a la
+    /// Cuánto apartar de un ingreso: el 10% (o `share`, menos si le queda
+    /// poco libre o primero van sus deudas), redondeado hacia abajo a la
     /// unidad (un ingreso de $455 propone $45). nil si no vale la pena.
-    static func payYourselfFirstAmount(income: Decimal) -> Decimal? {
+    static func payYourselfFirstAmount(income: Decimal, share: Decimal = Decimal(1) / Decimal(10)) -> Decimal? {
         let income = abs(income)
-        guard income >= minimumIncome else { return nil }
+        guard income >= minimumIncome, share > 0 else { return nil }
         let unit = roundUpUnit
-        var quotient = income / 10 / unit
+        var quotient = income * min(share, Decimal(1) / Decimal(10)) / unit
         var rounded = Decimal()
         NSDecimalRound(&rounded, &quotient, 0, .down)
         let amount = rounded * unit
@@ -110,6 +111,14 @@ final class SavingsAutomation: ObservableObject {
     }
 
     private func prepareOffer(userId: UUID, amount: Decimal, income: Decimal) async {
+        var amount = amount
+        // Lo que le cabe: si le queda poco libre o primero van sus deudas,
+        // se propone menos (o nada) en vez del 10 % de siempre.
+        if let snapshot = try? await FinancialHealthLoader.load(userId: userId).snapshot {
+            let share = GoalPlanner.payYourselfFirstShare(snapshot)
+            guard let fitting = SavingsAutomationMath.payYourselfFirstAmount(income: income, share: share) else { return }
+            amount = fitting
+        }
         let viewModel = SavingsGoalsViewModel()
         await viewModel.refresh(userId: userId)
         guard let goal = Self.suggestedGoal(in: viewModel.goals, userId: userId) else { return }

@@ -20,6 +20,8 @@ struct AddSavingsGoalView: View {
     @State private var selectedAccountId: UUID?
     @State private var isSaving = false
     @State private var errorMessage: String?
+    /// Ingresos, pagos fijos y deudas, para avisar si la cuota no le cabe.
+    @State private var snapshot: FinancialSnapshot?
 
     private var targetAmount: Decimal {
         AppCountry.parseAmount(targetAmountText) ?? 0
@@ -43,6 +45,23 @@ struct AddSavingsGoalView: View {
         let remaining = max(0, targetAmount - alreadySaved)
         guard remaining > 0 else { return 0 }
         return remaining / Decimal(monthsRemaining)
+    }
+
+    /// Si la cuota no le cabe con lo que le queda libre (o primero van sus
+    /// deudas), cuánto es realista y cuándo llega (GoalPlanner). Cuenta
+    /// sus otras metas: las que vencen antes van primero.
+    private var affordabilityWarning: String? {
+        guard let snapshot, snapshot.income > 0 else { return nil }
+        let alreadySaved = existingGoal?.currentAmount ?? 0
+        let remaining = max(0, targetAmount - alreadySaved)
+        guard remaining > 0 else { return nil }
+        let others = viewModel.goals
+            .filter { !$0.isAchieved && $0.id != existingGoal?.id }
+            .sorted { $0.targetDateValue < $1.targetDateValue }
+            .map { GoalPlanner.Request(target: $0.remainingAmount, preferredMonths: $0.monthsRemaining) }
+        let request = GoalPlanner.Request(target: remaining, preferredMonths: monthsRemaining)
+        guard let plan = GoalPlanner.plan(others + [request], snapshot: snapshot).last, !plan.onTime else { return nil }
+        return GoalPlanner.text(for: plan)
     }
 
     var body: some View {
@@ -78,6 +97,11 @@ struct AddSavingsGoalView: View {
                             Text(monthsRemaining == 1 ? L("por mes durante 1 mes para llegar a tiempo.") : L("por mes durante %@ meses para llegar a tiempo.", "\(monthsRemaining)"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                            if let affordabilityWarning {
+                                Text(affordabilityWarning)
+                                    .font(.caption)
+                                    .foregroundStyle(.orange)
+                            }
                         }
                         .padding(.vertical, 2)
                     }
@@ -89,6 +113,7 @@ struct AddSavingsGoalView: View {
             }
             .navigationTitle(existingGoal == nil ? L("Nueva meta de ahorro") : L("Editar meta"))
             .onAppear(perform: loadExistingGoal)
+            .task { await loadSnapshot() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancelar") { dismiss() }
@@ -132,6 +157,11 @@ struct AddSavingsGoalView: View {
         targetAmountText = NSDecimalNumber(decimal: existingGoal.targetAmount).stringValue
         targetDate = existingGoal.targetDateValue
         selectedAccountId = existingGoal.accountId
+    }
+
+    private func loadSnapshot() async {
+        guard snapshot == nil, let userId = appState.currentUserId else { return }
+        snapshot = try? await FinancialHealthLoader.load(userId: userId).snapshot
     }
 
     private func save() async {

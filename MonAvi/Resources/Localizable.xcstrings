@@ -2871,6 +2871,16 @@
         }
       }
     },
+    "Aparta %@ al mes y llegas en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set aside %@ a month and you'll get there by %@."
+          }
+        }
+      }
+    },
     "Aparta %@ cada quincena y usa al menos la mitad de %@ y de los bonos.": {
       "localizations": {
         "en": {
@@ -4611,6 +4621,16 @@
         }
       }
     },
+    "Con lo que te queda libre hoy (unos %@ al mes), esta meta tardaría más de %@ años: primero baja gastos o deudas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With what you have left today (about %@ a month), this goal would take more than %@ years: first lower your expenses or debts."
+          }
+        }
+      }
+    },
     "Con lo que tienes en cuentas y ahorros cubres %@ de pagos fijos.": {
       "localizations": {
         "en": {
@@ -5061,12 +5081,12 @@
         }
       }
     },
-    "Cuando anotes un ingreso, te propongo apartar el 10% a tu meta con un toque.": {
+    "Cuando anotes un ingreso, te propongo apartar hasta el 10% a tu meta, según lo que te quede libre, con un toque.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When you log income, I'll suggest setting aside 10% for your goal with one tap."
+            "value": "When you log income, I'll suggest setting aside up to 10% for your goal, based on what you have left, with one tap."
           }
         }
       }
@@ -5077,6 +5097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "When you redeem your cashback, use a discount, or win a coupon, your codes show up here."
+          }
+        }
+      }
+    },
+    "Cuando completes tu meta anterior, aparta %@ al mes y llegas en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once you complete your previous goal, set aside %@ a month and you'll get there by %@."
           }
         }
       }
@@ -7311,6 +7341,16 @@
         }
       }
     },
+    "Entraron %@. Aparta %@ para «%@»: es lo que te cabe hoy con tus pagos fijos y deudas.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ just came in. Set aside %@ for “%@”: it's what fits today with your fixed bills and debts."
+          }
+        }
+      }
+    },
     "Entraron %@. Aparta el 10%% para «%@» antes de gastarlo.": {
       "localizations": {
         "en": {
@@ -9061,6 +9101,16 @@
         }
       }
     },
+    "Hoy tus pagos fijos y deudas se llevan todo lo que te entra: primero hay que liberar dinero, bajando gastos o subiendo ingresos.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right now your fixed bills and debts take everything that comes in: first you need to free up money, by cutting expenses or earning more."
+          }
+        }
+      }
+    },
     "Hoy vence %@": {
       "localizations": {
         "en": {
@@ -9457,6 +9507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The password isn’t valid."
+          }
+        }
+      }
+    },
+    "La creamos en tus metas de ahorro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll create it in your savings goals."
           }
         }
       }
@@ -13461,26 +13521,6 @@
         }
       }
     },
-    "Para llegar en %@ años: %@ al mes. La creamos en tus metas de ahorro.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To get there in %@ years: %@ a month. We'll add it to your savings goals."
-          }
-        }
-      }
-    },
-    "Para llegar en 1 año: %@ al mes. La creamos en tus metas de ahorro.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "To get there in 1 year: %@ a month. We'll add it to your savings goals."
-          }
-        }
-      }
-    },
     "Para pasar a %@ %@": {
       "localizations": {
         "en": {
@@ -14257,6 +14297,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finish paying off %@ first: it charges you %@ a year and no safe investment pays that."
+          }
+        }
+      }
+    },
+    "Primero tus deudas: cuando termines (%@), aparta %@ al mes y llegas en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debts first: when you're done (%@), set aside %@ a month and you'll get there by %@."
+          }
+        }
+      }
+    },
+    "Primero tus deudas: mientras las pagas, aparta solo %@ al mes. Cuando termines (%@), sube a %@ y llegas en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debts first: while you pay them off, set aside just %@ a month. When you're done (%@), raise it to %@ and you'll get there by %@."
           }
         }
       }
@@ -16797,6 +16857,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You have %@ questions left %@"
+          }
+        }
+      }
+    },
+    "Te quedan unos %@ libres al mes: lo realista es apartar %@ y llegar en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have about %@ left each month: realistically, set aside %@ and you'll get there by %@."
           }
         }
       }

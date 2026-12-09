@@ -108,7 +108,12 @@ struct RootView: View {
             Button(L("Ahora no"), role: .cancel) { savingsAutomation.decline() }
             Button(L("No volver a preguntar")) { savingsAutomation.neverAskAgain() }
         } message: { offer in
-            Text(L("Entraron %@. Aparta el 10%% para «%@» antes de gastarlo.", offer.income.formatted(.appCurrency), offer.goal.name))
+            // Menos del 10 %: es lo que le cabe con sus pagos fijos y deudas.
+            if offer.amount < (SavingsAutomationMath.payYourselfFirstAmount(income: offer.income) ?? 0) {
+                Text(L("Entraron %@. Aparta %@ para «%@»: es lo que te cabe hoy con tus pagos fijos y deudas.", offer.income.formatted(.appCurrency), offer.amount.formatted(.appCurrency), offer.goal.name))
+            } else {
+                Text(L("Entraron %@. Aparta el 10%% para «%@» antes de gastarlo.", offer.income.formatted(.appCurrency), offer.goal.name))
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             lock.handleScenePhase(phase)

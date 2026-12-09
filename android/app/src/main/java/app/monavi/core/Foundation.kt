@@ -17,7 +17,10 @@ import java.util.Locale
  * con argumentos se aplica `String(format:)`: `%@` / `%d` / `%n$@` se
  * reemplazan y `%%` queda en `%`.
  */
-fun L(key: String, vararg args: Any?): String {
+fun L(key: String, vararg args: Any?): String = swiftFormat(app.monavi.core.i18n.L10n.lookup(key), args)
+
+/** `String(format:)` con lo que usa la lógica de iOS: `%@`, `%d`, `%i`, `%s` y `%n$@`. */
+private fun swiftFormat(key: String, args: Array<out Any?>): String {
     if (args.isEmpty()) return key
     val out = StringBuilder()
     var next = 0
@@ -39,10 +42,16 @@ fun L(key: String, vararg args: Any?): String {
         } else {
             j = i + 1
         }
-        if (j < key.length && (key[j] == '@' || key[j] == 'd' || key[j] == 'i' || key[j] == 's')) {
+        val width = when {
+            key.startsWith("lld", j) -> 3
+            key.startsWith("ld", j) -> 2
+            j < key.length && (key[j] == '@' || key[j] == 'd' || key[j] == 'i' || key[j] == 's') -> 1
+            else -> 0
+        }
+        if (width > 0) {
             val index = position ?: next++
             out.append(args.getOrNull(index)?.toString() ?: "")
-            i = j + 1
+            i = j + width
             continue
         }
         out.append(c); i++

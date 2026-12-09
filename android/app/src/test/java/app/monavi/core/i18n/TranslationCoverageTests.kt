@@ -17,11 +17,13 @@ class TranslationCoverageTests {
     private fun table(name: String): Map<String, String> =
         Json.parseToJsonElement(File(assets, name).readText()).jsonObject.mapValues { it.value.jsonPrimitive.content }
 
-    private val english by lazy { table("en.json") + table("en-android.json") }
+    private val english by lazy {
+        assets.listFiles { f -> f.extension == "json" }!!.sortedBy { it.name }.fold(emptyMap<String, String>()) { acc, f -> acc + table(f.name) }
+    }
 
     /** Llaves literales de tr("…") (con escapes de Kotlin resueltos). */
     private fun literalKeys(): Map<String, String> {
-        val call = Regex("""\btr\(\s*"((?:[^"\\$]|\\.|\$(?![{a-zA-Z_]))*)"""")
+        val call = Regex("""\b(?:tr|L)\(\s*"((?:[^"\\$]|\\.|\$(?![{a-zA-Z_]))*)"""")
         val found = HashMap<String, String>()
         File("src/main/java").walkTopDown().filter { it.extension == "kt" }.forEach { file ->
             for (m in call.findAll(file.readText())) {

@@ -22,6 +22,8 @@ import app.monavi.data.repo.ProfileRepository
 import app.monavi.features.auth.SupabaseAuthGateway
 import app.monavi.system.widgets.MonAviWidgets
 import app.monavi.core.AppCountry
+import app.monavi.core.i18n.AppLanguage
+import kotlinx.coroutines.delay
 import app.monavi.system.reminders.Reminders
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.status.SessionStatus
@@ -316,8 +318,9 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
             onboardingStatus = if (row.onboardingCompletedAt != null) OnboardingStatus.Completed else OnboardingStatus.Pending
             if (row.primaryAccountId != PrimaryAccount.id) PrimaryAccount.cache(row.primaryAccountId)
             // TODO(etapa 3): registro del dispositivo (IncomeVerificationService.registerDevice, DeviceCheck).
-            // La IA, los avisos y los correos hablan en el idioma de la app (por ahora solo español).
-            if (row.language != APP_LANGUAGE) backend.saveLanguagePreference(userId, APP_LANGUAGE)
+            // La IA, los avisos y los correos hablan en el idioma de la app.
+            val language = AppLanguage.current.code
+            if (row.language != language) backend.saveLanguagePreference(userId, language)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (_: Throwable) {
@@ -331,15 +334,33 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
         offersCountryChoice = AppCountry.available.size > 1
     }
 
+    /** Sube al cambiar de idioma: la app completa se vuelve a armar (`.id(languageRevision)` de iOS). */
+    var languageRevision by mutableStateOf(0)
+        private set
+    var isRestartingForLanguage by mutableStateOf(false)
+        private set
+
+    /** Ajustes > Idioma: la app se "reinicia" sola en el idioma nuevo (switchLanguage de iOS). */
+    fun switchLanguage(language: AppLanguage) {
+        if (language == AppLanguage.current) return
+        isRestartingForLanguage = true
+        AppLanguage.choose(language)
+        MonAviWidgets.reloadAll()
+        viewModelScope.launch {
+            // profiles.language y los datos de Auth: la IA, los avisos del servidor y los correos.
+            currentUserId?.let { runCatching { backend.saveLanguagePreference(it, language.code) } }
+            delay(900)
+            languageRevision += 1
+            isRestartingForLanguage = false
+        }
+    }
+
     /** Al terminar el wizard: entra sin esperar otra consulta. */
     fun markOnboardingCompleted() {
         onboardingStatus = OnboardingStatus.Completed
     }
 
     companion object {
-        /** `AppLanguage.current` de iOS (no está en core): por ahora solo español. TODO(etapa 3) si hay más idiomas. */
-        const val APP_LANGUAGE = "es"
-
         /** La clave de `DebtsKeys.EXTRA_PAYMENT` (Deudas), que iOS borra al empezar de cero. */
         private const val DEBT_EXTRA_PAYMENT_KEY = "monavi.debtExtraPayment"
     }

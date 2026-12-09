@@ -58,6 +58,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.ui.LocalAppState
 import app.monavi.features.insights.AIConsentCenter
 import app.monavi.features.auth.EmailVerificationSheet
 import app.monavi.features.bankalerts.BankAlertsEntry
@@ -136,7 +138,7 @@ data class ConsentRowState(
 
 /** Todo lo que pinta SettingsView. */
 data class SettingsUiState(
-    val languageName: String = "Español",
+    val language: AppLanguage = AppLanguage.current,
     val isAdvancedMode: Boolean = false,
     val showSavingsCardInHoy: Boolean = true,
     val showBudgetInviteInHoy: Boolean = true,
@@ -154,6 +156,7 @@ data class SettingsUiState(
 /** Acciones de SettingsView (todas opcionales para poder pintar la pantalla con datos falsos). */
 class SettingsActions(
     val navigate: (SettingsRoute) -> Unit = {},
+    val setLanguage: (AppLanguage) -> Unit = {},
     val setAdvancedMode: (Boolean) -> Unit = {},
     val setShowSavingsCard: (Boolean) -> Unit = {},
     val setShowBudgetInvite: (Boolean) -> Unit = {},
@@ -251,6 +254,7 @@ fun SettingsScreen(
 @Composable
 private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
+    val appState = LocalAppState.current
     val prefs = rememberSettingsPreferences()
     val scope = rememberCoroutineScope()
 
@@ -318,6 +322,7 @@ private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit, onBack: (() -> Uni
     }
 
     val state = SettingsUiState(
+        language = AppLanguage.current,
         isAdvancedMode = advanced.value,
         showSavingsCardInHoy = !hideSavings.value,
         showBudgetInviteInHoy = !hideBudget.value,
@@ -333,6 +338,7 @@ private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit, onBack: (() -> Uni
     )
     val actions = SettingsActions(
         navigate = onNavigate,
+        setLanguage = { appState?.switchLanguage(it) },
         setAdvancedMode = { advanced.value = it },
         setShowSavingsCard = { hideSavings.value = !it },
         setShowBudgetInvite = { hideBudget.value = !it },
@@ -416,8 +422,15 @@ fun SettingsContent(state: SettingsUiState, actions: SettingsActions, onBack: ((
         }
 
         SettingsSection(header = "Preferencias") {
-            // Android habla solo español por ahora: el idioma se muestra pero no se cambia (ver README).
-            ListRow("Idioma", icon = Icons.Filled.Language, value = state.languageName)
+            // La app se "reinicia" sola en el idioma nuevo (AppState.switchLanguage).
+            MenuPickerRow(
+                title = "Idioma",
+                selected = state.language,
+                options = AppLanguage.entries,
+                label = { it.nativeName },
+                onSelect = actions.setLanguage,
+                icon = Icons.Filled.Language,
+            )
             Sep()
             ToggleRow("Modo avanzado", state.isAdvancedMode, actions.setAdvancedMode)
             Sep(icon = false)

@@ -92,6 +92,8 @@ fun AppRoot(appState: AppState = viewModel()) {
 
     CompositionLocalProvider(LocalAppState provides appState) {
         Box(Modifier.fillMaxSize()) {
+          // Idioma nuevo (Ajustes > Idioma): toda la app se vuelve a armar en ese idioma, como recién abierta.
+          key(appState.languageRevision) {
             AnimatedContent(
                 targetState = screen,
                 transitionSpec = { fadeIn(IosMotion.easeInOut(0.35f)) togetherWith fadeOut(IosMotion.easeInOut(0.35f)) },
@@ -123,6 +125,14 @@ fun AppRoot(appState: AppState = viewModel()) {
                         onSignOut = { appState.signOut() },
                     )
                 }
+            }
+          }
+            AnimatedVisibility(
+                visible = appState.isRestartingForLanguage,
+                enter = fadeIn(IosMotion.easeInOut(0.3f)),
+                exit = fadeOut(IosMotion.easeInOut(0.3f)),
+            ) {
+                BrandLoadingView()
             }
 
             // Bloqueo con huella (Ajustes > Seguridad). Nunca encima de la

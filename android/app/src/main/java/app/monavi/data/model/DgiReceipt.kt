@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.Instant
@@ -17,19 +18,19 @@ enum class DgiReceiptStatus(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            PENDIENTE -> "Pendiente"
-            CONFIRMADA -> "Confirmada"
-            RECHAZADA -> "Rechazada"
-            EXPIRADA -> "Expirada"
+            PENDIENTE -> tr("Pendiente")
+            CONFIRMADA -> tr("Confirmada")
+            RECHAZADA -> tr("Rechazada")
+            EXPIRADA -> tr("Expirada")
         }
 
     /** Texto claro para la lista: nunca dejar al usuario adivinando. */
     val statusExplanation: String
         get() = when (this) {
-            PENDIENTE -> "Pendiente: la estamos verificando."
-            CONFIRMADA -> "Verificada — cashback acreditado."
-            RECHAZADA -> "Rechazada — el código no es válido o ya fue usado por otra cuenta."
-            EXPIRADA -> "No se pudo verificar a tiempo. El gasto queda registrado, sin cashback."
+            PENDIENTE -> tr("Pendiente: la estamos verificando.")
+            CONFIRMADA -> tr("Verificada — cashback acreditado.")
+            RECHAZADA -> tr("Rechazada — el código no es válido o ya fue usado por otra cuenta.")
+            EXPIRADA -> tr("No se pudo verificar a tiempo. El gasto queda registrado, sin cashback.")
         }
 }
 
@@ -42,9 +43,9 @@ enum class DgiCashbackStatus(val raw: String) {
 
     val explanation: String
         get() = when (this) {
-            ACREDITADO -> "Cashback acreditado"
-            SIN_INGRESO -> "Cashback pendiente: registra tus ingresos (o verifícalos si pasan del tope) para recibirlo"
-            VENCIDO -> "Cashback vencido (sin ingresos registrados)"
+            ACREDITADO -> tr("Cashback acreditado")
+            SIN_INGRESO -> tr("Cashback pendiente: registra tus ingresos (o verifícalos si pasan del tope) para recibirlo")
+            VENCIDO -> tr("Cashback vencido (sin ingresos registrados)")
         }
 }
 

@@ -1,5 +1,6 @@
 package app.monavi.data.repo
 
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.MovementType
 import app.monavi.data.model.NewSavingsContribution
 import app.monavi.data.model.NewSavingsGoal
@@ -18,7 +19,7 @@ import java.time.Instant
 class SavingsGoalException(message: String) : Exception(message) {
     companion object {
         fun withdrawalExceedsBalance() =
-            SavingsGoalException("No puedes retirar más de lo que tienes ahorrado en esta meta.")
+            SavingsGoalException(tr("No puedes retirar más de lo que tienes ahorrado en esta meta."))
     }
 }
 
@@ -107,7 +108,7 @@ object SavingsRepository {
                     amount = amount.negate(),
                     movementType = MovementType.TRANSFERENCIA,
                     category = TransactionCategory.SAVINGS.raw,
-                    description = if (amount.signum() > 0) "Aporte a meta: ${goal.name}" else "Retiro de meta: ${goal.name}",
+                    description = if (amount.signum() > 0) tr("Aporte a meta: %@", goal.name) else tr("Retiro de meta: %@", goal.name),
                     occurredAt = Instant.now(),
                 )
             )

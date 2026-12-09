@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -18,11 +19,11 @@ enum class MaritalStatus(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            SOLTERO -> "Soltero/a"
-            CASADO -> "Casado/a"
-            UNION_LIBRE -> "Union libre"
-            DIVORCIADO -> "Divorciado/a"
-            VIUDO -> "Viudo/a"
+            SOLTERO -> tr("Soltero/a")
+            CASADO -> tr("Casado/a")
+            UNION_LIBRE -> tr("Union libre")
+            DIVORCIADO -> tr("Divorciado/a")
+            VIUDO -> tr("Viudo/a")
         }
 
     companion object {
@@ -40,9 +41,9 @@ enum class RiskTolerance(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            BAJO -> "Baja — prefiero seguridad"
-            MEDIO -> "Media — un balance"
-            ALTO -> "Alta — busco crecimiento"
+            BAJO -> tr("Baja — prefiero seguridad")
+            MEDIO -> tr("Media — un balance")
+            ALTO -> tr("Alta — busco crecimiento")
         }
 
     companion object {
@@ -62,10 +63,10 @@ enum class ProfileGender(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            FEMENINO -> "Femenino"
-            MASCULINO -> "Masculino"
-            OTRO -> "Otro"
-            PREFIERO_NO_DECIR -> "Prefiero no decir"
+            FEMENINO -> tr("Femenino")
+            MASCULINO -> tr("Masculino")
+            OTRO -> tr("Otro")
+            PREFIERO_NO_DECIR -> tr("Prefiero no decir")
         }
 
     companion object {

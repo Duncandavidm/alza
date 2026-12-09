@@ -50,6 +50,8 @@ import app.monavi.core.CategoryDisplay
 import app.monavi.core.CreditCardSchedule
 import app.monavi.core.FinancialSnapshot
 import app.monavi.core.MoneyGuard
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import app.monavi.core.recurring.RecurringDetector
 import app.monavi.data.model.Account
 import app.monavi.data.model.Bill
@@ -83,7 +85,7 @@ internal fun TotalsCard(net: BigDecimal, income: BigDecimal, expense: BigDecimal
     val type = MonAviTheme.type
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (overBudget.signum() > 0) {
-            Text("${money(overBudget)} sobre presupuesto", style = type.caption.weight(FontWeight.SemiBold), color = MonAviBrand.alert)
+            Text(tr("%@ sobre presupuesto", money(overBudget)), style = type.caption.weight(FontWeight.SemiBold), color = MonAviBrand.alert)
         }
         val positive = net.signum() >= 0
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -94,7 +96,7 @@ internal fun TotalsCard(net: BigDecimal, income: BigDecimal, expense: BigDecimal
                 modifier = Modifier.padding(bottom = 6.dp),
             )
             Text(
-                "%,d".format(net.abs().setScale(0, RoundingMode.HALF_EVEN).toLong()),
+                String.format(AppLanguage.current.formattingLocale, "%,d", net.abs().setScale(0, RoundingMode.HALF_EVEN).toLong()),
                 style = type.largeTitle.copy(fontSize = 42.sp, lineHeight = 48.sp).weight(FontWeight.Black).rounded(),
                 color = colors.label,
                 maxLines = 1,
@@ -151,8 +153,8 @@ internal fun ChevronRowCard(
 @Composable
 internal fun CancellationBanner(endsAt: Instant?, onClick: () -> Unit) = ChevronRowCard(
     emoji = "⏳",
-    title = "Tu suscripción no se va a renovar",
-    subtitle = endsAt?.let { "Finaliza el ${longDate(it)} — hasta ahí tienes acceso completo." },
+    title = tr("Tu suscripción no se va a renovar"),
+    subtitle = endsAt?.let { tr("Finaliza el %@ — hasta ahí tienes acceso completo.", longDate(it)) },
     background = MonAviBrand.alert.copy(alpha = 0.12f),
     onClick = onClick,
 )
@@ -162,8 +164,8 @@ internal fun BillsStrip(pending: List<Bill>, onClick: () -> Unit, now: Instant =
     val next = pending.firstOrNull()
     ChevronRowCard(
         emoji = "🧾",
-        title = "${pending.size} cuenta(s) por pagar",
-        subtitle = next?.let { "${it.name} — ${abbreviatedDate(it.dueDateValue)}${if (it.isOverdue(now)) " (vencida)" else ""}" },
+        title = tr("%lld cuenta(s) por pagar", pending.size),
+        subtitle = next?.let { "${it.name} — ${abbreviatedDate(it.dueDateValue)}${if (it.isOverdue(now)) tr(" (vencida)") else ""}" },
         subtitleColor = if (next?.isOverdue(now) == true) MonAviBrand.alert else null,
         background = MonAviTheme.colors.secondarySystemBackground,
         onClick = onClick,
@@ -185,7 +187,7 @@ internal fun DebtAlertBanner(alert: FinancialSnapshot.Alert, onOpen: () -> Unit,
         }
         Box(
             Modifier.size(28.dp).clip(CircleShape).background(MonAviTheme.colors.systemBackground.copy(alpha = 0.7f))
-                .iosClickable(onClick = onDismiss).semantics { contentDescription = "Cerrar" },
+                .iosClickable(onClick = onDismiss).semantics { contentDescription = tr("Cerrar") },
             contentAlignment = Alignment.Center,
         ) { Icon(Icons.Filled.Close, null, tint = MonAviTheme.colors.secondaryLabel, modifier = Modifier.size(13.dp)) }
     }
@@ -208,17 +210,17 @@ internal fun HealthLevelRow(level: FinancialSnapshot.Health, onClick: () -> Unit
     ) {
         Row(
             Modifier.weight(1f).iosClickable(onClick = onClick).padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
-                .semantics { contentDescription = "Tu salud financiera: ${level.title}" },
+                .semantics { contentDescription = tr("Tu salud financiera: %@", level.title) },
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(level.emoji, style = MonAviTheme.type.body)
-            Text("Tu salud financiera", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label, modifier = Modifier.weight(1f))
+            Text(tr("Tu salud financiera"), style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label, modifier = Modifier.weight(1f))
             Text(level.title, style = MonAviTheme.type.subheadline.weight(FontWeight.Bold), color = level.color)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.secondaryLabel, modifier = Modifier.size(16.dp))
         }
         // La X: se oculta esta semana y vuelve el lunes.
-        CircleHideButton("Ocultar Tu salud financiera hasta el lunes", onDismiss)
+        CircleHideButton(tr("Ocultar Tu salud financiera hasta el lunes"), onDismiss)
     }
 }
 
@@ -233,7 +235,7 @@ internal fun MoneyGuardRow(warning: MoneyGuard.Warning, onAction: (MoneyGuard.Wa
     }
     NoticeCard(
         background = tint.copy(alpha = if (warning.severity == MoneyGuard.Warning.Severity.DANGER) 0.1f else 0.12f),
-        overlay = { HideButton("Cerrar", onDismiss) },
+        overlay = { HideButton(tr("Cerrar"), onDismiss) },
     ) {
         NoticeHeader(warning.emoji, warning.title, null)
         val action = warning.action
@@ -244,18 +246,18 @@ internal fun MoneyGuardRow(warning: MoneyGuard.Warning, onAction: (MoneyGuard.Wa
 
 @Composable
 internal fun PrimaryAccountPrompt(account: Account, onConfirm: () -> Unit, onChoose: () -> Unit, onDismiss: () -> Unit) {
-    NoticeCard(MonAviBrand.primary.copy(alpha = 0.1f), overlay = { HideButton("Cerrar", onDismiss) }) {
-        NoticeHeader("⭐", "¿${account.name} es tu cuenta principal?", "Ahí se anota lo que dices por voz y lo de Anotar rápido. Puedes cambiarla cuando quieras.")
+    NoticeCard(MonAviBrand.primary.copy(alpha = 0.1f), overlay = { HideButton(tr("Cerrar"), onDismiss) }) {
+        NoticeHeader("⭐", tr("¿%@ es tu cuenta principal?", account.name), tr("Ahí se anota lo que dices por voz y lo de Anotar rápido. Puedes cambiarla cuando quieras."))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PillButton("Sí, es esa", onConfirm)
-            PillButton("Elegir otra", onChoose, style = PillStyle.Bordered)
+            PillButton(tr("Sí, es esa"), onConfirm)
+            PillButton(tr("Elegir otra"), onChoose, style = PillStyle.Bordered)
         }
     }
 }
 
 @Composable
 internal fun IncomeNotice(emoji: String, title: String, message: String, action: String?, onAction: () -> Unit, onHide: () -> Unit) {
-    NoticeCard(MonAviBrand.primary.copy(alpha = 0.1f), overlay = { HideButton("Ocultar por ahora", onHide) }) {
+    NoticeCard(MonAviBrand.primary.copy(alpha = 0.1f), overlay = { HideButton(tr("Ocultar por ahora"), onHide) }) {
         NoticeHeader(emoji, title, message)
         if (action != null) PillButton(action, onAction)
     }
@@ -274,8 +276,8 @@ internal fun AccountsStrip(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Tus cuentas", style = MonAviTheme.type.headline, color = MonAviTheme.colors.label, modifier = Modifier.weight(1f))
-            Text("Ver todas", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary, modifier = Modifier.iosClickable(onClick = onSeeAll))
+            Text(tr("Tus cuentas"), style = MonAviTheme.type.headline, color = MonAviTheme.colors.label, modifier = Modifier.weight(1f))
+            Text(tr("Ver todas"), style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary, modifier = Modifier.iosClickable(onClick = onSeeAll))
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             accounts.forEach { account ->
@@ -302,15 +304,15 @@ internal fun AccountBalanceChip(account: Account, isPrimary: Boolean, available:
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(accountIcon(account.type), null, tint = MonAviBrand.primary, modifier = Modifier.size(17.dp))
             Text(account.name, style = type.footnote.weight(FontWeight.SemiBold), color = colors.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            if (isPrimary) Icon(Icons.Filled.Star, "Cuenta principal", tint = colors.systemYellow, modifier = Modifier.size(11.dp))
+            if (isPrimary) Icon(Icons.Filled.Star, tr("Cuenta principal"), tint = colors.systemYellow, modifier = Modifier.size(11.dp))
         }
         Text(money(account.displayAmount), style = type.headline, color = if (account.type.isLiability) colors.systemOrange else colors.label, maxLines = 1)
         when {
             lockedUntil != null -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Lock, null, tint = colors.secondaryLabel, modifier = Modifier.size(10.dp))
-                Text("Libre el $lockedUntil", style = type.caption2, color = colors.secondaryLabel, maxLines = 1)
+                Text(tr("Libre el %@", lockedUntil), style = type.caption2, color = colors.secondaryLabel, maxLines = 1)
             }
-            available != null -> Text("${account.balanceCaption} · disponible ${money(available)}", style = type.caption2, color = colors.secondaryLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            available != null -> Text(tr("%@ · disponible %@", account.balanceCaption, money(available)), style = type.caption2, color = colors.secondaryLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
             else -> Text(captionFor(account), style = type.caption2, color = colors.secondaryLabel)
         }
     }
@@ -333,14 +335,14 @@ internal fun SavingsCard(goals: List<SavingsGoal>, totalSaved: BigDecimal, onOpe
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(Icons.Filled.Payments, null, tint = MonAviBrand.primary, modifier = Modifier.size(17.dp))
-                Text("Tu ahorro", style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
+                Text(tr("Tu ahorro"), style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = colors.secondaryLabel, modifier = Modifier.size(14.dp))
                 Spacer(Modifier.weight(1f))
                 if (goals.isNotEmpty()) Text(money(totalSaved), style = type.headline.copy(fontSize = 19.sp).weight(FontWeight.Black).rounded(), color = colors.label)
                 Spacer(Modifier.width(26.dp))
             }
             if (goals.isEmpty()) {
-                Text("Crea tu primera meta y aparta algo cada semana.", style = type.subheadline, color = colors.secondaryLabel)
+                Text(tr("Crea tu primera meta y aparta algo cada semana."), style = type.subheadline, color = colors.secondaryLabel)
             } else {
                 val goal = goals.first()
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -352,7 +354,7 @@ internal fun SavingsCard(goals: List<SavingsGoal>, totalSaved: BigDecimal, onOpe
                 }
             }
         }
-        CircleHideButton("Ocultar Tu ahorro", onHide, Modifier.align(Alignment.TopEnd))
+        CircleHideButton(tr("Ocultar Tu ahorro"), onHide, Modifier.align(Alignment.TopEnd))
     }
 }
 
@@ -361,7 +363,7 @@ internal fun SavingsCard(goals: List<SavingsGoal>, totalSaved: BigDecimal, onOpe
 @Composable
 internal fun BudgetsSection(progresses: List<BudgetProgress>, onSelect: (BudgetProgress) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Tus presupuestos del mes", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = MonAviTheme.colors.secondaryLabel)
+        Text(tr("Tus presupuestos del mes"), style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = MonAviTheme.colors.secondaryLabel)
         val items = progresses.mapIndexed { index, p ->
             BudgetBarItem(
                 id = p.id,
@@ -393,13 +395,13 @@ internal fun EmptyBudgetsCard(onAdd: () -> Unit, onHide: () -> Unit) {
                 Icon(Icons.Filled.BarChart, null, tint = MonAviBrand.primary, modifier = Modifier.size(22.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Crea tu primer presupuesto", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label)
-                Text("Pon un límite por categoría (comida, súper…) y mira aquí cuánto te queda.", style = MonAviTheme.type.caption, color = colors.secondaryLabel)
+                Text(tr("Crea tu primer presupuesto"), style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = colors.label)
+                Text(tr("Pon un límite por categoría (comida, súper…) y mira aquí cuánto te queda."), style = MonAviTheme.type.caption, color = colors.secondaryLabel)
             }
             Icon(Icons.Filled.AddCircle, null, tint = MonAviBrand.primary, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(22.dp))
         }
-        Box(Modifier.align(Alignment.TopEnd).padding(end = 0.dp)) { CircleHideButton("Ocultar Crea tu primer presupuesto", onHide) }
+        Box(Modifier.align(Alignment.TopEnd).padding(end = 0.dp)) { CircleHideButton(tr("Ocultar Crea tu primer presupuesto"), onHide) }
     }
 }
 
@@ -410,14 +412,14 @@ internal fun CardDueRow(item: CreditCardSchedule.Upcoming, now: Instant, onPay: 
     val days = CreditCardSchedule.daysUntil(item.due, now)
     val creditor = item.debt.creditor
     val title = when (days) {
-        0 -> "Hoy vence $creditor"
-        1 -> "$creditor vence en 1 día"
-        else -> "$creditor vence en $days días"
+        0 -> tr("Hoy vence %@", creditor)
+        1 -> tr("%@ vence en 1 día", creditor)
+        else -> tr("%@ vence en %@ días", creditor, days.toString())
     }
     val orange = MonAviTheme.colors.systemOrange
     NoticeCard(orange.copy(alpha = 0.12f)) {
-        NoticeHeader("💳", title, "Debes ${money(item.debt.balance)} · mínimo ${money(item.debt.estimatedMinimum)}")
-        PillButton("Registrar pago", onPay, tint = orange)
+        NoticeHeader("💳", title, tr("Debes %@ · mínimo %@", money(item.debt.balance), money(item.debt.estimatedMinimum)))
+        PillButton(tr("Registrar pago"), onPay, tint = orange)
     }
 }
 
@@ -426,12 +428,12 @@ internal fun SavingsAvailableRow(account: Account, onTransfer: () -> Unit, onSno
     NoticeCard(MonAviBrand.primary.copy(alpha = 0.1f)) {
         NoticeHeader(
             "💰",
-            "¿Ya está disponible tu dinero de ${account.name}?",
-            "Marcaste que se liberaba el ${SavingsAvailability.label(account.availableOn) ?: "día de hoy"}. Tienes ${money(account.balance)}.",
+            tr("¿Ya está disponible tu dinero de %@?", account.name),
+            tr("Marcaste que se liberaba el %@. Tienes %@.", SavingsAvailability.label(account.availableOn) ?: tr("día de hoy"), money(account.balance)),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PillButton("Sí, pasarlo a otra cuenta", onTransfer)
-            PillButton("Aún no", onSnooze, style = PillStyle.Bordered)
+            PillButton(tr("Sí, pasarlo a otra cuenta"), onTransfer)
+            PillButton(tr("Aún no"), onSnooze, style = PillStyle.Bordered)
         }
     }
 }
@@ -445,27 +447,27 @@ internal fun SuggestionCard(
     onHide: () -> Unit,
 ) {
     val amount = money(suggestion.amount)
-    NoticeCard(MonAviBrand.primary.copy(alpha = 0.1f), trailingPadding = 18.dp, overlay = { HideButton("Ocultar por ahora", onHide) }) {
+    NoticeCard(MonAviBrand.primary.copy(alpha = 0.1f), trailingPadding = 18.dp, overlay = { HideButton(tr("Ocultar por ahora"), onHide) }) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             NoticeHeader(
                 "🔁",
-                if (suggestion.paidThisMonth) "¿${suggestion.name} es un gasto fijo?" else "¿Ya pagaste ${suggestion.name} este mes?",
-                if (suggestion.paidThisMonth) "Lo pagaste ${suggestion.datesText} ($amount). Si lo guardamos como fijo, te lo recordamos cada mes."
-                else "Lo pagaste ${suggestion.datesText} ($amount). ¿Lo registramos este mes?",
+                if (suggestion.paidThisMonth) tr("¿%@ es un gasto fijo?", suggestion.name) else tr("¿Ya pagaste %@ este mes?", suggestion.name),
+                if (suggestion.paidThisMonth) tr("Lo pagaste %@ (%@). Si lo guardamos como fijo, te lo recordamos cada mes.", suggestion.datesText, amount)
+                else tr("Lo pagaste %@ (%@). ¿Lo registramos este mes?", suggestion.datesText, amount),
             )
             if (suggestion.paidThisMonth) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PillButton("Sí, guardarlo como fijo", { onAccept(null) })
-                    PillButton("No es fijo", onDismiss, style = PillStyle.Bordered)
+                    PillButton(tr("Sí, guardarlo como fijo"), { onAccept(null) })
+                    PillButton(tr("No es fijo"), onDismiss, style = PillStyle.Bordered)
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PillButton("Sí, $amount", { onAccept(suggestion.amount) })
-                    PillButton("Sí, otro monto", onOtherAmount, style = PillStyle.Bordered)
+                    PillButton(tr("Sí, %@", amount), { onAccept(suggestion.amount) })
+                    PillButton(tr("Sí, otro monto"), onOtherAmount, style = PillStyle.Bordered)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    PillButton("Aún no lo pago", { onAccept(null) }, style = PillStyle.Borderless)
-                    PillButton("No es un gasto fijo", onDismiss, style = PillStyle.Borderless, textColor = MonAviTheme.colors.secondaryLabel)
+                    PillButton(tr("Aún no lo pago"), { onAccept(null) }, style = PillStyle.Borderless)
+                    PillButton(tr("No es un gasto fijo"), onDismiss, style = PillStyle.Borderless, textColor = MonAviTheme.colors.secondaryLabel)
                 }
             }
         }
@@ -476,17 +478,17 @@ internal fun SuggestionCard(
 internal fun RecurringReminderRow(item: RecurringTransaction, onConfirm: () -> Unit, onOtherAmount: () -> Unit, onNotYet: () -> Unit, onHide: () -> Unit) {
     val isIncome = item.movementType.isInflow
     val orange = MonAviTheme.colors.systemOrange
-    NoticeCard(orange.copy(alpha = 0.12f), overlay = { HideButton("Ocultar por ahora", onHide) }) {
+    NoticeCard(orange.copy(alpha = 0.12f), overlay = { HideButton(tr("Ocultar por ahora"), onHide) }) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             NoticeHeader(
                 if (isIncome) "💵" else "🧾",
-                if (isIncome) "¿Recibiste ${item.name} hoy?" else "¿Pagaste ${item.name} hoy?",
-                "Normalmente son ${money(item.amount)}. ¿Fue lo mismo?",
+                if (isIncome) tr("¿Recibiste %@ hoy?", item.name) else tr("¿Pagaste %@ hoy?", item.name),
+                tr("Normalmente son %@. ¿Fue lo mismo?", money(item.amount)),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                PillButton("Sí, ${money(item.amount)}", onConfirm, tint = orange)
-                PillButton("Fue otro monto", onOtherAmount, style = PillStyle.Bordered)
-                PillButton("Aún no", onNotYet, style = PillStyle.Borderless, textColor = MonAviTheme.colors.secondaryLabel)
+                PillButton(tr("Sí, %@", money(item.amount)), onConfirm, tint = orange)
+                PillButton(tr("Fue otro monto"), onOtherAmount, style = PillStyle.Bordered)
+                PillButton(tr("Aún no"), onNotYet, style = PillStyle.Borderless, textColor = MonAviTheme.colors.secondaryLabel)
             }
         }
     }
@@ -514,11 +516,11 @@ internal fun WelcomeMissionCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("🎯", style = type.headline)
-            Text("Misión de bienvenida", style = type.headline.weight(FontWeight.Bold).rounded(), color = colors.label, modifier = Modifier.weight(1f))
-            Text("${status.doneCount} de 3", style = type.subheadline.weight(FontWeight.SemiBold).monospacedDigit(), color = MonAviBrand.primaryDark)
+            Text(tr("Misión de bienvenida"), style = type.headline.weight(FontWeight.Bold).rounded(), color = colors.label, modifier = Modifier.weight(1f))
+            Text(tr("%@ de 3", status.doneCount.toString()), style = type.subheadline.weight(FontWeight.SemiBold).monospacedDigit(), color = MonAviBrand.primaryDark)
             Box(
                 Modifier.size(26.dp).clip(CircleShape).background(colors.systemBackground.copy(alpha = 0.7f)).iosClickable(onClick = onHide)
-                    .semantics { contentDescription = "Ocultar misión de bienvenida" },
+                    .semantics { contentDescription = tr("Ocultar misión de bienvenida") },
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Filled.Close, null, tint = colors.secondaryLabel, modifier = Modifier.size(12.dp)) }
         }
@@ -526,9 +528,9 @@ internal fun WelcomeMissionCard(
             Box(Modifier.fillMaxWidth(status.doneCount / 3f).fillMaxHeight().clip(MonAviShapes.capsule).background(MonAviBrand.primary))
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MissionTask(status.expenses >= 3, "Anota 3 gastos (${minOf(status.expenses, 3)}/3)", Icons.Filled.EditNote, onAddExpense)
-            MissionTask(status.invoice, "Escanea tu primera factura", Icons.Filled.QrCodeScanner, onScanInvoice)
-            MissionTask(status.budget, "Crea un presupuesto", Icons.Filled.AccountBalanceWallet, onAddBudget)
+            MissionTask(status.expenses >= 3, tr("Anota 3 gastos (%@/3)", minOf(status.expenses, 3).toString()), Icons.Filled.EditNote, onAddExpense)
+            MissionTask(status.invoice, tr("Escanea tu primera factura"), Icons.Filled.QrCodeScanner, onScanInvoice)
+            MissionTask(status.budget, tr("Crea un presupuesto"), Icons.Filled.AccountBalanceWallet, onAddBudget)
         }
         if (status.isComplete) {
             Row(
@@ -539,14 +541,14 @@ internal fun WelcomeMissionCard(
                 if (isClaiming) {
                     app.monavi.ui.components.IosActivityIndicator(color = Color.White)
                 } else {
-                    Text("🎁 Reclamar mi premio", style = type.headline, color = Color.White)
+                    Text("🎁 " + tr("Reclamar mi premio"), style = type.headline, color = Color.White)
                 }
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.CardGiftcard, null, tint = colors.secondaryLabel, modifier = Modifier.size(15.dp))
                 Text(
-                    status.reward?.let { "Premio: $it" } ?: "Premio: ${Cashback.format(status.cashbackCents)} de cashback",
+                    status.reward?.let { tr("Premio: %@", it) } ?: tr("Premio: %@ de cashback", Cashback.format(status.cashbackCents)),
                     style = type.footnote.weight(FontWeight.SemiBold),
                     color = colors.secondaryLabel,
                 )
@@ -590,10 +592,10 @@ internal fun JournalRow(transaction: FinanceTransaction, points: Int?, modifier:
                 if (transaction.description != null && categoryName != null) {
                     Text("· $categoryName", style = type.caption, color = colors.secondaryLabel, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 }
-                if (transaction.isFromInvoice) Icon(Icons.AutoMirrored.Filled.ReceiptLong, "Con factura", tint = colors.secondaryLabel, modifier = Modifier.size(11.dp))
+                if (transaction.isFromInvoice) Icon(Icons.AutoMirrored.Filled.ReceiptLong, tr("Con factura"), tint = colors.secondaryLabel, modifier = Modifier.size(11.dp))
                 if (points != null) {
                     Text(
-                        "+${Cashback.format(points)} de cashback",
+                        tr("+%@ de cashback", Cashback.format(points)),
                         style = type.caption2.weight(FontWeight.SemiBold),
                         color = MonAviBrand.primary,
                         maxLines = 1,

@@ -1,10 +1,11 @@
 package app.monavi.data.model
 
+import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.AppLanguage
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 // Logica pura de MonAvi/Core/AccountTransfers.swift (las escrituras estan
@@ -40,17 +41,17 @@ object SavingsAvailability {
         return !date.isAfter(now.atZone(zone).toLocalDate())
     }
 
-    /** "1 de diciembre de 2026" (o "1 de diciembre" si es este año). */
+    /** "1 de diciembre de 2026" (o "1 de diciembre" si es este año), en el idioma de la app. */
     fun label(
         value: String?,
         now: Instant = Instant.now(),
         zone: ZoneId = ZoneId.systemDefault(),
-        locale: Locale = Locale.forLanguageTag("es-PA"),
     ): String? {
         val date = date(value) ?: return null
         val sameYear = date.year == now.atZone(zone).year
-        val pattern = if (sameYear) "d 'de' MMMM" else "d 'de' MMMM 'de' yyyy"
-        return DateTimeFormatter.ofPattern(pattern, locale).format(date)
+        val dayMonth = SpanishDates.dayMonth(date.atStartOfDay(zone).toInstant(), zone)
+        if (sameYear) return dayMonth
+        return if (AppLanguage.current == AppLanguage.ENGLISH) "$dayMonth, ${date.year}" else "$dayMonth de ${date.year}"
     }
 
     /** Fecha sugerida para un ahorro bloqueado: el 1 de diciembre (de este año o del siguiente). */

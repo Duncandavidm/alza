@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import app.monavi.core.i18n.tr
 import app.monavi.features.bankalerts.DetectedMovementsTodayCard
 import app.monavi.core.AppCountry
 import app.monavi.core.MonAviCalendar
@@ -246,7 +247,7 @@ private fun DayJournalHost(backend: DashboardBackend) {
         val uid = userId ?: return
         ui.didLoadBudgets = true
         model.lastMonthCelebration(uid)?.let { message ->
-            CelebrationCenter.celebrate(CelebrationEvent(emoji = "🎯", title = "¡Mes cumplido!", message = message))
+            CelebrationCenter.celebrate(CelebrationEvent(emoji = "🎯", title = tr("¡Mes cumplido!"), message = message))
         }
     }
 
@@ -330,10 +331,10 @@ private fun DayJournalHost(backend: DashboardBackend) {
             scope.launch {
                 ui.isClaimingMission = true
                 model.claimWelcomeMission()
-                    .onSuccess { CelebrationCenter.celebrate(CelebrationEvent(emoji = "🎁", title = "¡Misión cumplida!", message = it)) }
+                    .onSuccess { CelebrationCenter.celebrate(CelebrationEvent(emoji = "🎁", title = tr("¡Misión cumplida!"), message = it)) }
                     .onFailure { e ->
                         missionError = (e as? IllegalStateException)?.message?.takeIf { it != "claim" }
-                            ?: "No se pudo entregar tu premio. Intenta de nuevo."
+                            ?: tr("No se pudo entregar tu premio. Intenta de nuevo.")
                     }
                 ui.isClaimingMission = false
             }
@@ -440,7 +441,7 @@ private fun DayJournalHost(backend: DashboardBackend) {
             onSave = { date ->
                 scope.launch {
                     runCatching { backend.setAvailableOn(date, current.account.id) }
-                        .onFailure { model.errorMessage = "No se pudo guardar la fecha: ${it.localizedMessage ?: it}" }
+                        .onFailure { model.errorMessage = tr("No se pudo guardar la fecha: %@", it.localizedMessage ?: it) }
                     sheet = null
                     refresh()
                 }
@@ -456,7 +457,7 @@ private fun DayJournalHost(backend: DashboardBackend) {
                 scope.launch { refresh() }
             },
             maxDate = LocalDate.now(),
-            confirmTitle = "Listo",
+            confirmTitle = tr("Listo"),
         )
     }
 
@@ -465,17 +466,17 @@ private fun DayJournalHost(backend: DashboardBackend) {
         ActionSheet(
             title = TransactionRowText.deleteTitle,
             message = TransactionRowText.deleteMessage(transaction.isFromInvoice),
-            actions = listOf(DialogButton("Eliminar", destructive = true) { pendingDeletion = null; scope.launch { model.delete(transaction) } }),
+            actions = listOf(DialogButton(tr("Eliminar"), destructive = true) { pendingDeletion = null; scope.launch { model.delete(transaction) } }),
             onDismissRequest = { pendingDeletion = null },
         )
     }
     amountPromptItem?.let { item ->
         DashboardAlert(
-            title = if (item.movementType.isInflow) "¿Cuánto recibiste de ${item.name}?" else "¿Cuánto pagaste de ${item.name}?",
-            message = "Lo anotamos con este monto solo esta vez. El de siempre sigue igual.",
+            title = if (item.movementType.isInflow) tr("¿Cuánto recibiste de %@?", item.name) else tr("¿Cuánto pagaste de %@?", item.name),
+            message = tr("Lo anotamos con este monto solo esta vez. El de siempre sigue igual."),
             buttons = listOf(
-                DialogButton("Cancelar", cancel = true) { amountPromptItem = null },
-                DialogButton("Registrar") {
+                DialogButton(tr("Cancelar"), cancel = true) { amountPromptItem = null },
+                DialogButton(tr("Registrar")) {
                     val amount = RecurringAmountParser.parse(customAmountText)
                     amountPromptItem = null
                     if (amount != null) userId?.let { uid -> scope.launch { model.confirmRecurring(item, uid, amount) } }
@@ -483,16 +484,16 @@ private fun DayJournalHost(backend: DashboardBackend) {
             ),
             onDismissRequest = { amountPromptItem = null },
             textField = customAmountText to { customAmountText = it },
-            placeholder = "Monto, ej. ${AppCountry.current.amountExample}",
+            placeholder = tr("Monto, ej. %@", AppCountry.current.amountExample),
         )
     }
     otherAmountSuggestion?.let { suggestion ->
         DashboardAlert(
-            title = "¿Cuánto pagaste de ${suggestion.name}?",
-            message = "Lo anotamos este mes y lo guardamos como gasto fijo para recordártelo.",
+            title = tr("¿Cuánto pagaste de %@?", suggestion.name),
+            message = tr("Lo anotamos este mes y lo guardamos como gasto fijo para recordártelo."),
             buttons = listOf(
-                DialogButton("Cancelar", cancel = true) { otherAmountSuggestion = null },
-                DialogButton("Registrar") {
+                DialogButton(tr("Cancelar"), cancel = true) { otherAmountSuggestion = null },
+                DialogButton(tr("Registrar")) {
                     val amount = RecurringAmountParser.parse(suggestionAmountText)
                     otherAmountSuggestion = null
                     if (amount != null) userId?.let { uid -> scope.launch { model.acceptSuggestion(suggestion, uid, amount) } }
@@ -500,12 +501,12 @@ private fun DayJournalHost(backend: DashboardBackend) {
             ),
             onDismissRequest = { otherAmountSuggestion = null },
             textField = suggestionAmountText to { suggestionAmountText = it },
-            placeholder = "Monto, ej. ${AppCountry.current.amountExample}",
+            placeholder = tr("Monto, ej. %@", AppCountry.current.amountExample),
         )
     }
     if (choosingPrimary) {
         ActionSheet(
-            title = "Elige tu cuenta principal",
+            title = tr("Elige tu cuenta principal"),
             message = null,
             actions = model.accounts.filter { it.type != AccountType.LOAN }.map { account ->
                 DialogButton(account.name) { choosingPrimary = false; scope.launch { model.setPrimary(account.id) } }
@@ -514,10 +515,10 @@ private fun DayJournalHost(backend: DashboardBackend) {
         )
     }
     missionError?.let { message ->
-        DashboardAlert("Algo salió mal", message, listOf(DialogButton("OK") { missionError = null }), { missionError = null })
+        DashboardAlert(tr("Algo salió mal"), message, listOf(DialogButton("OK") { missionError = null }), { missionError = null })
     }
     model.errorMessage?.let { message ->
-        DashboardAlert("Algo salió mal", message, listOf(DialogButton("OK") { model.errorMessage = null }), { model.errorMessage = null })
+        DashboardAlert(tr("Algo salió mal"), message, listOf(DialogButton("OK") { model.errorMessage = null }), { model.errorMessage = null })
     }
 }
 
@@ -625,7 +626,7 @@ private fun HoyToolbar(model: DayJournalModel, actions: HoyActions) {
         Box {
             GlassCircleButton(
                 Icons.Filled.CardGiftcard,
-                if (model.activeGiftsCount > 0) "Canjear premios. Tienes regalos sin usar" else "Canjear premios",
+                if (model.activeGiftsCount > 0) tr("Canjear premios. Tienes regalos sin usar") else tr("Canjear premios"),
                 actions.onGift,
                 tint = MonAviBrand.primary,
             )
@@ -638,7 +639,7 @@ private fun HoyToolbar(model: DayJournalModel, actions: HoyActions) {
             if (model.isClosingDay) {
                 IosActivityIndicator()
             } else {
-                GlassTextButton("Cerrar el día", actions.onCloseDay, enabled = model.transactions.isNotEmpty())
+                GlassTextButton(tr("Cerrar el día"), actions.onCloseDay, enabled = model.transactions.isNotEmpty())
             }
         }
     }
@@ -651,16 +652,16 @@ private fun HoyHeader(model: DayJournalModel, actions: HoyActions) {
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                if (model.isViewingToday) "Hoy" else abbreviatedDate(model.selectedDate),
+                if (model.isViewingToday) tr("Hoy") else abbreviatedDate(model.selectedDate),
                 style = type.title2.rounded().weight(FontWeight.Bold),
                 color = colors.label,
             )
             if (!model.isViewingToday) {
-                Text("Volver a hoy", style = type.caption, color = MonAviBrand.primary, modifier = Modifier.clickable(onClick = actions.onBackToToday))
+                Text(tr("Volver a hoy"), style = type.caption, color = MonAviBrand.primary, modifier = Modifier.clickable(onClick = actions.onBackToToday))
             }
         }
-        HeaderCircle(Icons.Filled.CalendarMonth, "Ver otro día", actions.onPickDate)
-        HeaderCircle(Icons.Filled.Settings, "Ajustes", actions.onSettings)
+        HeaderCircle(Icons.Filled.CalendarMonth, tr("Ver otro día"), actions.onPickDate)
+        HeaderCircle(Icons.Filled.Settings, tr("Ajustes"), actions.onSettings)
     }
 }
 
@@ -689,7 +690,7 @@ private fun SearchField(model: DayJournalModel, actions: HoyActions) {
     ) {
         Icon(Icons.Filled.Search, null, Modifier.size(18.dp), tint = colors.secondaryLabel)
         Box(Modifier.weight(1f)) {
-            if (model.searchQuery.isEmpty()) Text("Buscar o #etiqueta", style = type.body, color = colors.tertiaryLabel)
+            if (model.searchQuery.isEmpty()) Text(tr("Buscar o #etiqueta"), style = type.body, color = colors.tertiaryLabel)
             BasicTextField(
                 value = model.searchQuery,
                 onValueChange = { model.searchQuery = it },
@@ -702,7 +703,7 @@ private fun SearchField(model: DayJournalModel, actions: HoyActions) {
         if (model.isSearchLoading) {
             IosActivityIndicator(size = 16.dp)
         } else if (model.searchQuery.isNotEmpty()) {
-            Icon(Icons.Filled.Cancel, "Borrar", Modifier.size(18.dp).clickable(onClick = actions.onClearSearch), tint = colors.secondaryLabel)
+            Icon(Icons.Filled.Cancel, tr("Borrar"), Modifier.size(18.dp).clickable(onClick = actions.onClearSearch), tint = colors.secondaryLabel)
         }
     }
 }
@@ -716,9 +717,9 @@ private fun MoneyGuardRows(model: DayJournalModel, ui: HoyUiState, actions: HoyA
         val income = model.incomeStatus
         if (income != null && "g-income" !in ui.hiddenForNow) {
             if (income.inReview) {
-                IncomeNotice("🛡️", "Tu cashback está en revisión", "Lo nuevo queda pendiente mientras revisamos.", null, {}, { ui.hide("g-income") })
+                IncomeNotice("🛡️", tr("Tu cashback está en revisión"), tr("Lo nuevo queda pendiente mientras revisamos."), null, {}, { ui.hide("g-income") })
             } else if (income.shouldOfferVerification()) {
-                IncomeNotice("✅", "Verifica tus ingresos", "Así cuentan completos en tu cashback.", "Verificar ahora", actions.onVerifyIncome) { ui.hide("g-income") }
+                IncomeNotice("✅", tr("Verifica tus ingresos"), tr("Así cuentan completos en tu cashback."), tr("Verificar ahora"), actions.onVerifyIncome) { ui.hide("g-income") }
             }
         }
         model.visibleWarnings().forEach { warning ->
@@ -734,15 +735,15 @@ private fun TransactionList(model: DayJournalModel, ui: HoyUiState, actions: Hoy
     val results = model.searchResults
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (ui.isSearching && results != null) {
-            Text("${results.size} resultado(s)", style = type.caption, color = colors.secondaryLabel)
+            Text(tr("%lld resultado(s)", results.size), style = type.caption, color = colors.secondaryLabel)
             if (results.isEmpty() && !model.isSearchLoading) {
-                Text("Nada por ahí.", style = type.body, color = colors.secondaryLabel, modifier = Modifier.padding(vertical = 8.dp))
+                Text(tr("Nada por ahí."), style = type.body, color = colors.secondaryLabel, modifier = Modifier.padding(vertical = 8.dp))
             } else {
                 results.forEach { JournalSwipeRow(it, model.pointsByTransaction[it.id], actions) }
             }
         } else if (model.transactions.isEmpty() && !model.isLoading) {
             Text(
-                if (model.isViewingToday) "Todavía no has anotado nada hoy. Toca el + para empezar." else "No hay movimientos ese día.",
+                if (model.isViewingToday) tr("Todavía no has anotado nada hoy. Toca el + para empezar.") else tr("No hay movimientos ese día."),
                 style = type.body,
                 color = colors.secondaryLabel,
                 modifier = Modifier.padding(vertical = 8.dp),
@@ -769,23 +770,23 @@ private fun FabRow(actions: HoyActions, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box {
-                SmallFab(Icons.Filled.Add, "Anotar movimiento", actions.onQuickAdd, onLongClick = { menu = true }, iconSize = 22)
+                SmallFab(Icons.Filled.Add, tr("Anotar movimiento"), actions.onQuickAdd, onLongClick = { menu = true }, iconSize = 22)
                 // contextMenu de iOS: mantener presionado el +.
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
-                        text = { Text("Pago de deuda") },
+                        text = { Text(tr("Pago de deuda")) },
                         leadingIcon = { Icon(Icons.Filled.CreditCard, null) },
                         onClick = { menu = false; actions.onDebtPayment() },
                     )
                     DropdownMenuItem(
-                        text = { Text("Aportar a meta") },
+                        text = { Text(tr("Aportar a meta")) },
                         leadingIcon = { Icon(Icons.Filled.TrackChanges, null) },
                         onClick = { menu = false; actions.onSavingsContribution() },
                     )
                 }
             }
-            SmallFab(Icons.Filled.Search, "Buscar", actions.onSearch)
-            SmallFab(Icons.Filled.QrCodeScanner, "Escanear factura", actions.onScanInvoice)
+            SmallFab(Icons.Filled.Search, tr("Buscar"), actions.onSearch)
+            SmallFab(Icons.Filled.QrCodeScanner, tr("Escanear factura"), actions.onScanInvoice)
         }
         Spacer(Modifier.weight(1f))
         Box(
@@ -794,7 +795,7 @@ private fun FabRow(actions: HoyActions, modifier: Modifier = Modifier) {
                 .shadow(10.dp, CircleShape, ambientColor = MonAviBrand.primary.copy(alpha = 0.4f), spotColor = MonAviBrand.primary.copy(alpha = 0.4f))
                 .background(MonAviBrand.headerGradient, CircleShape)
                 .clickable(onClick = actions.onVoice)
-                .semantics { contentDescription = "Anotar movimiento por voz" },
+                .semantics { contentDescription = tr("Anotar movimiento por voz") },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Mic, null, Modifier.size(26.dp), tint = Color.White)
@@ -824,13 +825,13 @@ private fun SnoozeSheet(account: Account, onSave: (LocalDate) -> Unit, onDismiss
     var date by remember { mutableStateOf(LocalDate.now().plusDays(7)) }
     IosSheet(onDismissRequest = onDismiss) {
         SheetNavBar(
-            "¿Cuándo estará libre?",
-            leading = { GlassTextButton("Cancelar", onDismiss) },
-            trailing = { GlassTextButton("Guardar", { onSave(date) }, prominent = true) },
+            tr("¿Cuándo estará libre?"),
+            leading = { GlassTextButton(tr("Cancelar"), onDismiss) },
+            trailing = { GlassTextButton(tr("Guardar"), { onSave(date) }, prominent = true) },
         )
         Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 32.dp)) {
-            SettingsSection(footer = "Ese día te volvemos a preguntar si ya está disponible el dinero de ${account.name}.") {
-                DatePickerRow("Disponible desde", date, { date = it }, minDate = LocalDate.now())
+            SettingsSection(footer = tr("Ese día te volvemos a preguntar si ya está disponible el dinero de %@.", account.name)) {
+                DatePickerRow(tr("Disponible desde"), date, { date = it }, minDate = LocalDate.now())
             }
         }
     }

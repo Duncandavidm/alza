@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.monavi.core.CategoryDisplay
+import app.monavi.core.i18n.tr
 import app.monavi.core.voice.VoiceAnswer
 import app.monavi.ui.components.IosActivityIndicator
 import app.monavi.ui.components.MonAviButton
@@ -74,7 +75,7 @@ internal fun VoiceListeningView(
     onRetry: () -> Unit,
     onType: () -> Unit,
     onClose: (() -> Unit)? = null,
-    hint: String = "Di algo como «Gasté 12 dólares en el súper» o pregunta «¿Cuánto gasté en súper este mes?».",
+    hint: String = tr("Di algo como «Gasté 12 dólares en el súper» o pregunta «¿Cuánto gasté en súper este mes?»."),
 ) {
     val shownAnswer = if (state.isRecording || state.isProcessing) null else state.answer
     if (shownAnswer != null) {
@@ -84,11 +85,11 @@ internal fun VoiceListeningView(
     val colors = MonAviTheme.colors
     val hasError = state.errorMessage != null && !state.isRecording && !state.isProcessing
     val title = when {
-        state.isAnswering -> "Buscando la respuesta…"
-        state.isProcessing -> "Entendiendo lo que dijiste…"
-        state.isRecording -> if (state.liveTranscript.isEmpty()) "Te escucho…" else "Sigue, te escucho…"
-        hasError -> "No te entendí"
-        else -> "Preparando el micrófono…"
+        state.isAnswering -> tr("Buscando la respuesta…")
+        state.isProcessing -> tr("Entendiendo lo que dijiste…")
+        state.isRecording -> if (state.liveTranscript.isEmpty()) tr("Te escucho…") else tr("Sigue, te escucho…")
+        hasError -> tr("No te entendí")
+        else -> tr("Preparando el micrófono…")
     }
     Column(
         Modifier.fillMaxSize().background(colors.systemBackground).navigationBarsPadding(),
@@ -108,12 +109,12 @@ internal fun VoiceListeningView(
         Spacer(Modifier.weight(1f))
         Column(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (hasError) {
-                MonAviButton("Intentar de nuevo", onRetry, size = MonAviButtonSize.Large, fillMaxWidth = true, leadingIcon = Icons.Filled.Mic)
+                MonAviButton(tr("Intentar de nuevo"), onRetry, size = MonAviButtonSize.Large, fillMaxWidth = true, leadingIcon = Icons.Filled.Mic)
             } else if (state.isRecording) {
-                MonAviButton("Listo", onFinish, size = MonAviButtonSize.Large, fillMaxWidth = true, enabled = state.liveTranscript.isNotEmpty())
+                MonAviButton(tr("Listo"), onFinish, size = MonAviButtonSize.Large, fillMaxWidth = true, enabled = state.liveTranscript.isNotEmpty())
             }
             Text(
-                "Prefiero escribirlo",
+                tr("Prefiero escribirlo"),
                 style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold),
                 color = if (state.isProcessing) colors.tertiaryLabel else MonAviBrand.primary,
                 modifier = Modifier.iosClickable(enabled = !state.isProcessing, onClick = onType).padding(6.dp),
@@ -160,7 +161,7 @@ internal fun VoiceAnswerContent(answer: VoiceAnswer, onDone: () -> Unit, onAskAg
                     }
                     answer.total?.let { total ->
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
-                            Text("Total", style = MonAviTheme.type.subheadline.weight(FontWeight.Bold), color = colors.label, modifier = Modifier.weight(1f))
+                            Text(tr("Total"), style = MonAviTheme.type.subheadline.weight(FontWeight.Bold), color = colors.label, modifier = Modifier.weight(1f))
                             Text(money(total), style = MonAviTheme.type.subheadline.weight(FontWeight.Bold).monospacedDigit(), color = colors.label)
                         }
                     }
@@ -168,10 +169,10 @@ internal fun VoiceAnswerContent(answer: VoiceAnswer, onDone: () -> Unit, onAskAg
             }
         }
         Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            MonAviButton("Listo", onDone, size = MonAviButtonSize.Large, fillMaxWidth = true)
+            MonAviButton(tr("Listo"), onDone, size = MonAviButtonSize.Large, fillMaxWidth = true)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AnswerActionButton("Preguntar otra cosa", Icons.Filled.Mic, onAskAgain, Modifier.weight(1f))
-                AnswerActionButton("Anotar", Icons.Filled.EditNote, onType, Modifier.weight(1f))
+                AnswerActionButton(tr("Preguntar otra cosa"), Icons.Filled.Mic, onAskAgain, Modifier.weight(1f))
+                AnswerActionButton(tr("Anotar"), Icons.Filled.EditNote, onType, Modifier.weight(1f))
             }
         }
     }

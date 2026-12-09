@@ -1,5 +1,8 @@
 package app.monavi.data.model
 
+import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -19,7 +22,6 @@ import kotlinx.serialization.json.jsonObject
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.max
 
@@ -39,10 +41,10 @@ enum class BenefitPeriod(val raw: String) {
     /** "por semana", "por día", "por mes", "en total". */
     val label: String
         get() = when (this) {
-            DIA -> "por día"
-            SEMANA -> "por semana"
-            MES -> "por mes"
-            SIEMPRE -> "en total"
+            DIA -> tr("por día")
+            SEMANA -> tr("por semana")
+            MES -> tr("por mes")
+            SIEMPRE -> tr("en total")
         }
 }
 
@@ -149,13 +151,15 @@ object BenefitsMath {
     /** "1 vez por semana", "2 veces por mes", "1 vez en total". */
     fun limitText(limit: Int?, period: BenefitPeriod?): String {
         val times = max(1, limit ?: 1)
-        return "$times ${if (times == 1) "vez" else "veces"} ${(period ?: BenefitPeriod.SEMANA).label}"
+        val label = (period ?: BenefitPeriod.SEMANA).label
+        return if (times == 1) tr("%lld vez %@", times, label) else tr("%lld veces %@", times, label)
     }
 
     /** "Disponible de nuevo el lun 23 nov". */
-    fun availableAgainText(date: Instant, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.forLanguageTag("es-PA")): String {
-        val day = DateTimeFormatter.ofPattern("EEE d MMM", locale).format(date.atZone(zone))
-        return "Disponible de nuevo el $day"
+    fun availableAgainText(date: Instant, zone: ZoneId = ZoneId.systemDefault()): String {
+        val pattern = if (AppLanguage.current == AppLanguage.ENGLISH) "EEE, MMM d" else "EEE d MMM"
+        val day = SpanishDates.format(date, zone, pattern)
+        return tr("Disponible de nuevo el %@", day)
     }
 
     /** Cuenta regresiva del codigo: "14:32", o null si ya vencio. */
@@ -172,11 +176,11 @@ object BenefitsMath {
         }
         val best = percents.maxOrNull() ?: return null
         if (best <= 0) return null
-        return "hasta $best%"
+        return tr("hasta %lld%%", best)
     }
 
     /** Titulo del dialogo antes de generar el codigo. */
-    fun confirmationTitle(item: RewardItem): String = "¿Usar ${item.name} en ${item.merchantName} ahora?"
+    fun confirmationTitle(item: RewardItem): String = tr("¿Usar %@ en %@ ahora?", item.name, item.merchantName)
 }
 
 /** Categoria de comercio del panel (`merchant_categories`, 0068): nombre, emoji y orden. */

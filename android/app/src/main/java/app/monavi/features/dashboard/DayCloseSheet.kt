@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.monavi.core.i18n.tr
 import app.monavi.features.settings.IosSheet
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
@@ -45,7 +46,7 @@ internal fun DayCloseSummaryContent(summary: DayCloseSummary, onDone: () -> Unit
     Column(Modifier.fillMaxWidth().fillMaxHeight().navigationBarsPadding().padding(bottom = 20.dp)) {
         // Título grande de la barra de navegación.
         Text(
-            if (summary.headline == null) "Tu día" else "Tu día de ayer",
+            if (summary.headline == null) tr("Tu día") else tr("Tu día de ayer"),
             style = type.largeTitle.weight(FontWeight.Bold),
             color = colors.label,
             modifier = Modifier.padding(start = 16.dp, top = 56.dp),
@@ -74,10 +75,10 @@ internal fun DayCloseSummaryContent(summary: DayCloseSummary, onDone: () -> Unit
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                SummaryRow("Vendiste / cobraste", summary.income, colors.systemGreen)
-                SummaryRow("Gastaste", summary.expense.negate(), colors.systemRed)
+                SummaryRow(tr("Vendiste / cobraste"), summary.income, colors.systemGreen)
+                SummaryRow(tr("Gastaste"), summary.expense.negate(), colors.systemRed)
                 HorizontalDivider(color = colors.separator)
-                SummaryRow("Te quedo en el bolsillo", net, if (net.signum() >= 0) colors.systemGreen else colors.systemRed, emphasized = true)
+                SummaryRow(tr("Te quedo en el bolsillo"), net, if (net.signum() >= 0) colors.systemGreen else colors.systemRed, emphasized = true)
             }
         }
         Box(
@@ -89,7 +90,7 @@ internal fun DayCloseSummaryContent(summary: DayCloseSummary, onDone: () -> Unit
                 .clickable(onClick = onDone),
             contentAlignment = Alignment.Center,
         ) {
-            Text("Listo", style = type.headline, color = Color.White)
+            Text(tr("Listo"), style = type.headline, color = Color.White)
         }
     }
 }

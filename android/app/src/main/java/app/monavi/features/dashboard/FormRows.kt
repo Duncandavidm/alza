@@ -24,7 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.composed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.tr
 import java.time.LocalDate
 import java.time.ZoneId
 import androidx.compose.ui.Alignment
@@ -126,7 +126,7 @@ internal fun SearchBarField(placeholder: String, value: String, onValueChange: (
             )
         }
         if (value.isNotEmpty()) {
-            Icon(Icons.Filled.Cancel, "Borrar", tint = colors.secondaryLabel, modifier = Modifier.size(18.dp).iosClickable { onValueChange("") })
+            Icon(Icons.Filled.Cancel, tr("Borrar"), tint = colors.secondaryLabel, modifier = Modifier.size(18.dp).iosClickable { onValueChange("") })
         }
     }
 }
@@ -169,7 +169,7 @@ internal fun DatePickerRow(title: String, date: LocalDate, onChange: (LocalDate)
     ) {
         Text(title, style = MonAviTheme.type.body, color = colors.label, modifier = Modifier.weight(1f))
         Text(
-            SpanishDates.format(date.atStartOfDay(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault(), "d MMM yyyy"),
+            abbreviatedDate(date.atStartOfDay(ZoneId.systemDefault()).toInstant()),
             style = MonAviTheme.type.body,
             color = colors.label,
             modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(colors.tertiarySystemFill).iosClickable { open = true }.padding(horizontal = 11.dp, vertical = 6.dp),
@@ -183,7 +183,7 @@ internal fun DatePickerRow(title: String, date: LocalDate, onChange: (LocalDate)
 /** Calendario gráfico (`.datePickerStyle(.graphical)`) en un diálogo. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-internal fun CalendarDialog(date: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit, minDate: LocalDate? = null, maxDate: LocalDate? = null, confirmTitle: String = "Listo") {
+internal fun CalendarDialog(date: LocalDate, onDismiss: () -> Unit, onPick: (LocalDate) -> Unit, minDate: LocalDate? = null, maxDate: LocalDate? = null, confirmTitle: String = tr("Listo")) {
     val utc = ZoneId.of("UTC")
     val state = androidx.compose.material3.rememberDatePickerState(
         initialSelectedDateMillis = date.atStartOfDay(utc).toInstant().toEpochMilli(),
@@ -201,7 +201,7 @@ internal fun CalendarDialog(date: LocalDate, onDismiss: () -> Unit, onPick: (Loc
                 state.selectedDateMillis?.let { onPick(java.time.Instant.ofEpochMilli(it).atZone(utc).toLocalDate()) } ?: onDismiss()
             }) { Text(confirmTitle, color = MonAviBrand.primary) }
         },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancelar", color = MonAviBrand.primary) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(tr("Cancelar"), color = MonAviBrand.primary) } },
     ) {
         androidx.compose.material3.DatePicker(state = state, title = null, headline = null, showModeToggle = false)
     }

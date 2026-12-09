@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -19,7 +20,7 @@ enum class CardBrand(val raw: String) {
             VISA -> "Visa"
             MASTERCARD -> "Mastercard"
             AMEX -> "American Express"
-            OTHER -> "Otra"
+            OTHER -> tr("Otra")
         }
 }
 
@@ -33,9 +34,9 @@ enum class LinkedCardStatus(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            ACTIVE -> "Activa"
-            PAUSED -> "Pausada"
-            REMOVED -> "Eliminada"
+            ACTIVE -> tr("Activa")
+            PAUSED -> tr("Pausada")
+            REMOVED -> tr("Eliminada")
         }
 }
 

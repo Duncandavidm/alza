@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
@@ -19,9 +20,9 @@ enum class DebtStatus(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            ACTIVE -> "Activa"
-            IN_RESTRUCTURING -> "En reestructuracion"
-            PAID_OFF -> "Pagada"
+            ACTIVE -> tr("Activa")
+            IN_RESTRUCTURING -> tr("En reestructuracion")
+            PAID_OFF -> tr("Pagada")
         }
 }
 

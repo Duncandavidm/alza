@@ -12,6 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.monavi.core.Dec
 import app.monavi.core.foldingDiacritics
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import app.monavi.core.voice.SimpleVoiceParser
 import app.monavi.core.voice.VoiceAnswer
 import app.monavi.core.voice.VoiceQuestionDetector
@@ -36,13 +38,24 @@ interface SpeechEngine {
     fun cancel()
 }
 
-enum class VoiceError(val message: String) {
-    PermissionDenied("Necesitamos permiso de micrófono y reconocimiento de voz. Actívalos en Ajustes > MonAvi."),
-    Unavailable("El reconocimiento de voz no está disponible ahora mismo. Revisa tu conexión a internet e intenta de nuevo."),
-    EmptyTranscript("No se escuchó nada. Intenta de nuevo."),
-    ParseFailed("No se pudo entender el movimiento. Intenta decirlo de otra forma, con el monto."),
-    AudioSession("No se pudo activar el micrófono."),
-    StartFailed("No se pudo empezar a grabar."),
+enum class VoiceError {
+    PermissionDenied,
+    Unavailable,
+    EmptyTranscript,
+    ParseFailed,
+    AudioSession,
+    StartFailed;
+
+    /** El texto en el idioma de la app. */
+    val message: String
+        get() = when (this) {
+            PermissionDenied -> tr("Necesitamos permiso de micrófono y reconocimiento de voz. Actívalos en Ajustes > MonAvi.")
+            Unavailable -> tr("El reconocimiento de voz no está disponible ahora mismo. Revisa tu conexión a internet e intenta de nuevo.")
+            EmptyTranscript -> tr("No se escuchó nada. Intenta de nuevo.")
+            ParseFailed -> tr("No se pudo entender el movimiento. Intenta decirlo de otra forma, con el monto.")
+            AudioSession -> tr("No se pudo activar el micrófono.")
+            StartFailed -> tr("No se pudo empezar a grabar.")
+        }
 }
 
 class AndroidSpeechEngine(private val context: Context) : SpeechEngine {
@@ -78,7 +91,7 @@ class AndroidSpeechEngine(private val context: Context) : SpeechEngine {
         })
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale("es", "PA").toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, AppLanguage.current.speechLocales.first())
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1300L)
         }
@@ -174,7 +187,7 @@ class VoiceTransactionRecognizer(
         SimpleVoiceParser.parse(transcript)?.let { return it }
         val uid = userId()
         if (uid == null || !backend.hasAIConsent(uid)) {
-            errorMessage = "Sin permiso de IA solo entiendo frases simples, como \"gasté 12 en almuerzo\". Puedes activarlo en Ajustes > Privacidad."
+            errorMessage = tr("Sin permiso de IA solo entiendo frases simples, como \"gasté 12 en almuerzo\". Puedes activarlo en Ajustes > Privacidad.")
             return null
         }
         isProcessing = true
@@ -191,7 +204,7 @@ class VoiceTransactionRecognizer(
     private suspend fun answerQuestion(question: String) {
         val uid = userId()
         if (uid == null || !backend.hasAIConsent(uid)) {
-            errorMessage = "Para responder preguntas necesito tu permiso de IA. Puedes activarlo en Ajustes > Privacidad. Para anotar, di algo como \"gasté 12 en almuerzo\"."
+            errorMessage = tr("Para responder preguntas necesito tu permiso de IA. Puedes activarlo en Ajustes > Privacidad. Para anotar, di algo como \"gasté 12 en almuerzo\".")
             return
         }
         isProcessing = true
@@ -200,7 +213,7 @@ class VoiceTransactionRecognizer(
             val response = backend.askByVoice(question.take(500))
             val text = response.answer.trim()
             if (text.isEmpty()) {
-                errorMessage = "No pude responder tu pregunta. Intenta decirla de otra forma."
+                errorMessage = tr("No pude responder tu pregunta. Intenta decirla de otra forma.")
                 return
             }
             answer = VoiceAnswer(
@@ -210,7 +223,7 @@ class VoiceTransactionRecognizer(
                 breakdown = response.breakdown.orEmpty().filter { it.amount > 0 }.map { VoiceAnswer.CategoryTotal(it.category, Dec.fromDouble(it.amount)) },
             )
         } catch (e: Exception) {
-            errorMessage = "No pude responder tu pregunta ahora. Revisa tu conexión e intenta de nuevo."
+            errorMessage = tr("No pude responder tu pregunta ahora. Revisa tu conexión e intenta de nuevo.")
         } finally {
             isProcessing = false
             isAnswering = false

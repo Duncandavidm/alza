@@ -55,6 +55,14 @@ class NotificationRouter(
             when (uri.host?.lowercase()) {
                 "voice" -> { destination = null; requestVoiceCapture(); return }
                 "add" -> { destination = null; quickAddRequestedAt = clock(); return }
+                // monavi://detected?id=<uuid>: la notificación «Pago detectado» de Android (bankalerts).
+                "detected" -> {
+                    val id = uri.rawQuery?.split("&")?.firstNotNullOfOrNull { part ->
+                        part.split("=", limit = 2).takeIf { it.size == 2 && it[0] == "id" }?.get(1)
+                    }
+                    open("detected", mapOf("detectedId" to id))
+                    return
+                }
             }
         }
         if (InvoiceScanRequest.isScanURL(url)) onScanRequest()

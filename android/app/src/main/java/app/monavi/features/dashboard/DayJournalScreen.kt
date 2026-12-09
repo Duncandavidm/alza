@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import app.monavi.features.bankalerts.DetectedMovementsTodayCard
 import app.monavi.core.AppCountry
 import app.monavi.core.MonAviCalendar
 import app.monavi.core.MonAviStores
@@ -574,6 +575,9 @@ internal fun DayJournalContent(model: DayJournalModel, ui: HoyUiState, actions: 
                 } else if (ui.didLoadBudgets && !model.flag(DashboardKeys.HIDE_BUDGET_INVITE) && showToday) {
                     EmptyBudgetsCard(actions.onAddBudget) { model.setFlag(DashboardKeys.HIDE_BUDGET_INVITE, true) }
                 }
+
+                // Avisos del banco que esperan confirmación (features/bankalerts).
+                if (showToday) DetectedMovementsTodayCard(model.accounts) { uid -> model.refresh(uid) }
 
                 if (showToday) {
                     val now = Instant.now()

@@ -72,10 +72,12 @@ data class RewardsUiState(
     val merchantFilter: String? = null,
     val isInFreeTrial: Boolean = false,
     val isRedeeming: Boolean = false,
-    /** Producto del diálogo "¿Canjear…?". */
+    /** Producto del diálogo "¿Canjear…?" (queda puesto mientras se canjea). */
     val pendingItem: RewardItem? = null,
+    val isConfirming: Boolean = false,
     /** Descuento del diálogo "¿Usar…?". */
     val pendingBenefit: RewardItem? = null,
+    val isConfirmingBenefit: Boolean = false,
     val presentedRedemption: RewardRedemption? = null,
     val celebrateRedemptionId: String? = null,
     val redeemErrorMessage: String? = null,
@@ -250,15 +252,16 @@ class RewardsModel(
         when (val benefitState = BenefitsMath.state(entry, state.benefits.unlocked)) {
             BenefitState.Locked -> return true
             is BenefitState.Active -> state = state.copy(presentedRedemption = benefitState.redemption)
-            BenefitState.Available -> state = state.copy(pendingBenefit = entry.item)
+            BenefitState.Available -> state = state.copy(pendingBenefit = entry.item, isConfirmingBenefit = true)
             is BenefitState.Cooldown, BenefitState.UsedUp -> Unit
         }
         return false
     }
 
-    fun askToRedeem(item: RewardItem) { state = state.copy(pendingItem = item) }
+    fun askToRedeem(item: RewardItem) { state = state.copy(pendingItem = item, isConfirming = true) }
 
-    fun cancelConfirmation() { state = state.copy(pendingItem = null, pendingBenefit = null) }
+    /** Se cierra el diálogo (botón o "Cancelar"); el producto queda para el texto de "Canjeando…". */
+    fun closeConfirmation() { state = state.copy(isConfirming = false, isConfirmingBenefit = false) }
 
     fun dismissRedeemError() { state = state.copy(redeemErrorMessage = null) }
 
@@ -284,7 +287,7 @@ class RewardsModel(
     /** Canjea (RPC redeem_reward). `onError` = vibración de error de iOS. */
     suspend fun redeem(item: RewardItem, userId: String?, onError: () -> Unit = {}) {
         if (state.isRedeeming) return
-        state = state.copy(isRedeeming = true, pendingItem = item)
+        state = state.copy(isRedeeming = true, isConfirming = false, pendingItem = item)
         try {
             val redemption = backend.redeem(item)
             state = state.copy(isRedeeming = false, pendingItem = null, celebrateRedemptionId = redemption.id, presentedRedemption = redemption)
@@ -312,7 +315,7 @@ class RewardsModel(
     /** Usa un descuento (RPC use_benefit). */
     suspend fun useBenefit(item: RewardItem, onError: () -> Unit = {}) {
         if (state.isRedeeming) return
-        state = state.copy(isRedeeming = true)
+        state = state.copy(isRedeeming = true, isConfirmingBenefit = false)
         try {
             val redemption = backend.useBenefit(item)
             state = state.copy(isRedeeming = false, pendingBenefit = null, celebrateRedemptionId = redemption.id, presentedRedemption = redemption)

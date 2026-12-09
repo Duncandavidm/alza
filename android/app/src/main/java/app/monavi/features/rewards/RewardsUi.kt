@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -327,5 +330,117 @@ fun MarketplaceHeader(title: String, actionTitle: String?, onAction: () -> Unit)
                 modifier = Modifier.iosClickable(pressedAlpha = 0.5f, onClick = onAction),
             )
         }
+    }
+}
+
+/**
+ * Pantalla empujada con título inline (`.navigationBarTitleDisplayMode(.inline)`) y un
+ * `ScrollView { LazyVStack(spacing:) }` con 16 dp a los lados, sobre el fondo agrupado.
+ */
+@Composable
+fun RewardsPage(
+    title: String,
+    onBack: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    trailing: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+    onRefresh: (suspend () -> Unit)? = null,
+    spacing: Dp = 20.dp,
+    horizontalPadding: Dp = 16.dp,
+    scroll: androidx.compose.foundation.ScrollState = androidx.compose.foundation.rememberScrollState(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (onBack != null) androidx.activity.compose.BackHandler(onBack = onBack)
+    Column(
+        modifier
+            .fillMaxSize()
+            .background(MonAviTheme.colors.systemGroupedBackground)
+            .statusBarsPadding(),
+    ) {
+        app.monavi.features.settings.SettingsNavBar(title, onBack, large = false, trailing = trailing)
+        val body: @Composable () -> Unit = {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scroll)
+                    .padding(horizontal = horizontalPadding, vertical = 12.dp)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(spacing),
+                content = content,
+            )
+        }
+        if (onRefresh != null) Refreshable(onRefresh, body) else body()
+    }
+}
+
+/**
+ * Pantallas empujadas encima de la actual (NavigationLink): la de abajo sigue compuesta, así
+ * conserva su estado y su scroll al volver.
+ */
+@Composable
+fun <T : Any> PushedScreen(route: T?, content: @Composable (T) -> Unit) {
+    androidx.compose.animation.AnimatedContent(
+        targetState = route,
+        transitionSpec = {
+            val spec = androidx.compose.animation.core.tween<androidx.compose.ui.unit.IntOffset>(350)
+            if (targetState != null) {
+                androidx.compose.animation.slideInHorizontally(spec) { it } togetherWith androidx.compose.animation.ExitTransition.None
+            } else {
+                androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.slideOutHorizontally(spec) { it }
+            }
+        },
+        label = "pushed",
+    ) { current ->
+        if (current != null) {
+            Box(Modifier.fillMaxSize().background(MonAviTheme.colors.systemGroupedBackground)) { content(current) }
+        }
+    }
+}
+
+/** `UINotificationFeedbackGenerator().notificationOccurred(.error)`. */
+fun android.view.View.errorHaptic() {
+    val constant = if (android.os.Build.VERSION.SDK_INT >= 30) android.view.HapticFeedbackConstants.REJECT else android.view.HapticFeedbackConstants.LONG_PRESS
+    performHapticFeedback(constant)
+}
+
+/** Capa de "Canjeando…" (`redeemingOverlay`): fondo oscuro y la rueda con texto en material. */
+@Composable
+fun BusyOverlay(text: String) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.15f))
+            .clickable(remember { MutableInteractionSource() }, indication = null) {},
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier
+                .clip(ContinuousRoundedShape(16.dp))
+                .background(MonAviTheme.colors.secondarySystemGroupedBackground.copy(alpha = 0.96f))
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            IosActivityIndicator()
+            Text(text, style = MonAviTheme.type.body, color = MonAviTheme.colors.secondaryLabel)
+        }
+    }
+}
+
+/** Chip de categoría / filtro en cápsula (`categoryChip`). */
+@Composable
+fun FilterChipPill(title: String, selected: Boolean, onClick: () -> Unit, icon: ImageVector? = null) {
+    val colors = MonAviTheme.colors
+    Row(
+        Modifier
+            .clip(MonAviShapes.capsule)
+            .background(if (selected) MonAviBrand.primary else colors.secondarySystemGroupedBackground)
+            .iosClickable(pressedAlpha = 0.7f, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        val content = if (selected) Color.White else colors.label
+        if (icon != null) Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
+        Text(title, style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = content, maxLines = 1)
     }
 }

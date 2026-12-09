@@ -1,5 +1,6 @@
 package app.monavi.data.repo
 
+import app.monavi.core.rewards.BrandCampaigns
 import app.monavi.data.model.BrandCampaign
 import app.monavi.data.model.ConsentDecision
 import app.monavi.data.model.ConsentPurpose
@@ -168,17 +169,5 @@ object BrandCampaignsRepository {
     suspend fun fetchActiveOrEmpty(): List<BrandCampaign> = runCatching { fetchActive() }.getOrDefault(emptyList())
 
     /** Ya empezaron y no han terminado; la que termina antes primero, sin fecha al final (por marca). */
-    fun current(campaigns: List<BrandCampaign>, now: Instant): List<BrandCampaign> =
-        campaigns
-            .filter { c -> (c.startsAt?.let { !it.isAfter(now) } ?: true) && (c.endsAt?.let { !it.isBefore(now) } ?: true) }
-            .sortedWith { lhs, rhs ->
-                val l = lhs.endsAt
-                val r = rhs.endsAt
-                when {
-                    l != null && r != null -> l.compareTo(r)
-                    l != null -> -1
-                    r != null -> 1
-                    else -> String.CASE_INSENSITIVE_ORDER.compare(lhs.brand, rhs.brand)
-                }
-            }
+    fun current(campaigns: List<BrandCampaign>, now: Instant): List<BrandCampaign> = BrandCampaigns.current(campaigns, now)
 }

@@ -32,7 +32,7 @@ import kotlin.math.roundToLong
  */
 @Serializable(with = BrandCampaignSerializer::class)
 data class BrandCampaign(
-    val id: String,
+    val id: String = java.util.UUID.randomUUID().toString().uppercase(),
     val brand: String,
     val name: String,
     val description: String? = null,
@@ -150,7 +150,8 @@ object BrandCampaignText {
     /** 2 -> "2", 1.5 -> "1.5", 0.25 -> "0.25" (sin depender del locale). */
     fun number(value: Double): String {
         if (Math.rint(value) == value) return value.roundToLong().toString()
-        var text = String.format(Locale.US, "%.2f", value)
+        // `String(format: "%.2f")` de C redondea el valor binario exacto.
+        var text = java.math.BigDecimal(value).setScale(2, java.math.RoundingMode.HALF_EVEN).toPlainString()
         while (text.endsWith("0")) text = text.dropLast(1)
         if (text.endsWith(".")) text = text.dropLast(1)
         return text

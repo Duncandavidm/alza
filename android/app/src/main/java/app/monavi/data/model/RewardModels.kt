@@ -2,6 +2,7 @@ package app.monavi.data.model
 
 import app.monavi.core.Cashback
 import app.monavi.core.Config
+import app.monavi.core.isSwiftNumber
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
@@ -470,8 +471,11 @@ object RewardsMath {
 
     /** "20% de descuento" -> 20. null si el texto no empieza con un numero. */
     fun leadingNumber(text: String): Int? {
-        val digits = text.trim().takeWhile { it.isDigit() }
-        return if (digits.isEmpty()) null else digits.toIntOrNull()
+        // Swift: prefijo de `isNumber` y luego `Int(...)`, que solo acepta ASCII.
+        val digits = text.trim { it == ' ' || it == '\t' || Character.getType(it) == Character.SPACE_SEPARATOR.toInt() }
+            .takeWhile { it.isSwiftNumber() }
+        if (digits.isEmpty() || !digits.all { it in '0'..'9' }) return null
+        return digits.toIntOrNull()
     }
 
     /** Categorias como en el panel (sort_order); las que no estan, al final en orden alfabetico. */

@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.MonAviCalendar
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
@@ -46,6 +47,18 @@ enum class BudgetPeriod(val raw: String) {
                 val start = day.withDayOfMonth(1).atStartOfDay(zone)
                 start.toInstant() to start.plusMonths(1).toInstant()
             }
+        }
+    }
+
+    /** Igual, con un calendario explicito (zona + primer dia de la semana), como `currentRange(containing:calendar:)`. */
+    fun currentRange(containing: Instant, calendar: MonAviCalendar): Pair<Instant, Instant> = when (this) {
+        WEEKLY -> {
+            val start = calendar.startOfWeek(containing)
+            start to calendar.addDays(start, 7)
+        }
+        MONTHLY -> {
+            val start = calendar.startOfMonth(containing)
+            start to calendar.addMonths(start, 1)
         }
     }
 

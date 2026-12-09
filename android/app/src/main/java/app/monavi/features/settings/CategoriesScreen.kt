@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.monavi.core.CategoryDisplay
 import app.monavi.data.model.TransactionCategory
 import app.monavi.data.model.UserCategory
 import app.monavi.data.model.UserCategoryKind
@@ -81,7 +82,7 @@ internal object UserCategoryRules {
 
     /**
      * `isEmojiPresentation || (isEmoji && scalars.count > 1)` de iOS, aproximado por rangos.
-     * TODO(core): reemplazar por core.EmojiRules si se porta con las propiedades Unicode exactas.
+     * TODO(core): core no tiene EmojiRules; reemplazar si se porta con las propiedades Unicode exactas.
      */
     fun isEmoji(grapheme: String): Boolean {
         val first = grapheme.codePointAt(0)
@@ -127,9 +128,13 @@ internal fun CategoriesScreen(onBack: () -> Unit) {
     var editing by remember { mutableStateOf<UserCategory?>(null) }
     var isAdding by remember { mutableStateOf(false) }
 
-    // TODO(core): UserCategoriesStore (caché compartida con Anotar) cuando se porte; aquí se lee directo.
+    // UserCategoriesStore no está en core: se lee directo y se actualiza la caché de core.CategoryDisplay
+    // (lo que hace `UserCategoriesStore.set`). TODO(core): la lista compartida con Anotar cuando se porte.
     suspend fun refresh() {
-        runCatching { UserCategoriesRepository.fetchAll() }.onSuccess { state = state.copy(categories = it) }
+        runCatching { UserCategoriesRepository.fetchAll() }.onSuccess {
+            state = state.copy(categories = it)
+            CategoryDisplay.updateCache(it)
+        }
     }
     LaunchedEffect(Unit) { refresh() }
 

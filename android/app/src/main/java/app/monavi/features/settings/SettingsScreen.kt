@@ -57,6 +57,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
+import app.monavi.core.SpanishDates
+import app.monavi.features.insights.AIConsentCenter
 import app.monavi.ui.theme.MonAviShapes
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -296,7 +298,7 @@ private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit) {
         scope.launch {
             val ok = runCatching { ConsentRepository.record(userId, purpose, newValue) }.isSuccess
             if (ok && purpose == ConsentPurpose.ESTUDIO_MERCADO) prefs.putBool(SettingsKeys.marketStudyPrompted(userId), true)
-            // TODO(core): AIConsentCenter.setCached(newValue, userId) cuando se porte core.AIConsentCenter.
+            if (ok && purpose == ConsentPurpose.IA) AIConsentCenter.setCached(newValue, userId)
             consents = consents + (purpose to if (ok) {
                 previous.copy(granted = newValue, isSaving = false, errorMessage = null)
             } else {
@@ -384,9 +386,9 @@ internal fun formatTimeOfDay(minutes: Int, locale: Locale = Locale.forLanguageTa
     LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofPattern("h:mm a", locale))
         .replace(" ", " ").replace(" ", " ")
 
-/** `Date.FormatStyle(date: .abbreviated)` con `.monavi` (es_US): "28 nov 2026". TODO(core): reemplazar por el formateador de fechas de core. */
+/** `Date.FormatStyle(date: .abbreviated)` con `.monavi` (es_US): "28 nov 2026". */
 internal fun formatAbbreviatedDate(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-    DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("es-US")).format(instant.atZone(zone)).replace(".", "")
+    SpanishDates.format(instant, zone, "d MMM yyyy")
 
 /** Pantalla raíz de Ajustes, sin estado propio (también la usan las capturas). */
 @Composable

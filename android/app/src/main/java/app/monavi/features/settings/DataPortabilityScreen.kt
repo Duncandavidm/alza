@@ -31,13 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import app.monavi.core.CSVTransactions
 import app.monavi.data.Backend
 import app.monavi.data.model.Account
-import app.monavi.data.model.FinanceTransaction
-import app.monavi.data.model.MovementType
 import app.monavi.data.model.NewRecurringTransaction
 import app.monavi.data.model.NewTransaction
-import app.monavi.data.model.RecurringTransaction
 import app.monavi.data.repo.AccountsRepository
 import app.monavi.data.repo.RecurringRepository
 import app.monavi.data.repo.TransactionsRepository
@@ -48,127 +46,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.math.BigDecimal
 import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 
 // Port de MonAvi/Features/Settings/DataPortabilityView.swift + DataPortabilityViewModel.swift
 // ("Exportar / Importar CSV").
-
-/**
- * Core/CSV.swift + Core/CSVTransactions.swift, mínimo y fiel al Swift.
- * TODO(core): reemplazar por core.CSV / core.CSVTransactions cuando existan.
- */
-internal object SettingsCsv {
-    val header = listOf("tipo", "fecha", "dia_del_mes", "nombre", "categoria", "tipo_movimiento", "monto", "etiquetas")
-
-    fun field(value: String): String =
-        if (value.contains(",") || value.contains("\"") || value.contains("\n")) "\"" + value.replace("\"", "\"\"") + "\"" else value
-
-    fun row(fields: List<String>): String = fields.joinToString(",") { field(it) } + "\n"
-
-    fun parseLine(line: String): List<String> {
-        val fields = mutableListOf<String>()
-        val current = StringBuilder()
-        var inQuotes = false
-        var i = 0
-        while (i < line.length) {
-            val c = line[i]
-            if (inQuotes) {
-                if (c == '"') {
-                    if (i + 1 < line.length && line[i + 1] == '"') {
-                        current.append('"')
-                        i++
-                    } else {
-                        inQuotes = false
-                    }
-                } else {
-                    current.append(c)
-                }
-            } else if (c == '"') {
-                inQuotes = true
-            } else if (c == ',') {
-                fields.add(current.toString())
-                current.clear()
-            } else {
-                current.append(c)
-            }
-            i++
-        }
-        fields.add(current.toString())
-        return fields
-    }
-
-    /** `"\(decimal)"` de Swift: sin ceros de más ("12.5", "-3"). */
-    fun decimal(value: BigDecimal): String {
-        val stripped = value.stripTrailingZeros()
-        return if (stripped.signum() == 0) "0" else stripped.toPlainString()
-    }
-
-    /** ISO8601DateFormatter: "2026-11-28T15:04:05Z". */
-    fun isoDate(instant: Instant): String = DateTimeFormatter.ISO_INSTANT.format(instant.truncatedTo(ChronoUnit.SECONDS))
-
-    fun parseIsoDate(text: String): Instant? = runCatching { OffsetDateTime.parse(text).toInstant() }.getOrNull()
-
-    fun export(transactions: List<FinanceTransaction>, recurring: List<RecurringTransaction>): String {
-        val lines = StringBuilder(row(header))
-        transactions.forEach { t ->
-            lines.append(
-                row(
-                    listOf(
-                        "movimiento",
-                        isoDate(t.occurredAt),
-                        "",
-                        t.description ?: "",
-                        t.category ?: "",
-                        t.movementType.raw,
-                        decimal(t.amount),
-                        t.tags.joinToString("|"),
-                    ),
-                ),
-            )
-        }
-        recurring.forEach { item ->
-            lines.append(
-                row(listOf("recurrente", "", item.dayOfMonth.toString(), item.name, item.category ?: "", item.movementType.raw, decimal(item.amount), "")),
-            )
-        }
-        return lines.toString()
-    }
-
-    data class ImportedRow(
-        val isRecurring: Boolean,
-        val occurredAt: Instant?,
-        val dayOfMonth: Int?,
-        val name: String,
-        val category: String?,
-        val movementType: MovementType,
-        /** Tal cual viene: signado para movimientos, magnitud positiva para recurrentes. */
-        val amount: BigDecimal,
-        val tags: List<String>,
-    )
-
-    fun parse(csvText: String): List<ImportedRow> {
-        val lines = csvText.split("\n").map { it.removeSuffix("\r") }.filter { it.isNotEmpty() }
-        if (lines.size <= 1) return emptyList()
-        return lines.drop(1).mapNotNull { line ->
-            val f = parseLine(line)
-            if (f.size < 8) return@mapNotNull null
-            ImportedRow(
-                isRecurring = f[0] == "recurrente",
-                occurredAt = if (f[1].isEmpty()) null else parseIsoDate(f[1]),
-                dayOfMonth = f[2].toIntOrNull(),
-                name = f[3],
-                category = f[4].ifEmpty { null },
-                movementType = MovementType.fromRaw(f[5]) ?: MovementType.GASTO,
-                amount = f[6].toBigDecimalOrNull() ?: BigDecimal.ZERO,
-                tags = if (f[7].isEmpty()) emptyList() else f[7].split("|"),
-            )
-        }
-    }
-}
 
 data class DataPortabilityUiState(
     val isExporting: Boolean = false,
@@ -215,7 +96,7 @@ internal fun DataPortabilityScreen(onBack: () -> Unit) {
             var transactions = 0
             var recurring = 0
             val result = runCatching {
-                SettingsCsv.parse(text).forEach { row ->
+                CSVTransactions.parse(text.replace("\r\n", "\n")).forEach { row ->
                     if (row.isRecurring) {
                         RecurringRepository.add(
                             NewRecurringTransaction(
@@ -266,7 +147,7 @@ internal fun DataPortabilityScreen(onBack: () -> Unit) {
                     val result = runCatching {
                         val transactions = TransactionsRepository.fetchAll(userId)
                         val items = runCatching { RecurringRepository.fetchAll(userId) }.getOrDefault(emptyList())
-                        val csv = SettingsCsv.export(transactions, items)
+                        val csv = CSVTransactions.export(transactions, items)
                         withContext(Dispatchers.IO) {
                             val dir = File(context.cacheDir, "exports").apply { mkdirs() }
                             File(dir, "monavi-export-${Instant.now().epochSecond}.csv").apply { writeText(csv, Charsets.UTF_8) }

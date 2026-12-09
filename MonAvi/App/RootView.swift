@@ -40,33 +40,10 @@ struct RootView: View {
     }
 
     var body: some View {
-        ZStack {
-            switch screen {
-            case .loading:
-                BrandLoadingView()
-                    .transition(.opacity)
-            case .auth:
-                AuthView()
-                    .transition(.opacity)
-            case .mfaChallenge:
-                MFAChallengeView()
-                    .transition(.opacity)
-            case .onboarding:
-                OnboardingView()
-                    .transition(.opacity)
-            case .paywall:
-                PaywallView(subscriptionStore: appState.subscriptionStore)
-                    .transition(.opacity)
-            case .dashboard:
-                DashboardTabView()
-                    // Pais/moneda nuevos: se redibuja todo con la moneda nueva.
-                    .id(appState.country)
-                    .transition(.opacity)
-            case .loadFailed:
-                StartupErrorView()
-                    .transition(.opacity)
-            }
-        }
+        // El contenido va en una caja (AnyView) para que los modificadores
+        // de abajo no copien todas las pantallas en la pila del hilo
+        // principal (1 MB en el iPhone; ver DashboardTabView).
+        AnyView(screenStack)
         // Idioma nuevo (Ajustes > Idioma): toda la app se vuelve a armar en
         // ese idioma, como recien abierta.
         .id(appState.languageRevision)
@@ -121,6 +98,35 @@ struct RootView: View {
         .onChange(of: screen) { old, new in
             // Recien inicio sesion con su clave o Apple: no pedir Face ID encima.
             if old == .auth && new != .auth { lock.clearAfterSignIn() }
+        }
+    }
+    private var screenStack: some View {
+        ZStack {
+            switch screen {
+            case .loading:
+                BrandLoadingView()
+                    .transition(.opacity)
+            case .auth:
+                AuthView()
+                    .transition(.opacity)
+            case .mfaChallenge:
+                MFAChallengeView()
+                    .transition(.opacity)
+            case .onboarding:
+                OnboardingView()
+                    .transition(.opacity)
+            case .paywall:
+                PaywallView(subscriptionStore: appState.subscriptionStore)
+                    .transition(.opacity)
+            case .dashboard:
+                DashboardTabView()
+                    // Pais/moneda nuevos: se redibuja todo con la moneda nueva.
+                    .id(appState.country)
+                    .transition(.opacity)
+            case .loadFailed:
+                StartupErrorView()
+                    .transition(.opacity)
+            }
         }
     }
 }

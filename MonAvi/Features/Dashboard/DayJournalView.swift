@@ -98,137 +98,12 @@ struct DayJournalView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        header
-
-                        if isSearching {
-                            searchField
-                        }
-
-                        if appState.subscriptionStatus.isEntitled && appState.subscriptionStore.willAutoRenew == false {
-                            cancellationBanner
-                        }
-
-                        totalsCard
-
-                        if let alert = healthAlert, viewModel.isViewingToday && !isSearching, !isDebtAlertDismissed(alert) {
-                            debtAlertBanner(alert)
-                        }
-
-                        if viewModel.isViewingToday && !isSearching {
-                            moneyGuardRows
-                        }
-
-                        // Mision de bienvenida (cuentas nuevas): 3 tareas y un premio.
-                        if let mission = welcomeMission.status, mission.isVisible, !hideWelcomeMission, viewModel.isViewingToday && !isSearching {
-                            WelcomeMissionCard(
-                                viewModel: welcomeMission,
-                                status: mission,
-                                onAddExpense: { isQuickAdding = true },
-                                onScanInvoice: {
-                                    invoiceExpense = nil
-                                    startInvoiceScan()
-                                },
-                                onAddBudget: { isAddingBudget = true },
-                                onHide: {
-                                    withAnimation(.easeInOut(duration: 0.25)) { hideWelcomeMission = true }
-                                }
-                            )
-                        }
-
-                        if !viewModel.accounts.isEmpty && !isSearching {
-                            accountsStrip
-                        }
-
-                        // "Tu ahorro" se puede ocultar con la X (y volver a
-                        // mostrar en Ajustes).
-                        if !hideSavingsCard && !isSearching {
-                            savingsCard
-                        }
-
-                        // «Tu salud financiera» en una línea (1.1.5). Si ya
-                        // está el aviso rojo de deudas, ese lo dice.
-                        if let level = healthLevel, viewModel.isViewingToday && !isSearching, !isHealthAlertShowing {
-                            healthLevelRow(level)
-                        }
-
-                        // Presupuestos: siempre a la vista, antes de avisos y movimientos.
-                        if !budgetsViewModel.progresses.isEmpty && !isSearching {
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Tus presupuestos del mes")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                                BudgetCandyBarRow(progresses: budgetsViewModel.progresses, barHeight: 96) { progress in
-                                    selectedBudgetProgress = progress
-                                }
-                            }
-                        } else if didLoadBudgets && !hideBudgetInvite && viewModel.isViewingToday && !isSearching {
-                            // Sin presupuestos: el lugar queda para invitar a crear el primero.
-                            emptyBudgetsCard
-                        }
-
-                        // Avisos del banco (Atajos) que esperan confirmacion.
-                        if viewModel.isViewingToday && !isSearching {
-                            DetectedMovementsCard(
-                                store: detectedStore,
-                                onReview: { reviewingDetected = $0 },
-                                onQuickRegister: { movement in Task { await quickRegisterDetected(movement) } }
-                            )
-                        }
-
-                        cardDueRows
-
-                        savingsAvailableRows
-
-                        recurringSuggestionCards
-
-                        if !billsViewModel.pending.isEmpty {
-                            billsStrip
-                        }
-
-                        ForEach(recurringViewModel.dueToday.filter { !hiddenForNow.contains("r-\($0.id)") }) { item in
-                            recurringReminderRow(item)
-                                .overlay(alignment: .topTrailing) { hideForNowButton("r-\(item.id)") }
-                        }
-
-                        transactionList
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, 110)
-                }
-                .refreshable {
-                    await refresh()
-                    await refreshBudgets()
-                    await refreshFeaturedRewards()
-                }
-                .alert(amountPromptTitle, isPresented: isAmountPromptShown) {
-                    TextField("Monto, ej. \(AppCountry.current.amountExample)", text: $customAmountText)
-                        .keyboardType(.decimalPad)
-                    Button("Registrar") {
-                        if let item = amountPromptItem, let amount = RecurringAmountParser.parse(customAmountText) {
-                            Task { await confirmRecurring(item, amount: amount) }
-                        }
-                        amountPromptItem = nil
-                    }
-                    Button("Cancelar", role: .cancel) { amountPromptItem = nil }
-                } message: {
-                    Text("Lo anotamos con este monto solo esta vez. El de siempre sigue igual.")
-                }
-                .alert("¿Cuánto pagaste de \(otherAmountSuggestion?.name ?? "")?", isPresented: isSuggestionAmountShown) {
-                    TextField("Monto, ej. \(AppCountry.current.amountExample)", text: $suggestionAmountText)
-                        .keyboardType(.decimalPad)
-                    Button("Registrar") {
-                        if let suggestion = otherAmountSuggestion, let amount = RecurringAmountParser.parse(suggestionAmountText) {
-                            Task { await acceptSuggestion(suggestion, paidAmount: amount) }
-                        }
-                        otherAmountSuggestion = nil
-                    }
-                    Button("Cancelar", role: .cancel) { otherAmountSuggestion = nil }
-                } message: {
-                    Text("Lo anotamos este mes y lo guardamos como gasto fijo para recordártelo.")
-                }
+                // Todo el contenido de Hoy va en una caja (AnyView): así la
+                // cadena de ~50 modificadores de abajo envuelve un valor
+                // pequeño y no copias enteras de la pantalla. Sin esto el
+                // marco de pila de `body` pasaba de 1 MB en Release y la app
+                // se cerraba al abrir en el iPhone (1.1.5/1.1.6).
+                AnyView(journalScroll)
 
                 fabRow
             }
@@ -276,6 +151,8 @@ struct DayJournalView: View {
             .task { await appState.subscriptionStore.refreshRenewalInfo() }
             .task { await showPreviousDayIfNeeded() }
             .task { await refreshHealthAlert() }
+            // Cortes de la cadena de modificadores (ver AnyView arriba).
+            .boxedForStack()
             .sheet(item: $transferRequest, onDismiss: {
                 Task { await refresh() }
             }) { request in
@@ -419,6 +296,7 @@ struct DayJournalView: View {
             .navigationDestination(isPresented: $isShowingSpending) { SpendingInsightsView() }
             .navigationDestination(isPresented: $isShowingBills) { BillsView() }
             .navigationDestination(isPresented: $isShowingIncomeVerification) { IncomeVerificationView() }
+            .boxedForStack()
             .sheet(item: $editingTransaction) { transaction in
                 QuickAddView(viewModel: viewModel, existingTransaction: transaction)
             }
@@ -463,6 +341,144 @@ struct DayJournalView: View {
             } message: {
                 Text(viewModel.errorMessage ?? "")
             }
+        }
+    }
+
+    // MARK: - Contenido
+
+    /// La lista de Hoy con sus dos avisos de monto. Vive fuera de `body`
+    /// para que `body` no cargue su tamaño en la pila (ver arriba).
+    private var journalScroll: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                header
+
+                if isSearching {
+                    searchField
+                }
+
+                if appState.subscriptionStatus.isEntitled && appState.subscriptionStore.willAutoRenew == false {
+                    cancellationBanner
+                }
+
+                totalsCard
+
+                if let alert = healthAlert, viewModel.isViewingToday && !isSearching, !isDebtAlertDismissed(alert) {
+                    debtAlertBanner(alert)
+                }
+
+                if viewModel.isViewingToday && !isSearching {
+                    moneyGuardRows
+                }
+
+                // Mision de bienvenida (cuentas nuevas): 3 tareas y un premio.
+                if let mission = welcomeMission.status, mission.isVisible, !hideWelcomeMission, viewModel.isViewingToday && !isSearching {
+                    WelcomeMissionCard(
+                        viewModel: welcomeMission,
+                        status: mission,
+                        onAddExpense: { isQuickAdding = true },
+                        onScanInvoice: {
+                            invoiceExpense = nil
+                            startInvoiceScan()
+                        },
+                        onAddBudget: { isAddingBudget = true },
+                        onHide: {
+                            withAnimation(.easeInOut(duration: 0.25)) { hideWelcomeMission = true }
+                        }
+                    )
+                }
+
+                if !viewModel.accounts.isEmpty && !isSearching {
+                    accountsStrip
+                }
+
+                // "Tu ahorro" se puede ocultar con la X (y volver a
+                // mostrar en Ajustes).
+                if !hideSavingsCard && !isSearching {
+                    savingsCard
+                }
+
+                // «Tu salud financiera» en una línea (1.1.5). Si ya
+                // está el aviso rojo de deudas, ese lo dice.
+                if let level = healthLevel, viewModel.isViewingToday && !isSearching, !isHealthAlertShowing {
+                    healthLevelRow(level)
+                }
+
+                // Presupuestos: siempre a la vista, antes de avisos y movimientos.
+                if !budgetsViewModel.progresses.isEmpty && !isSearching {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Tus presupuestos del mes")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        BudgetCandyBarRow(progresses: budgetsViewModel.progresses, barHeight: 96) { progress in
+                            selectedBudgetProgress = progress
+                        }
+                    }
+                } else if didLoadBudgets && !hideBudgetInvite && viewModel.isViewingToday && !isSearching {
+                    // Sin presupuestos: el lugar queda para invitar a crear el primero.
+                    emptyBudgetsCard
+                }
+
+                // Avisos del banco (Atajos) que esperan confirmacion.
+                if viewModel.isViewingToday && !isSearching {
+                    DetectedMovementsCard(
+                        store: detectedStore,
+                        onReview: { reviewingDetected = $0 },
+                        onQuickRegister: { movement in Task { await quickRegisterDetected(movement) } }
+                    )
+                }
+
+                cardDueRows
+
+                savingsAvailableRows
+
+                recurringSuggestionCards
+
+                if !billsViewModel.pending.isEmpty {
+                    billsStrip
+                }
+
+                ForEach(recurringViewModel.dueToday.filter { !hiddenForNow.contains("r-\($0.id)") }) { item in
+                    recurringReminderRow(item)
+                        .overlay(alignment: .topTrailing) { hideForNowButton("r-\(item.id)") }
+                }
+
+                transactionList
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 110)
+        }
+        .refreshable {
+            await refresh()
+            await refreshBudgets()
+            await refreshFeaturedRewards()
+        }
+        .alert(amountPromptTitle, isPresented: isAmountPromptShown) {
+            TextField("Monto, ej. \(AppCountry.current.amountExample)", text: $customAmountText)
+                .keyboardType(.decimalPad)
+            Button("Registrar") {
+                if let item = amountPromptItem, let amount = RecurringAmountParser.parse(customAmountText) {
+                    Task { await confirmRecurring(item, amount: amount) }
+                }
+                amountPromptItem = nil
+            }
+            Button("Cancelar", role: .cancel) { amountPromptItem = nil }
+        } message: {
+            Text("Lo anotamos con este monto solo esta vez. El de siempre sigue igual.")
+        }
+        .alert("¿Cuánto pagaste de \(otherAmountSuggestion?.name ?? "")?", isPresented: isSuggestionAmountShown) {
+            TextField("Monto, ej. \(AppCountry.current.amountExample)", text: $suggestionAmountText)
+                .keyboardType(.decimalPad)
+            Button("Registrar") {
+                if let suggestion = otherAmountSuggestion, let amount = RecurringAmountParser.parse(suggestionAmountText) {
+                    Task { await acceptSuggestion(suggestion, paidAmount: amount) }
+                }
+                otherAmountSuggestion = nil
+            }
+            Button("Cancelar", role: .cancel) { otherAmountSuggestion = nil }
+        } message: {
+            Text("Lo anotamos este mes y lo guardamos como gasto fijo para recordártelo.")
         }
     }
 

@@ -9,20 +9,24 @@ struct DashboardTabView: View {
     @State private var sharedPayload: String?
 
     var body: some View {
+        // Cada pestaña va en una caja (AnyView): las pantallas son structs
+        // grandes (Hoy tiene más de 60 propiedades) y, sueltas, la cadena de
+        // modificadores de abajo las copiaba enteras en la pila del hilo
+        // principal (1 MB en el iPhone). Eso cerraba la app al abrir (1.1.5/1.1.6).
         TabView {
-            DayJournalView()
+            AnyView(DayJournalView())
                 .tabItem { Label("Hoy", systemImage: "book.fill") }
 
-            SummaryView()
+            AnyView(SummaryView())
                 .tabItem { Label("Resumen", systemImage: "chart.pie.fill") }
 
-            BudgetsView()
+            AnyView(BudgetsView())
                 .tabItem { Label("Presupuestos", systemImage: "wallet.pass.fill") }
 
-            InsightsView()
+            AnyView(InsightsView())
                 .tabItem { Label("Análisis", systemImage: "sparkles") }
 
-            SettingsView()
+            AnyView(SettingsView())
                 .tabItem { Label("Ajustes", systemImage: "gearshape.fill") }
         }
         .tint(MonAviBrand.primary)

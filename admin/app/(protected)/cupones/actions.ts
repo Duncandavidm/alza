@@ -79,6 +79,7 @@ export async function createHabitCoupon(_prev: ActionState, formData: FormData):
   if (ruleType === "ahorro_ingresos" && (threshold <= 0 || threshold > 100)) return { error: "El % de ahorro debe estar entre 1 y 100." };
   if (ruleType === "salud_financiera" && (threshold <= 0 || threshold > 100)) return { error: "El puntaje debe estar entre 1 y 100." };
   if (ruleType === "dias_registrados" && (threshold < 1 || threshold > 31)) return { error: "Los días deben estar entre 1 y 31." };
+  if (ruleType === "escalon_emergencia" && threshold < 1) return { error: "Pon el monto del escalón (ej. 500)." };
 
   const minLoggedDays = intField(formData, "min_logged_days", 0, 31, 15);
   if (minLoggedDays === undefined) return { error: "Los días mínimos anotados deben estar entre 0 y 31." };

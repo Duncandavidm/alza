@@ -5,6 +5,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var lock = BiometricLock.shared
     @ObservedObject private var celebrations = CelebrationCenter.shared
+    @ObservedObject private var savingsAutomation = SavingsAutomation.shared
 
     /// Que pantalla toca mostrar. Todos los estados de "todavia no se
     /// sabe" caen en `.loading`, asi la misma BrandLoadingView se queda
@@ -92,6 +93,23 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.25), value: lock.isLocked)
         // Fiestas (meta de ahorro, mes en presupuesto, mision cumplida).
         .celebration($celebrations.event)
+        // «Págate primero» (1.1.5): entró un ingreso, ¿apartas el 10%?
+        .alert(
+            L("¿Te pagas primero?"),
+            isPresented: Binding(
+                get: { savingsAutomation.offer != nil && screen == .dashboard },
+                set: { if !$0 { savingsAutomation.decline() } }
+            ),
+            presenting: savingsAutomation.offer
+        ) { offer in
+            Button(L("Apartar %@", offer.amount.formatted(.appCurrency))) {
+                Task { await savingsAutomation.accept(offer) }
+            }
+            Button(L("Ahora no"), role: .cancel) { savingsAutomation.decline() }
+            Button(L("No volver a preguntar")) { savingsAutomation.neverAskAgain() }
+        } message: { offer in
+            Text(L("Entraron %@. Aparta el 10%% para «%@» antes de gastarlo.", offer.income.formatted(.appCurrency), offer.goal.name))
+        }
         .onChange(of: scenePhase) { _, phase in
             lock.handleScenePhase(phase)
         }

@@ -32,15 +32,17 @@ enum NotificationManager {
     /// el ViewModel refresca se vuelve a elegir el subconjunto mas urgente
     /// vigente en ese momento.
     ///
-    /// Presupuesto (todo junto queda en 57 de 64):
+    /// Presupuesto (todo junto queda en 60 de 64):
     /// - ahorro bloqueado que se libera ("¿Ya está disponible tu dinero?"): 2
     /// - cuentas por pagar: 8 x 3 avisos (antes, el dia, al dia siguiente) = 24
     /// - pago de tarjetas y prestamos: 3 x 2 avisos (3 dias antes, el dia) = 6
     /// - pagos fijos: 8 x 2 avisos (antes, el dia) = 16
     /// - recordatorio diario de anotar: 7
     /// - gastos que se repiten ("¿Este mes ya lo pagaste?"): 2
+    /// - fecha de corte de tarjetas (1.1.5): 3 x 1 aviso = 3 (total 60)
     static let maxBills = 8
     static let maxCardPayments = 3
+    static let maxCardStatements = 3
     static let remindersPerCardPayment = 2
     static let maxSuggestedRecurring = 2
     static let maxSavingsAvailability = 2
@@ -64,6 +66,7 @@ enum NotificationManager {
             + maxSuggestedRecurring
             + maxCardPayments * remindersPerCardPayment
             + maxSavingsAvailability
+            + maxCardStatements
     }
 
     /// Sonido propio de MonAvi para todos los avisos (tres notas que
@@ -401,6 +404,24 @@ enum NotificationManager {
                 schedule(id: id, title: L("Hoy vence %@", "\(what)"), body: L("%@ Toca para registrar el pago y de qué cuenta salió el dinero.", "\(amounts)"), date: atReminderHour(date), timeSensitive: true, userInfo: userInfo)
                 ids.append(id)
             }
+        }
+        // Fecha de corte (1.1.5): 3 días antes, recordar pagar el total.
+        for debt in debts.prefix(20) where debt.status != .paidOff && debt.balance > 0 && ids.filter({ $0.hasPrefix("card-statement-") }).count < maxCardStatements {
+            guard let day = debt.statementDay,
+                  let date = CreditCardSchedule.nextDueDate(paymentDay: day, now: now, calendar: calendar),
+                  let before = calendar.date(byAdding: .day, value: -3, to: date),
+                  atReminderHour(before) > now
+            else { continue }
+            let id = "card-statement-\(debt.id)"
+            let dayText = date.formatted(.dateTime.day().month(.wide).locale(.monavi))
+            schedule(
+                id: id,
+                title: L("En 3 días corta %@", debt.creditor),
+                body: L("Corta el %@. Lo que debas al corte, págalo completo antes de la fecha de pago y no pagas intereses.", dayText),
+                date: atReminderHour(before),
+                userInfo: ["screen": "card_payment", "debtId": debt.id.uuidString]
+            )
+            ids.append(id)
         }
         UserDefaults.standard.set(ids, forKey: cardPaymentIdsKey)
     }

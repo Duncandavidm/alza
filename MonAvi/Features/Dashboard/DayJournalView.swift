@@ -1225,6 +1225,7 @@ struct DayJournalView: View {
               let result = try? await FinancialHealthLoader.load(userId: userId) else { return }
         healthAlert = result.snapshot.debtAlert
         healthLevel = result.snapshot.hasEnoughData ? result.snapshot.health : nil
+        await EmergencyFund.sync(userId: userId, viewModel: savingsViewModel, snapshot: result.snapshot)
     }
 
     /// "Tus cuentas": el saldo de cada una (banco, efectivo, ahorros,

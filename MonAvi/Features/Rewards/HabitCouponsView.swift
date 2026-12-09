@@ -95,6 +95,10 @@ enum HabitCouponsMath {
             return rule.earnedCount > 0
                 ? L("Ya está en Mis cupones y canjes con su código.")
                 : L("Es para todos los clientes de MonAvi: te llega en la próxima entrega.")
+        case "deuda_pagada":
+            return L("Termina de pagar una de tus deudas y llévate este cupón.")
+        case "escalon_emergencia":
+            return L("Llega a $%@ en tu fondo de emergencia.", "\(number(rule.threshold))")
         case "meta_a_tiempo":
             return L("Llega al monto de una meta de al menos $%@ antes de su fecha.", "\(number(rule.threshold))")
         default:

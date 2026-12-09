@@ -26,7 +26,8 @@ final class SavingsGoalsViewModel: ObservableObject {
         }
     }
 
-    func add(_ new: NewSavingsGoal) async throws {
+    @discardableResult
+    func add(_ new: NewSavingsGoal) async throws -> SavingsGoal {
         let created: SavingsGoal = try await supabase
             .from("savings_goals")
             .insert(new)
@@ -36,6 +37,7 @@ final class SavingsGoalsViewModel: ObservableObject {
             .value
         goals.append(created)
         goals.sort { $0.targetDateValue < $1.targetDateValue }
+        return created
     }
 
     func delete(_ goal: SavingsGoal) async throws {
@@ -128,18 +130,22 @@ final class SavingsGoalsViewModel: ObservableObject {
             )
         }
 
-        // Llego a la meta con este aporte: fiesta.
+        replace(updated)
+
+        // Llego a la meta con este aporte: fiesta. En el fondo de
+        // emergencia se celebra el escalón y sube al siguiente (1.1.5).
         if amount > 0, goal.targetAmount > 0, goal.currentAmount < goal.targetAmount,
            updated.currentAmount >= updated.targetAmount {
-            CelebrationCenter.shared.celebrate(CelebrationEvent(
-                emoji: "🏆",
-                title: L("¡Meta cumplida!"),
-                message: L("Llegaste a tu meta «%@». Tu yo del futuro te lo agradece.", goal.name)
-            ))
-            ReviewPrompter.happyMoment(.savingsGoal)
+            let isEmergency = await EmergencyFund.didReachTarget(updated, userId: userId, viewModel: self)
+            if !isEmergency {
+                CelebrationCenter.shared.celebrate(CelebrationEvent(
+                    emoji: "🏆",
+                    title: L("¡Meta cumplida!"),
+                    message: L("Llegaste a tu meta «%@». Tu yo del futuro te lo agradece.", goal.name)
+                ))
+                ReviewPrompter.happyMoment(.savingsGoal)
+            }
         }
-
-        replace(updated)
     }
 
     private func replace(_ goal: SavingsGoal) {

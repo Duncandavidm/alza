@@ -34,6 +34,8 @@ struct Debt: Codable, Identifiable, Hashable {
     let updatedAt: Date
     /// Dia del mes en que vence el pago (0079). nil si no lo puso.
     var paymentDay: Int?
+    /// Dia del mes en que corta la tarjeta (0110). nil si no lo puso.
+    var statementDay: Int? = nil
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -49,6 +51,7 @@ struct Debt: Codable, Identifiable, Hashable {
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case paymentDay = "payment_day"
+        case statementDay = "statement_day"
     }
 
     var dueDateValue: Date? { InvoiceDateFormat.date(from: dueDate) }
@@ -86,6 +89,8 @@ struct NewDebt: Encodable {
     let isOverdue: Bool
     /// Solo viaja si se puso (la columna es de 0079).
     var paymentDay: Int? = nil
+    /// Solo viaja si se puso (0110).
+    var statementDay: Int? = nil
 
     enum CodingKeys: String, CodingKey {
         case userId = "user_id"
@@ -97,5 +102,6 @@ struct NewDebt: Encodable {
         case dueDate = "due_date"
         case isOverdue = "is_overdue"
         case paymentDay = "payment_day"
+        case statementDay = "statement_day"
     }
 }

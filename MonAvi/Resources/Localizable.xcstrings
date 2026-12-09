@@ -51,6 +51,26 @@
         }
       }
     },
+    " A alguna deuda le falta la tasa de interés: agrégala en Editar para que el cálculo sea exacto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " Some debt is missing its interest rate: add it in Edit so the estimate is accurate."
+          }
+        }
+      }
+    },
+    " Cambia tu fecha de libertad y el plan de qué pagar primero.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " It changes your debt-free date and the plan for what to pay first."
+          }
+        }
+      }
+    },
     " No tomes deuda nueva y usa la tarjeta solo si la pagas completa.": {
       "localizations": {
         "en": {
@@ -281,6 +301,26 @@
         }
       }
     },
+    "%@ de %@ días sin delivery": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of %@ days without delivery"
+          }
+        }
+      }
+    },
+    "%@ de %@ fines de semana sin gastos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of %@ no-spend weekends"
+          }
+        }
+      }
+    },
     "%@ de %@ · %@": {
       "localizations": {
         "en": {
@@ -307,6 +347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ of 3"
+          }
+        }
+      }
+    },
+    "%@ de 52 semanas · %@ apartados": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of 52 weeks · %@ set aside"
           }
         }
       }
@@ -627,6 +677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ is due in 1 day"
+          }
+        }
+      }
+    },
+    "%@ y %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ and %@"
           }
         }
       }
@@ -1241,6 +1301,16 @@
         }
       }
     },
+    "1 mes de gastos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 month of expenses"
+          }
+        }
+      }
+    },
     "1 movimiento por confirmar": {
       "localizations": {
         "en": {
@@ -1291,12 +1361,62 @@
         }
       }
     },
+    "3 meses de gastos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 months of expenses"
+          }
+        }
+      }
+    },
+    "30 días sin delivery": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 days without delivery"
+          }
+        }
+      }
+    },
     "4 semanas seguidas con un aporte que madura.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "4 weeks in a row with a contribution that matures."
+          }
+        }
+      }
+    },
+    "52 semanas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "52 weeks"
+          }
+        }
+      }
+    },
+    "52 semanas, fin de semana sin gastos y 30 días sin delivery.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "52 weeks, no-spend weekend and 30 days without delivery."
+          }
+        }
+      }
+    },
+    "6 meses de gastos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 months of expenses"
           }
         }
       }
@@ -2031,6 +2151,16 @@
         }
       }
     },
+    "Ahorro automático": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic savings"
+          }
+        }
+      }
+    },
     "Ahorro constante": {
       "localizations": {
         "en": {
@@ -2691,6 +2821,16 @@
         }
       }
     },
+    "Antes del corte te recordamos pagar el total para no pagar intereses. La fecha de corte y la de pago están en tu estado de cuenta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before the statement closes we'll remind you to pay the full balance so you don't pay interest. The statement and due dates are on your statement."
+          }
+        }
+      }
+    },
     "Anthropic procesa los datos para generar la respuesta y no los usa para entrenar sus modelos.": {
       "localizations": {
         "en": {
@@ -2747,6 +2887,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Set aside %@ every payday. You’re %@ short."
+          }
+        }
+      }
+    },
+    "Apartar %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set aside %@"
+          }
+        }
+      }
+    },
+    "Apartaste %@ para «%@» antes de gastar. Así se construye el ahorro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You set aside %@ for “%@” before spending. That's how savings are built."
+          }
+        }
+      }
+    },
+    "Aparté la semana %@ (%@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I set aside week %@ (%@)"
           }
         }
       }
@@ -3421,6 +3591,16 @@
         }
       }
     },
+    "Cada gasto se redondea hacia arriba y la diferencia se junta para tu meta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each expense is rounded up and the difference is saved for your goal."
+          }
+        }
+      }
+    },
     "Cada pago con esa tarjeta llega a esta cuenta. Desliza para quitar un enlace.": {
       "localizations": {
         "en": {
@@ -3467,6 +3647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Every payday, compare what you’ve spent with your budgets."
+          }
+        }
+      }
+    },
+    "Cada semana apartas un poco más: la semana 1 %@, la 2 %@… Al final del año tienes %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each week you set aside a little more: week 1 %@, week 2 %@… By the end of the year you'll have %@."
           }
         }
       }
@@ -4001,6 +4191,16 @@
         }
       }
     },
+    "Cocina en casa: 30 días seguidos sin pedir comida a domicilio.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cook at home: 30 days in a row without ordering food delivery."
+          }
+        }
+      }
+    },
     "Colchón completo": {
       "localizations": {
         "en": {
@@ -4251,6 +4451,16 @@
         }
       }
     },
+    "Completaste «%@». Eso es disciplina: tu yo del futuro te lo agradece.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You completed “%@”. That's discipline: your future self thanks you."
+          }
+        }
+      }
+    },
     "Compra": {
       "localizations": {
         "en": {
@@ -4287,6 +4497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shopping"
+          }
+        }
+      }
+    },
+    "Con %@ más al mes todavía no alcanza para cubrir los intereses.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With %@ more a month it's still not enough to cover the interest."
           }
         }
       }
@@ -4427,6 +4647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Based on your real transactions from %@, your recurring payments, debts and accounts."
+          }
+        }
+      }
+    },
+    "Con tus pagos mínimos y tus tasas de interés. Cuando terminas una deuda, lo que pagabas en ella pasa a la siguiente.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on your minimum payments and interest rates. When you finish a debt, what you paid on it rolls over to the next one."
           }
         }
       }
@@ -4651,6 +4881,26 @@
         }
       }
     },
+    "Corta el %@. Lo que debas al corte, págalo completo antes de la fecha de pago y no pagas intereses.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It closes on %@. Pay the full statement balance before the due date and you won't pay interest."
+          }
+        }
+      }
+    },
+    "Corta el día %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statement closes on day %@"
+          }
+        }
+      }
+    },
     "Crea al menos %@ presupuestos y cúmplelos este mes.": {
       "localizations": {
         "en": {
@@ -4807,6 +5057,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Critical"
+          }
+        }
+      }
+    },
+    "Cuando anotes un ingreso, te propongo apartar el 10% a tu meta con un toque.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you log income, I'll suggest setting aside 10% for your goal with one tap."
           }
         }
       }
@@ -5531,6 +5791,16 @@
         }
       }
     },
+    "Dejar el reto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave challenge"
+          }
+        }
+      }
+    },
     "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.": {
       "localizations": {
         "en": {
@@ -6087,6 +6357,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Collection day"
+          }
+        }
+      }
+    },
+    "Día de corte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statement day"
           }
         }
       }
@@ -6651,6 +6931,16 @@
         }
       }
     },
+    "Elige un reto y MonAvi lleva la cuenta con lo que anotas. Puedes tener varios a la vez.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a challenge and MonAvi keeps track from what you log. You can have several at once."
+          }
+        }
+      }
+    },
     "Eliminada": {
       "localizations": {
         "en": {
@@ -6821,6 +7111,16 @@
         }
       }
     },
+    "En %@, si sigues pagando así.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@, if you keep paying like this."
+          }
+        }
+      }
+    },
     "En **Ajustes > Accesibilidad > Tocar > Tocar atrás**, elige **Triple toque** (o Doble toque) y selecciona **MonAvi gasto**.": {
       "localizations": {
         "en": {
@@ -6871,12 +7171,32 @@
         }
       }
     },
+    "En 3 días corta %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ closes its statement in 3 days"
+          }
+        }
+      }
+    },
     "En 3 días vence %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ is due in 3 days"
+          }
+        }
+      }
+    },
+    "En alguna deuda el interés es más que el pago. Sube el pago de esa deuda o prueba pagar algo extra.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On some debt the interest is more than the payment. Raise that debt's payment or try paying something extra."
           }
         }
       }
@@ -6987,6 +7307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "It belongs to “%@”: the recommendation for that group is %@ of your income."
+          }
+        }
+      }
+    },
+    "Entraron %@. Aparta el 10%% para «%@» antes de gastarlo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ just came in. Set aside 10%% for “%@” before you spend it."
           }
         }
       }
@@ -7177,6 +7507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You already saved that receipt. Point at the next one."
+          }
+        }
+      }
+    },
+    "Escalón %@ de %@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %@ of %@ · %@"
           }
         }
       }
@@ -8031,6 +8371,16 @@
         }
       }
     },
+    "Fin de semana sin gastos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No-spend weekend"
+          }
+        }
+      }
+    },
     "Finaliza el %@ — hasta ahí tienes acceso completo.": {
       "localizations": {
         "en": {
@@ -8047,6 +8397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Emergency fund"
+          }
+        }
+      }
+    },
+    "Fondo de emergencia completo 🎉": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emergency fund complete 🎉"
           }
         }
       }
@@ -9111,6 +9471,16 @@
         }
       }
     },
+    "La más próxima": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The nearest one"
+          }
+        }
+      }
+    },
     "La nueva contraseña debe ser distinta a la anterior.": {
       "localizations": {
         "en": {
@@ -9351,6 +9721,16 @@
         }
       }
     },
+    "Llega a $%@ en tu fondo de emergencia.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reach $%@ in your emergency fund."
+          }
+        }
+      }
+    },
     "Llega al monto de una meta de al menos $%@ antes de su fecha.": {
       "localizations": {
         "en": {
@@ -9427,6 +9807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You have %@ in expenses and %@ coming in: that’s %@ too much. That money comes out of your savings or debt. Hold off on unnecessary expenses until the end of the month."
+          }
+        }
+      }
+    },
+    "Llevas %@ juntado. Al llegar a %@ se aparta solo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've collected %@. At %@ it's set aside automatically."
           }
         }
       }
@@ -10091,6 +10481,16 @@
         }
       }
     },
+    "Meta del redondeo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round-up goal"
+          }
+        }
+      }
+    },
     "Meta eliminada": {
       "localizations": {
         "en": {
@@ -10671,6 +11071,16 @@
         }
       }
     },
+    "Nada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing"
+          }
+        }
+      }
+    },
     "Nada en esta categoría": {
       "localizations": {
         "en": {
@@ -11227,6 +11637,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Could not save it. Check your iPhone connection."
+          }
+        }
+      }
+    },
+    "No se pudo apartar. Revisa tu conexión e inténtalo de nuevo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't set it aside. Check your connection and try again."
           }
         }
       }
@@ -11961,6 +12381,16 @@
         }
       }
     },
+    "No termina": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never ends"
+          }
+        }
+      }
+    },
     "No tienes deudas activas registradas.": {
       "localizations": {
         "en": {
@@ -12591,6 +13021,56 @@
         }
       }
     },
+    "Pagando %@ más al mes sí terminas: en %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paying %@ more a month you do finish: in %@."
+          }
+        }
+      }
+    },
+    "Pagando %@ más al mes te ahorras %@ de intereses.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paying %@ more a month you save %@ in interest."
+          }
+        }
+      }
+    },
+    "Pagando %@ más al mes terminas %@ antes y te ahorras %@ de intereses.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paying %@ more a month you finish %@ sooner and save %@ in interest."
+          }
+        }
+      }
+    },
+    "Pagando %@ más al mes terminas %@ antes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paying %@ more a month you finish %@ sooner."
+          }
+        }
+      }
+    },
+    "Pagando %@ más al mes terminas en la misma fecha.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paying %@ more a month you finish on the same date."
+          }
+        }
+      }
+    },
     "Pagar": {
       "localizations": {
         "en": {
@@ -12767,6 +13247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Payment detected"
+          }
+        }
+      }
+    },
+    "Pago extra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra payment"
           }
         }
       }
@@ -13037,6 +13527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Join the anonymous market study"
+          }
+        }
+      }
+    },
+    "Pasa un sábado y domingo sin anotar gastos. La meta: %@ fines de semana.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go a Saturday and Sunday without logging expenses. The goal: %@ weekends."
           }
         }
       }
@@ -13621,6 +14121,16 @@
         }
       }
     },
+    "Primer colchón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First cushion"
+          }
+        }
+      }
+    },
     "Primer paso": {
       "localizations": {
         "en": {
@@ -13971,6 +14481,16 @@
         }
       }
     },
+    "Págate primero": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay yourself first"
+          }
+        }
+      }
+    },
     "Que los avisos de tu banco o de tu app de pagos se conviertan en movimientos por confirmar, anotar con doble toque atrás (aun con la pantalla bloqueada) y registrar tus pagos con Apple Pay sin abrir la app.": {
       "localizations": {
         "en": {
@@ -14311,6 +14831,16 @@
         }
       }
     },
+    "Redondeo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round-up"
+          }
+        }
+      }
+    },
     "Reenviar código": {
       "localizations": {
         "en": {
@@ -14567,6 +15097,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Goal withdrawal: %@"
+          }
+        }
+      }
+    },
+    "Retos de ahorro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savings challenges"
           }
         }
       }
@@ -15691,6 +16231,16 @@
         }
       }
     },
+    "Sé su fecha de corte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I know its statement date"
+          }
+        }
+      }
+    },
     "Sí, %@": {
       "localizations": {
         "en": {
@@ -16391,6 +16941,16 @@
         }
       }
     },
+    "Termina de pagar una de tus deudas y llévate este cupón.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay off one of your debts and get this coupon."
+          }
+        }
+      }
+    },
     "Termina un periodo sin pasarte de un presupuesto.": {
       "localizations": {
         "en": {
@@ -16407,6 +16967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finish"
+          }
+        }
+      }
+    },
+    "Terminaste de pagar %@. Lo que pagabas ahí ahora puede ir a tu siguiente deuda o a tu ahorro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You finished paying off %@. What you paid there can now go to your next debt or your savings."
           }
         }
       }
@@ -16497,6 +17067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You have %@ expensive debts; the most expensive is %@ (%@ a year)."
+          }
+        }
+      }
+    },
+    "Tienes %@ guardados para imprevistos. Pase lo que pase, estás cubierto.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have %@ saved for the unexpected. Whatever happens, you're covered."
           }
         }
       }
@@ -17177,6 +17757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your receipt is proof of payment: it shows the merchant, the amount and that you paid by card. That way nobody can make up purchases."
+          }
+        }
+      }
+    },
+    "Tu fecha de libertad": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your debt-free date"
           }
         }
       }
@@ -17897,6 +18487,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Join"
+          }
+        }
+      }
+    },
+    "Unirme al reto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Join challenge"
           }
         }
       }
@@ -18811,6 +19411,16 @@
         }
       }
     },
+    "Ya tienes %@ en tu fondo de emergencia. Siguiente escalón: %@ (%@).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You now have %@ in your emergency fund. Next step: %@ (%@)."
+          }
+        }
+      }
+    },
     "Ya tienes algunos de estos presupuestos": {
       "localizations": {
         "en": {
@@ -19551,12 +20161,42 @@
         }
       }
     },
+    "¡Deuda pagada!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debt paid off!"
+          }
+        }
+      }
+    },
     "¡Disfrútalo! Pide tu factura fiscal y escanéala: cada factura te da cashback para tu próximo canje.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Enjoy it! Ask for your tax receipt and scan it: every receipt earns you cashback toward your next redemption."
+          }
+        }
+      }
+    },
+    "¡Escalón %@ de %@!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %@ of %@!"
+          }
+        }
+      }
+    },
+    "¡Fondo de emergencia completo!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emergency fund complete!"
           }
         }
       }
@@ -19691,12 +20331,32 @@
         }
       }
     },
+    "¡Reto cumplido!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Challenge complete!"
+          }
+        }
+      }
+    },
     "¡Sí! Tienes tu colchón, no tienes deudas caras y gastas menos de lo que ganas.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Yes! You have your emergency fund, no expensive debts, and you spend less than you earn."
+          }
+        }
+      }
+    },
+    "¡Te pagaste primero!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You paid yourself first!"
           }
         }
       }
@@ -20391,6 +21051,16 @@
         }
       }
     },
+    "¿Te pagas primero?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay yourself first?"
+          }
+        }
+      }
+    },
     "¿Tienes ahorros o inversiones actuales?": {
       "localizations": {
         "en": {
@@ -20447,6 +21117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Use this discount?"
+          }
+        }
+      }
+    },
+    "¿Y si pagas más cada mes?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What if you pay more each month?"
           }
         }
       }
@@ -20581,6 +21261,16 @@
         }
       }
     },
+    "⚠️ Con lo que pagas hoy no terminas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⚠️ At your current payments you won't finish"
+          }
+        }
+      }
+    },
     "✅ ¿Estás listo para invertir?": {
       "localizations": {
         "en": {
@@ -20647,6 +21337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "🎁 Gifts"
+          }
+        }
+      }
+    },
+    "🎉 Sin deudas en %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🎉 Debt-free in %@"
           }
         }
       }
@@ -20747,6 +21447,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "📺 Subscriptions"
+          }
+        }
+      }
+    },
+    "🔥 %@ días": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔥 %@ days"
+          }
+        }
+      }
+    },
+    "🔥 %@ seguidos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔥 %@ in a row"
+          }
+        }
+      }
+    },
+    "🔥 %@ semanas seguidas": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔥 %@ weeks in a row"
           }
         }
       }

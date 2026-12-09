@@ -77,6 +77,7 @@ final class DebtsViewModel: ObservableObject {
         interestRateMonthly: Decimal?,
         minimumPayment: Decimal?,
         paymentDay: Int?,
+        statementDay: Int? = nil,
         dueDate: String?,
         isOverdue: Bool
     ) async throws {
@@ -87,6 +88,7 @@ final class DebtsViewModel: ObservableObject {
             let interestRateMonthly: Decimal?
             let minimumPayment: Decimal?
             let paymentDay: Int?
+            let statementDay: Int?
             let dueDate: String?
             let isOverdue: Bool
             let status: String
@@ -96,6 +98,7 @@ final class DebtsViewModel: ObservableObject {
                 case interestRateMonthly = "interest_rate_monthly"
                 case minimumPayment = "minimum_payment"
                 case paymentDay = "payment_day"
+                case statementDay = "statement_day"
                 case dueDate = "due_date"
                 case isOverdue = "is_overdue"
             }
@@ -108,6 +111,7 @@ final class DebtsViewModel: ObservableObject {
                 try c.encode(interestRateMonthly, forKey: .interestRateMonthly)
                 try c.encode(minimumPayment, forKey: .minimumPayment)
                 try c.encode(paymentDay, forKey: .paymentDay)
+                try c.encode(statementDay, forKey: .statementDay)
                 try c.encode(dueDate, forKey: .dueDate)
                 try c.encode(isOverdue, forKey: .isOverdue)
                 try c.encode(status, forKey: .status)
@@ -120,7 +124,7 @@ final class DebtsViewModel: ObservableObject {
             .update(Update(
                 creditor: creditor, balance: balance, creditLimit: creditLimit,
                 interestRateMonthly: interestRateMonthly, minimumPayment: minimumPayment,
-                paymentDay: paymentDay, dueDate: dueDate, isOverdue: isOverdue, status: status
+                paymentDay: paymentDay, statementDay: statementDay, dueDate: dueDate, isOverdue: isOverdue, status: status
             ))
             .eq("id", value: debt.id)
             .select()

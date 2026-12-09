@@ -12,6 +12,9 @@ struct CreditCardFieldsDraft: Equatable {
     var minimumText = ""
     var hasPaymentDay = false
     var paymentDay = 15
+    /// Día de corte (1.1.5): para avisar antes y recomendar pagar el total.
+    var hasStatementDay = false
+    var statementDay = 1
 
     var limit: Decimal? { CreditCardMath.parse(limitText) }
     var used: Decimal? { CreditCardMath.parse(usedText) }
@@ -32,6 +35,10 @@ struct CreditCardFieldsDraft: Equatable {
         if let day = debt.paymentDay {
             hasPaymentDay = true
             paymentDay = day
+        }
+        if let day = debt.statementDay {
+            hasStatementDay = true
+            statementDay = day
         }
     }
 }
@@ -87,10 +94,16 @@ struct CreditCardFieldsSections: View {
             if draft.hasPaymentDay {
                 DayOfMonthField(label: L("Día de pago"), day: $draft.paymentDay)
             }
+            Toggle("Sé su fecha de corte", isOn: $draft.hasStatementDay)
+            if draft.hasStatementDay {
+                DayOfMonthField(label: L("Día de corte"), day: $draft.statementDay)
+            }
         } header: {
             Text("Pago")
         } footer: {
-            Text(draft.hasPaymentDay
+            Text(draft.hasStatementDay
+                 ? L("Antes del corte te recordamos pagar el total para no pagar intereses. La fecha de corte y la de pago están en tu estado de cuenta.")
+                 : draft.hasPaymentDay
                  ? L("Te avisamos 3 días antes y el mismo día, y registras de qué cuenta salió el pago.")
                  : L("Búscala en tu estado de cuenta: los bancos suelen dar la tasa al año."))
         }

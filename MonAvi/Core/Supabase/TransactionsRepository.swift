@@ -136,6 +136,8 @@ final class TransactionsRepository {
         // Ya anoto algo hoy: el "¿Anotaste tus gastos de hoy?" de esta
         // noche ya no hace falta.
         NotificationManager.scheduleDailyLogReminders(loggedToday: true)
+        // «Págate primero» y «Redondeo» (1.1.5).
+        SavingsAutomation.shared.didAdd(new)
         return created
     }
 

@@ -8,7 +8,9 @@ export type HabitRuleType =
   | "presupuestos"
   | "dias_registrados"
   | "salud_financiera"
-  | "semana_completa";
+  | "semana_completa"
+  | "deuda_pagada"
+  | "escalon_emergencia";
 
 export const HABIT_RULE_TYPES: { value: HabitRuleType; label: string; threshold: string; placeholder: string; help: string }[] = [
   {
@@ -52,6 +54,20 @@ export const HABIT_RULE_TYPES: { value: HabitRuleType; label: string; threshold:
     threshold: "No aplica",
     placeholder: "",
     help: "Anotó al menos un movimiento cada día de la semana pasada (lunes a domingo). Se entrega cada lunes; una vez por semana.",
+  },
+  {
+    value: "deuda_pagada",
+    label: "Terminó de pagar una deuda",
+    threshold: "No aplica",
+    placeholder: "",
+    help: "Su deuda quedó en cero o la marcó como pagada. La deuda debe tener al menos 30 días en la app. Uno por deuda.",
+  },
+  {
+    value: "escalon_emergencia",
+    label: "Llegó a un escalón de su fondo de emergencia",
+    threshold: "Monto mínimo ahorrado (US$)",
+    placeholder: "500",
+    help: "Su meta «Fondo de emergencia» llegó a este monto (el primer escalón es $500). La meta debe tener al menos 30 días. Uno por meta; crea una regla por escalón si quieres premiar varios.",
   },
   {
     value: "salud_financiera",

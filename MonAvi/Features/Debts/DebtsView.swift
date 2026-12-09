@@ -31,9 +31,11 @@ struct DebtsView: View {
                     }
                     .pickerStyle(.segmented)
                 } footer: {
-                    Text(payoffStrategy.explanation + L(" Solo afecta el orden entre tus deudas en el plan de \"qué pagar primero\" al registrar un ingreso."))
+                    Text(payoffStrategy.explanation + L(" Cambia tu fecha de libertad y el plan de qué pagar primero."))
                 }
             }
+
+            DebtFreedomSection(debts: viewModel.debts, strategy: payoffStrategy)
 
             if viewModel.debts.isEmpty && !viewModel.isLoading {
                 ContentUnavailableView(
@@ -74,6 +76,9 @@ struct DebtsView: View {
                         }
                         if let min = debt.minimumPayment {
                             Text("Mínimo: \(min, format: .appCurrency)")
+                        }
+                        if let day = debt.statementDay {
+                            Text(L("Corta el día %@", "\(day)"))
                         }
                     }
                     .font(.caption)

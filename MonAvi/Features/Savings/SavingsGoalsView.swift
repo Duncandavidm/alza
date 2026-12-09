@@ -9,6 +9,10 @@ struct SavingsGoalsView: View {
     @State private var isAdding = false
     @State private var editingGoal: SavingsGoal?
     @State private var contributingGoal: SavingsGoal?
+    // «Ahorro automático» (1.1.5): mismas claves que SavingsAutomation.
+    @AppStorage("monavi.payYourselfFirst") private var payYourselfFirst = true
+    @AppStorage("monavi.roundUp.enabled") private var roundUp = false
+    @AppStorage("monavi.roundUp.goalId") private var roundUpGoalId = ""
 
     var body: some View {
         List {
@@ -27,6 +31,20 @@ struct SavingsGoalsView: View {
             }
             .onDelete { indexSet in
                 Task { await delete(at: indexSet) }
+            }
+
+            if !viewModel.goals.isEmpty {
+                autoSavingSection
+            }
+
+            Section {
+                NavigationLink {
+                    SavingsChallengesView()
+                } label: {
+                    Label(L("Retos de ahorro"), systemImage: "flame")
+                }
+            } footer: {
+                Text(L("52 semanas, fin de semana sin gastos y 30 días sin delivery."))
             }
         }
         .navigationTitle("Metas de ahorro")
@@ -58,6 +76,47 @@ struct SavingsGoalsView: View {
         }
     }
 
+    /// «Págate primero» y «Redondeo»: ahorrar sin pensarlo.
+    private var autoSavingSection: some View {
+        Section {
+            Toggle(isOn: $payYourselfFirst) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Págate primero"))
+                    Text(L("Cuando anotes un ingreso, te propongo apartar el 10% a tu meta con un toque."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Toggle(isOn: $roundUp) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Redondeo"))
+                    Text(L("Cada gasto se redondea hacia arriba y la diferencia se junta para tu meta."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if roundUp {
+                Picker(L("Meta del redondeo"), selection: $roundUpGoalId) {
+                    Text(L("La más próxima")).tag("")
+                    ForEach(viewModel.goals.filter { !$0.isAchieved }) { goal in
+                        Text(verbatim: "\(goal.emoji) \(goal.name)").tag(goal.id.uuidString)
+                    }
+                }
+                if let userId = appState.currentUserId {
+                    Text(L(
+                        "Llevas %@ juntado. Al llegar a %@ se aparta solo.",
+                        SavingsAutomation.pendingRoundUp(userId: userId).formatted(.appCurrency),
+                        SavingsAutomationMath.roundUpFlushAmount.formatted(.appCurrency)
+                    ))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+            }
+        } header: {
+            Text(L("Ahorro automático"))
+        }
+    }
+
     @ViewBuilder
     private func goalRow(_ goal: SavingsGoal) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -65,6 +124,11 @@ struct SavingsGoalsView: View {
                 Text(goal.emoji).font(.title2)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(goal.name).font(.body)
+                    if let userId = appState.currentUserId, let caption = EmergencyFund.caption(for: goal, userId: userId) {
+                        Text(caption)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(MonAviBrand.primary)
+                    }
                     Text(goal.targetDateValue.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .monavi)))
                         .font(.caption)
                         .foregroundStyle(goal.isPastDue ? MonAviBrand.alert : .secondary)

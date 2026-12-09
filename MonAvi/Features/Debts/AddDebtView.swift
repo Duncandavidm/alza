@@ -78,6 +78,7 @@ struct AddDebtView: View {
                     interestRateMonthly: card.monthlyRate,
                     minimumPayment: card.minimum,
                     paymentDay: paymentDay,
+                    statementDay: card.hasStatementDay ? card.statementDay : nil,
                     dueDate: dueDate,
                     isOverdue: isOverdue
                 )
@@ -92,7 +93,8 @@ struct AddDebtView: View {
                         minimumPayment: card.minimum,
                         dueDate: dueDate,
                         isOverdue: isOverdue,
-                        paymentDay: paymentDay
+                        paymentDay: paymentDay,
+                        statementDay: card.hasStatementDay ? card.statementDay : nil
                     )
                 )
             }

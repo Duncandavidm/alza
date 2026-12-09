@@ -114,10 +114,10 @@ enum PaymentAdviceActions {
     private static func applyDebtPayment(debtId: UUID, amount: Decimal) async throws {
         let supabase = SupabaseManager.shared.client
 
-        struct DebtBalanceRow: Decodable { let balance: Decimal }
+        struct DebtBalanceRow: Decodable { let balance: Decimal; let creditor: String }
         let current: DebtBalanceRow = try await supabase
             .from("debts")
-            .select("balance")
+            .select("balance, creditor")
             .eq("id", value: debtId)
             .single()
             .execute()
@@ -139,6 +139,15 @@ enum PaymentAdviceActions {
                 .update(StatusUpdate(status: DebtStatus.paidOff.rawValue))
                 .eq("id", value: debtId)
                 .execute()
+            // «Premios por avanzar» (1.1.5): terminar una deuda se celebra.
+            if current.balance > 0 {
+                CelebrationCenter.shared.celebrate(CelebrationEvent(
+                    emoji: "🎉",
+                    title: L("¡Deuda pagada!"),
+                    message: L("Terminaste de pagar %@. Lo que pagabas ahí ahora puede ir a tu siguiente deuda o a tu ahorro.", current.creditor)
+                ))
+                ReviewPrompter.happyMoment(.savingsGoal)
+            }
         }
     }
 }

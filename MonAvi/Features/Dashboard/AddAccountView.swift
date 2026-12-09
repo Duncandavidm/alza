@@ -108,7 +108,8 @@ struct AddAccountView: View {
                     minimumPayment: card.minimum,
                     dueDate: paymentDay.flatMap { CreditCardSchedule.nextDueDate(paymentDay: $0) }.map { InvoiceDateFormat.string(from: $0) },
                     isOverdue: false,
-                    paymentDay: paymentDay
+                    paymentDay: paymentDay,
+                    statementDay: card.hasStatementDay ? card.statementDay : nil
                 ))
                 .execute()
             await viewModel.refresh(userId: userId)

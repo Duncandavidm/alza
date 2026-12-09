@@ -216,7 +216,7 @@ fun InvoiceShareCard(summary: InvoiceMonthSummary, isCurrent: Boolean, code: Str
     Column(
         modifier
             .fillMaxWidth()
-            .height(330.dp)
+            .heightIn(min = 330.dp) // iOS fija 330; aquí crece si el titular ocupa 3 líneas en vez de recortar el pie
             .clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))
             .background(Brush.linearGradient(listOf(shareGradientStart, shareGradientEnd), start = Offset.Zero, end = Offset.Infinite))
             .padding(24.dp),

@@ -1,0 +1,72 @@
+# Ajustes (grupo F) — port de iOS 1.1.5 (52)
+
+La pestaña Ajustes y todo lo que se abre desde ella. `SettingsScreen` lleva su propio
+`NavigationStack` (pila de `SettingsRoute`, animación lateral, atrás con el botón o el sistema).
+Cada pantalla tiene una parte con estado (lee/escribe con `data/repo`) y un `...Content` sin
+estado que usan las capturas (`SettingsScreenshotTest` → `android/screenshots-f/`).
+
+## iOS → Kotlin
+
+| iOS | Kotlin |
+|---|---|
+| Features/Settings/SettingsView.swift | SettingsScreen.kt (`SettingsScreen`, `SettingsContent`, `SettingsDestinations`) |
+| Features/Settings/ProfileSettingsView.swift | ProfileSettingsScreen.kt (`ProfileSettingsLogic` = reglas del ViewModel) |
+| Features/Settings/ReferralView.swift | ReferralScreen.kt |
+| Features/Settings/IncomeVerificationView.swift | IncomeVerificationScreen.kt |
+| Features/Settings/CategoriesView.swift (+ UserCategoryEditorView) | CategoriesScreen.kt |
+| Features/Settings/DataPortabilityView.swift + ViewModel | DataPortabilityScreen.kt (`SettingsCsv` = Core/CSV + CSVTransactions, `TODO(core)`) |
+| Features/Settings/FeedbackView.swift + ViewModel | FeedbackScreen.kt |
+| Features/Settings/DeleteAccountView.swift | DeleteAccountScreen.kt |
+| Features/Settings/MarketStudyConsentView.swift (PrivacySettingsSection, ConsentToggleRow, MarketStudyConsentView, MarketStudyConsentPrompt) | PrivacySettings.kt (`MarketStudyConsentScreen` es pública para Cashback) |
+| Features/Security/SecuritySettingsView.swift (fila "Seguridad") | SecuritySettingsScreen.kt |
+| Core/NotificationManager.swift (claves, permiso, aviso de prueba) | SettingsPreferences.kt, SettingsNotifications.kt |
+| Core/BiometricLock.swift (solo la preferencia) | SettingsPreferences.kt (`monavi.biometricLock.enabled`) |
+| Features/Settings/VoiceBackTapGuideView.swift, ControlCenterGuideView.swift | no portadas (solo iPhone, ver abajo) |
+| controles de UIKit sin par en ui/components (Stepper, Picker menú/segmentado, alerta, hoja, botones de vidrio) | SettingsComponents.kt (internos del módulo) |
+
+## Preferencias compartidas
+
+SharedPreferences `<paquete>_preferences` (las de `PreferenceManager`), mismas claves que
+`UserDefaults` de iOS: `isAdvancedMode`, `monavi.hideSavingsCardInHoy`,
+`monavi.hideBudgetInviteInHoy`, `monavi.hideWelcomeMissionInHoy`, `reminderLeadDays` (1–7, 3),
+`dailyLogReminderEnabled` (true), `dailyLogReminderMinutes` (1200), `monavi.biometricLock.enabled`
+(false), `marketStudyConsentPrompted-<UUID>`. Se escriben como Boolean/Int; al leer se acepta
+también texto. El bloqueo (features/security), Hoy y los recordatorios deben leer las mismas.
+
+## Destinos de otros grupos
+
+`SettingsDestinations` recibe las pantallas que porta otro grupo; por defecto muestran
+"Próximamente": Cuentas (DashboardView), Cuentas por pagar, Deudas, Cashback (PointsHubView),
+Recurrentes, Metas de ahorro, Movimientos del banco (BankAlerts, etapa 3) y la hoja
+Verificar correo (EmailVerificationSheet, grupo A). Al integrarlas: `SettingsScreen(SettingsDestinations(accounts = { onBack -> ... }, ...))` en `ui/main/MainScreen.kt`.
+
+## Diferencias con iOS (y por qué)
+
+- **Solo iPhone, ocultas:** "Registra con doble toque" (Tocar atrás + Atajos + Siri),
+  "Botones del Centro de control" y "Pagos con Apple Pay". El pie de Automatizaciones queda en su
+  primera frase. La etapa 3 agrega el mosaico de Ajustes rápidos y accesos directos.
+  El Ajustes de iOS 1.1.5 no tiene selector de ícono ni filas de Apple Watch: no hay nada que mapear.
+- **Idioma:** la fila muestra "Español" sin selector: Android todavía no tiene los textos en inglés.
+- **Suscripción:** "Administrar suscripción" y "Restaurar compras" abren las suscripciones de
+  Google Play; "Canjear código" abre `play.google.com/redeem`. El estado sale de
+  `get_entitlement_status`; sin Play Billing no se sabe si se renovará, así que con suscripción
+  activa se muestra "Renueva <fecha de vencimiento>" (nunca el aviso de "no se va a renovar").
+- **Textos cambiados por la plataforma:** "Califica MonAvi en Google Play" (App Store),
+  "Activar en Ajustes de Android" (iOS), enlaces compartidos a la ficha de Google Play, y en
+  Seguridad "tu huella o tu rostro" / "el bloqueo de pantalla" en vez de Face ID / Touch ID /
+  código del iPhone.
+- **Notificaciones:** se guardan las preferencias y se pide el permiso (Android 13+); el aviso de
+  prueba llega a los 5 s por el canal `monavi-recordatorios` con el sonido de MonAvi. Programar los
+  recordatorios (ReminderScheduler) y quitar el token de push al cerrar sesión llegan después
+  (`TODO`). La hora se elige con el selector de hora de Material.
+- **Seguridad:** activar pide autenticar (BiometricPrompt del sistema; en Android 8–9 la pantalla
+  de bloqueo). El bloqueo en sí es de features/security.
+- **Exportar CSV:** se comparte con la hoja de Android vía FileProvider (`<paquete>.settings.exports`);
+  importar usa el selector de documentos (SAF).
+- **Categorías:** se leen directo del repositorio (falta la caché `UserCategoriesStore` de core);
+  el emoji escrito se valida por rangos Unicode (aproximación de `isEmojiPresentation`).
+- **Pendiente de core (`TODO(core)`):** CSV, formato de moneda/fechas (es_US fijo, Panamá),
+  `AIConsentCenter.setCached` al cambiar el consentimiento de IA.
+- **Visual:** el título grande se va con el scroll y la barra muestra el título inline (como
+  `NavigationStack`), sin el estiramiento elástico de iOS; sin desenfoque real del vidrio; menús de `Picker` con el menú de Material; los
+  separadores y alturas siguen `ui/components` (44 dp).

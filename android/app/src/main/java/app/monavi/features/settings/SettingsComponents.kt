@@ -41,6 +41,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -152,8 +154,9 @@ internal fun GlassTextButton(
 }
 
 /**
- * Barra de navegación de una pantalla empujada en el `NavigationStack` de Ajustes: botón de
- * atrás (círculo de vidrio con chevron, como iOS 26), título inline centrado o grande abajo.
+ * Barra de navegación: botón atrás (vidrio), título inline centrado y botones a la derecha.
+ * En modo large el título inline aparece solo cuando el título grande ya se fue con el scroll
+ * ([collapse] 0…1), con el fondo y la línea inferior de la barra, como `NavigationStack`.
  */
 @Composable
 internal fun SettingsNavBar(
@@ -161,12 +164,15 @@ internal fun SettingsNavBar(
     onBack: (() -> Unit)?,
     large: Boolean,
     trailing: @Composable RowScope.() -> Unit = {},
+    collapse: Float = 1f,
 ) {
+    val inlineAlpha = if (large) collapse else 1f
     Column(Modifier.fillMaxWidth()) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(if (onBack == null && large) 8.dp else 52.dp)
+                .background(MonAviTheme.colors.systemGroupedBackground.copy(alpha = if (large) collapse else 1f))
+                .height(navBarHeight(onBack, large))
                 .padding(horizontal = MonAviDimens.screenPadding),
         ) {
             if (onBack != null) {
@@ -177,24 +183,37 @@ internal fun SettingsNavBar(
                     modifier = Modifier.align(Alignment.CenterStart),
                 )
             }
-            if (!large) {
+            if (inlineAlpha > 0f) {
                 Text(
                     title,
                     style = MonAviTheme.type.headline,
-                    color = MonAviTheme.colors.label,
+                    color = MonAviTheme.colors.label.copy(alpha = MonAviTheme.colors.label.alpha * inlineAlpha),
                     maxLines = 1,
-                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 56.dp).semantics { heading() },
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 56.dp)
+                        .then(if (large) Modifier else Modifier.semantics { heading() }),
                 )
             }
             Row(Modifier.align(Alignment.CenterEnd), horizontalArrangement = Arrangement.spacedBy(8.dp), content = trailing)
         }
-        if (large) LargeNavigationTitle(title)
+        if (large && collapse > 0f) {
+            HorizontalDivider(
+                thickness = MonAviDimens.hairline,
+                color = MonAviTheme.colors.separator.copy(alpha = MonAviTheme.colors.separator.alpha * collapse),
+            )
+        }
     }
 }
 
+/** Alto de la barra: 52 dp con botón atrás; 44 dp en la raíz (transparente hasta colapsar). */
+private fun navBarHeight(onBack: (() -> Unit)?, large: Boolean): Dp =
+    if (onBack == null && large) 44.dp else 52.dp
+
 /**
  * Pantalla con `List(.insetGrouped)`: fondo agrupado, barra de navegación y secciones con
- * 20 dp entre sí (las secciones con encabezado suman el suyo).
+ * 20 dp entre sí (las secciones con encabezado suman el suyo). En modo large el título grande
+ * se desplaza con la lista y la barra muestra el título inline al colapsar.
  */
 @Composable
 internal fun SettingsPage(
@@ -207,21 +226,51 @@ internal fun SettingsPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (onBack != null) BackHandler(onBack = onBack)
-    Column(
+    val scroll = rememberScrollState()
+    val density = LocalDensity.current
+    // La raíz deja 8 dp sobre el título grande; con botón atrás, la barra de 52 dp.
+    val topSpace = if (onBack == null) 8.dp else 52.dp
+    val barHeight = navBarHeight(onBack, large)
+    // El título grande mide ~53 dp (41 sp + 4/8 dp de margen): colapsa cuando pasa bajo la barra.
+    val collapseStartPx = with(density) { (topSpace + 53.dp - barHeight).toPx() }.coerceAtLeast(0f)
+    val collapseRangePx = with(density) { 12.dp.toPx() }
+    val collapse by remember(collapseStartPx, collapseRangePx) {
+        derivedStateOf { ((scroll.value - collapseStartPx) / collapseRangePx).coerceIn(0f, 1f) }
+    }
+    Box(
         modifier
             .fillMaxSize()
             .background(MonAviTheme.colors.systemGroupedBackground)
             .statusBarsPadding(),
     ) {
-        SettingsNavBar(title, onBack, large, trailing)
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(top = if (large) 4.dp else 12.dp, bottom = bottomPadding),
-            verticalArrangement = Arrangement.spacedBy(MonAviDimens.listSectionSpacing),
-            content = content,
-        )
+        if (large) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scroll)
+                    .padding(top = topSpace, bottom = bottomPadding),
+            ) {
+                LargeNavigationTitle(title)
+                Column(
+                    Modifier.padding(top = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(MonAviDimens.listSectionSpacing),
+                    content = content,
+                )
+            }
+            SettingsNavBar(title, onBack, large = true, trailing = trailing, collapse = collapse)
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                SettingsNavBar(title, onBack, large = false, trailing = trailing)
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scroll)
+                        .padding(top = 12.dp, bottom = bottomPadding),
+                    verticalArrangement = Arrangement.spacedBy(MonAviDimens.listSectionSpacing),
+                    content = content,
+                )
+            }
+        }
     }
 }
 
@@ -291,11 +340,13 @@ internal fun TextRow(
     color: Color = MonAviTheme.colors.label,
     small: Boolean = false,
     caption: Boolean = false,
+    subheadline: Boolean = false,
 ) {
     val type = MonAviTheme.type
     Text(
         text,
         style = when {
+            subheadline -> type.subheadline
             caption -> type.caption
             small -> type.footnote
             else -> type.body

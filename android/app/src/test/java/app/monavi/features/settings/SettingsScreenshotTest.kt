@@ -4,6 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -12,7 +14,8 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import app.monavi.data.model.ConsentPurpose
 import app.monavi.data.model.FeedbackSuggestion
 import app.monavi.data.model.IncomeStatus
@@ -60,7 +63,14 @@ class SettingsScreenshotTest {
         compose.setContent { MonAviTheme(darkTheme = dark) { content() } }
         compose.mainClock.advanceTimeBy(600)
         if (scrollTo != null) {
-            compose.onNode(hasScrollAction()).performScrollToNode(hasText(scrollTo))
+            // Desplazamiento determinista: performScrollToNode se queda en bucle con el reloj pausado.
+            val target = compose.onAllNodes(hasText(scrollTo), useUnmergedTree = true).fetchSemanticsNodes().first()
+            val topPx = 64f * compose.activity.resources.displayMetrics.density
+            val dy = target.positionInRoot.y - topPx
+            compose.mainClock.autoAdvance = true
+            compose.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, dy) }
+            compose.waitForIdle()
+            compose.mainClock.autoAdvance = false
             compose.mainClock.advanceTimeBy(600)
         }
         compose.onRoot().captureRoboImage(File(outDir, "$name.png").path)
@@ -85,19 +95,19 @@ class SettingsScreenshotTest {
 
     @Test fun root_1_top() = shot("f01_ajustes_1_arriba") { Root() }
 
-    @Test fun root_2_hoy() = shot("f02_ajustes_2_pantalla_hoy", scrollTo = "Movimientos del banco, solos") { Root() }
+    @Test fun root_2_hoy() = shot("f02_ajustes_2_pantalla_hoy", scrollTo = "PANTALLA HOY") { Root() }
 
-    @Test fun root_3_notifications() = shot("f03_ajustes_3_notificaciones", scrollTo = "Cuentas por pagar") { Root() }
+    @Test fun root_3_notifications() = shot("f03_ajustes_3_notificaciones", scrollTo = "NOTIFICACIONES") { Root() }
 
-    @Test fun root_4_lists() = shot("f04_ajustes_4_listas", scrollTo = "Seguridad") { Root() }
+    @Test fun root_4_lists() = shot("f04_ajustes_4_listas", scrollTo = "Cuentas") { Root() }
 
-    @Test fun root_5_privacy() = shot("f05_ajustes_5_privacidad", scrollTo = "Usar funciones con IA") { Root() }
+    @Test fun root_5_privacy() = shot("f05_ajustes_5_privacidad", scrollTo = "PRIVACIDAD") { Root() }
 
-    @Test fun root_6_legal() = shot("f06_ajustes_6_legal", scrollTo = "Comparte MonAvi") { Root() }
+    @Test fun root_6_legal() = shot("f06_ajustes_6_legal", scrollTo = "LEGAL Y AYUDA") { Root() }
 
-    @Test fun root_7_bottom() = shot("f07_ajustes_7_suscripcion", scrollTo = "Eliminar cuenta") { Root() }
+    @Test fun root_7_bottom() = shot("f07_ajustes_7_suscripcion", scrollTo = "SUSCRIPCIÓN") { Root() }
 
-    @Test fun root_notifications_off() = shot("f08_ajustes_notificaciones_sin_permiso", scrollTo = "Cuentas por pagar") {
+    @Test fun root_notifications_off() = shot("f08_ajustes_notificaciones_sin_permiso", scrollTo = "NOTIFICACIONES") {
         Root(rootState.copy(notificationStatus = NotificationAuthStatus.NOT_DETERMINED, dailyLogReminder = false, reminderLeadDays = 1))
     }
 
@@ -216,7 +226,7 @@ class SettingsScreenshotTest {
     }
 
     @Test fun coming_soon() = shot("f25_proximamente_movimientos_banco") {
-        MainShell(selected = 4, onSelect = {}) { ComingSoonScreen("Movimientos del banco", onBack = {}, inline = true) }
+        MainShell(selected = 4, onSelect = {}) { ComingSoonScreen("Movimientos del banco", onBack = {}, icon = Icons.Filled.NotificationsActive, inline = true) }
     }
 
     @Test fun alert() = shot("f26_alerta") {

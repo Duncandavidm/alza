@@ -88,7 +88,7 @@ fun DeleteAccountContent(
         }
 
         SettingsSection {
-            TextRow("Escribe ELIMINAR para confirmar", small = false)
+            TextRow("Escribe ELIMINAR para confirmar", subheadline = true)
             Sep(icon = false)
             FieldRow {
                 androidx.compose.foundation.layout.Box {

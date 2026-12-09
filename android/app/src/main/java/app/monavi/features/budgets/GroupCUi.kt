@@ -59,6 +59,7 @@ import androidx.compose.ui.window.DialogProperties
 import app.monavi.core.CategoryDisplay
 import app.monavi.core.KeyValueStore
 import app.monavi.core.MoneyFormat
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.Bill
 import app.monavi.data.model.BudgetProgress
 import app.monavi.data.model.RecurringTransaction
@@ -500,8 +501,8 @@ internal fun IosDatePickerDialog(initial: Instant, onDismiss: () -> Unit, onConf
                 ),
             )
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassTextButton("Cancelar", onDismiss, Modifier.weight(1f))
-                GlassTextButton("OK", {
+                GlassTextButton(tr("Cancelar"), onDismiss, Modifier.weight(1f))
+                GlassTextButton(tr("OK"), {
                     val millis = state.selectedDateMillis
                     if (millis == null) {
                         onDismiss()
@@ -529,7 +530,7 @@ internal fun IosConfirmationDialog(
     message: String?,
     actions: List<DialogAction>,
     onDismiss: () -> Unit,
-    cancelTitle: String = "Cancelar",
+    cancelTitle: String = tr("Cancelar"),
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         IosConfirmationCard(title, message, actions, onDismiss, cancelTitle)
@@ -542,7 +543,7 @@ internal fun IosConfirmationCard(
     message: String?,
     actions: List<DialogAction>,
     onDismiss: () -> Unit,
-    cancelTitle: String = "Cancelar",
+    cancelTitle: String = tr("Cancelar"),
 ) {
     val colors = MonAviTheme.colors
     Box(Modifier.fillMaxSize().iosClickable(pressedAlpha = 1f, onClick = onDismiss), contentAlignment = Alignment.BottomCenter) {

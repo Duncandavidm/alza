@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.monavi.core.CreditCardSchedule
 import app.monavi.core.L
+import app.monavi.core.i18n.tr
 import app.monavi.core.trimSwift
 import app.monavi.data.Backend
 import app.monavi.data.model.Debt
@@ -135,12 +136,12 @@ fun AddDebtContent(
     Column(Modifier.fillMaxSize()) {
         GroupDSheetNavBar(
             title,
-            leading = { GlassTextButton("Cancelar", onCancel) },
+            leading = { GlassTextButton(tr("Cancelar"), onCancel) },
             trailing = {
                 if (isSaving) {
                     IosActivityIndicator()
                 } else {
-                    GlassTextButton("Guardar", onSave, enabled = form.isValid, prominent = true)
+                    GlassTextButton(tr("Guardar"), onSave, enabled = form.isValid, prominent = true)
                 }
             },
         )
@@ -148,12 +149,12 @@ fun AddDebtContent(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(MonAviDimens.listSectionSpacing),
         ) {
-            FormSection(header = "Deuda") {
-                row { IosTextField(form.creditor, { onChange(form.copy(creditor = it)) }, "Nombre (ej. Tarjeta del banco)") }
+            FormSection(header = tr("Deuda")) {
+                row { IosTextField(form.creditor, { onChange(form.copy(creditor = it)) }, tr("Nombre (ej. Tarjeta del banco)")) }
             }
             CreditCardFieldsSections(form.card, { onChange(form.copy(card = it)) }, limitIsOptional = true)
             FormSection {
-                row { FormToggle("Está en mora / atrasada", form.isOverdue) { onChange(form.copy(isOverdue = it)) } }
+                row { FormToggle(tr("Está en mora / atrasada"), form.isOverdue) { onChange(form.copy(isOverdue = it)) } }
             }
             if (errorMessage != null) {
                 FormSection { row { Text(errorMessage, style = MonAviTheme.type.body, color = MonAviTheme.colors.systemRed) } }

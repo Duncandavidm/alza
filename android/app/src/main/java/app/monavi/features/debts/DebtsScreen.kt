@@ -38,6 +38,7 @@ import app.monavi.core.FinancialSnapshot
 import app.monavi.core.L
 import app.monavi.core.RecurringAmountParser
 import app.monavi.core.dividedBy
+import app.monavi.core.i18n.tr
 import app.monavi.core.swiftDescription
 import app.monavi.data.Backend
 import app.monavi.data.model.Debt
@@ -148,9 +149,9 @@ fun DebtsScreen(onBack: () -> Unit, viewModel: DebtsViewModel = viewModel()) {
 
     limitDebt?.let { debt ->
         TextFieldAlert(
-            title = "Cupo total de ${debt.creditor}",
-            message = "Con el cupo calculamos cuánto usas de tu tarjeta. Lo ideal es menos del 30%.",
-            placeholder = "ej. 3000",
+            title = tr("Cupo total de %@", debt.creditor),
+            message = tr("Con el cupo calculamos cuánto usas de tu tarjeta. Lo ideal es menos del 30%."),
+            placeholder = tr("ej. 3000"),
             value = limitText,
             onValueChange = { limitText = it },
             onSave = {
@@ -162,9 +163,9 @@ fun DebtsScreen(onBack: () -> Unit, viewModel: DebtsViewModel = viewModel()) {
     }
     dayDebt?.let { debt ->
         TextFieldAlert(
-            title = "¿Qué día del mes vence ${debt.creditor}?",
-            message = "Te avisamos 3 días antes y el mismo día para registrar el pago y de qué cuenta salió.",
-            placeholder = "ej. 15",
+            title = tr("¿Qué día del mes vence %@?", debt.creditor),
+            message = tr("Te avisamos 3 días antes y el mismo día para registrar el pago y de qué cuenta salió."),
+            placeholder = tr("ej. 15"),
             value = dayText,
             onValueChange = { dayText = it },
             onSave = {
@@ -196,15 +197,15 @@ fun DebtsContent(state: DebtsUiState, onBack: (() -> Unit)?, actions: DebtsActio
     val colors = MonAviTheme.colors
     val type = MonAviTheme.type
     SettingsPage(
-        title = "Deudas",
+        title = tr("Deudas"),
         onBack = onBack,
-        trailing = { GlassCircleButton(Icons.Filled.Add, contentDescription = "Agregar deuda", onClick = actions.onAdd, tint = MonAviBrand.primary) },
+        trailing = { GlassCircleButton(Icons.Filled.Add, contentDescription = tr("Agregar deuda"), onClick = actions.onAdd, tint = MonAviBrand.primary) },
     ) {
         if (state.debts.isNotEmpty()) {
             FormSection {
                 row {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Deuda total activa", style = type.headline, color = colors.label, modifier = Modifier.weight(1f))
+                        Text(tr("Deuda total activa"), style = type.headline, color = colors.label, modifier = Modifier.weight(1f))
                         Text(money(state.totalActiveBalance), style = type.headline, color = colors.secondaryLabel)
                     }
                 }
@@ -226,9 +227,9 @@ fun DebtsContent(state: DebtsUiState, onBack: (() -> Unit)?, actions: DebtsActio
 
         if (state.debts.isEmpty() && !state.isLoading) {
             ContentUnavailable(
-                "Sin deudas registradas",
+                tr("Sin deudas registradas"),
                 Icons.Outlined.CreditCard,
-                "Tarjetas de crédito, préstamos o sobregiros — regístralos para que MonAvi los tome en cuenta al aconsejarte qué pagar primero.",
+                tr("Tarjetas de crédito, préstamos o sobregiros — regístralos para que MonAvi los tome en cuenta al aconsejarte qué pagar primero."),
             )
         }
         if (state.debts.isNotEmpty()) {
@@ -254,12 +255,12 @@ private fun DebtRow(debt: Debt, actions: DebtsActions) {
         if (limit != null && limit.signum() > 0) {
             CreditUseRow(debt.balance.dividedBy(limit).toDouble(), debt.balance, limit)
         } else if (debt.status != DebtStatus.PAID_OFF) {
-            InlineButton("¿Es tarjeta? Agrega su cupo", Icons.Outlined.AddCircleOutline) { actions.onAddLimit(debt) }
+            InlineButton(tr("¿Es tarjeta? Agrega su cupo"), Icons.Outlined.AddCircleOutline) { actions.onAddLimit(debt) }
         }
         val details = buildList {
             val rate = debt.interestRateMonthly
-            if (rate != null && rate.signum() > 0) add("Interés: ${CreditCardMath.rateText(rate)}")
-            debt.minimumPayment?.let { add("Mínimo: ${money(it)}") }
+            if (rate != null && rate.signum() > 0) add(tr("Interés: %@", CreditCardMath.rateText(rate)))
+            debt.minimumPayment?.let { add(tr("Mínimo: %@", money(it))) }
             debt.statementDay?.let { add(L("Corta el día %@", "$it")) }
         }
         if (details.isNotEmpty()) {
@@ -269,11 +270,11 @@ private fun DebtRow(debt: Debt, actions: DebtsActions) {
         }
         if (debt.status != DebtStatus.PAID_OFF && debt.balance.signum() > 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                InlineButton("Registrar pago", Icons.Outlined.ArrowCircleDown) { actions.onPay(debt) }
+                InlineButton(tr("Registrar pago"), Icons.Outlined.ArrowCircleDown) { actions.onPay(debt) }
                 InlineButton(debt.paymentDay?.let { L("Vence el día %@", "$it") } ?: L("Poner día de pago"), Icons.Outlined.CalendarToday) {
                     actions.onPaymentDay(debt)
                 }
-                InlineButton("Editar", Icons.Outlined.Edit) { actions.onEdit(debt) }
+                InlineButton(tr("Editar"), Icons.Outlined.Edit) { actions.onEdit(debt) }
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -281,7 +282,7 @@ private fun DebtRow(debt: Debt, actions: DebtsActions) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Warning, null, tint = colors.systemRed, modifier = Modifier.size(13.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("En mora", style = type.caption.weight(FontWeight.SemiBold), color = colors.systemRed)
+                    Text(tr("En mora"), style = type.caption.weight(FontWeight.SemiBold), color = colors.systemRed)
                 }
             }
             Text(debt.status.displayName, style = type.caption.weight(FontWeight.Medium), color = colors.secondaryLabel)
@@ -312,12 +313,12 @@ internal fun CreditUseRow(utilization: Double, balance: BigDecimal, limit: BigDe
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "Usas el ${FinancialSnapshot.percent(utilization)} de tu cupo",
+                tr("Usas el %@ de tu cupo", FinancialSnapshot.percent(utilization)),
                 style = type.subheadline.weight(FontWeight.SemiBold),
                 color = colors.label,
                 modifier = Modifier.weight(1f),
             )
-            Text("${FinancialSnapshot.money(balance)} de ${FinancialSnapshot.money(limit)}", style = type.footnote, color = colors.secondaryLabel)
+            Text(tr("%@ de %@", FinancialSnapshot.money(balance), FinancialSnapshot.money(limit)), style = type.footnote, color = colors.secondaryLabel)
         }
         IosProgressBar(minOf(utilization, 1.0).toFloat(), tint = tint)
         Text(

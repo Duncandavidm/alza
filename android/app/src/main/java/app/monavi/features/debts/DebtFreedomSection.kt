@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.monavi.core.L
 import app.monavi.core.debts.DebtPayoffPlanner
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.Debt
 import app.monavi.data.model.DebtPayoffStrategy
 import app.monavi.features.insights.money
@@ -77,7 +78,7 @@ fun DebtFreedomSection(debts: List<Debt>, strategy: DebtPayoffStrategy, extra: B
     val options = listOf(BigDecimal.ZERO) + DebtPayoffPlanner.extraOptions
     val selected = options.firstOrNull { it.compareTo(extra) == 0 } ?: BigDecimal.ZERO
 
-    FormSection(header = "Tu fecha de libertad", footer = DebtFreedomText.footnote(items)) {
+    FormSection(header = tr("Tu fecha de libertad"), footer = DebtFreedomText.footnote(items)) {
         row {
             Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val months = plan.months
@@ -89,9 +90,9 @@ fun DebtFreedomSection(debts: List<Debt>, strategy: DebtPayoffStrategy, extra: B
                     )
                     Text(L("En %@, si sigues pagando así.", DebtPayoffPlanner.durationText(months)), style = type.footnote, color = colors.secondaryLabel)
                 } else {
-                    Text("⚠️ Con lo que pagas hoy no terminas", style = type.title3.bold(), color = colors.systemRed)
+                    Text(tr("⚠️ Con lo que pagas hoy no terminas"), style = type.title3.bold(), color = colors.systemRed)
                     Text(
-                        "En alguna deuda el interés es más que el pago. Sube el pago de esa deuda o prueba pagar algo extra.",
+                        tr("En alguna deuda el interés es más que el pago. Sube el pago de esa deuda o prueba pagar algo extra."),
                         style = type.footnote,
                         color = colors.secondaryLabel,
                     )
@@ -111,18 +112,18 @@ fun DebtFreedomSection(debts: List<Debt>, strategy: DebtPayoffStrategy, extra: B
                             color = colors.label,
                         )
                     } else {
-                        Text("No termina", style = type.subheadline.weight(FontWeight.SemiBold), color = colors.systemRed)
+                        Text(tr("No termina"), style = type.subheadline.weight(FontWeight.SemiBold), color = colors.systemRed)
                     }
                 }
             }
         }
         row {
             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("¿Y si pagas más cada mes?", style = type.subheadline.weight(FontWeight.SemiBold), color = colors.label)
+                Text(tr("¿Y si pagas más cada mes?"), style = type.subheadline.weight(FontWeight.SemiBold), color = colors.label)
                 SegmentedControl(
                     options = options,
                     selected = selected,
-                    label = { if (it.signum() == 0) "Nada" else "+${money(it)}" },
+                    label = { if (it.signum() == 0) tr("Nada") else "+${money(it)}" },
                     onSelect = onExtraChange,
                 )
                 if (extra.signum() > 0) {

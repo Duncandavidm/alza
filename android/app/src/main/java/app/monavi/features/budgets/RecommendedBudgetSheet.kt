@@ -49,6 +49,7 @@ import app.monavi.core.budgets.BudgetBalancePlan
 import app.monavi.core.budgets.BudgetPlanContext
 import app.monavi.core.budgets.BudgetRecommender
 import app.monavi.core.dividedBy
+import app.monavi.core.i18n.tr
 import app.monavi.core.roundedTo
 import app.monavi.core.sumDecimal
 import app.monavi.data.model.Budget
@@ -277,14 +278,14 @@ internal fun RecommendedBudgetContent(
 
     val colors = MonAviTheme.colors
     Column(Modifier.fillMaxSize().background(colors.systemGroupedBackground)) {
-        SheetInlineBar("Presupuesto recomendado", leading = { ToolbarTextButton("Cancelar", onDismiss) })
+        SheetInlineBar(tr("Presupuesto recomendado"), leading = { ToolbarTextButton(tr("Cancelar"), onDismiss) })
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 32.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(app.monavi.ui.theme.MonAviDimens.listSectionSpacing),
         ) {
             CardSection(
-                header = "¿Cuánto te entra al mes?",
-                footer = "Lo calculamos con tus ingresos fijos y lo que anotaste. Cámbialo si no es correcto.",
+                header = tr("¿Cuánto te entra al mes?"),
+                footer = tr("Lo calculamos con tus ingresos fijos y lo que anotaste. Cámbialo si no es correcto."),
             ) {
                 FormFieldRow { AmountField(L("Ingreso del mes"), state.incomeText, state::updateIncome) }
             }
@@ -297,7 +298,7 @@ internal fun RecommendedBudgetContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         IosActivityIndicator()
-                        Text("Armando tu presupuesto…", style = MonAviTheme.type.body, color = colors.secondaryLabel)
+                        Text(tr("Armando tu presupuesto…"), style = MonAviTheme.type.body, color = colors.secondaryLabel)
                     }
                 }
             } else if (state.income.signum() > 0) {
@@ -314,7 +315,7 @@ internal fun RecommendedBudgetContent(
                         }
                     }
                 }
-                CardSection(footer = "Se crean como presupuestos mensuales. Puedes cambiarlos cuando quieras en Presupuestos.") {
+                CardSection(footer = tr("Se crean como presupuestos mensuales. Puedes cambiarlos cuando quieras en Presupuestos.")) {
                     val enabled = !state.isSaving && state.selectedLines.isNotEmpty()
                     Row(
                         Modifier
@@ -327,7 +328,7 @@ internal fun RecommendedBudgetContent(
                     ) {
                         if (state.isSaving) IosActivityIndicator()
                         Text(
-                            "Usar este presupuesto",
+                            tr("Usar este presupuesto"),
                             style = MonAviTheme.type.body.bold(),
                             color = if (enabled) MonAviBrand.primary else colors.tertiaryLabel,
                         )
@@ -337,7 +338,7 @@ internal fun RecommendedBudgetContent(
                 CardSection {
                     FormFieldRow {
                         Text(
-                            "Escribe cuánto te entra al mes y te proponemos cuánto gastar en cada categoría.",
+                            tr("Escribe cuánto te entra al mes y te proponemos cuánto gastar en cada categoría."),
                             style = MonAviTheme.type.body,
                             color = colors.secondaryLabel,
                         )
@@ -353,14 +354,14 @@ internal fun RecommendedBudgetContent(
 
     if (state.isConfirmingReplace) {
         IosConfirmationDialog(
-            title = "Ya tienes algunos de estos presupuestos",
+            title = tr("Ya tienes algunos de estos presupuestos"),
             message = state.replaceMessage(viewModel.progresses, userId()),
             actions = listOf(
-                DialogAction("Cambiarlos por los recomendados") {
+                DialogAction(tr("Cambiarlos por los recomendados")) {
                     state.isConfirmingReplace = false
                     scope.launch { apply(replaceExisting = true) }
                 },
-                DialogAction("Solo agregar los nuevos") {
+                DialogAction(tr("Solo agregar los nuevos")) {
                     state.isConfirmingReplace = false
                     scope.launch { apply(replaceExisting = false) }
                 },
@@ -374,8 +375,8 @@ internal fun RecommendedBudgetContent(
 private fun SummarySection(state: RecommendedBudgetState) {
     val colors = MonAviTheme.colors
     CardSection(
-        header = "Tu plan recomendado",
-        footer = "Reparto recomendado: máximo 60 % para lo básico, 10 % para lujos, 10 % para formación, 10 % para ahorro y 10 % para invertir. Si hoy no te alcanza, empieza con un 5 % de ahorro y súbelo poco a poco.",
+        header = tr("Tu plan recomendado"),
+        footer = tr("Reparto recomendado: máximo 60 % para lo básico, 10 % para lujos, 10 % para formación, 10 % para ahorro y 10 % para invertir. Si hoy no te alcanza, empieza con un 5 % de ahorro y súbelo poco a poco."),
     ) {
         BudgetRecommender.Group.entries.forEachIndexed { index, group ->
             if (index > 0) ListSeparator()
@@ -403,7 +404,7 @@ private fun SummarySection(state: RecommendedBudgetState) {
             ListSeparator()
             FormFieldRow {
                 Text(
-                    "Con estos montos gastas más de lo que te entra. Baja alguno para que te quede algo para ahorrar.",
+                    tr("Con estos montos gastas más de lo que te entra. Baja alguno para que te quede algo para ahorrar."),
                     style = MonAviTheme.type.footnote,
                     color = colors.systemOrange,
                 )
@@ -416,7 +417,7 @@ private fun SummarySection(state: RecommendedBudgetState) {
 private fun BalancePlanSection(plan: BudgetBalancePlan, onOpen: (BudgetBalancePlan.Action) -> Unit) {
     val colors = MonAviTheme.colors
     CardSection(
-        header = "Tu plan para equilibrarte",
+        header = tr("Tu plan para equilibrarte"),
         footer = if (plan.gap.signum() > 0) {
             L(
                 "Hoy te faltan %@ al mes para cubrir lo básico. Sigue los pasos en orden y no pases al siguiente sin terminar el anterior. Vuelve aquí cuando cambies algo.",
@@ -481,13 +482,13 @@ private fun LineRow(state: RecommendedBudgetState, line: BudgetRecommender.Line,
             Text(line.label, style = MonAviTheme.type.body, color = colors.label)
             val caption = MonAviTheme.type.caption2
             when {
-                line.id == "_debts" -> Text("Lo que pagas cada mes a tus tarjetas y préstamos", style = caption, color = colors.secondaryLabel)
-                line.isFixed -> Text("Según tus pagos fijos", style = caption, color = colors.secondaryLabel)
-                line.id == "_savings" || line.id == "_invest" -> Text("Es una meta, no un límite", style = caption, color = colors.secondaryLabel)
-                line.amount.signum() == 0 -> Text("Este mes no alcanza; márcala si puedes ponerle algo", style = caption, color = colors.systemOrange)
+                line.id == "_debts" -> Text(tr("Lo que pagas cada mes a tus tarjetas y préstamos"), style = caption, color = colors.secondaryLabel)
+                line.isFixed -> Text(tr("Según tus pagos fijos"), style = caption, color = colors.secondaryLabel)
+                line.id == "_savings" || line.id == "_invest" -> Text(tr("Es una meta, no un límite"), style = caption, color = colors.secondaryLabel)
+                line.amount.signum() == 0 -> Text(tr("Este mes no alcanza; márcala si puedes ponerle algo"), style = caption, color = colors.systemOrange)
             }
             if (line.isBudget && line.id in state.weeklyCategories(progresses, userId)) {
-                Text("Ya tienes uno semanal; no se cambia", style = caption, color = colors.systemOrange)
+                Text(tr("Ya tienes uno semanal; no se cambia"), style = caption, color = colors.systemOrange)
             }
         }
         if (line.isBudget) {

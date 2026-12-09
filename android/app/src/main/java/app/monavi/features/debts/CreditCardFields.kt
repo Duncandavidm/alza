@@ -10,6 +10,7 @@ import app.monavi.core.CreditCardMath
 import app.monavi.core.InterestPeriod
 import app.monavi.core.L
 import app.monavi.core.dgi.DgiInvoiceLookupLogic
+import app.monavi.core.i18n.tr
 import app.monavi.core.swiftDescription
 import app.monavi.data.model.Debt
 import app.monavi.features.insights.LabeledFieldRow
@@ -80,16 +81,16 @@ fun CreditCardFieldsSections(
     limitIsOptional: Boolean = false,
 ) {
     val colors = MonAviTheme.colors
-    FormSection(header = "Cupo", footer = "Lo ideal es usar menos del 30% del cupo.") {
+    FormSection(header = tr("Cupo"), footer = tr("Lo ideal es usar menos del 30% del cupo.")) {
         row {
             LabeledFieldRow(
                 if (limitIsOptional) L("Cupo (si es tarjeta)") else L("Cupo total"),
-                "ej. 2000",
+                tr("ej. 2000"),
                 draft.limitText,
                 { onChange(draft.copy(limitText = it)) },
             )
         }
-        row { LabeledFieldRow("Usado (lo que debes)", "ej. 600", draft.usedText, { onChange(draft.copy(usedText = it)) }) }
+        row { LabeledFieldRow(tr("Usado (lo que debes)"), tr("ej. 600"), draft.usedText, { onChange(draft.copy(usedText = it)) }) }
         val summary = CreditCardMath.summary(draft.limit, draft.used)
         if (summary != null) {
             val use = CreditCardMath.utilization(draft.limit, draft.used) ?: 0.0
@@ -103,7 +104,7 @@ fun CreditCardFieldsSections(
         }
     }
 
-    FormSection(header = "Pago", footer = draft.paymentFooter) {
+    FormSection(header = tr("Pago"), footer = draft.paymentFooter) {
         row {
             SegmentedControl(
                 options = InterestPeriod.entries.toList(),
@@ -116,7 +117,7 @@ fun CreditCardFieldsSections(
             val annual = draft.ratePeriod == InterestPeriod.ANNUAL
             LabeledFieldRow(
                 if (annual) L("Interés al año") else L("Interés al mes"),
-                if (annual) "ej. 24" else "ej. 2",
+                if (annual) tr("ej. 24") else tr("ej. 2"),
                 draft.rateText,
                 { onChange(draft.copy(rateText = it)) },
                 prefix = null,
@@ -127,12 +128,12 @@ fun CreditCardFieldsSections(
         if (monthly != null && monthly.signum() > 0) {
             row { CaptionText(CreditCardMath.rateText(monthly)) }
         }
-        row { LabeledFieldRow("Pago mínimo", "opcional", draft.minimumText, { onChange(draft.copy(minimumText = it)) }) }
-        row { FormToggle("Tiene día de pago cada mes", draft.hasPaymentDay) { onChange(draft.copy(hasPaymentDay = it)) } }
+        row { LabeledFieldRow(tr("Pago mínimo"), tr("opcional"), draft.minimumText, { onChange(draft.copy(minimumText = it)) }) }
+        row { FormToggle(tr("Tiene día de pago cada mes"), draft.hasPaymentDay) { onChange(draft.copy(hasPaymentDay = it)) } }
         if (draft.hasPaymentDay) {
             row { Column(Modifier.fillMaxWidth()) { DayOfMonthField(L("Día de pago"), draft.paymentDay, { onChange(draft.copy(paymentDay = it)) }) } }
         }
-        row { FormToggle("Sé su fecha de corte", draft.hasStatementDay) { onChange(draft.copy(hasStatementDay = it)) } }
+        row { FormToggle(tr("Sé su fecha de corte"), draft.hasStatementDay) { onChange(draft.copy(hasStatementDay = it)) } }
         if (draft.hasStatementDay) {
             row { Column(Modifier.fillMaxWidth()) { DayOfMonthField(L("Día de corte"), draft.statementDay, { onChange(draft.copy(statementDay = it)) }) } }
         }

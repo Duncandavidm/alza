@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.monavi.core.CategoryDisplay
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.BudgetProgress
 import app.monavi.features.recurring.RecurringEntry
@@ -150,9 +151,9 @@ fun BudgetsContent(
     onRefresh: () -> Unit = {},
 ) {
     LargeTitleListPage(
-        title = "Presupuestos",
-        leading = { ToolbarIconButton(Icons.Filled.AutoFixHigh, "Presupuesto recomendado", onRecommend) },
-        trailing = { ToolbarIconButton(Icons.Filled.Add, "Agregar presupuesto", onAdd) },
+        title = tr("Presupuestos"),
+        leading = { ToolbarIconButton(Icons.Filled.AutoFixHigh, tr("Presupuesto recomendado"), onRecommend) },
+        trailing = { ToolbarIconButton(Icons.Filled.Add, tr("Agregar presupuesto"), onAdd) },
         onRefresh = onRefresh,
         bottomPadding = 120.dp,
     ) {
@@ -161,16 +162,16 @@ fun BudgetsContent(
         }
         if (summary != null) {
             CardSection(
-                header = "Tu reparto",
-                footer = "Según el reparto recomendado, sobre lo que te entra al mes. Cuenta también tus pagos fijos y los mínimos de tus deudas. Lo que no presupuestas queda para ahorrar e invertir.",
+                header = tr("Tu reparto"),
+                footer = tr("Según el reparto recomendado, sobre lo que te entra al mes. Cuenta también tus pagos fijos y los mínimos de tus deudas. Lo que no presupuestas queda para ahorrar e invertir."),
             ) { PlanSummaryRows(summary, onRecommend) }
         }
         if (progresses.isEmpty() && !isLoading) {
             CardSection {
                 EmptyStateView(
-                    "Sin presupuestos todavía",
+                    tr("Sin presupuestos todavía"),
                     Icons.Filled.BarChart,
-                    "Ponle un límite semanal o mensual a una categoría para no pasarte.",
+                    tr("Ponle un límite semanal o mensual a una categoría para no pasarte."),
                 )
             }
         }
@@ -249,10 +250,10 @@ private fun RecommendedCard(showsClose: Boolean, onRecommend: () -> Unit, onHide
     ) {
         Icon(Icons.Filled.AutoFixHigh, null, tint = MonAviBrand.primary, modifier = Modifier.size(26.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Arma tu presupuesto recomendado", style = MonAviTheme.type.headline, color = colors.label)
-            Text("Según tus ingresos.", style = MonAviTheme.type.footnote, color = colors.secondaryLabel)
+            Text(tr("Arma tu presupuesto recomendado"), style = MonAviTheme.type.headline, color = colors.label)
+            Text(tr("Según tus ingresos."), style = MonAviTheme.type.footnote, color = colors.secondaryLabel)
             CapsuleButton(
-                "Ver mi presupuesto recomendado",
+                tr("Ver mi presupuesto recomendado"),
                 onClick = onRecommend,
                 prominent = true,
                 modifier = Modifier.padding(top = 4.dp),
@@ -262,7 +263,7 @@ private fun RecommendedCard(showsClose: Boolean, onRecommend: () -> Unit, onHide
             Box(
                 Modifier
                     .iosClickable(onClick = onHide)
-                    .semantics { contentDescription = "Ocultar" },
+                    .semantics { contentDescription = tr("Ocultar") },
             ) {
                 Icon(Icons.Filled.Close, null, tint = colors.secondaryLabel, modifier = Modifier.size(15.dp))
             }
@@ -316,7 +317,7 @@ private fun PlanSummaryRows(summary: BudgetsLogic.PlanSummary, onRecommend: () -
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Outlined.Map, null, tint = MonAviBrand.primary, modifier = Modifier.size(20.dp))
-            Text("Ver mi plan para equilibrarme", style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
+            Text(tr("Ver mi plan para equilibrarme"), style = MonAviTheme.type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
         }
     }
 }
@@ -337,14 +338,14 @@ private fun BudgetRow(progress: BudgetProgress) {
         IosProgressBar(progress.ratio.toFloat(), tint = status)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                "${appMoney(progress.spent)} de ${appMoney(progress.budget.limitAmount)}",
+                tr("%@ de %@", appMoney(progress.spent), appMoney(progress.budget.limitAmount)),
                 style = MonAviTheme.type.caption,
                 color = colors.secondaryLabel,
                 modifier = Modifier.weight(1f),
             )
             when (progress.status) {
-                BudgetProgress.Status.OVER -> Text("Te pasaste", style = MonAviTheme.type.caption.bold(), color = colors.systemRed)
-                BudgetProgress.Status.WARNING -> Text("Cuidado", style = MonAviTheme.type.caption.bold(), color = colors.systemOrange)
+                BudgetProgress.Status.OVER -> Text(tr("Te pasaste"), style = MonAviTheme.type.caption.bold(), color = colors.systemRed)
+                BudgetProgress.Status.WARNING -> Text(tr("Cuidado"), style = MonAviTheme.type.caption.bold(), color = colors.systemOrange)
                 BudgetProgress.Status.ON_TRACK -> Unit
             }
         }

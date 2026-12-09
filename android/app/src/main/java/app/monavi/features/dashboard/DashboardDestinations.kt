@@ -1,6 +1,7 @@
 package app.monavi.features.dashboard
 
 import androidx.activity.compose.BackHandler
+import app.monavi.data.model.PaymentAdviceItem
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.BarChart
@@ -55,7 +56,9 @@ class DashboardDestinations(
     /** BillsView (grupo C). */
     val bills: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Cuentas por pagar", it, Icons.Filled.Inbox) },
     /** PaymentAdviceView (grupo C): consejo de pagos después de anotar un ingreso. Hoja. */
-    val paymentAdvice: @Composable (onDismiss: () -> Unit) -> Unit = { SheetPlaceholder("¿Qué pagar primero?", it) },
+    val paymentAdvice: @Composable (advice: String, items: List<PaymentAdviceItem>, onDismiss: () -> Unit) -> Unit = { _, _, onDismiss ->
+        SheetPlaceholder("¿Qué pagar primero?", onDismiss)
+    },
     /** SavingsGoalsView (grupo D). */
     val savingsGoals: @Composable (onBack: () -> Unit) -> Unit = { ComingSoonScreen("Metas de ahorro", it, Icons.Filled.TrackChanges) },
     /** QuickSavingsContributionView ("Aportar a meta", grupo D). Hoja. */

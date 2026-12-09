@@ -1,5 +1,8 @@
 package app.monavi.features.dashboard
 
+import app.monavi.data.model.PaymentAdviceResponse
+import app.monavi.data.model.DebtPayoffStrategy
+import app.monavi.core.MonAviStores
 import app.monavi.data.model.Account
 import app.monavi.data.model.AccountType
 import app.monavi.data.model.AskFinancesResponse
@@ -91,6 +94,9 @@ interface DashboardBackend {
     suspend fun hasAIConsent(userId: String): Boolean
     suspend fun parseVoice(transcript: String): ParsedVoiceTransaction
     suspend fun askByVoice(question: String): AskFinancesResponse
+
+    /** «¿Qué pagar primero?» después de anotar un ingreso (PaymentAdviceService.fetch). */
+    suspend fun paymentAdvice(userId: String, incomeAmount: BigDecimal): PaymentAdviceResponse? = null
 }
 
 /** Implementación real: solo delega en los repositorios de `data/repo`. */
@@ -154,4 +160,8 @@ object RepositoryDashboardBackend : DashboardBackend {
         runCatching { ConsentRepository.current(userId, ConsentPurpose.IA)?.granted == true }.getOrDefault(false)
     override suspend fun parseVoice(transcript: String) = UtilityFunctionsRepository.parseVoiceTransaction(transcript)
     override suspend fun askByVoice(question: String) = InsightsRepository.askByVoice(question)
+    override suspend fun paymentAdvice(userId: String, incomeAmount: BigDecimal): PaymentAdviceResponse {
+        val strategy = DebtPayoffStrategy.fromRaw(MonAviStores.standard.getString(DebtPayoffStrategy.STORAGE_KEY)) ?: DebtPayoffStrategy.AVALANCHE
+        return PaymentAdviceRepository.fetch(userId, incomeAmount, strategy)
+    }
 }

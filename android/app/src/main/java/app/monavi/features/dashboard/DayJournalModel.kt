@@ -119,6 +119,26 @@ class DayJournalModel(
         return (limit + account.balance.min(BigDecimal.ZERO)).max(BigDecimal.ZERO)
     }
 
+    /** La cuenta de siempre (DayJournalViewModel.defaultAccountId). */
+    val defaultAccountId: String? get() = PrimaryAccount.defaultAccount(accounts)?.id
+
+    /** La deuda enlazada a una tarjeta o préstamo. */
+    fun debtFor(account: Account): Debt? = account.debtId?.let { id -> debts.firstOrNull { it.id == id } }
+
+    /** Anotar movimiento (DayJournalViewModel.quickAdd): guarda y lo pone arriba. */
+    suspend fun quickAdd(userId: String, accountId: String, magnitude: BigDecimal, description: String, type: MovementType, category: String?): FinanceTransaction {
+        val created = backend.addTransaction(newTransaction(userId, accountId, magnitude, type, category, description, clock()))
+        transactions = listOf(created) + transactions
+        accounts = accounts.map { if (it.id == accountId) it.copy(balance = it.balance + created.amount) else it }
+        return created
+    }
+
+    /** Corregir un movimiento (DayJournalViewModel.updateTransaction). La cuenta no cambia. */
+    suspend fun updateTransaction(transaction: FinanceTransaction, magnitude: BigDecimal, type: MovementType, category: String?, description: String?) {
+        val updated = backend.updateTransaction(transaction, magnitude, type, category, description)
+        didUpdate(updated, transaction)
+    }
+
     // ---- Carga
 
     suspend fun refresh(userId: String) {

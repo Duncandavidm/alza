@@ -174,3 +174,35 @@ internal fun VoiceAnswerContent(answer: VoiceAnswer, onDone: () -> Unit, onAskAg
         }
     }
 }
+
+/** Un reconocedor por pantalla, con el motor de Android (SpeechRecognizer). */
+@androidx.compose.runtime.Composable
+internal fun rememberVoiceRecognizer(backend: DashboardBackend, engine: SpeechEngine? = null): VoiceTransactionRecognizer {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val userId = currentUserId()
+    val latestUserId = androidx.compose.runtime.rememberUpdatedState(userId)
+    val recognizer = androidx.compose.runtime.remember {
+        VoiceTransactionRecognizer(engine ?: AndroidSpeechEngine(context.applicationContext), backend, { latestUserId.value }, scope)
+    }
+    androidx.compose.runtime.DisposableEffect(recognizer) { onDispose { recognizer.cancel() } }
+    return recognizer
+}
+
+/**
+ * Pide el permiso de micrófono (en iOS lo pide el sistema la primera vez que se graba).
+ * Devuelve la acción que lo pide y luego llama a [onResult].
+ */
+@androidx.compose.runtime.Composable
+internal fun rememberMicPermission(onResult: (Boolean) -> Unit): () -> Unit {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val latest = androidx.compose.runtime.rememberUpdatedState(onResult)
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted -> latest.value(granted) }
+    return {
+        val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (granted) latest.value(true) else runCatching { launcher.launch(android.Manifest.permission.RECORD_AUDIO) }.onFailure { latest.value(false) }
+    }
+}

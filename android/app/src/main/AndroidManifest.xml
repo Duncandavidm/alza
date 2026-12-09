@@ -6,6 +6,14 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Ajustes > Notificaciones (Android 13+): recordatorios y el aviso de prueba. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Hoy: anotar por voz (SpeechRecognizer, equivalente a SFSpeechRecognizer). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <application
         android:name=".MonAviApp"

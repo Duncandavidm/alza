@@ -84,6 +84,7 @@ export default async function ClientesPage({
           <p className="text-dim" style={{ margin: 0 }}>
             {formatInt(total)} {total === 1 ? "cuenta" : "cuentas"}
             {search ? ` que coinciden con “${search}”` : ""}
+            {search ? "" : " · las métricas no cuentan la cuenta de prueba de Apple"}
           </p>
         </div>
         <span className="pii-note">🔒 Datos personales: no compartir</span>

@@ -26,6 +26,7 @@ export type ProBreakdown = {
 };
 
 type SubRow = {
+  user_id: string | null;
   product_id: string | null;
   status: string | null;
   expires_at: string | null;
@@ -55,18 +56,22 @@ export async function fetchProPrices(): Promise<ProPrices> {
 /// de por vida (regalados desde el panel) y otros; mas el ingreso estimado
 /// al mes (anual / 12) antes y despues de la comision de Apple.
 export async function fetchProBreakdown(now = new Date()): Promise<ProBreakdown> {
-  const [{ data }, prices] = await Promise.all([
+  const [{ data }, prices, { data: excludedRows }] = await Promise.all([
     supabaseAdmin()
       .from("subscriptions")
-      .select("product_id, status, expires_at, apple_original_transaction_id, created_at")
+      .select("user_id, product_id, status, expires_at, apple_original_transaction_id, created_at")
       .eq("status", "active")
       .limit(20000),
     fetchProPrices(),
+    // Cuentas de prueba (revision de Apple): no cuentan en las metricas.
+    supabaseAdmin().from("metrics_excluded_users").select("user_id"),
   ]);
+  const excluded = new Set((excludedRows ?? []).map((row: { user_id: string }) => row.user_id));
   const trialCutoff = now.getTime() - TRIAL_DAYS * 86_400_000;
   const result = { monthly: 0, annual: 0, trial: 0, lifetime: 0, other: 0 };
 
   for (const row of (data ?? []) as SubRow[]) {
+    if (row.user_id && excluded.has(row.user_id)) continue;
     if (row.expires_at && new Date(row.expires_at).getTime() <= now.getTime()) continue;
     if (row.product_id === LIFETIME_PRODUCT_ID) {
       result.lifetime += 1;

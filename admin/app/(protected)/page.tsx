@@ -96,7 +96,7 @@ export default async function DashboardPage() {
         <div>
           <p className="dash-date">{today}</p>
           <h1>{greeting()} 👋</h1>
-          <p className="text-dim">Así va MonAvi. Números de los últimos 30 días; el % compara con los 30 días anteriores.</p>
+          <p className="text-dim">Así va MonAvi. Números de los últimos 30 días; el % compara con los 30 días anteriores. No cuentan los datos de prueba de la cuenta de revisión de Apple.</p>
         </div>
         <div className="dash-actions">
           <Link href="/merchants" className="button secondary-link">

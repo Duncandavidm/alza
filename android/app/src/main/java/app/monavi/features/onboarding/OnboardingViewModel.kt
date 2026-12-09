@@ -247,10 +247,10 @@ class OnboardingViewModel(
                 if (first == second) {
                     listOf(income(tr("Salario / ingreso fijo"), first))
                 } else {
-                    listOf(income("Salario (1ra quincena)", first), income("Salario (2da quincena)", second))
+                    listOf(income(tr("Salario (1ra quincena)"), first), income(tr("Salario (2da quincena)"), second))
                 }
             }
-            PayFrequency.WEEKLY -> listOf(income("Salario semanal", 1, RecurrenceFrequency.WEEKLY, fixedIncomeWeekday.coerceIn(1, 7)))
+            PayFrequency.WEEKLY -> listOf(income(tr("Salario semanal"), 1, RecurrenceFrequency.WEEKLY, fixedIncomeWeekday.coerceIn(1, 7)))
             PayFrequency.DAILY -> listOf(income(tr("Ingreso diario"), 1, RecurrenceFrequency.DAILY))
         }
     }

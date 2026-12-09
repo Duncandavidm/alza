@@ -40,7 +40,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.monavi.core.AppCountry
 import app.monavi.core.L
-import app.monavi.core.SpanishDates
 import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.Account
@@ -64,6 +63,7 @@ import app.monavi.features.budgets.SheetLargeHeader
 import app.monavi.features.budgets.ToolbarIconButton
 import app.monavi.features.budgets.ToolbarTextButton
 import app.monavi.features.budgets.appMoney
+import app.monavi.features.rewards.RewardDates
 import app.monavi.features.settings.ErrorAlert
 import app.monavi.features.settings.GlassCircleButton
 import app.monavi.features.settings.IosSheet
@@ -167,9 +167,9 @@ fun BillsContent(
     }
 }
 
-/** `bill.dueDateValue.formatted(date: .abbreviated)` con locale español: "8 dic 2026". */
+/** `bill.dueDateValue.formatted(date: .abbreviated)`: "8 dic 2026" ("Dec 8, 2026" en inglés). */
 internal fun billDueText(bill: Bill, zone: ZoneId = ZoneId.systemDefault()): String =
-    SpanishDates.format(bill.dueDateValue, zone, "d MMM yyyy")
+    RewardDates.abbreviated(bill.dueDateValue, zone)
 
 @Composable
 private fun BillRow(bill: Bill, onMarkPaid: (Bill) -> Unit, now: Instant, zone: ZoneId) {
@@ -262,7 +262,7 @@ internal fun AddBillForm(
             ListSeparator()
             FormFieldRow { IosTextField(amountText, { amountText = it }, tr("Monto"), keyboardType = KeyboardType.Decimal) }
             ListSeparator()
-            DateRow(tr("Vence"), SpanishDates.format(dueDate, zone, "d MMM yyyy")) { pickingDate = true }
+            DateRow(tr("Vence"), RewardDates.abbreviated(dueDate, zone)) { pickingDate = true }
             ListSeparator()
             MenuPickerRow(
                 title = tr("Cuenta"),

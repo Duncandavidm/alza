@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.BrandCampaign
 import app.monavi.data.model.BrandCampaignText
 import app.monavi.data.repo.BrandCampaignsRepository
@@ -119,7 +120,7 @@ fun BrandCampaignsScreen(initial: List<BrandCampaign>, onBack: () -> Unit) {
 
 @Composable
 fun BrandCampaignsContent(campaigns: List<BrandCampaign>, onBack: (() -> Unit)?) {
-    SettingsPage(title = "Ofertas de marcas", onBack = onBack) {
+    SettingsPage(title = tr("Ofertas de marcas"), onBack = onBack) {
         GroupedSection {
             campaigns.forEachIndexed { index, campaign ->
                 if (index > 0) RowSeparator()
@@ -152,7 +153,7 @@ fun BrandCampaignsTodayRow(campaigns: List<BrandCampaign>, onClick: () -> Unit, 
             Icon(Icons.Filled.LocalOffer, contentDescription = null, tint = MonAviBrand.accentOnDark, modifier = Modifier.size(18.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Ofertas de marcas", style = type.headline.rounded().weight(FontWeight.Bold), color = colors.label)
+            Text(tr("Ofertas de marcas"), style = type.headline.rounded().weight(FontWeight.Bold), color = colors.label)
             Text(brandCampaignsSubtitle(campaigns), style = type.caption, color = colors.secondaryLabel, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.tertiaryLabel, modifier = Modifier.size(20.dp))
@@ -164,5 +165,5 @@ fun brandCampaignsSubtitle(campaigns: List<BrandCampaign>): String {
     val first = campaigns.firstOrNull() ?: return ""
     val bonus = BrandCampaignText.bonusText(first)?.let { "${first.brand}: $it" } ?: first.brand
     val others = campaigns.size - 1
-    return if (others > 0) "$bonus y $others más" else bonus
+    return if (others > 0) tr("%@ y %@ más", bonus, others) else bonus
 }

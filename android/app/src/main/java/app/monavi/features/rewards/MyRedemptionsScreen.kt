@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.monavi.core.i18n.tr
 import app.monavi.data.Backend
 import app.monavi.data.model.RewardRedemption
 import app.monavi.data.model.RewardRedemptionStatus
@@ -51,15 +52,15 @@ object MyRedemptionsText {
     fun detail(redemption: RewardRedemption, now: Instant = Instant.now()): String {
         val created = RewardDates.abbreviated(redemption.createdAt)
         if (redemption.isUsable(now)) {
-            return "Código ${redemption.code} · vence el ${RewardDates.abbreviated(redemption.expiresAt)}"
+            return tr("Código %@ · vence el %@", redemption.code, RewardDates.abbreviated(redemption.expiresAt))
         }
         val deliveredAt = redemption.deliveredAt
         if (redemption.status == RewardRedemptionStatus.ENTREGADO && deliveredAt != null) {
             val date = RewardDates.abbreviated(deliveredAt)
-            return if (redemption.isDiscount) "Aplicado el $date" else "Entregado el $date"
+            return if (redemption.isDiscount) tr("Aplicado el %@", date) else tr("Entregado el %@", date)
         }
-        if (redemption.isGift) return "Recibido el $created"
-        return "Canjeado el $created"
+        if (redemption.isGift) return tr("Recibido el %@", created)
+        return tr("Canjeado el %@", created)
     }
 }
 
@@ -76,7 +77,7 @@ fun MyRedemptionsScreen(onBack: () -> Unit, backend: RewardsBackend = SupabaseRe
         state = try {
             state.copy(redemptions = backend.fetchMyRedemptions(userId), errorMessage = null, hasLoaded = true)
         } catch (e: Exception) {
-            state.copy(errorMessage = "No pudimos cargar tus canjes. Desliza hacia abajo para intentar de nuevo.", hasLoaded = true)
+            state.copy(errorMessage = tr("No pudimos cargar tus canjes. Desliza hacia abajo para intentar de nuevo."), hasLoaded = true)
         }
     }
     LaunchedEffect(userId) { refresh() }
@@ -98,7 +99,7 @@ fun MyRedemptionsContent(
     onOpen: (RewardRedemption) -> Unit,
     now: Instant = Instant.now(),
 ) {
-    SettingsPage(title = "Mis cupones y canjes", onBack = onBack) {
+    SettingsPage(title = tr("Mis cupones y canjes"), onBack = onBack) {
         val redemptions = state.redemptions
         when {
             !state.hasLoaded && redemptions.isEmpty() -> Box(Modifier.fillMaxWidth().padding(top = 16.dp), contentAlignment = Alignment.Center) {
@@ -113,17 +114,17 @@ fun MyRedemptionsContent(
                 )
             }
             redemptions.isEmpty() -> UnavailableView(
-                title = "Todavía no has canjeado nada",
+                title = tr("Todavía no has canjeado nada"),
                 icon = Icons.Outlined.ConfirmationNumber,
-                description = "Cuando canjees tu cashback, uses un descuento o ganes un cupón, tus códigos aparecen aquí.",
+                description = tr("Cuando canjees tu cashback, uses un descuento o ganes un cupón, tus códigos aparecen aquí."),
                 modifier = Modifier.padding(top = 24.dp),
             )
             else -> {
                 val gifts = RewardsMath.activeGifts(redemptions, now)
                 if (gifts.isNotEmpty()) GiftsSection(gifts, onOpen)
                 GroupedSection(
-                    header = if (gifts.isNotEmpty()) "Historial" else null,
-                    footer = "Los códigos vencen a los 7 días. Si no lo usas a tiempo, te devolvemos tu cashback.",
+                    header = if (gifts.isNotEmpty()) tr("Historial") else null,
+                    footer = tr("Los códigos vencen a los 7 días. Si no lo usas a tiempo, te devolvemos tu cashback."),
                 ) {
                     redemptions.forEachIndexed { index, redemption ->
                         if (index > 0) RowSeparator(72.dp)
@@ -141,7 +142,7 @@ private fun GiftsSection(gifts: List<RewardRedemption>, onOpen: (RewardRedemptio
     val colors = MonAviTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = MonAviDimens.screenPadding)) {
         Text(
-            "TUS CUPONES",
+            tr("Tus cupones").uppercase(),
             style = MonAviTheme.type.footnote,
             color = colors.secondaryLabel,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 7.dp),
@@ -150,7 +151,7 @@ private fun GiftsSection(gifts: List<RewardRedemption>, onOpen: (RewardRedemptio
             gifts.forEach { gift -> GiftCouponCard(gift, onClick = { onOpen(gift) }) }
         }
         Text(
-            "Cupones y regalos de MonAvi: no te cuestan nada. Toca uno para ver su código y muéstralo en caja.",
+            tr("Cupones y regalos de MonAvi: no te cuestan nada. Toca uno para ver su código y muéstralo en caja."),
             style = MonAviTheme.type.footnote,
             color = colors.secondaryLabel,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 7.dp),
@@ -173,7 +174,7 @@ private fun RedemptionRow(redemption: RewardRedemption, now: Instant, onClick: (
         RemoteMerchantLogo(redemption.displayMerchant?.logoUrl, redemption.merchantName, 40.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             if (redemption.isGift) GiftBadge()
-            Text(redemption.item?.name ?: "Producto canjeado", style = type.body.weight(FontWeight.SemiBold), color = colors.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(redemption.item?.name ?: tr("Producto canjeado"), style = type.body.weight(FontWeight.SemiBold), color = colors.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(redemption.merchantName, style = type.caption, color = colors.secondaryLabel, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val message = redemption.displayGiftMessage
             if (redemption.isGift && message != null) {

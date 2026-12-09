@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.BenefitsMath
 import app.monavi.data.model.DirectionsOption
 import app.monavi.data.model.RewardKind
@@ -249,7 +250,7 @@ fun RedemptionCodeContent(
     val options = RewardsMath.directionsOptions(redemption.displayMerchant)
     var choosingBranch by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(MonAviTheme.colors.systemGroupedBackground)) {
-        SheetNavBar("Tu canje", trailing = { GlassTextButton("Listo", onDone, prominent = true) })
+        SheetNavBar(tr("Tu canje"), trailing = { GlassTextButton(tr("Listo"), onDone, prominent = true) })
         Column(
             Modifier
                 .weight(1f)
@@ -309,7 +310,7 @@ private fun CodeMerchantHeader(redemption: RewardRedemption) {
             Text(redemption.itemName, style = type.subheadline, color = colors.secondaryLabel, maxLines = 2)
             if (redemption.isGift) {
                 Text(
-                    "Gratis",
+                    tr("Gratis"),
                     style = type.subheadline.rounded().weight(FontWeight.Bold),
                     color = MonAviBrand.primaryDark,
                     modifier = Modifier
@@ -367,7 +368,7 @@ private fun CodeCard(redemption: RewardRedemption, now: Instant) {
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Tu código", style = MonAviTheme.type.subheadline.weight(FontWeight.Medium), color = MonAviTheme.colors.secondaryLabel)
+            Text(tr("Tu código"), style = MonAviTheme.type.subheadline.weight(FontWeight.Medium), color = MonAviTheme.colors.secondaryLabel)
             val spelled = redemption.spelledCode()
             SelectionContainer {
                 ScaledText(
@@ -389,13 +390,13 @@ private fun Instructions(redemption: RewardRedemption, now: Instant) {
     val colors = MonAviTheme.colors
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (redemption.isBenefit) {
-            Text("Muéstralo en caja antes de pagar: te aplican el descuento.", style = type.headline, color = colors.label, textAlign = TextAlign.Center)
+            Text(tr("Muéstralo en caja antes de pagar: te aplican el descuento."), style = type.headline, color = colors.label, textAlign = TextAlign.Center)
             val countdown = BenefitsMath.countdownText(redemption.expiresAt, now)
             if (countdown != null) {
-                IconLabel("Vence en $countdown", Icons.Filled.Timer, type.subheadline.weight(FontWeight.SemiBold).monospacedDigit(), MonAviBrand.primaryDark)
+                IconLabel(tr("Vence en %@", countdown), Icons.Filled.Timer, type.subheadline.weight(FontWeight.SemiBold).monospacedDigit(), MonAviBrand.primaryDark)
             } else {
                 Text(
-                    "Este código venció. Vuelve a Descuentos y genera uno nuevo.",
+                    tr("Este código venció. Vuelve a Descuentos y genera uno nuevo."),
                     style = type.subheadline.weight(FontWeight.SemiBold),
                     color = MonAviBrand.alert,
                     textAlign = TextAlign.Center,
@@ -403,7 +404,7 @@ private fun Instructions(redemption: RewardRedemption, now: Instant) {
             }
         } else {
             Text(
-                if (redemption.isDiscount) "Muéstralo en caja antes de pagar: te aplican el beneficio." else "Muéstralo en caja: el comercio escanea el código y te lo entrega.",
+                if (redemption.isDiscount) tr("Muéstralo en caja antes de pagar: te aplican el beneficio.") else tr("Muéstralo en caja: el comercio escanea el código y te lo entrega."),
                 style = type.headline,
                 color = colors.label,
                 textAlign = TextAlign.Center,
@@ -412,7 +413,7 @@ private fun Instructions(redemption: RewardRedemption, now: Instant) {
                 IconLabel(it, Icons.Filled.ShoppingCart, type.subheadline.weight(FontWeight.SemiBold), MonAviBrand.primaryDark)
             }
             Text(
-                "Vence el ${RewardDates.longTime(redemption.expiresAt)}",
+                tr("Vence el %@", RewardDates.longTime(redemption.expiresAt)),
                 style = type.subheadline,
                 color = colors.secondaryLabel,
                 textAlign = TextAlign.Center,
@@ -435,16 +436,16 @@ private fun InvoiceCard(redemption: RewardRedemption, onScanInvoice: () -> Unit)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("🧾", style = type.title2)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Pide tu factura fiscal", style = type.subheadline.weight(FontWeight.Bold), color = MonAviTheme.colors.label)
+                Text(tr("Pide tu factura fiscal"), style = type.subheadline.weight(FontWeight.Bold), color = MonAviTheme.colors.label)
                 Text(
-                    if (redemption.isBenefit) "Escanéala después de pagar y ganas cashback además del descuento." else "Si compras algo más, escanea la factura y gana cashback.",
+                    if (redemption.isBenefit) tr("Escanéala después de pagar y ganas cashback además del descuento.") else tr("Si compras algo más, escanea la factura y gana cashback."),
                     style = type.subheadline,
                     color = MonAviTheme.colors.secondaryLabel,
                 )
             }
         }
         RewardActionButton(
-            "Escanear mi factura",
+            tr("Escanear mi factura"),
             icon = Icons.Filled.QrCodeScanner,
             prominent = false,
             onClick = onScanInvoice,
@@ -459,7 +460,7 @@ private fun InvoiceCard(redemption: RewardRedemption, onScanInvoice: () -> Unit)
 private fun DirectionsBar(options: List<DirectionsOption>, onOpen: (String) -> Unit, onChoose: () -> Unit) {
     Column(Modifier.fillMaxWidth().background(MonAviTheme.colors.barBackground)) {
         HorizontalDivider(thickness = 0.5.dp, color = MonAviTheme.colors.barHairline)
-        val title = if (options.size > 1) "Cómo llegar (${options.size} sucursales)" else "Cómo llegar"
+        val title = if (options.size > 1) tr("Cómo llegar (%@ sucursales)", options.size) else tr("Cómo llegar")
         RewardActionButton(
             title,
             icon = Icons.Filled.Map,
@@ -496,20 +497,20 @@ fun DeliveredCard(redemption: RewardRedemption, onScanInvoice: () -> Unit, onDon
         ) {
             Text("🎉", fontSize = 64.sp)
             Text(
-                if (redemption.isDiscount) "¡Descuento aplicado!" else "¡Canje listo!",
+                if (redemption.isDiscount) tr("¡Descuento aplicado!") else tr("¡Canje listo!"),
                 style = type.title.rounded().weight(FontWeight.Black),
                 color = colors.label,
                 textAlign = TextAlign.Center,
             )
-            Text("${redemption.itemName} en ${redemption.merchantName}", style = type.headline, color = colors.secondaryLabel, textAlign = TextAlign.Center)
+            Text(tr("%@ en %@", redemption.itemName, redemption.merchantName), style = type.headline, color = colors.secondaryLabel, textAlign = TextAlign.Center)
             Text(
-                "¡Disfrútalo! Pide tu factura fiscal y escanéala: cada factura te da cashback para tu próximo canje.",
+                tr("¡Disfrútalo! Pide tu factura fiscal y escanéala: cada factura te da cashback para tu próximo canje."),
                 style = type.subheadline,
                 color = colors.secondaryLabel,
                 textAlign = TextAlign.Center,
             )
             RewardActionButton(
-                "Escanear mi factura",
+                tr("Escanear mi factura"),
                 icon = Icons.Filled.QrCodeScanner,
                 prominent = true,
                 onClick = onScanInvoice,
@@ -518,7 +519,7 @@ fun DeliveredCard(redemption: RewardRedemption, onScanInvoice: () -> Unit, onDon
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                "Listo",
+                tr("Listo"),
                 style = type.subheadline.weight(FontWeight.SemiBold),
                 color = MonAviBrand.primary,
                 modifier = Modifier.iosClickable(pressedAlpha = 0.5f, onClick = onDone),

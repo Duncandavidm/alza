@@ -77,7 +77,7 @@ conecta `MonAviStores.standard/shared` a ese archivo (idempotente; lo llama `Mon
 
 ## Solo Apple → Android
 
-- **WidgetKit:** `WidgetRefresher.refresh()` no hace nada (TODO widget de Android).
+- **WidgetKit:** `WidgetRefresher.refresh()` arma el widget "Tu día" (`DayWidgetUpdater`) y `publishBudgets` el de Presupuestos: ver `system/widgets/README.md`.
 - **Notificaciones locales** (recordatorio del día, tarjetas, saldo negativo): `ReminderScheduler.NoOp`; la etapa 3 lo implementa.
 - **Live Activities, Siri / Atajos, Wallet, Tocar atrás:** omitidos (por eso no está `VoiceCaptureView`).
 - **Hápticos:** las fiestas y el «guardado» usan `CelebrationFeedback` de `ui/components`.

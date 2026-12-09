@@ -69,7 +69,7 @@ Ajustes (F) and Hoy (B) open `RecurringEntry`, `BillsEntry`, `BudgetDetailEntry`
 
 ## Apple-only features and how they map
 
-- **WidgetKit reloads** become `WidgetRefresher.refresh()`, a no-op hook in GroupCUi.kt for Glance in stage 3.
+- **WidgetKit reloads** become `WidgetRefresher.refresh(progresses)` in GroupCUi.kt, which publishes the Glance budgets widget snapshot (`system/widgets`).
 - **Local notifications** go through the no-op `GroupCReminders` interface, which stage 3 implements. It covers bill reminders, recurring reminders and dismissing a recurring reminder after a payment is confirmed.
 - **Haptics and celebrations**: the "¡Mes cumplido!" event is returned as a `CelebrationEvent`, and the host shows it with CelebrationOverlay / CelebrationFeedback.
 - **ReviewPrompter** is omitted. iOS calls `ReviewPrompter.happyMoment(.budgetMonth)`, a StoreKit review request, when the month celebration fires. The Play In-App Review API would be its stage-3 replacement.

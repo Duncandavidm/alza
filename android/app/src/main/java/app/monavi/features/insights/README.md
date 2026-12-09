@@ -74,7 +74,7 @@ queda en memoria, igual que en iOS.
 
 - **Haptics** (`UINotificationFeedbackGenerator`): la fiesta usa `CelebrationFeedback` de
   `ui/components`, a través de `CelebrationCenter`.
-- **Widgets** (`WidgetCenter.reloadAllTimelines`): `WidgetRefresher.refresh()` no hace nada (etapa 3).
+- **Widgets** (`WidgetCenter.reloadAllTimelines`): `WidgetRefresher.refresh()` redibuja los widgets de Glance (`system/widgets`).
 - **Notificaciones locales** del día de pago de tarjetas
   (`NotificationManager.scheduleCardPayments`): `GroupDHooks.scheduleCardPayments` no hace nada
   hasta que alguien lo asigne (etapa 3).

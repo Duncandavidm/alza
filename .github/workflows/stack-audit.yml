@@ -37,6 +37,24 @@ jobs:
           BIN=$(find dd/Build/Products/Release-iphoneos -path "*MonAvi.app/MonAvi" | head -1)
           echo "$BIN"
           python3 .github/stack_frames.py "$BIN" | tee frames.txt
+      - name: Elegir un simulador de iPhone
+        id: sim
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; print(ids[-1] if ids else '')")
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+      - name: Pila usada al dibujar la pantalla principal (Release)
+        run: |
+          xcodebuild test \
+            -project MonAvi.xcodeproj \
+            -scheme MonAvi \
+            -configuration Release \
+            -destination "id=${{ steps.sim.outputs.id }}" \
+            -derivedDataPath ddsim \
+            -only-testing:MonAviTests/LaunchStackTests \
+            CODE_SIGNING_ALLOWED=NO ENABLE_TESTABILITY=YES \
+            > test.log 2>&1 && echo TEST_OK || echo TEST_FAILED
+          grep -E "STACK_USED_BYTES|error:|passed|failed|crash|Restarting" test.log | sort -u | head -40
+          grep -E "STACK_USED_BYTES" test.log | sort -u >> frames.txt || true
       - uses: actions/upload-artifact@v4
         with:
           name: stack-audit

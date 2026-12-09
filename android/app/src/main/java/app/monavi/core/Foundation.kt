@@ -175,3 +175,26 @@ fun localizedCaseInsensitiveCompare(a: String, b: String): Int {
 
 /** `Double.rounded()` de Swift: a la mitad, lejos del cero (-0.5 -> -1). */
 fun Double.swiftRounded(): Double = if (this < 0) -Math.floor(-this + 0.5) else Math.floor(this + 0.5)
+
+/**
+ * `String.capitalized` de Foundation: la primera letra de cada palabra en
+ * mayuscula y el resto en minuscula. Cuenta como inicio de palabra lo que
+ * sigue a algo que no es letra ni numero (espacio, guion, apostrofo...).
+ */
+fun String.swiftCapitalized(): String {
+    val out = StringBuilder(length)
+    var startOfWord = true
+    for (c in this) {
+        if (c.isLetterOrDigit()) {
+            out.append(if (startOfWord) c.titlecaseChar() else c.lowercaseChar())
+            startOfWord = false
+        } else {
+            out.append(c)
+            startOfWord = true
+        }
+    }
+    return out.toString()
+}
+
+/** `components(separatedBy: .whitespacesAndNewlines)` sin vacios, unidos con un espacio. */
+fun String.collapsedWhitespace(): String = split(Regex("[\\s\\u00A0\\u2028\\u2029\\u0085]+")).filter { it.isNotEmpty() }.joinToString(" ")

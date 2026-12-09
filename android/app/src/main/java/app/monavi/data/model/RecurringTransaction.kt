@@ -85,6 +85,26 @@ data class RecurringTransaction(
         return !isSamePeriod(last, today, loggingGranularity, zone, locale)
     }
 
+    /** Igual, con un calendario explicito (zona + primer dia de la semana), como `isDueToday(calendar:today:)`. */
+    fun isDueToday(calendar: app.monavi.core.MonAviCalendar, today: Instant = Instant.now()): Boolean {
+        if (!active) return false
+        val day = calendar.localDate(today)
+        when (frequency) {
+            RecurrenceFrequency.MONTHLY -> if (day.dayOfMonth != minOf(dayOfMonth, day.lengthOfMonth())) return false
+            RecurrenceFrequency.WEEKLY -> {
+                val weekday = weekday ?: return false
+                if (iosWeekday(day.dayOfWeek) != weekday) return false
+            }
+            RecurrenceFrequency.DAILY -> Unit
+        }
+        val last = lastLoggedOn ?: return true
+        return when (loggingGranularity) {
+            LoggingGranularity.MONTH -> !calendar.isSameMonth(last, today)
+            LoggingGranularity.DAY -> !calendar.isSameDay(last, today)
+            LoggingGranularity.WEEK_OF_YEAR -> !calendar.isSameWeek(last, today)
+        }
+    }
+
     /** Texto corto para listas: "día 15", "cada lunes", "cada día". */
     val scheduleDescription: String
         get() = when (frequency) {

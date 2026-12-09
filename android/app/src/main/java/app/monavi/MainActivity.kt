@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import app.monavi.features.dgi.MlKitQrScanner
 import app.monavi.features.security.BiometricLock
 import app.monavi.features.security.BiometricPromptAuthenticator
+import app.monavi.system.reminders.ReminderIntents
 import app.monavi.ui.AppRoot
 import app.monavi.ui.main.AppLinks
 import app.monavi.ui.theme.MonAviTheme
@@ -41,6 +42,8 @@ class MainActivity : FragmentActivity() {
      */
     private fun handleIntent(intent: Intent?) {
         intent ?: return
+        // Toque en un aviso local (recordatorios): abre su destino (card_payment, scan_expense...).
+        if (ReminderIntents.handle(intent)) return
         when (intent.action) {
             Intent.ACTION_VIEW -> {
                 val data = intent.data ?: return

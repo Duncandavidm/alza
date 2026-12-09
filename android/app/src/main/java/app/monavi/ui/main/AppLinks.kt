@@ -25,6 +25,15 @@ object AppLinks {
         revision++
     }
 
+    /**
+     * Se tocó un aviso local con destino (`userInfo["screen"]`): "card_payment", "account_transfer",
+     * "scan_expense", "points"... (`NotificationRouter.shared.open(screen:userInfo:)` de iOS).
+     */
+    fun openNotification(screen: String?, userInfo: Map<String, Any?> = emptyMap()) {
+        router.open(screen, userInfo)
+        revision++
+    }
+
     /** Lo leído de un PDF o una foto compartidos: el enlace de su QR, o null si no traía. */
     fun receiveSharedInvoice(payload: String?) {
         router.receiveSharedInvoice(payload)

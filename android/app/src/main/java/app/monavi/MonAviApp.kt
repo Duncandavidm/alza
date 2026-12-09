@@ -5,6 +5,7 @@ import app.monavi.data.Backend
 import app.monavi.data.repo.TransactionsRepository
 import app.monavi.features.dashboard.DashboardStores
 import app.monavi.features.dashboard.SavingsAutomationCenter
+import app.monavi.system.reminders.ReminderSystem
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
@@ -24,5 +25,8 @@ class MonAviApp : Application() {
         }
         // Crea el cliente al arrancar para recuperar la sesión guardada.
         Backend.client
+        // Avisos locales (recordatorios): motor de alarmas, ganchos y reprogramar al iniciar sesión.
+        // Después de `onAdded` de arriba: lo encadena, no lo reemplaza.
+        ReminderSystem.install(this)
     }
 }

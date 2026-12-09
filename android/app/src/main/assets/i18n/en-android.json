@@ -1,1 +1,6 @@
-{}
+{
+ "Pagaste %@ con tu tarjeta. Toca y la cámara se abre lista; la factura queda unida a ese gasto.": "You paid %@ with your card. Tap and the camera opens ready; the receipt is linked to that expense.",
+ "Recordatorios": "Reminders",
+ "esta semana": "this week",
+ "la próxima semana": "next week"
+}

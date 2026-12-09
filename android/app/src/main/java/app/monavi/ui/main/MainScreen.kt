@@ -33,6 +33,7 @@ import app.monavi.ui.components.TabBarStyle
 import app.monavi.features.settings.SettingsScreen
 import app.monavi.features.summary.SummaryEntry
 import app.monavi.ui.theme.MonAviTheme
+import app.monavi.system.reminders.ReminderHost
 import app.monavi.features.dashboard.DashboardScreen
 import app.monavi.features.dashboard.AppOverlays
 import app.monavi.features.dashboard.DashboardAlert
@@ -85,6 +86,8 @@ fun MainScreen(tabBarStyle: TabBarStyle = TabBarStyle.Glass) {
     }
     AIConsentHost()
     ExternalRequestsHost(onOpenToday = { selected = 0 })
+    // Avisos locales: permiso (una vez) y lo que abre el aviso tocado.
+    ReminderHost()
 }
 
 /** Factura pedida desde fuera, con lo ya leído del archivo compartido (si llegó así). */

@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.Instant
@@ -18,10 +19,10 @@ enum class BillPriority(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            CRITICA -> "Critica"
-            ALTA -> "Alta"
-            NORMAL -> "Normal"
-            BAJA -> "Baja"
+            CRITICA -> tr("Critica")
+            ALTA -> tr("Alta")
+            NORMAL -> tr("Normal")
+            BAJA -> tr("Baja")
         }
 }
 

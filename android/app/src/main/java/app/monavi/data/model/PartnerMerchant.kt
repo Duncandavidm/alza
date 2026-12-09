@@ -1,6 +1,7 @@
 package app.monavi.data.model
 
 import app.monavi.core.Cashback
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.math.RoundingMode
@@ -72,8 +73,8 @@ data class PartnerMerchantOffer(
      */
     val summaryText: String
         get() = when (offerType) {
-            PartnerOfferType.PERCENT -> "${value.setScale(0, RoundingMode.HALF_EVEN).toPlainString()}% de cashback"
-            PartnerOfferType.FIXED -> "${Cashback.format(value.toInt())} de cashback por compra"
+            PartnerOfferType.PERCENT -> tr("%@%% de cashback", value.setScale(0, RoundingMode.HALF_EVEN).toPlainString())
+            PartnerOfferType.FIXED -> tr("%@ de cashback por compra", Cashback.format(value.toInt()))
         }
 }
 

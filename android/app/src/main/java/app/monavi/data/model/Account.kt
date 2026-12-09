@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
@@ -20,13 +21,13 @@ enum class AccountType(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            CHECKING -> "Cuenta bancaria"
-            SAVINGS -> "Ahorro"
-            CREDIT_CARD -> "Tarjeta de credito"
-            INVESTMENT -> "Inversion"
-            CASH -> "Efectivo"
-            LOAN -> "Prestamo"
-            OTHER -> "Otra"
+            CHECKING -> tr("Cuenta bancaria")
+            SAVINGS -> tr("Ahorro")
+            CREDIT_CARD -> tr("Tarjeta de credito")
+            INVESTMENT -> tr("Inversion")
+            CASH -> tr("Efectivo")
+            LOAN -> tr("Prestamo")
+            OTHER -> tr("Otra")
         }
 
     /** Ahorros e inversiones: no se usan por defecto para el gasto del dia. */
@@ -63,8 +64,8 @@ data class Account(
 
     val balanceCaption: String
         get() = when (type) {
-            AccountType.CREDIT_CARD -> if (balance.signum() <= 0) "Debes" else "A favor"
-            AccountType.LOAN -> "Debes"
+            AccountType.CREDIT_CARD -> if (balance.signum() <= 0) tr("Debes") else tr("A favor")
+            AccountType.LOAN -> tr("Debes")
             else -> type.displayName
         }
 }

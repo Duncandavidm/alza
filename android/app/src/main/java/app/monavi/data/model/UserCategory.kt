@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -16,9 +17,9 @@ enum class UserCategoryKind(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            GASTO -> "Gasto"
-            INGRESO -> "Ingreso"
-            AMBOS -> "Ambos"
+            GASTO -> tr("Gasto")
+            INGRESO -> tr("Ingreso")
+            AMBOS -> tr("Ambos")
         }
 
     /** Si se ofrece al anotar una entrada (true) o una salida (false). */

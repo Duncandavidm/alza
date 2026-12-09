@@ -1,6 +1,8 @@
 package app.monavi.data.model
 
 import app.monavi.core.Cashback
+import app.monavi.core.SpanishDates
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -18,8 +20,6 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -105,7 +105,7 @@ object BrandCampaignSerializer : KSerializer<BrandCampaign> {
 
 /** Textos de la tarjeta de una campaña de marca (logica pura). */
 object BrandCampaignText {
-    const val INSTRUCTION = "Compra, escanea tu factura y el premio llega cuando verifiquemos tu factura."
+    val INSTRUCTION: String get() = tr("Compra, escanea tu factura y el premio llega cuando verifiquemos tu factura.")
 
     /**
      * "+10 pts por unidad", "+25¢ por unidad", "Doble cashback",
@@ -117,15 +117,15 @@ object BrandCampaignText {
     fun bonusText(currency: RewardCurrency, perUnit: Int?, percent: Double?): String? {
         if (perUnit != null && perUnit > 0) {
             return when (currency) {
-                RewardCurrency.PUNTOS -> "+$perUnit pts por unidad"
-                RewardCurrency.CASHBACK -> "+${centsText(perUnit)} por unidad"
+                RewardCurrency.PUNTOS -> tr("+%@ pts por unidad", perUnit.toString())
+                RewardCurrency.CASHBACK -> tr("+%@ por unidad", centsText(perUnit))
             }
         }
         if (percent != null && percent > 0) {
             return when (currency) {
                 RewardCurrency.CASHBACK ->
-                    if (abs(percent - 1) < 0.0001) "Doble cashback" else "+${number(percent)}¢ por cada \$1"
-                RewardCurrency.PUNTOS -> "+${number(percent)} pts por cada \$1"
+                    if (abs(percent - 1) < 0.0001) tr("Doble cashback") else tr("+%@¢ por cada \$1", number(percent))
+                RewardCurrency.PUNTOS -> tr("+%@ pts por cada \$1", number(percent))
             }
         }
         return null
@@ -134,14 +134,13 @@ object BrandCampaignText {
     /** "Hasta 3 unidades por factura" / "Hasta 1 unidad por factura". */
     fun unitsLimitText(maxUnits: Int?): String? {
         if (maxUnits == null || maxUnits <= 0) return null
-        return if (maxUnits == 1) "Hasta 1 unidad por factura" else "Hasta $maxUnits unidades por factura"
+        return if (maxUnits == 1) tr("Hasta 1 unidad por factura") else tr("Hasta %@ unidades por factura", maxUnits.toString())
     }
 
     /** "Válida hasta el 30 de noviembre". */
-    fun endsText(endsAt: Instant?, zone: ZoneId = ZoneId.systemDefault(), locale: Locale = Locale.forLanguageTag("es-PA")): String? {
+    fun endsText(endsAt: Instant?, zone: ZoneId = ZoneId.systemDefault()): String? {
         if (endsAt == null) return null
-        val text = DateTimeFormatter.ofPattern("d 'de' MMMM", locale).format(endsAt.atZone(zone))
-        return "Válida hasta el $text"
+        return tr("Válida hasta el %@", SpanishDates.dayMonth(endsAt, zone))
     }
 
     /** Centavos: menos de un dolar como "25¢", si no "$1.50". */

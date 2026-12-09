@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -14,14 +15,14 @@ enum class DebtPayoffStrategy(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            AVALANCHE -> "Avalancha"
-            SNOWBALL -> "Bola de nieve"
+            AVALANCHE -> tr("Avalancha")
+            SNOWBALL -> tr("Bola de nieve")
         }
 
     val explanation: String
         get() = when (this) {
-            AVALANCHE -> "Primero la deuda con mayor tasa de interes — ahorras mas a largo plazo."
-            SNOWBALL -> "Primero la deuda con menor saldo — la liquidas rapido y ganas impulso."
+            AVALANCHE -> tr("Primero la deuda con mayor tasa de interes — ahorras mas a largo plazo.")
+            SNOWBALL -> tr("Primero la deuda con menor saldo — la liquidas rapido y ganas impulso.")
         }
 
     companion object {
@@ -104,11 +105,11 @@ data class AIQuotaEntry(
     val askCaption: String
         get() {
             val left = maxOf(remaining, 0)
-            val whenText = if (period == "day") "hoy" else "este mes"
+            val whenText = if (period == "day") tr("hoy") else tr("este mes")
             return when (left) {
-                0 -> "Ya no te quedan preguntas $whenText"
-                1 -> "Te queda 1 pregunta $whenText"
-                else -> "Te quedan $left preguntas $whenText"
+                0 -> tr("Ya no te quedan preguntas %@", whenText)
+                1 -> tr("Te queda 1 pregunta %@", whenText)
+                else -> tr("Te quedan %@ preguntas %@", left.toString(), whenText)
             }
         }
 }

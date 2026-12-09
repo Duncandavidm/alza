@@ -2,6 +2,8 @@ package app.monavi.data.model
 
 import app.monavi.core.Cashback
 import app.monavi.core.Config
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 import app.monavi.core.isSwiftNumber
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -35,8 +37,8 @@ enum class RewardCurrency(val raw: String) {
     /** Badge de cada comercio. */
     val badgeText: String
         get() = when (this) {
-            CASHBACK -> "Canje con cashback"
-            PUNTOS -> "Canje con puntos"
+            CASHBACK -> tr("Canje con cashback")
+            PUNTOS -> tr("Canje con puntos")
         }
 
     /** Icono en iOS (SF Symbol). */
@@ -132,10 +134,10 @@ data class RewardItem(
         get() {
             val min = minPurchase ?: return null
             if (min.signum() <= 0) return null
-            val formatter = NumberFormat.getCurrencyInstance(Locale.getDefault()).apply {
+            val formatter = NumberFormat.getCurrencyInstance(AppLanguage.current.formattingLocale).apply {
                 currency = Currency.getInstance("USD")
             }
-            return "En compras desde ${formatter.format(min)}"
+            return tr("En compras desde %@", formatter.format(min))
         }
 
     /**
@@ -144,11 +146,11 @@ data class RewardItem(
      */
     val unlockedTitle: String
         get() {
-            val what = if (kind == RewardKind.MONTO) "un " + name.take(1).lowercase() + name.drop(1) else name
-            return "¡Desbloqueaste $what en $merchantName!"
+            val what = if (kind == RewardKind.MONTO) tr("un ") + name.take(1).lowercase() + name.drop(1) else name
+            return tr("¡Desbloqueaste %@ en %@!", what, merchantName)
         }
 
-    val merchantName: String get() = merchant?.name ?: "Comercio aliado"
+    val merchantName: String get() = merchant?.name ?: tr("Comercio aliado")
 
     val kind: RewardKind get() = rewardType ?: RewardKind.PRODUCTO
 
@@ -181,10 +183,10 @@ enum class RewardRedemptionStatus(val raw: String) {
     /** Texto del badge en "Mis canjes". */
     val displayName: String
         get() = when (this) {
-            EMITIDO -> "Listo para usar"
-            ENTREGADO -> "Entregado"
-            CANCELADO -> "Cancelado"
-            VENCIDO -> "Vencido"
+            EMITIDO -> tr("Listo para usar")
+            ENTREGADO -> tr("Entregado")
+            CANCELADO -> tr("Cancelado")
+            VENCIDO -> tr("Vencido")
         }
 }
 
@@ -243,8 +245,8 @@ data class RewardRedemption(
     /** "Gratis" en regalos y "Descuento" en descuentos de aliados. */
     val displayCostText: String
         get() {
-            if (isBenefit) return "Descuento"
-            return if (isGift) "Gratis" else formattedCost
+            if (isBenefit) return tr("Descuento")
+            return if (isGift) tr("Gratis") else formattedCost
         }
 
     /** Descuento o cupon (se "aplica" en caja en vez de "entregarse"). */
@@ -253,16 +255,16 @@ data class RewardRedemption(
     /** "Aplicado" en vez de "Entregado" para descuentos y cupones. */
     fun statusText(now: Instant = Instant.now()): String {
         val status = effectiveStatus(now)
-        if (status == RewardRedemptionStatus.ENTREGADO && isDiscount) return "Aplicado"
+        if (status == RewardRedemptionStatus.ENTREGADO && isDiscount) return tr("Aplicado")
         return status.displayName
     }
 
     /** Comercio a mostrar: el directo, o el que viene dentro del producto. */
     val displayMerchant: PartnerMerchant? get() = merchant ?: item?.merchant
 
-    val merchantName: String get() = displayMerchant?.name ?: "Comercio aliado"
+    val merchantName: String get() = displayMerchant?.name ?: tr("Comercio aliado")
 
-    val itemName: String get() = item?.name ?: "tu producto"
+    val itemName: String get() = item?.name ?: tr("tu producto")
 
     /** Moneda en la que se pago este canje. */
     val displayCurrency: RewardCurrency
@@ -305,23 +307,23 @@ object RewardsMath {
     // Textos
 
     /** "Tienes $6.50 de cashback". */
-    fun balanceText(cents: Int): String = "Tienes ${Cashback.format(max(0, cents))} de cashback"
+    fun balanceText(cents: Int): String = tr("Tienes %@ de cashback", Cashback.format(max(0, cents)))
 
     /** "Tienes 150 pts". */
-    fun pointsBalanceText(points: Int): String = "Tienes ${RewardCurrency.formatPoints(max(0, points))}"
+    fun pointsBalanceText(points: Int): String = tr("Tienes %@", RewardCurrency.formatPoints(max(0, points)))
 
     /** "Te faltan $1.20" / "Te faltan 30 pts"; null si ya le alcanza. */
     fun missingText(cost: Int, balance: Int, currency: RewardCurrency = RewardCurrency.CASHBACK): String? {
         val missing = pointsMissing(cost, balance)
         if (missing <= 0) return null
-        return "Te faltan ${currency.format(missing)}"
+        return tr("Te faltan %@", currency.format(missing))
     }
 
     /** "¿Canjear Capuchino en Café X por $3.50 de cashback?" / "... por 150 pts?". */
     fun confirmationTitle(itemName: String, merchantName: String, cost: Int, currency: RewardCurrency = RewardCurrency.CASHBACK): String =
         when (currency) {
-            RewardCurrency.CASHBACK -> "¿Canjear $itemName en $merchantName por ${Cashback.format(cost)} de cashback?"
-            RewardCurrency.PUNTOS -> "¿Canjear $itemName en $merchantName por ${RewardCurrency.formatPoints(cost)}?"
+            RewardCurrency.CASHBACK -> tr("¿Canjear %@ en %@ por %@ de cashback?", itemName, merchantName, Cashback.format(cost))
+            RewardCurrency.PUNTOS -> tr("¿Canjear %@ en %@ por %@?", itemName, merchantName, RewardCurrency.formatPoints(cost))
         }
 
     /**
@@ -350,7 +352,7 @@ object RewardsMath {
         redemptions.filter { !it.isBenefit && it.isUsable(now) }
 
     /** "Tienes 1 cupón" / "Tienes 3 cupones". */
-    fun giftCountText(count: Int): String = if (count == 1) "Tienes 1 cupón" else "Tienes $count cupones"
+    fun giftCountText(count: Int): String = if (count == 1) tr("Tienes 1 cupón") else tr("Tienes %@ cupones", count.toString())
 
     /** Lo que codifica el QR del canje: `https://monavi.maday.app/canjear?code=<CODIGO>`. */
     fun redeemURL(code: String, baseURL: String = Config.REDEEM_BASE_URL): String =
@@ -363,7 +365,7 @@ object RewardsMath {
     /** "Quedan 5" / "¡Queda 1!"; null si no tiene limite o ya no queda. */
     fun remainingText(remaining: Int?): String? {
         if (remaining == null || remaining <= 0) return null
-        return if (remaining == 1) "¡Queda 1!" else "Quedan $remaining"
+        return if (remaining == 1) tr("¡Queda 1!") else tr("Quedan %@", remaining.toString())
     }
 
     /**
@@ -443,7 +445,7 @@ object RewardsMath {
             options.add(
                 DirectionsOption(
                     id = "principal",
-                    title = if (branches.isEmpty()) merchant.name else "${merchant.name} · ${merchant.mainBranchName ?: "Principal"}",
+                    title = if (branches.isEmpty()) merchant.name else "${merchant.name} · ${merchant.mainBranchName ?: tr("Principal")}",
                     subtitle = merchant.address,
                     url = url,
                 ),
@@ -460,7 +462,7 @@ object RewardsMath {
     fun branchesText(merchant: PartnerMerchant?): String? {
         val count = merchant?.sortedBranches?.size ?: 0
         if (count <= 0) return null
-        return if (count == 1) "y 1 sucursal más" else "y $count sucursales más"
+        return if (count == 1) tr("y 1 sucursal más") else tr("y %@ sucursales más", count.toString())
     }
 
     // De BenefitModels.swift (extension RewardsMath)

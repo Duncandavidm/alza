@@ -1,6 +1,7 @@
 package app.monavi.data.model
 
 import app.monavi.core.MonAviCalendar
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
@@ -22,8 +23,8 @@ enum class BudgetPeriod(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            WEEKLY -> "Semanal"
-            MONTHLY -> "Mensual"
+            WEEKLY -> tr("Semanal")
+            MONTHLY -> tr("Mensual")
         }
 
     /**

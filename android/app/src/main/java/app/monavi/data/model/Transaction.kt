@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.math.BigDecimal
@@ -28,11 +29,11 @@ enum class MovementType(val raw: String) {
 
     val displayName: String
         get() = when (this) {
-            INGRESO -> "Ingreso"
-            GASTO -> "Gasto"
-            PAGO_PROVEEDOR -> "Pago a proveedor"
-            INVERSION -> "Inversión"
-            TRANSFERENCIA -> "Transferencia"
+            INGRESO -> tr("Ingreso")
+            GASTO -> tr("Gasto")
+            PAGO_PROVEEDOR -> tr("Pago a proveedor")
+            INVERSION -> tr("Inversión")
+            TRANSFERENCIA -> tr("Transferencia")
         }
 
     /** true = entra dinero, false = sale dinero de la cuenta. */
@@ -136,8 +137,8 @@ enum class TransactionCategory(val raw: String, val emoji: String, val hex: Stri
 
     val id: String get() = raw
 
-    /** Nombre para mostrar (en español es el mismo `raw`). */
-    val displayName: String get() = raw
+    /** Nombre para mostrar en el idioma de la app (en la base se guarda `raw`). */
+    val displayName: String get() = tr(raw)
 
     /** Color ARGB (0xFFRRGGBB) del `hex`. */
     val argb: Long get() = 0xFF000000L or hex.removePrefix("#").toLong(16)

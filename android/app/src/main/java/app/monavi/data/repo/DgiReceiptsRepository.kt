@@ -1,5 +1,6 @@
 package app.monavi.data.repo
 
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.DgiLookupResponse
 import app.monavi.data.model.DgiReceipt
 import app.monavi.data.model.FinanceTransaction
@@ -19,7 +20,7 @@ import java.time.ZoneId
 
 /** DgiReceiptError.alreadyScanned de iOS. */
 class DgiReceiptAlreadyScannedException :
-    Exception("Esta factura ya fue registrada (por ti o por otra cuenta).")
+    Exception(tr("Esta factura ya fue registrada (por ti o por otra cuenta)."))
 
 /** Resultado crudo de `lookup-dgi-receipt` (DgiInvoiceLookupService.lookup). */
 sealed class DgiLookupCall {

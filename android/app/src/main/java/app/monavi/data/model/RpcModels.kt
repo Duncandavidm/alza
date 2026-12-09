@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.Instant
@@ -45,12 +46,12 @@ enum class IncomeDocumentKind(val raw: String) {
 
     val title: String
         get() = when (this) {
-            TALONARIO -> "Talonario o comprobante de pago"
-            CARTA_TRABAJO -> "Carta de trabajo"
-            CSS -> "Constancia de la CSS"
-            ESTADO_CUENTA -> "Estado de cuenta (últimos 2 meses)"
-            DECLARACION_RENTA -> "Declaración de renta"
-            OTRO -> "Otro documento"
+            TALONARIO -> tr("Talonario o comprobante de pago")
+            CARTA_TRABAJO -> tr("Carta de trabajo")
+            CSS -> tr("Constancia de la CSS")
+            ESTADO_CUENTA -> tr("Estado de cuenta (últimos 2 meses)")
+            DECLARACION_RENTA -> tr("Declaración de renta")
+            OTRO -> tr("Otro documento")
         }
 }
 

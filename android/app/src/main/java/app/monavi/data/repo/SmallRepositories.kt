@@ -1,5 +1,6 @@
 package app.monavi.data.repo
 
+import app.monavi.core.i18n.tr
 import app.monavi.core.rewards.BrandCampaigns
 import app.monavi.data.model.BrandCampaign
 import app.monavi.data.model.ConsentDecision
@@ -121,7 +122,7 @@ object ReferralRepository {
 
     fun userMessage(error: Throwable): String =
         postgrestMessage(error)?.takeIf { it.isNotEmpty() }
-            ?: "No se pudo usar el código. Revisa tu conexión e inténtalo de nuevo."
+            ?: tr("No se pudo usar el código. Revisa tu conexión e inténtalo de nuevo.")
 }
 
 /** Core/Supabase/UserCategoriesRepository.swift: categorias propias (la RLS filtra por usuario). */

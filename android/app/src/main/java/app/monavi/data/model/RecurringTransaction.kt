@@ -1,5 +1,6 @@
 package app.monavi.data.model
 
+import app.monavi.core.i18n.tr
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -108,15 +109,15 @@ data class RecurringTransaction(
     /** Texto corto para listas: "día 15", "cada lunes", "cada día". */
     val scheduleDescription: String
         get() = when (frequency) {
-            RecurrenceFrequency.MONTHLY -> "día $dayOfMonth"
-            RecurrenceFrequency.WEEKLY -> "cada ${weekdayName(weekday ?: 2)}"
-            RecurrenceFrequency.DAILY -> "cada día"
+            RecurrenceFrequency.MONTHLY -> tr("día %@", dayOfMonth.toString())
+            RecurrenceFrequency.WEEKLY -> tr("cada %@", weekdayName(weekday ?: 2))
+            RecurrenceFrequency.DAILY -> tr("cada día")
         }
 
     companion object {
         /** 1 = domingo ... 7 = sabado. */
         fun weekdayName(weekday: Int): String {
-            val names = listOf("domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado")
+            val names = listOf(tr("domingo"), tr("lunes"), tr("martes"), tr("miércoles"), tr("jueves"), tr("viernes"), tr("sábado"))
             return names[weekday.coerceIn(1, 7) - 1]
         }
 

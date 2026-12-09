@@ -1,5 +1,6 @@
 package app.monavi.data.repo
 
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.DebtPayoffStrategy
 import app.monavi.data.model.DebtStatus
 import app.monavi.data.model.Money
@@ -71,7 +72,7 @@ object PaymentAdviceRepository {
     suspend fun payDebt(debtId: String, amount: BigDecimal, accountId: String, creditor: String, userId: String) {
         val cardId = AccountsRepository.linkedAccountId(debtId)
         if (cardId != null && cardId != accountId) {
-            val sourceName = runCatching { AccountsRepository.accountName(accountId) }.getOrNull() ?: "tu cuenta"
+            val sourceName = runCatching { AccountsRepository.accountName(accountId) }.getOrNull() ?: tr("tu cuenta")
             TransactionsRepository.add(
                 NewTransaction(
                     userId = userId,

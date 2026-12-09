@@ -1,5 +1,6 @@
 package app.monavi.data.repo
 
+import app.monavi.core.i18n.tr
 import app.monavi.data.model.BenefitsResponse
 import app.monavi.data.model.FinancialMonth
 import app.monavi.data.model.HabitCouponRule
@@ -121,7 +122,7 @@ object RewardsRepository {
 
     fun userMessage(error: Throwable): String =
         postgrestMessage(error)?.takeIf { it.isNotEmpty() }
-            ?: "No se pudo completar el canje. Revisa tu conexión e inténtalo de nuevo."
+            ?: tr("No se pudo completar el canje. Revisa tu conexión e inténtalo de nuevo.")
 
     // ---- Features/Rewards/HabitCouponsView.swift
 

@@ -25,7 +25,7 @@ import app.monavi.ui.components.MonAviTabBar
 import app.monavi.ui.components.MonAviTabBarDefaults
 import app.monavi.ui.components.TabBarStyle
 import app.monavi.features.settings.SettingsScreen
-import app.monavi.ui.summary.SummaryScreen
+import app.monavi.features.summary.SummaryEntry
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.today.TodayScreen
 
@@ -47,7 +47,7 @@ fun MainScreen(tabBarStyle: TabBarStyle = TabBarStyle.Glass) {
     MainShell(selected = selected, onSelect = { selected = it }, tabBarStyle = tabBarStyle) { index ->
         when (index) {
             0 -> TodayScreen()
-            1 -> SummaryScreen()
+            1 -> SummaryEntry()
             2 -> BudgetsScreen()
             3 -> InsightsScreen()
             else -> SettingsScreen()

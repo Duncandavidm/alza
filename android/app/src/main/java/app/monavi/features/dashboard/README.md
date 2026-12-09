@@ -88,7 +88,7 @@ conecta `MonAviStores.standard/shared` a ese archivo (idempotente; lo llama `Mon
 - **Pestañas / enlaces profundos:** la barra de `DashboardTabView` vive en `ui/main/MainScreen.kt`, que también atiende `NotificationRouter` para monavi://scan, monavi://add, monavi://voice y las facturas compartidas (`ui/main/AppLinks.kt`). monavi://voice abre Anotar escuchando (no hay `VoiceCaptureView`). Los destinos de las notificaciones push (Premios, Canjes, pagar tarjeta, pasar dinero) llegan con las push (etapa 3).
 - **DetectedMovementsCard** (alertas del banco) omitida: es de la etapa 3.
 - **Aviso de cancelación de la suscripción:** necesita `willAutoRenew` de Play Billing; queda el gancho `HoyUiState.showCancellation` sin datos.
-- **Consentimiento de IA en la voz:** en vez de la hoja de iOS se revisa el consentimiento y, si falta, se muestra un mensaje de error.
+- **Consentimiento de IA en la voz:** como iOS, `AIConsentCenter.requestIfNeeded` muestra la hoja de permiso (el `AIConsentHost` de `MainScreen`) y, si dice que no, el mensaje de error.
 - **Conversión de moneda** de AddTransaction omitida; las cuentas en otra moneda se muestran con la moneda de la app.
 - **Día de pago** de tarjetas: menú (`MenuPickerRow`) en vez de la rueda de iOS.
 - **Sin dinero:** no suena el háptico de advertencia.

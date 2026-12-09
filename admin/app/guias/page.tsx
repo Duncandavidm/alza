@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Guías de finanzas personales: salir de deudas, ahorrar y hacer un presupuesto | MonAvi",
   description:
-    "Guías gratis y en español para mejorar tu vida financiera: cómo salir de deudas, hacer un presupuesto, ahorrar dinero, armar tu fondo de emergencia y pagar la tarjeta de crédito.",
+    "Guías gratis y en español para mejorar tu vida financiera: cómo salir de deudas (también en Colombia y Panamá), hacer un presupuesto con la regla 50/30/20, controlar gastos hormiga, ahorrar dinero, armar tu fondo de emergencia y dejar de vivir al día.",
   alternates: { canonical: `${SITE_URL}/guias` },
   robots: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
   openGraph: {

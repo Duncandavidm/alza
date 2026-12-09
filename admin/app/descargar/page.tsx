@@ -251,7 +251,7 @@ export default async function DescargarPage({ searchParams }: { searchParams: Pr
           <p className="al-lead">Pasos claros para salir de deudas, hacer tu presupuesto y empezar a ahorrar, con o sin la app.</p>
         </Reveal>
         <ul className="gd-cards">
-          {GUIDES.map((g) => (
+          {GUIDES.slice(0, 6).map((g) => (
             <li key={g.slug}>
               <a href={`/guias/${g.slug}`}>
                 <span className="gd-card-emoji" aria-hidden="true">{g.emoji}</span>
@@ -261,6 +261,9 @@ export default async function DescargarPage({ searchParams }: { searchParams: Pr
             </li>
           ))}
         </ul>
+        <p className="gd-more">
+          <a href="/guias">Ver las {GUIDES.length} guías →</a>
+        </p>
       </section>
 
       {/* FAQ */}

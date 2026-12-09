@@ -1,0 +1,30 @@
+name: IndexNow
+
+# Después de cada despliegue de la web pública (Vercel publica la rama de
+# producción), avisa a los buscadores de las páginas del sitemap.
+on:
+  push:
+    branches: [claude/clever-planck-lf32rw]
+    paths:
+      - "admin/app/**"
+      - "admin/public/llms.txt"
+      - "admin/lib/indexnow.ts"
+      - "admin/scripts/indexnow.mjs"
+      - ".github/workflows/indexnow.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Avisar a IndexNow
+        run: node admin/scripts/indexnow.mjs --wait

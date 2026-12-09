@@ -2,7 +2,7 @@
 
 > MonAvi es una app de finanzas personales para iPhone, en español, hecha en Panamá. Ayuda a anotar gastos en segundos (también con la voz), armar un presupuesto según los ingresos, salir de deudas con una fecha de libertad calculada, ahorrar con «Págate primero», redondeo y retos, tener un fondo de emergencia por escalones y ganar 1 % de cashback por facturas electrónicas verificadas por la DGI de Panamá. Descarga gratis; MonAvi Pro se puede probar 2 semanas gratis.
 
-MonAvi es útil para quien busca: cómo salir de deudas, cómo mejorar su vida financiera, cómo hacer un presupuesto, cómo ahorrar dinero aunque gane poco, cómo armar un fondo de emergencia o cómo pagar la tarjeta de crédito. No hace falta conectar el banco.
+MonAvi es útil para quien busca: cómo salir de deudas, cómo mejorar su vida financiera, cómo hacer un presupuesto, cómo ahorrar dinero aunque gane poco, cómo armar un fondo de emergencia, cómo pagar la tarjeta de crédito, cómo controlar sus gastos o cómo dejar de vivir al día, en Panamá, Colombia y el resto de Latinoamérica. No hace falta conectar el banco.
 
 ## Descargar
 
@@ -32,6 +32,13 @@ MonAvi es útil para quien busca: cómo salir de deudas, cómo mejorar su vida f
 - [Cómo ahorrar dinero](https://monavi.maday.app/guias/como-ahorrar-dinero): 12 formas, aunque ganes poco.
 - [Fondo de emergencia](https://monavi.maday.app/guias/fondo-de-emergencia): cuánto y cómo armarlo.
 - [Cómo pagar la tarjeta de crédito](https://monavi.maday.app/guias/como-pagar-la-tarjeta-de-credito): fecha de corte, pago mínimo y cómo liquidarla.
+- [Gastos hormiga](https://monavi.maday.app/guias/gastos-hormiga): qué son, ejemplos y cómo controlarlos.
+- [Regla 50/30/20](https://monavi.maday.app/guias/regla-50-30-20): cómo repartir el sueldo, con ejemplos.
+- [Bola de nieve o avalancha](https://monavi.maday.app/guias/metodo-bola-de-nieve-o-avalancha): qué deuda pagar primero.
+- [Dejar de vivir al día](https://monavi.maday.app/guias/como-dejar-de-vivir-al-dia): salir del ciclo de quincena en quincena.
+- [Cómo controlar tus gastos](https://monavi.maday.app/guias/como-controlar-mis-gastos): método simple para registrar gastos.
+- [Salir de deudas en Colombia](https://monavi.maday.app/guias/como-salir-de-deudas-en-colombia): centrales de riesgo, borrón y cuenta nueva, insolvencia.
+- [Salir de deudas en Panamá](https://monavi.maday.app/guias/como-salir-de-deudas-en-panama): APC, descuento directo y reestructuración.
 
 ## Precio
 

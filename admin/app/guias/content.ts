@@ -419,6 +419,491 @@ export const GUIDES: Guide[] = [
       { q: "¿Cómo dejo de depender de la tarjeta de crédito?", a: "Con un presupuesto mensual y un fondo de emergencia pequeño: así los gastos del mes y los imprevistos no terminan en la tarjeta." },
     ],
   },
+  {
+    slug: "gastos-hormiga",
+    short: "Gastos hormiga",
+    emoji: "🐜",
+    title: "Gastos hormiga: qué son, ejemplos y cómo controlarlos",
+    h1: "Gastos hormiga: qué son y cómo dejar de perder dinero sin darte cuenta",
+    description:
+      "Qué son los gastos hormiga, ejemplos comunes (café, delivery, suscripciones, comisiones) y 6 pasos para detectarlos y recortarlos sin dejar de disfrutar. Calcula cuánto te cuestan al año.",
+    keywords: [
+      "gastos hormiga",
+      "qué son los gastos hormiga",
+      "ejemplos de gastos hormiga",
+      "cómo eliminar gastos hormiga",
+      "en qué se me va el dinero",
+      "control de gastos pequeños",
+    ],
+    answer:
+      "Los gastos hormiga son compras pequeñas y frecuentes que casi no notas (café, snacks, delivery, apps, comisiones), pero que sumadas pueden comerse el 10 % o más de tu ingreso. Para controlarlos: anota todos tus gastos durante un mes, súmalos por tipo, decide cuáles valen la pena, ponles un límite semanal y manda lo que ahorras a una meta.",
+    sections: [
+      {
+        h2: "Qué son los gastos hormiga",
+        paragraphs: [
+          "Se llaman así porque, como las hormigas, cada uno es pequeño pero juntos cargan mucho. Un café de 3 dólares cada día laboral son unos 60 dólares al mes y más de 700 al año. Lo mismo pasa con el delivery, las meriendas, las apps y las comisiones del banco.",
+          "El problema no es darte un gusto: es que estos gastos no se planean y no se ven. Por eso, cuando llega fin de mes, no sabes a dónde se fue el dinero.",
+        ],
+      },
+      {
+        h2: "Ejemplos de gastos hormiga",
+        bullets: [
+          "Café, bebidas y snacks fuera de casa.",
+          "Delivery y comisiones de envío de las apps de comida.",
+          "Suscripciones que no usas: streaming, apps, gimnasio.",
+          "Taxis o viajes en app por trayectos cortos.",
+          "Comisiones bancarias, cargos por retiro en cajeros de otros bancos y recargos por pago tardío.",
+          "Compras impulsivas en línea de poco valor.",
+          "Recargas de celular, lotería y apuestas pequeñas.",
+        ],
+      },
+      {
+        h2: "Cómo detectar y controlar tus gastos hormiga en 6 pasos",
+        steps: [
+          { name: "Anota todo durante un mes", text: "Hasta lo más pequeño. Si anotar te da pereza, hazlo con la voz justo al pagar: toma un segundo y no se te olvida." },
+          { name: "Agrupa por tipo", text: "Suma cuánto gastaste en café, delivery, transporte, suscripciones y comisiones. Verlo en números cambia la conversación." },
+          { name: "Multiplica por 12", text: "Calcula cuánto te cuesta cada hábito al año. Muchas veces es el equivalente a un viaje o a pagar una deuda completa." },
+          { name: "Elige qué se queda", text: "No se trata de eliminar todo. Quédate con lo que de verdad disfrutas y corta lo que haces por costumbre." },
+          { name: "Ponle un límite semanal", text: "Por ejemplo, 15 dólares a la semana para antojos. Cuando se acaba, se acaba hasta el lunes." },
+          { name: "Manda lo que ahorras a una meta", text: "Si no le das destino, el dinero ahorrado se vuelve a gastar. Pásalo a tu fondo de emergencia o a tu deuda más cara." },
+        ],
+      },
+      {
+        h2: "Trucos que funcionan",
+        bullets: [
+          "Revisa tu estado de cuenta y cancela las suscripciones que no usaste el último mes.",
+          "Lleva café o merienda de casa tres días a la semana en vez de cinco.",
+          "Usa los cajeros de tu banco para no pagar comisiones.",
+          "Espera 24 horas antes de cualquier compra en línea que no estaba planeada.",
+          "Redondea cada gasto y aparta la diferencia: lo que ahorras no se siente.",
+        ],
+      },
+    ],
+    monavi: {
+      title: "Cómo te ayuda MonAvi con los gastos hormiga",
+      points: [
+        "Anotas cada gasto en segundos con tu voz («gasté 3 en café») y los pagos con Apple Pay se anotan solos.",
+        "Ves en qué categoría se va tu dinero cada mes y cuánto llevas en cada presupuesto.",
+        "Le puedes preguntar «¿cuánto gasté en comida fuera este mes?» y te responde con tus números.",
+        "El redondeo opcional aparta la diferencia de cada gasto hacia una meta.",
+        "Retos de ahorro con racha, como el fin de semana sin gastos.",
+      ],
+    },
+    faq: [
+      { q: "¿Cuánto dinero se va en gastos hormiga?", a: "Depende de cada persona, pero es común que sumen entre el 10 % y el 20 % del ingreso. La única forma de saberlo es anotar todos los gastos durante un mes." },
+      { q: "¿Las suscripciones son gastos hormiga?", a: "Sí, sobre todo las que no usas o te olvidaste que tenías. Se cobran solas cada mes y por eso pasan desapercibidas." },
+      { q: "¿Tengo que eliminar todos los gastos hormiga?", a: "No. La idea es elegir cuáles valen la pena para ti y ponerles un límite, no vivir sin ningún gusto." },
+    ],
+  },
+  {
+    slug: "regla-50-30-20",
+    short: "Regla 50/30/20",
+    emoji: "🥧",
+    title: "Regla 50/30/20: qué es y cómo aplicarla a tu sueldo (con ejemplos)",
+    h1: "Regla 50/30/20: cómo repartir tu sueldo paso a paso",
+    description:
+      "Qué es la regla 50/30/20 del presupuesto, cómo aplicarla con ejemplos de 800, 1,500 y 3,000 dólares, qué hacer si tus gastos fijos pasan del 50 % y cómo adaptarla si tienes deudas.",
+    keywords: [
+      "regla 50/30/20",
+      "regla 50 30 20 ejemplo",
+      "cómo repartir mi sueldo",
+      "método 50/30/20",
+      "presupuesto 50 30 20",
+      "cómo distribuir mi salario",
+    ],
+    answer:
+      "La regla 50/30/20 reparte tu ingreso neto en tres partes: 50 % para necesidades (vivienda, comida, transporte, servicios, pagos mínimos), 30 % para gustos (salidas, compras, entretenimiento) y 20 % para ahorro y pago extra de deudas. Con un sueldo de 1,000 dólares serían 500, 300 y 200. Si tus necesidades pasan del 50 %, recorta de los gustos, no del ahorro.",
+    sections: [
+      {
+        h2: "Qué es la regla 50/30/20",
+        paragraphs: [
+          "Es una forma sencilla de hacer un presupuesto sin anotar cien categorías. Tomas lo que de verdad te entra (después de impuestos y descuentos) y lo divides en tres bolsas: necesidades, gustos y ahorro.",
+          "Su ventaja es que te obliga a ahorrar desde el principio y te da permiso para disfrutar sin culpa, siempre que te quedes dentro de tu 30 %.",
+        ],
+      },
+      {
+        h2: "Qué va en cada parte",
+        bullets: [
+          "50 % necesidades: alquiler o hipoteca, comida del supermercado, luz, agua, internet, transporte, seguro, colegio y los pagos mínimos de tus deudas.",
+          "30 % gustos: comer fuera, delivery, ropa que no es indispensable, streaming, viajes, salidas y regalos.",
+          "20 % ahorro y deudas: fondo de emergencia, metas, inversión y todo lo que pagues por encima del mínimo de tus deudas.",
+        ],
+      },
+      {
+        h2: "Cómo aplicar la regla 50/30/20 en 5 pasos",
+        steps: [
+          { name: "Calcula tu ingreso neto", text: "Usa lo que te depositan, no tu salario bruto. Si tu ingreso varía, toma el promedio de los últimos tres meses o el mes más bajo." },
+          { name: "Multiplica por 0.5, 0.3 y 0.2", text: "Con 1,500 dólares: 750 para necesidades, 450 para gustos y 300 para ahorro y deudas." },
+          { name: "Compara con lo que gastas hoy", text: "Anota tus gastos de un mes y ponlos en cada bolsa. Así ves si tus necesidades caben en el 50 %." },
+          { name: "Págate primero el 20 %", text: "Apenas cobras, aparta el ahorro. Si esperas a fin de mes, casi nunca sobra." },
+          { name: "Ajusta cada mes", text: "La regla es una guía, no una ley. Lo importante es que el ahorro no sea lo que sobra, sino lo primero." },
+        ],
+      },
+      {
+        h2: "Ejemplos con distintos sueldos",
+        bullets: [
+          "800 dólares: 400 necesidades, 240 gustos, 160 ahorro y deudas.",
+          "1,500 dólares: 750 necesidades, 450 gustos, 300 ahorro y deudas.",
+          "3,000 dólares: 1,500 necesidades, 900 gustos, 600 ahorro y deudas.",
+          "3,000,000 pesos colombianos: 1,500,000 necesidades, 900,000 gustos, 600,000 ahorro y deudas.",
+        ],
+      },
+      {
+        h2: "¿Y si no me alcanza?",
+        paragraphs: [
+          "Si tus necesidades se comen el 60 % o el 70 %, no pasa nada: empieza con una versión 60/30/10 o 70/20/10 y ve bajando las necesidades con el tiempo (un plan de celular más barato, compartir transporte, renegociar una deuda).",
+          "Si tienes deudas caras, como la tarjeta de crédito, conviene que la mayor parte del 20 % vaya a pagarlas, después de juntar un colchón pequeño para imprevistos.",
+        ],
+      },
+    ],
+    monavi: {
+      title: "Cómo te ayuda MonAvi con tu presupuesto",
+      points: [
+        "Te recomienda cuánto destinar a cada categoría según tus ingresos, y tú lo ajustas.",
+        "«Págate primero»: cuando anotas un ingreso, te propone apartar una parte a tu meta.",
+        "Ves durante el mes cuánto te queda en cada presupuesto y te avisa si gastas más de lo que te entra.",
+        "Funciona con dólares y con pesos colombianos.",
+      ],
+    },
+    faq: [
+      { q: "¿La regla 50/30/20 se calcula con el sueldo bruto o neto?", a: "Con el neto: lo que realmente te depositan después de impuestos, seguro social y otros descuentos." },
+      { q: "¿Los pagos de deudas van en el 50 % o en el 20 %?", a: "El pago mínimo va en necesidades (50 %). Todo lo que pagas por encima del mínimo para salir antes va en el 20 %." },
+      { q: "¿Sirve la regla 50/30/20 si gano poco?", a: "Sí, como punto de partida. Si tus necesidades pasan del 50 %, usa una versión 70/20/10 y ve ajustando; lo importante es ahorrar algo cada mes." },
+    ],
+  },
+  {
+    slug: "metodo-bola-de-nieve-o-avalancha",
+    short: "Bola de nieve o avalancha",
+    emoji: "❄️",
+    title: "Método bola de nieve vs. avalancha: cuál conviene para pagar tus deudas",
+    h1: "Método bola de nieve o avalancha: cuál te saca antes de deudas",
+    description:
+      "Diferencias entre el método bola de nieve y el método avalancha para pagar deudas, con un ejemplo en números, ventajas de cada uno y cómo elegir el que vas a terminar.",
+    keywords: [
+      "método bola de nieve",
+      "método avalancha",
+      "bola de nieve vs avalancha",
+      "cómo pagar varias deudas",
+      "qué deuda pagar primero",
+      "snowball deudas",
+    ],
+    answer:
+      "Los dos métodos pagan el mínimo de todas las deudas y ponen el dinero extra en una sola. La bola de nieve ataca primero la deuda más pequeña, para cerrar una pronto y ganar motivación. La avalancha ataca primero la de mayor interés, y así pagas menos intereses en total. Si tus intereses son muy distintos, la avalancha ahorra más; si te cuesta la constancia, la bola de nieve suele ser la que se termina.",
+    sections: [
+      {
+        h2: "Cómo funciona el método bola de nieve",
+        steps: [
+          { name: "Ordena tus deudas de menor a mayor saldo", text: "Sin importar el interés." },
+          { name: "Paga el mínimo en todas", text: "Para no caer en mora ni pagar recargos." },
+          { name: "Todo el extra va a la más pequeña", text: "Hasta liquidarla." },
+          { name: "Pasa ese pago a la siguiente", text: "Lo que pagabas en la primera se suma al mínimo de la segunda, y así la bola crece." },
+        ],
+      },
+      {
+        h2: "Cómo funciona el método avalancha",
+        steps: [
+          { name: "Ordena tus deudas de mayor a menor interés", text: "Compara la tasa anual de cada una." },
+          { name: "Paga el mínimo en todas", text: "Igual que en la bola de nieve." },
+          { name: "Todo el extra va a la de interés más alto", text: "Normalmente la tarjeta de crédito." },
+          { name: "Pasa ese pago a la siguiente más cara", text: "Hasta terminar con todas." },
+        ],
+      },
+      {
+        h2: "Ejemplo en números",
+        paragraphs: [
+          "Imagina tres deudas: una tarjeta de 2,000 dólares al 36 % anual, un préstamo personal de 5,000 al 18 % y una compra a cuotas de 600 al 0 %. Puedes pagar 400 dólares al mes en total.",
+          "Con la bola de nieve, primero liquidas la compra a cuotas de 600: la cierras en pocos meses y sientes el avance. Con la avalancha, primero vas por la tarjeta al 36 %: tardas más en cerrar la primera deuda, pero pagas bastante menos intereses en total y normalmente terminas antes.",
+          "La diferencia crece cuanto más distintos son los intereses. Si todas tus deudas tienen un interés parecido, los dos métodos dan casi lo mismo y conviene la bola de nieve por la motivación.",
+        ],
+      },
+      {
+        h2: "Cuál elegir",
+        bullets: [
+          "Elige avalancha si tienes una deuda con interés mucho más alto que las demás y eres constante.",
+          "Elige bola de nieve si te desanimas fácil o si tienes muchas deudas pequeñas.",
+          "En cualquier caso, deja de usar la tarjeta mientras pagas y junta un colchón pequeño para imprevistos.",
+          "Lo que más importa no es el método, sino no soltarlo y encadenar los pagos.",
+        ],
+      },
+    ],
+    monavi: {
+      title: "Compara los dos métodos con tus deudas en MonAvi",
+      points: [
+        "«Tu fecha de libertad» calcula, con tus deudas reales, cuándo terminas con el método bola de nieve y con el método avalancha.",
+        "Te muestra cuánto se adelanta tu fecha si pagas algo extra cada mes.",
+        "Te avisa antes de la fecha de corte y de pago de tus tarjetas.",
+      ],
+    },
+    faq: [
+      { q: "¿Qué método es mejor para pagar deudas?", a: "Matemáticamente, la avalancha (mayor interés primero) porque pagas menos intereses. En la práctica, la bola de nieve funciona muy bien porque cerrar deudas pronto motiva a seguir. El mejor es el que vas a terminar." },
+      { q: "¿Puedo combinar los dos métodos?", a: "Sí. Muchas personas cierran primero una o dos deudas muy pequeñas para ganar impulso y luego pasan a la de mayor interés." },
+      { q: "¿Dónde veo el interés de cada deuda?", a: "En tu estado de cuenta o contrato aparece la tasa de interés, normalmente anual. Si solo ves una tasa mensual, multiplícala por 12 para compararlas." },
+    ],
+  },
+  {
+    slug: "como-dejar-de-vivir-al-dia",
+    short: "Dejar de vivir al día",
+    emoji: "📆",
+    title: "Cómo dejar de vivir al día (de quincena en quincena): 7 pasos",
+    h1: "Cómo dejar de vivir de quincena en quincena",
+    description:
+      "Si el dinero se te acaba antes de la próxima quincena, estos 7 pasos te ayudan a salir del ciclo: un mes de colchón, presupuesto por quincena, págate primero y menos deudas.",
+    keywords: [
+      "cómo dejar de vivir al día",
+      "vivir de quincena en quincena",
+      "no me alcanza el sueldo",
+      "el dinero no me alcanza",
+      "cómo llegar a fin de mes",
+      "cómo organizar mi quincena",
+    ],
+    answer:
+      "Para dejar de vivir al día: haz un presupuesto por quincena que cubra primero lo indispensable, anota cada gasto para cerrar fugas, aparta algo apenas cobras aunque sea poco, deja de usar la tarjeta para llegar a fin de mes y junta poco a poco un mes de gastos de colchón. Cuando tengas ese mes ahorrado, empiezas a pagar el mes con el dinero del mes anterior y el ciclo se rompe.",
+    sections: [
+      {
+        h2: "Por qué el dinero no alcanza hasta la próxima quincena",
+        paragraphs: [
+          "Casi nunca es un solo gasto grande. Es la suma de pagos que caen todos en la misma quincena, gastos pequeños que no se anotan, intereses de la tarjeta y cero colchón para imprevistos. Cuando algo sale mal, se tapa con la tarjeta o con un préstamo, y el siguiente mes empieza más corto.",
+        ],
+      },
+      {
+        h2: "7 pasos para salir del ciclo",
+        steps: [
+          { name: "Haz un calendario de pagos", text: "Anota qué pagas en la primera quincena (alquiler, por ejemplo) y qué en la segunda (servicios, tarjeta). Así sabes cuánto necesitas de cada pago." },
+          { name: "Presupuesto por quincena", text: "Divide tus gastos variables (comida, transporte) entre las dos quincenas para no gastarte todo en los primeros días." },
+          { name: "Anota cada gasto", text: "Durante un mes, todo. Vas a encontrar fugas que puedes cerrar sin sufrir." },
+          { name: "Págate primero, aunque sea poco", text: "Apenas cobras, aparta un 5 % o un 10 %. Lo que no ves, no lo gastas." },
+          { name: "Deja de financiar el día a día", text: "Si usas la tarjeta para llegar al cobro, el próximo mes empiezas debiendo. Usa débito o efectivo para los gastos del día." },
+          { name: "Junta un mes de gastos", text: "Es la meta que rompe el ciclo: cuando tienes un mes entero ahorrado, pagas el mes con el sueldo del mes anterior y la quincena deja de mandarte." },
+          { name: "Revisa cada semana", text: "Cinco minutos los domingos para ver cuánto te queda y qué viene. Los problemas se ven antes de que lleguen." },
+        ],
+      },
+      {
+        h2: "Si de verdad no alcanza",
+        bullets: [
+          "Revisa los gastos fijos grandes: alquiler, carro, planes de celular e internet, seguros.",
+          "Renegocia deudas caras o pide pasar la tarjeta a un plan de cuotas con menor interés.",
+          "Vende lo que no usas y destina ese dinero al colchón.",
+          "Busca un ingreso extra temporal y mándalo completo al fondo de emergencia o a la deuda más cara.",
+        ],
+      },
+    ],
+    monavi: {
+      title: "Cómo te ayuda MonAvi a llegar a fin de mes",
+      points: [
+        "Te avisa si estás gastando más de lo que te entra o si se están agotando tus reservas.",
+        "«Págate primero» te propone apartar una parte cada vez que anotas un ingreso.",
+        "Fondo de emergencia por escalones: primero un colchón pequeño, luego 1, 3 y 6 meses de gastos.",
+        "Ves cada día cuánto te queda en cada cuenta y en cada presupuesto.",
+      ],
+    },
+    faq: [
+      { q: "¿Cuánto tarda dejar de vivir al día?", a: "Depende de cuánto puedas apartar. Con un 10 % de tu ingreso, juntar un mes de gastos toma alrededor de un año; con recortes y algún ingreso extra puede ser mucho menos." },
+      { q: "¿Qué hago primero, ahorrar o pagar deudas?", a: "Junta un colchón pequeño para imprevistos, luego ataca las deudas caras y después completa tu mes de gastos ahorrado." },
+      { q: "¿Sirve si cobro mensual y no quincenal?", a: "Sí. Divide tu presupuesto en semanas y aparta el ahorro el mismo día que cobras." },
+    ],
+  },
+  {
+    slug: "como-controlar-mis-gastos",
+    short: "Cómo controlar tus gastos",
+    emoji: "🧾",
+    title: "Cómo controlar tus gastos personales: método simple y app gratis",
+    h1: "Cómo controlar tus gastos sin volverte loco",
+    description:
+      "Cómo llevar el control de tus gastos personales de forma simple: qué anotar, qué categorías usar, cuánto tiempo toma y qué app usar para anotar gastos con la voz.",
+    keywords: [
+      "cómo controlar mis gastos",
+      "control de gastos personales",
+      "app para controlar gastos",
+      "cómo llevar un registro de gastos",
+      "app para anotar gastos",
+      "categorías de gastos personales",
+    ],
+    answer:
+      "Para controlar tus gastos: anota cada gasto en el momento (con una app o con la voz toma segundos), usa pocas categorías (vivienda, comida, transporte, servicios, deudas, gustos, ahorro), compara cada semana lo gastado con tu presupuesto y ajusta. Lo que más importa no es la herramienta, sino anotar siempre y revisar cada semana.",
+    sections: [
+      {
+        h2: "Por qué controlar tus gastos",
+        paragraphs: [
+          "No se puede mejorar lo que no se mide. Cuando anotas tus gastos durante un mes, aparecen cosas que no veías: cuánto se va en delivery, suscripciones olvidadas o comisiones. Con esa información decides tú a dónde va tu dinero, en vez de descubrirlo a fin de mes.",
+        ],
+      },
+      {
+        h2: "Cómo llevar el control en 5 pasos",
+        steps: [
+          { name: "Elige una sola herramienta", text: "Una app, una hoja de cálculo o una libreta. La mejor es la que vas a usar todos los días; una app con voz suele ser la más rápida." },
+          { name: "Usa pocas categorías", text: "Entre 6 y 10 bastan: vivienda, comida, transporte, servicios, salud, deudas, gustos y ahorro. Demasiadas categorías cansan." },
+          { name: "Anota en el momento", text: "Si lo dejas para la noche, se te olvidan los gastos pequeños. Anotar al pagar toma segundos." },
+          { name: "Revisa cada semana", text: "Compara lo gastado con tu presupuesto y mira qué categoría se está pasando." },
+          { name: "Ajusta y repite", text: "Al final del mes, decide qué recortas y a dónde va lo que ahorras." },
+        ],
+      },
+      {
+        h2: "Errores comunes",
+        bullets: [
+          "Anotar solo los gastos grandes: los pequeños son los que más sorprenden.",
+          "Abandonar porque un día se te olvidó: retoma al siguiente, no hace falta perfección.",
+          "Anotar y no revisar nunca: el valor está en mirar los números y decidir.",
+          "Mezclar los gastos del negocio con los personales.",
+        ],
+      },
+    ],
+    monavi: {
+      title: "Controla tus gastos con MonAvi",
+      points: [
+        "Di «gasté 12 en almuerzo» y queda anotado; también puedes escribirlo o escanear tu factura.",
+        "Los pagos con Apple Pay se anotan solos en la cuenta de esa tarjeta.",
+        "Presupuesto recomendado por categorías según tus ingresos.",
+        "Pregúntale «¿cuánto gasté el mes pasado?» y te responde con tus números.",
+        "No necesitas conectar tu banco.",
+      ],
+    },
+    faq: [
+      { q: "¿Cuál es la mejor app para controlar gastos?", a: "La que uses todos los días. MonAvi está hecha para que anotar tome segundos: con la voz, escribiendo o escaneando la factura, y los pagos con Apple Pay se anotan solos." },
+      { q: "¿Cuánto tiempo tengo que anotar mis gastos?", a: "Al menos un mes completo para ver tus patrones. Lo ideal es convertirlo en hábito, porque toma segundos al día." },
+      { q: "¿Es mejor una app o una hoja de Excel?", a: "Una hoja de cálculo funciona si la llenas cada día. Una app es más rápida porque la tienes en el bolsillo al momento de pagar." },
+    ],
+  },
+  {
+    slug: "como-salir-de-deudas-en-colombia",
+    short: "Salir de deudas en Colombia",
+    emoji: "🇨🇴",
+    title: "Cómo salir de deudas en Colombia: plan, centrales de riesgo y tus derechos",
+    h1: "Cómo salir de deudas en Colombia paso a paso",
+    description:
+      "Guía para salir de deudas en Colombia: plan de pagos en pesos, cómo negociar con el banco, qué pasa con DataCrédito y TransUnion, la ley de borrón y cuenta nueva y la insolvencia de persona natural.",
+    keywords: [
+      "cómo salir de deudas en Colombia",
+      "salir de deudas Colombia",
+      "reportado en DataCrédito qué hago",
+      "ley de borrón y cuenta nueva",
+      "insolvencia persona natural Colombia",
+      "negociar deudas con el banco Colombia",
+    ],
+    answer:
+      "Para salir de deudas en Colombia: haz la lista de tus deudas con saldo, tasa y cuota; deja de usar las tarjetas; paga el mínimo de todas y concentra el dinero extra en una (la de mayor tasa o la más pequeña); y si ya no puedes pagar, negocia con el banco antes de caer en mora. Si te reportaron en las centrales de riesgo, pagar y ponerte al día es lo que hace que el reporte negativo deje de mostrarse con el tiempo.",
+    sections: [
+      {
+        h2: "Plan para pagar tus deudas en pesos",
+        steps: [
+          { name: "Lista todas tus deudas", text: "Tarjetas de crédito, libranzas, créditos de libre inversión, del carro, compras a cuotas en almacenes y préstamos de familiares. Para cada una: saldo, tasa efectiva anual y cuota." },
+          { name: "Congela las tarjetas", text: "No uses las tarjetas mientras pagas. Diferir compras a muchas cuotas parece cómodo, pero suma intereses." },
+          { name: "Arma tu presupuesto", text: "Calcula cuánto te entra y cuánto puedes destinar cada mes a deudas sin dejar de cubrir lo básico." },
+          { name: "Elige el orden", text: "Paga el mínimo en todas y el extra a la de mayor tasa (avalancha) o a la de menor saldo (bola de nieve)." },
+          { name: "Usa la prima y los ingresos extra", text: "Las primas de junio y diciembre y cualquier ingreso extra pueden adelantar meses tu fecha de libertad si van directo a la deuda más cara." },
+        ],
+      },
+      {
+        h2: "Cómo negociar con el banco",
+        paragraphs: [
+          "Si ves que no vas a poder pagar, habla con tu banco antes de atrasarte. Puedes pedir ampliar el plazo, bajar la cuota, unificar deudas en un solo crédito con menor tasa (compra de cartera) o un acuerdo de pago. Pide siempre las condiciones por escrito y compara la tasa y el costo total, no solo la cuota.",
+          "Si tienes un problema con una entidad financiera, puedes acudir a su Defensor del Consumidor Financiero o presentar una queja ante la Superintendencia Financiera de Colombia.",
+        ],
+      },
+      {
+        h2: "Centrales de riesgo: DataCrédito y TransUnion",
+        paragraphs: [
+          "Cuando te atrasas, la entidad puede reportarte en las centrales de riesgo, como DataCrédito Experian y TransUnion. Antes de un reporte negativo deben avisarte para que puedas pagar.",
+          "La ley de borrón y cuenta nueva (Ley 2157 de 2021) fijó que, cuando pagas, el dato negativo se mantiene por un tiempo limitado: el doble de lo que duró la mora, con un máximo de cuatro años. Por eso ponerte al día cuanto antes es lo que más ayuda a tu historial. Puedes consultar tu historial en las centrales de riesgo.",
+        ],
+      },
+      {
+        h2: "Si ya no puedes pagar: insolvencia de persona natural",
+        paragraphs: [
+          "Si estás en mora con varios acreedores y no puedes cumplir, existe el trámite de insolvencia de persona natural no comerciante, previsto en el Código General del Proceso. Se adelanta ante centros de conciliación autorizados o notarías y permite negociar un acuerdo de pago con todos los acreedores a la vez. Tiene requisitos y consecuencias, así que conviene asesorarse antes.",
+        ],
+      },
+      {
+        h2: "Cuidado con",
+        bullets: [
+          "Préstamos «gota a gota» o informales: cobran intereses altísimos y usan cobros abusivos.",
+          "Empresas que prometen «borrarte» de las centrales de riesgo a cambio de dinero.",
+          "Pedir un crédito nuevo para pagar las cuotas de otro sin bajar la tasa.",
+        ],
+      },
+    ],
+    monavi: {
+      title: "Cómo te ayuda MonAvi en Colombia",
+      points: [
+        "Funciona en pesos colombianos.",
+        "«Tu fecha de libertad» calcula cuándo terminas de pagar tus deudas, con el método bola de nieve o avalancha, y cuánto se adelanta si abonas algo extra.",
+        "Te avisa antes de la fecha de corte y de pago de tus tarjetas.",
+        "Presupuesto recomendado según tus ingresos y anotación de gastos con la voz.",
+      ],
+    },
+    faq: [
+      { q: "¿Cuánto tiempo dura un reporte negativo en DataCrédito?", a: "Según la ley de borrón y cuenta nueva, cuando pagas, el dato negativo se mantiene el doble del tiempo que duró la mora, con un máximo de cuatro años. Si no pagas, la situación es distinta, por eso conviene ponerse al día." },
+      { q: "¿Conviene hacer compra de cartera?", a: "Conviene si la nueva tasa es claramente menor, el plazo no se alarga demasiado y dejas de usar las tarjetas que pagaste. Compara siempre el costo total." },
+      { q: "¿Qué es la insolvencia de persona natural?", a: "Es un trámite para personas que no son comerciantes y no pueden pagar sus deudas. Permite negociar un acuerdo con todos los acreedores ante un centro de conciliación o una notaría. Es recomendable asesorarse antes de iniciarlo." },
+    ],
+  },
+  {
+    slug: "como-salir-de-deudas-en-panama",
+    short: "Salir de deudas en Panamá",
+    emoji: "🇵🇦",
+    title: "Cómo salir de deudas en Panamá: plan de pagos, APC y descuento directo",
+    h1: "Cómo salir de deudas en Panamá paso a paso",
+    description:
+      "Guía para salir de deudas en Panamá: cómo ordenar tarjetas y préstamos personales, qué es la APC, cuidado con el descuento directo, cómo negociar con el banco y dónde presentar una queja.",
+    keywords: [
+      "cómo salir de deudas en Panamá",
+      "salir de deudas Panamá",
+      "APC Panamá qué es",
+      "estoy en la APC qué hago",
+      "descuento directo Panamá",
+      "préstamo personal Panamá deudas",
+    ],
+    answer:
+      "Para salir de deudas en Panamá: lista tus tarjetas, préstamos personales y descuentos directos con su saldo, interés y letra; deja de usar las tarjetas; paga el mínimo de todas y concentra el dinero extra en una sola; y habla con tu banco antes de atrasarte para reestructurar. Tu comportamiento de pago queda en tu historial de la APC, así que ponerte al día cuanto antes es lo que más te ayuda.",
+    sections: [
+      {
+        h2: "Plan para pagar tus deudas",
+        steps: [
+          { name: "Haz la lista completa", text: "Tarjetas de crédito, préstamos personales, préstamo de auto, compras a plazos en almacenes y descuentos directos. Para cada una: saldo, tasa de interés y letra mensual." },
+          { name: "Mira cuánto te queda libre", text: "Con los descuentos directos, el salario que llega a tu cuenta puede ser mucho menor que tu salario bruto. Haz tu presupuesto con lo que realmente te depositan." },
+          { name: "Deja de usar las tarjetas", text: "Mientras pagas, paga con débito o efectivo. Si sigues usando la tarjeta, la deuda no baja." },
+          { name: "Concentra el pago extra", text: "Paga el mínimo en todas y lo extra a la de mayor interés (normalmente la tarjeta) o a la más pequeña." },
+          { name: "Usa el décimo tercer mes", text: "Las partidas del décimo tercer mes y cualquier ingreso extra pueden adelantar tu fecha de libertad si van completas a la deuda más cara." },
+        ],
+      },
+      {
+        h2: "Qué es la APC",
+        paragraphs: [
+          "La APC (Asociación Panameña de Crédito) lleva el historial de crédito de las personas en Panamá. Bancos, financieras y comercios consultan tu historial antes de prestarte, y en él se ve si pagas a tiempo o si tienes atrasos.",
+          "Si tienes atrasos, lo más importante es pagar o llegar a un arreglo y cumplirlo: el historial reflejará que te pusiste al día. Desconfía de quien te ofrezca «limpiarte la APC» a cambio de dinero.",
+        ],
+      },
+      {
+        h2: "Cuidado con el descuento directo",
+        paragraphs: [
+          "El descuento directo hace que la letra se cobre de tu salario antes de que llegue a tu cuenta. Es cómodo, pero facilita acumular préstamos y que tu salario neto se reduzca tanto que termines usando la tarjeta para vivir.",
+          "Antes de aceptar un préstamo nuevo con descuento directo, revisa cuánto te quedará libre cada quincena y si el préstamo realmente baja el interés que pagas hoy.",
+        ],
+      },
+      {
+        h2: "Cómo negociar con el banco",
+        bullets: [
+          "Habla con el banco antes de atrasarte: puedes pedir una reestructuración, más plazo o pasar la tarjeta a un préstamo con menor interés.",
+          "Compara siempre el costo total, no solo la letra: una letra más baja con un plazo mucho más largo puede salirte más cara.",
+          "Pide todo por escrito.",
+          "Si tienes un problema con un banco, puedes presentar una queja ante la Superintendencia de Bancos de Panamá.",
+        ],
+      },
+    ],
+    monavi: {
+      title: "Cómo te ayuda MonAvi en Panamá",
+      points: [
+        "«Tu fecha de libertad» calcula cuándo terminas de pagar tus deudas, con el método bola de nieve o avalancha.",
+        "Te avisa antes de la fecha de corte y de pago de tus tarjetas.",
+        "Te recomienda un presupuesto según lo que realmente te depositan.",
+        "Gana 1 % de cashback escaneando tus facturas electrónicas verificadas por la DGI y úsalo en comercios aliados.",
+      ],
+    },
+    faq: [
+      { q: "¿Cómo salgo de la APC?", a: "No se trata de «salir», sino de mejorar tu historial: paga lo atrasado o llega a un arreglo y cúmplelo. Con el tiempo, los pagos a tiempo pesan más que los atrasos antiguos." },
+      { q: "¿Conviene consolidar mis deudas en un préstamo personal?", a: "Solo si el interés es claramente menor, el plazo no se alarga demasiado y dejas de usar las tarjetas que pagaste. Si las vuelves a llenar, tendrás las dos deudas." },
+      { q: "¿Puedo pedir que me bajen la letra?", a: "Sí, puedes pedir una reestructuración al banco. Hazlo antes de atrasarte y compara el costo total del nuevo plan." },
+    ],
+  },
 ];
 
 export function guideBySlug(slug: string): Guide | undefined {

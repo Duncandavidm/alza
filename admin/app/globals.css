@@ -3143,3 +3143,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) { .gd-cards a { transition: none; } }
 a.al-logo { color: #fff !important; text-decoration: none; }
+.gd-more { margin: 20px 0 0; }
+.gd-more a { color: var(--al-teal-d); font-weight: 700; text-decoration: none; }
+.gd-more a:hover { text-decoration: underline; }

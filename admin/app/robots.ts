@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { INDEXNOW_KEY } from "../lib/indexnow";
 
 // Lo público (descarga, guías, legales) se puede indexar; el panel no.
 // Los buscadores con IA (ChatGPT, Claude, Perplexity, Gemini…) tienen
 // permiso explícito para leer y recomendar las páginas públicas.
-const PUBLIC = ["/_next/", "/monavi-mark.svg", "/icon.svg", "/descargar", "/guias", "/aliados", "/support", "/privacy", "/terms", "/legal", "/en", "/llms.txt"];
+const PUBLIC = ["/_next/", "/monavi-mark.svg", "/icon.svg", "/descargar", "/guias", "/aliados", "/support", "/privacy", "/terms", "/legal", "/en", "/llms.txt", `/${INDEXNOW_KEY}.txt`];
 const PRIVATE = ["/login", "/canjear", "/propuesta", "/email", "/api/"];
 const AI_BOTS = [
   "GPTBot",

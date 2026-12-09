@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME, isValidSessionToken } from "./lib/auth";
+import { INDEXNOW_KEY } from "./lib/indexnow";
 
 // Paginas publicas de MonAvi (la app de consumo, no el panel admin) que
 // viven en este mismo proyecto de Vercel a proposito: Apple exige una
@@ -12,7 +13,7 @@ import { SESSION_COOKIE_NAME, isValidSessionToken } from "./lib/auth";
 // el codigo de canje del cliente con el PIN de su comercio: su server
 // action solo llama a la RPC merchant_redeem (que verifica el PIN y
 // limita los intentos fallidos por IP).
-const PUBLIC_PATHS = ["/login", "/privacy", "/terms", "/en/privacy", "/en/terms", "/legal", "/support", "/aliados", "/propuesta", "/canjear", "/descargar", "/canjear-sw.js", "/canjear-offline.html", "/email", "/guias", "/robots.txt", "/sitemap.xml", "/llms.txt"];
+const PUBLIC_PATHS = ["/login", "/privacy", "/terms", "/en/privacy", "/en/terms", "/legal", "/support", "/aliados", "/propuesta", "/canjear", "/descargar", "/canjear-sw.js", "/canjear-offline.html", "/email", "/guias", "/robots.txt", "/sitemap.xml", "/llms.txt", `/${INDEXNOW_KEY}.txt`];
 
 const SUPABASE_ORIGIN = (() => {
   try {

@@ -134,6 +134,17 @@ private sealed interface HoySheet {
     data object DatePicker : HoySheet
 }
 
+/**
+ * Pedidos de fuera para Hoy (iOS: `NotificationRouter.quickAddRequestedAt` y la captura por voz):
+ * monavi://add abre Anotar movimiento y monavi://voice lo abre escuchando. Lo llena `MainScreen`;
+ * Hoy lo atiende en cuanto está en pantalla.
+ */
+object HoyRequests {
+    data class QuickAdd(val voice: Boolean)
+
+    var pendingQuickAdd by mutableStateOf<QuickAdd?>(null)
+}
+
 /** Lo que vive solo en la pantalla (no en el modelo): buscar, "ocultar por ahora", etc. */
 class HoyUiState {
     var isSearching by mutableStateOf(false)
@@ -344,6 +355,15 @@ private fun DayJournalHost(backend: DashboardBackend) {
         onDebtPayment = { sheet = HoySheet.DebtPayment },
         onSavingsContribution = { sheet = HoySheet.SavingsContribution },
     )
+
+    // monavi://add o monavi://voice: Hoy vuelve a su raíz y abre Anotar (encima de lo que hubiera).
+    val externalQuickAdd = HoyRequests.pendingQuickAdd
+    LaunchedEffect(externalQuickAdd) {
+        val request = externalQuickAdd ?: return@LaunchedEffect
+        HoyRequests.pendingQuickAdd = null
+        route = null
+        sheet = HoySheet.QuickAdd(voice = request.voice)
+    }
 
     LaunchedEffect(model.searchQuery) {
         val uid = userId ?: return@LaunchedEffect

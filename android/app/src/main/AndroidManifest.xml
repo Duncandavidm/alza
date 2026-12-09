@@ -28,13 +28,46 @@
         android:label="@string/app_name"
         android:supportsRtl="false"
         android:theme="@style/Theme.MonAvi.Starting">
+        <!-- singleTask: un enlace o una factura compartida trae la app abierta (onNewIntent),
+             como iOS cambia a MonAvi. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- monavi://scan (abre la cámara), monavi://add (Anotar) y monavi://voice
+                 (CFBundleURLTypes de iOS). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="monavi" />
+            </intent-filter>
+            <!-- "Compartir → MonAvi" con la factura en PDF o foto (CFBundleDocumentTypes de iOS:
+                 PDF, JPEG, PNG y HEIC): se lee su QR y se abre la revisión. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/jpeg" />
+                <data android:mimeType="image/png" />
+                <data android:mimeType="image/heic" />
+                <data android:mimeType="image/heif" />
+            </intent-filter>
+            <!-- "Abrir con → MonAvi" desde Archivos o el correo. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="image/jpeg" />
+                <data android:mimeType="image/png" />
+                <data android:mimeType="image/heic" />
+                <data android:mimeType="image/heif" />
             </intent-filter>
         </activity>
         <!-- Ajustes > Exportar CSV: compartir el archivo exportado (features/settings). -->

@@ -24,38 +24,20 @@ jobs:
       - run: brew install xcodegen && xcodegen generate
       - name: Compilar Release para iPhone
         run: |
-          set -o pipefail
           xcodebuild build \
             -project MonAvi.xcodeproj \
             -scheme MonAvi \
             -configuration Release \
             -destination "generic/platform=iOS" \
+            -derivedDataPath dd \
             CODE_SIGNING_ALLOWED=NO \
-            OTHER_SWIFT_FLAGS="-Xllvm -warn-stack-size=16384" \
-            > build.log 2>&1 && echo BUILD_OK || true
-          grep -iE "error|fail" build.log | sort -u | head -80
-          tail -40 build.log
-      - name: Marcos de pila de más de 16 KB
+            > build.log 2>&1 && echo BUILD_OK || (grep -E "error:" build.log | sort -u | head -60; tail -30 build.log; exit 1)
+      - name: Marcos de pila más grandes (bytes)
         run: |
-          grep -E "stack frame size|stack size" build.log | sed -E 's#.*/MonAvi/#MonAvi/#' | sort -u > frames.txt || true
-          python3 - <<'PY'
-          import re
-          rows=[]
-          for l in open('frames.txt'):
-              m=re.search(r'stack frame size \((\d+)\).*?function \'?([^\']+)', l) or re.search(r'(\d+) bytes.*?in function \'?([^\']+)', l)
-              if m: rows.append((int(m.group(1)), m.group(2).strip(), l.split(':')[0]))
-          rows.sort(reverse=True)
-          for s,f,p in rows[:80]:
-              print(f"{s:>9}  {p}  {f}")
-          print(len(rows), "funciones")
-          PY
-          head -c 20000 frames.txt
-      - name: Demangle
-        run: |
-          grep -oE "\\\$s[A-Za-z0-9_]+" frames.txt | sort -u | head -200 | xcrun swift-demangle --simplified | head -200 || true
+          BIN=$(find dd/Build/Products/Release-iphoneos -path "*MonAvi.app/MonAvi" | head -1)
+          echo "$BIN"
+          python3 .github/stack_frames.py "$BIN" | tee frames.txt
       - uses: actions/upload-artifact@v4
         with:
           name: stack-audit
-          path: |
-            frames.txt
-            build.log
+          path: frames.txt

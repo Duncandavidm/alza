@@ -16,3 +16,6 @@ xcuserdata/
 
 .DS_Store
 capturas-appstore/
+
+# Copias de trabajo temporales de Claude Code (agentes en paralelo).
+.claude/worktrees/

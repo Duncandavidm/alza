@@ -42,6 +42,7 @@ import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.bold
 import app.monavi.ui.theme.weight
 import java.math.BigDecimal
+import app.monavi.core.i18n.tr
 
 /** `FinancialSnapshot.Health.color`. */
 @Composable
@@ -67,7 +68,7 @@ fun FinancialSnapshotSections(snapshot: FinancialSnapshot, name: String = "", sh
             Column(Modifier.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (snapshot.hasEnoughData) {
                     Text(
-                        if (name.isEmpty()) "Tu salud financiera" else "$name, tu salud financiera",
+                        if (name.isEmpty()) tr("Tu salud financiera") else tr("%@, tu salud financiera", name),
                         style = type.subheadline.weight(FontWeight.SemiBold),
                         color = colors.secondaryLabel,
                     )
@@ -79,7 +80,7 @@ fun FinancialSnapshotSections(snapshot: FinancialSnapshot, name: String = "", sh
                     HealthLevelLadder(snapshot.health, Modifier.padding(top = 2.dp))
                 } else {
                     Text("🩺", fontSize = 44.sp)
-                    Text("Anota tus ingresos para conocer tu salud financiera", style = type.title3.bold(), color = colors.label)
+                    Text(tr("Anota tus ingresos para conocer tu salud financiera"), style = type.title3.bold(), color = colors.label)
                 }
                 Text(snapshot.sourceText, style = type.footnote, color = colors.secondaryLabel)
             }
@@ -87,10 +88,10 @@ fun FinancialSnapshotSections(snapshot: FinancialSnapshot, name: String = "", sh
     }
     if (snapshot.hasEnoughData) {
         val next = snapshot.health.next
-        FormSection(header = if (next != null) "Para pasar a ${next.emoji} ${next.title}" else "Tu siguiente reto") {
+        FormSection(header = if (next != null) tr("Para pasar a %@ %@", next.emoji, next.title) else tr("Tu siguiente reto")) {
             row { SnapshotLineRow(snapshot.nextStep, bold = true) }
         }
-        FormSection(header = "Lo que medimos") {
+        FormSection(header = tr("Lo que medimos")) {
             snapshot.indicators.forEach { indicator ->
                 row {
                     Row(Modifier.padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -107,14 +108,14 @@ fun FinancialSnapshotSections(snapshot: FinancialSnapshot, name: String = "", sh
         FormSection { row { DebtAlertCard(alert) } }
     }
     if (snapshot.totalDebt.signum() > 0) {
-        FormSection(header = "Tus deudas frente a tus ingresos") { row { DebtVersusIncomeRows(snapshot) } }
+        FormSection(header = tr("Tus deudas frente a tus ingresos")) { row { DebtVersusIncomeRows(snapshot) } }
     }
     if (snapshot.income.signum() > 0) {
-        FormSection(header = "A dónde va tu ingreso fijo") { row { MoneySplitBar(snapshot, animate) } }
+        FormSection(header = tr("A dónde va tu ingreso fijo")) { row { MoneySplitBar(snapshot, animate) } }
     }
     snapshot.creditUtilization?.let { utilization ->
         val zero = BigDecimal.ZERO
-        FormSection(header = "Uso de tus tarjetas") {
+        FormSection(header = tr("Uso de tus tarjetas")) {
             row {
                 CreditUseRow(
                     utilization,
@@ -124,15 +125,15 @@ fun FinancialSnapshotSections(snapshot: FinancialSnapshot, name: String = "", sh
             }
         }
     }
-    FormSection(header = "Lo que vemos") {
+    FormSection(header = tr("Lo que vemos")) {
         snapshot.observations.forEach { line -> row { SnapshotLineRow(line) } }
     }
     FormSection(
-        header = "Cómo vamos a mejorar",
+        header = tr("Cómo vamos a mejorar"),
         footer = if (showRevisitHint) {
-            "MonAvi te va a recordar tus pagos fijos y te avisará cómo vas. Puedes volver a ver este análisis en Análisis > Tu salud financiera."
+            tr("MonAvi te va a recordar tus pagos fijos y te avisará cómo vas. Puedes volver a ver este análisis en Análisis > Tu salud financiera.")
         } else {
-            "Se calcula con tus pagos fijos, deudas y cuentas en MonAvi. Si algo cambió, actualízalo y vuelve aquí."
+            tr("Se calcula con tus pagos fijos, deudas y cuentas en MonAvi. Si algo cambió, actualízalo y vuelve aquí.")
         },
     ) {
         snapshot.plan.forEach { line -> row { SnapshotLineRow(line, bold = true) } }
@@ -142,7 +143,7 @@ fun FinancialSnapshotSections(snapshot: FinancialSnapshot, name: String = "", sh
 @Composable
 fun HealthLevelLadder(current: FinancialSnapshot.Health, modifier: Modifier = Modifier) {
     Column(
-        modifier.clearAndSetSemantics { contentDescription = "Nivel: ${current.title}" },
+        modifier.clearAndSetSemantics { contentDescription = tr("Nivel: %@", current.title) },
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -188,9 +189,9 @@ private fun MoneySplitBar(snapshot: FinancialSnapshot, animate: Boolean) {
     data class Part(val id: String, val value: BigDecimal, val color: Color)
     val free = maxOf(snapshot.freeMoney, BigDecimal.ZERO)
     val parts = listOf(
-        Part("Gastos fijos", snapshot.fixedExpenses, Color(0xFF3D78D9)),
-        Part("Deudas", snapshot.debtPayments, Color(0xFFED8C2E)),
-        Part("Libre", free, MonAviBrand.primary),
+        Part(tr("Gastos fijos"), snapshot.fixedExpenses, Color(0xFF3D78D9)),
+        Part(tr("Deudas"), snapshot.debtPayments, Color(0xFFED8C2E)),
+        Part(tr("Libre"), free, MonAviBrand.primary),
     ).filter { it.value.signum() > 0 }
     val total = maxOf(parts.fold(BigDecimal.ZERO) { a, p -> a + p.value }, BigDecimal.ONE)
     val appeared = remember { Animatable(if (animate) 0f else 1f) }
@@ -232,7 +233,7 @@ private fun MoneySplitBar(snapshot: FinancialSnapshot, animate: Boolean) {
         }
         if (snapshot.freeMoney.signum() < 0) {
             Text(
-                "Te faltan ${FinancialSnapshot.money(snapshot.freeMoney.negate())} al mes para cubrir lo fijo.",
+                tr("Te faltan %@ al mes para cubrir lo fijo.", FinancialSnapshot.money(snapshot.freeMoney.negate())),
                 style = type.footnote.weight(FontWeight.SemiBold),
                 color = MonAviTheme.colors.systemRed,
             )
@@ -250,13 +251,13 @@ private fun CreditUseRow(utilization: Double, balance: BigDecimal, limit: BigDec
     val type = MonAviTheme.type
     Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Usas el ${FinancialSnapshot.percent(utilization)} de tu cupo", style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviTheme.colors.label)
+            Text(tr("Usas el %@ de tu cupo", FinancialSnapshot.percent(utilization)), style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviTheme.colors.label)
             Spacer(Modifier.weight(1f))
-            Text("${FinancialSnapshot.money(balance)} de ${FinancialSnapshot.money(limit)}", style = type.footnote, color = MonAviTheme.colors.secondaryLabel)
+            Text(tr("%1$@ de %2$@", FinancialSnapshot.money(balance), FinancialSnapshot.money(limit)), style = type.footnote, color = MonAviTheme.colors.secondaryLabel)
         }
         IosProgressBar(utilization.coerceAtMost(1.0).toFloat(), tint = color)
         Text(
-            if (utilization > 0.3) "Lo ideal es usar menos del 30%: cuida tu historial de crédito." else "Bien: estás por debajo del 30% recomendado.",
+            if (utilization > 0.3) tr("Lo ideal es usar menos del 30%: cuida tu historial de crédito.") else tr("Bien: estás por debajo del 30% recomendado."),
             style = type.caption,
             color = MonAviTheme.colors.secondaryLabel,
         )
@@ -289,18 +290,18 @@ private fun DebtVersusIncomeRows(snapshot: FinancialSnapshot) {
             Text(FinancialSnapshot.money(snapshot.totalDebt), style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviTheme.colors.label)
         }
         snapshot.debtToIncome?.let {
-            Text("Debes el ${FinancialSnapshot.percent(it)} de lo que ganas en un mes.", style = type.footnote, color = MonAviTheme.colors.label)
+            Text(tr("Debes el %@ de lo que ganas en un mes.", FinancialSnapshot.percent(it)), style = type.footnote, color = MonAviTheme.colors.label)
         }
         snapshot.paymentShare?.let { payments ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row {
-                    Text("Pagos de deudas", style = type.footnote, color = MonAviTheme.colors.label)
+                    Text(tr("Pagos de deudas"), style = type.footnote, color = MonAviTheme.colors.label)
                     Spacer(Modifier.weight(1f))
-                    Text("${FinancialSnapshot.percent(payments)} de tus ingresos", style = type.footnote.weight(FontWeight.SemiBold), color = MonAviTheme.colors.label)
+                    Text(tr("%@ de tus ingresos", FinancialSnapshot.percent(payments)), style = type.footnote.weight(FontWeight.SemiBold), color = MonAviTheme.colors.label)
                 }
                 IosProgressBar((payments / 0.6).coerceAtMost(1.0).toFloat(), tint = levelColor)
                 Text(
-                    "Sano: menos de 20% · Cuidado: 20 a 36% · Sobreendeudado: más de 36% de tus ingresos",
+                    tr("Sano: menos de 20% · Cuidado: 20 a 36% · Sobreendeudado: más de 36% de tus ingresos"),
                     style = type.caption2,
                     color = MonAviTheme.colors.secondaryLabel,
                 )

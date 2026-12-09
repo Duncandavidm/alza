@@ -33,6 +33,7 @@ import app.monavi.ui.theme.ContinuousRoundedShape
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.weight
+import app.monavi.core.i18n.tr
 
 private val ShowcaseShape = ContinuousRoundedShape(28.dp)
 private val TileShape = ContinuousRoundedShape(20.dp)
@@ -50,12 +51,12 @@ fun ControlCenterShowcase(modifier: Modifier = Modifier) {
             .clip(ShowcaseShape)
             .background(Brush.verticalGradient(listOf(Color(0xFF383838), Color(0xFF1A1A1A))))
             .padding(18.dp)
-            .clearAndSetSemantics { contentDescription = "Centro de control con los botones Anotar gasto y Escanear factura de MonAvi" },
+            .clearAndSetSemantics { contentDescription = tr("Centro de control con los botones Anotar gasto y Escanear factura de MonAvi") },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Tile(Icons.Filled.AddCircle, "Anotar gasto", Modifier.weight(1f))
-            Tile(Icons.Filled.QrCodeScanner, "Escanear factura", Modifier.weight(1f))
+            Tile(Icons.Filled.AddCircle, tr("Anotar gasto"), Modifier.weight(1f))
+            Tile(Icons.Filled.QrCodeScanner, tr("Escanear factura"), Modifier.weight(1f))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             listOf(Icons.Filled.Wifi, Icons.Filled.FlashlightOn, Icons.Filled.CameraAlt, Icons.Filled.Calculate).forEach { icon ->

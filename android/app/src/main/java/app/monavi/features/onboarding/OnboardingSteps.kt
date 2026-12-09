@@ -65,8 +65,8 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import app.monavi.core.i18n.tr
+import app.monavi.core.i18n.AppLanguage
 
 // Los 16 pasos del Form de OnboardingView.swift, sección por sección.
 
@@ -88,19 +88,19 @@ internal fun OnboardingStepContent(
         4 -> VariableIncomeStep(viewModel)
         5 -> CommonBillsStep(viewModel)
         6 -> FixedItemsStep(
-            header = "¿Qué suscripciones tienes?",
-            caption = "Streaming, música, gimnasio, apps — lo que se cobre solo cada mes.",
-            namePlaceholder = "Nombre (ej. Streaming)",
-            dayLabel = "Día de cobro",
-            addTitle = "Agregar suscripción",
+            header = tr("¿Qué suscripciones tienes?"),
+            caption = tr("Streaming, música, gimnasio, apps — lo que se cobre solo cada mes."),
+            namePlaceholder = tr("Nombre (ej. Streaming)"),
+            dayLabel = tr("Día de cobro"),
+            addTitle = tr("Agregar suscripción"),
             items = viewModel.subscriptions,
         )
         7 -> FixedItemsStep(
-            header = "¿Otras cuentas fijas cada mes?",
-            caption = "Colegio o matricula de tus hijos, mesada que das, préstamos — lo que se repita mes a mes.",
-            namePlaceholder = "Nombre (ej. Colegio)",
-            dayLabel = "Día de pago",
-            addTitle = "Agregar cuenta fija",
+            header = tr("¿Otras cuentas fijas cada mes?"),
+            caption = tr("Colegio o matricula de tus hijos, mesada que das, préstamos — lo que se repita mes a mes."),
+            namePlaceholder = tr("Nombre (ej. Colegio)"),
+            dayLabel = tr("Día de pago"),
+            addTitle = tr("Agregar cuenta fija"),
             items = viewModel.otherFixedItems,
         )
         8 -> DebtsStep(viewModel)
@@ -108,14 +108,14 @@ internal fun OnboardingStepContent(
         10 -> RiskToleranceStep(viewModel)
         11 -> GoalsStep(
             viewModel,
-            header = "Tus metas a corto plazo (1 año)",
-            caption = "Ej. crear un fondo de emergencia, liquidar una deuda, organizar el presupuesto.",
+            header = tr("Tus metas a corto plazo (1 año)"),
+            caption = tr("Ej. crear un fondo de emergencia, liquidar una deuda, organizar el presupuesto."),
             goals = viewModel.shortTermGoals,
         )
         12 -> GoalsStep(
             viewModel,
-            header = "Tus metas a largo plazo (5+ años)",
-            caption = "Ej. educacion de la familia, invertir en bienes raices, independencia financiera.",
+            header = tr("Tus metas a largo plazo (5+ años)"),
+            caption = tr("Ej. educacion de la familia, invertir en bienes raices, independencia financiera."),
             goals = viewModel.longTermGoals,
         )
         13 -> BudgetsStep(viewModel)
@@ -133,30 +133,30 @@ private fun WelcomeStep(viewModel: OnboardingViewModel, offersCountryChoice: Boo
         row {
             Column(Modifier.padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "Organiza tu dinero y gana mientras lo haces.",
+                    tr("Organiza tu dinero y gana mientras lo haces."),
                     style = type.title3.weight(FontWeight.SemiBold).rounded(),
                     color = MonAviTheme.colors.label,
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    WelcomePoint("Tus gastos, ingresos y deudas en un solo lugar")
-                    WelcomePoint("Consejos hechos para ti, no genéricos")
-                    WelcomePoint("Cashback y beneficios con tus facturas")
+                    WelcomePoint(tr("Tus gastos, ingresos y deudas en un solo lugar"))
+                    WelcomePoint(tr("Consejos hechos para ti, no genéricos"))
+                    WelcomePoint(tr("Cashback y beneficios con tus facturas"))
                 }
             }
         }
     }
 
-    FormSection(header = "¿Cómo te llamas?") {
+    FormSection(header = tr("¿Cómo te llamas?")) {
         row {
-            OnbTextField(viewModel.fullName, { viewModel.fullName = it }, "Tu nombre", Modifier.fillMaxWidth().onboardingInput(), capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words)
+            OnbTextField(viewModel.fullName, { viewModel.fullName = it }, tr("Tu nombre"), Modifier.fillMaxWidth().onboardingInput(), capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Words)
         }
     }
 
     if (offersCountryChoice) {
         LaunchedEffect(viewModel.country) { onApplyCountry(viewModel.country) }
         GroupedSection(
-            header = "Elige tu país",
-            footer = "Tus montos se mostrarán en ${viewModel.country.currencyName}. El país y la moneda quedan fijos en tu cuenta.",
+            header = tr("Elige tu país"),
+            footer = tr("Tus montos se mostrarán en %@. El país y la moneda quedan fijos en tu cuenta.", viewModel.country.currencyName),
         ) {
             CountryPicker(
                 selectedCode = viewModel.country.raw,
@@ -177,26 +177,26 @@ private fun WelcomePoint(text: String) {
 
 @Composable
 private fun PersonalInfoStep(viewModel: OnboardingViewModel) {
-    FormSection(header = "Tu panorama personal") {
-        row { CaptionText("Esto nos ayuda a dar consejos acordes a tu etapa de vida, no genericos.") }
+    FormSection(header = tr("Tu panorama personal")) {
+        row { CaptionText(tr("Esto nos ayuda a dar consejos acordes a tu etapa de vida, no genericos.")) }
         row {
-            OnbTextField(viewModel.ageText, { viewModel.ageText = it }, "Edad", Modifier.fillMaxWidth().onboardingInput(), keyboardType = KeyboardType.Number)
+            OnbTextField(viewModel.ageText, { viewModel.ageText = it }, tr("Edad"), Modifier.fillMaxWidth().onboardingInput(), keyboardType = KeyboardType.Number)
         }
         row {
             MenuPicker(
-                title = "Estado civil",
+                title = tr("Estado civil"),
                 selected = viewModel.maritalStatus,
                 options = listOf<MaritalStatus?>(null) + MaritalStatus.entries,
-                label = { it?.displayName ?: "Prefiero no decir" },
+                label = { it?.displayName ?: tr("Prefiero no decir") },
                 onSelect = { viewModel.maritalStatus = it },
             )
         }
         row {
             MenuPicker(
-                title = "Género",
+                title = tr("Género"),
                 selected = viewModel.gender,
                 options = listOf<ProfileGender?>(null) + ProfileGender.entries,
-                label = { it?.displayName ?: "Sin especificar" },
+                label = { it?.displayName ?: tr("Sin especificar") },
                 onSelect = { viewModel.gender = it },
             )
         }
@@ -204,7 +204,7 @@ private fun PersonalInfoStep(viewModel: OnboardingViewModel) {
             OnbTextField(
                 viewModel.dependentsCountText,
                 { viewModel.dependentsCountText = it },
-                "Cuántos dependen de ti (hijos, etc.)",
+                tr("Cuántos dependen de ti (hijos, etc.)"),
                 Modifier.fillMaxWidth().onboardingInput(),
                 keyboardType = KeyboardType.Number,
             )
@@ -213,7 +213,7 @@ private fun PersonalInfoStep(viewModel: OnboardingViewModel) {
             OnbTextField(
                 viewModel.occupation,
                 { viewModel.occupation = it },
-                "A qué te dedicas (ej. dueño de un negocio, empleado...)",
+                tr("A qué te dedicas (ej. dueño de un negocio, empleado...)"),
                 Modifier.fillMaxWidth().onboardingInput(),
                 singleLine = false,
                 minLines = 2,
@@ -227,34 +227,34 @@ private fun PersonalInfoStep(viewModel: OnboardingViewModel) {
 @Composable
 private fun AccountStep(viewModel: OnboardingViewModel) {
     FormSection(
-        header = "Tu cuenta principal",
-        footer = "Donde entra y sale la mayoría de tu dinero. Mira tu app del banco o cuenta tu efectivo: así tu saldo en MonAvi empieza igual al real.",
+        header = tr("Tu cuenta principal"),
+        footer = tr("Donde entra y sale la mayoría de tu dinero. Mira tu app del banco o cuenta tu efectivo: así tu saldo en MonAvi empieza igual al real."),
     ) {
         row {
-            LabeledField("Nombre", Modifier.fillMaxWidth()) {
-                OnbTextField(viewModel.accountName, { viewModel.accountName = it }, "ej. Cuenta de banco, Efectivo", Modifier.fillMaxWidth().onboardingInput())
+            LabeledField(tr("Nombre"), Modifier.fillMaxWidth()) {
+                OnbTextField(viewModel.accountName, { viewModel.accountName = it }, tr("ej. Cuenta de banco, Efectivo"), Modifier.fillMaxWidth().onboardingInput())
             }
         }
         row {
-            LabeledField("¿Cuánto tienes hoy ahí?", Modifier.fillMaxWidth()) {
-                AmountField("Saldo de hoy", viewModel.accountBalanceText, { viewModel.accountBalanceText = it }, Modifier.fillMaxWidth().onboardingInput())
+            LabeledField(tr("¿Cuánto tienes hoy ahí?"), Modifier.fillMaxWidth()) {
+                AmountField(tr("Saldo de hoy"), viewModel.accountBalanceText, { viewModel.accountBalanceText = it }, Modifier.fillMaxWidth().onboardingInput())
             }
         }
     }
 
     viewModel.extraAccounts.forEach { account ->
-        FormSection(header = "Otra cuenta") {
+        FormSection(header = tr("Otra cuenta")) {
             row {
                 SegmentedPicker(AccountDraft.types, account.type, { AccountDraft.typeLabel(it) }, { account.type = it })
             }
             row {
-                LabeledField("Nombre", Modifier.fillMaxWidth()) {
-                    OnbTextField(account.name, { account.name = it }, "ej. Efectivo, Ahorros", Modifier.fillMaxWidth().onboardingInput())
+                LabeledField(tr("Nombre"), Modifier.fillMaxWidth()) {
+                    OnbTextField(account.name, { account.name = it }, tr("ej. Efectivo, Ahorros"), Modifier.fillMaxWidth().onboardingInput())
                 }
             }
             row {
-                LabeledField("¿Cuánto tienes hoy ahí?", Modifier.fillMaxWidth()) {
-                    AmountField("Saldo de hoy", account.balanceText, { account.balanceText = it }, Modifier.fillMaxWidth().onboardingInput())
+                LabeledField(tr("¿Cuánto tienes hoy ahí?"), Modifier.fillMaxWidth()) {
+                    AmountField(tr("Saldo de hoy"), account.balanceText, { account.balanceText = it }, Modifier.fillMaxWidth().onboardingInput())
                 }
             }
             row {
@@ -264,23 +264,23 @@ private fun AccountStep(viewModel: OnboardingViewModel) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Filled.Delete, null, tint = MonAviTheme.colors.systemRed, modifier = Modifier.size(20.dp))
-                    Text("Quitar esta cuenta", style = MonAviTheme.type.subheadline, color = MonAviTheme.colors.systemRed)
+                    Text(tr("Quitar esta cuenta"), style = MonAviTheme.type.subheadline, color = MonAviTheme.colors.systemRed)
                 }
             }
         }
     }
 
-    FormSection(footer = "Otro banco, el efectivo o tus ahorros. Puedes agregar más después en Ajustes > Cuentas.") {
-        row { AddRowButton("Agregar otra cuenta", { viewModel.extraAccounts.add(AccountDraft()) }, filled = true, bold = true) }
+    FormSection(footer = tr("Otro banco, el efectivo o tus ahorros. Puedes agregar más después en Ajustes > Cuentas.")) {
+        row { AddRowButton(tr("Agregar otra cuenta"), { viewModel.extraAccounts.add(AccountDraft()) }, filled = true, bold = true) }
     }
 }
 
 @Composable
 private fun FixedIncomeStep(viewModel: OnboardingViewModel) {
-    FormSection(header = "¿Tienes un salario u otro ingreso fijo?") {
-        row { FormToggle("Si, tengo un ingreso fijo", viewModel.hasFixedIncome) { viewModel.hasFixedIncome = it } }
+    FormSection(header = tr("¿Tienes un salario u otro ingreso fijo?")) {
+        row { FormToggle(tr("Si, tengo un ingreso fijo"), viewModel.hasFixedIncome) { viewModel.hasFixedIncome = it } }
         if (viewModel.hasFixedIncome) {
-            row { RowText("¿Cada cuánto te pagan?", style = MonAviTheme.type.subheadline) }
+            row { RowText(tr("¿Cada cuánto te pagan?"), style = MonAviTheme.type.subheadline) }
             row {
                 SegmentedPicker(PayFrequency.entries, viewModel.fixedIncomeFrequency, { it.displayName }, { viewModel.fixedIncomeFrequency = it })
             }
@@ -294,24 +294,24 @@ private fun FixedIncomeStep(viewModel: OnboardingViewModel) {
             }
             when (viewModel.fixedIncomeFrequency) {
                 PayFrequency.MONTHLY -> row {
-                    DayOfMonthField("Día de pago", viewModel.fixedIncomeDay, { viewModel.fixedIncomeDay = it })
+                    DayOfMonthField(tr("Día de pago"), viewModel.fixedIncomeDay, { viewModel.fixedIncomeDay = it })
                 }
                 PayFrequency.BIWEEKLY -> {
-                    row { DayOfMonthField("Primera quincena", viewModel.fixedIncomeDay, { viewModel.fixedIncomeDay = it }) }
-                    row { DayOfMonthField("Segunda quincena", viewModel.fixedIncomeSecondDay, { viewModel.fixedIncomeSecondDay = it }) }
-                    row { CaptionText("Si el mes tiene menos días, contamos el último día del mes.") }
+                    row { DayOfMonthField(tr("Primera quincena"), viewModel.fixedIncomeDay, { viewModel.fixedIncomeDay = it }) }
+                    row { DayOfMonthField(tr("Segunda quincena"), viewModel.fixedIncomeSecondDay, { viewModel.fixedIncomeSecondDay = it }) }
+                    row { CaptionText(tr("Si el mes tiene menos días, contamos el último día del mes.")) }
                 }
                 PayFrequency.WEEKLY -> row {
                     MenuPicker(
-                        title = "Día de pago",
+                        title = tr("Día de pago"),
                         selected = viewModel.fixedIncomeWeekday,
                         options = listOf(2, 3, 4, 5, 6, 7, 1),
-                        label = { weekday -> SpanishDates.weekdayName(weekday).replaceFirstChar { it.titlecase(Locale.forLanguageTag("es")) } },
+                        label = { weekday -> SpanishDates.weekdayName(weekday).replaceFirstChar { it.titlecase(AppLanguage.current.formattingLocale) } },
                         onSelect = { viewModel.fixedIncomeWeekday = it },
                     )
                 }
                 PayFrequency.DAILY -> row {
-                    CaptionText("Te preguntaremos cada día en Hoy si ya lo recibiste, sin enviarte notificaciones.")
+                    CaptionText(tr("Te preguntaremos cada día en Hoy si ya lo recibiste, sin enviarte notificaciones."))
                 }
             }
         }
@@ -320,15 +320,15 @@ private fun FixedIncomeStep(viewModel: OnboardingViewModel) {
 
 @Composable
 private fun VariableIncomeStep(viewModel: OnboardingViewModel) {
-    FormSection(header = "¿Tienes otros ingresos que varían?") {
-        row { CaptionText("Ventas, trabajos independientes, comisiones — cosas que no son siempre el mismo monto.") }
-        row { FormToggle("Si, tengo ingresos variables", viewModel.hasVariableIncome) { viewModel.hasVariableIncome = it } }
+    FormSection(header = tr("¿Tienes otros ingresos que varían?")) {
+        row { CaptionText(tr("Ventas, trabajos independientes, comisiones — cosas que no son siempre el mismo monto.")) }
+        row { FormToggle(tr("Si, tengo ingresos variables"), viewModel.hasVariableIncome) { viewModel.hasVariableIncome = it } }
         if (viewModel.hasVariableIncome) {
             row {
                 OnbTextField(
                     viewModel.variableIncomeNotes,
                     { viewModel.variableIncomeNotes = it },
-                    "Cuéntame un poco (opcional)",
+                    tr("Cuéntame un poco (opcional)"),
                     Modifier.fillMaxWidth().onboardingInput(),
                     singleLine = false,
                     minLines = 3,
@@ -342,24 +342,24 @@ private fun VariableIncomeStep(viewModel: OnboardingViewModel) {
 
 @Composable
 private fun CommonBillsStep(viewModel: OnboardingViewModel) {
-    FormSection(header = "¿Cuales de estas pagas cada mes?") {
-        row { CaptionText("Marca las que apliquen, cambia el nombre si no coincide, y pon cuánto pagas. Si te falta alguna, agrégala abajo.") }
+    FormSection(header = tr("¿Cuales de estas pagas cada mes?")) {
+        row { CaptionText(tr("Marca las que apliquen, cambia el nombre si no coincide, y pon cuánto pagas. Si te falta alguna, agrégala abajo.")) }
         viewModel.commonBills.forEach { bill ->
             row(onDelete = { viewModel.commonBills.removeAll { it.id == bill.id } }) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        OnbTextField(bill.name, { bill.name = it }, "Nombre", Modifier.weight(1f))
+                        OnbTextField(bill.name, { bill.name = it }, tr("Nombre"), Modifier.weight(1f))
                         app.monavi.ui.components.IosSwitch(checked = bill.isEnabled, onCheckedChange = { bill.isEnabled = it })
                     }
                     if (bill.isEnabled) {
-                        AmountField("Monto mensual", bill.amountText, { bill.amountText = it }, Modifier.fillMaxWidth().onboardingInput())
-                        DayOfMonthField("Día aproximado", bill.dayOfMonth, { bill.dayOfMonth = it })
+                        AmountField(tr("Monto mensual"), bill.amountText, { bill.amountText = it }, Modifier.fillMaxWidth().onboardingInput())
+                        DayOfMonthField(tr("Día aproximado"), bill.dayOfMonth, { bill.dayOfMonth = it })
                     }
                 }
             }
         }
         row {
-            AddRowButton("Agregar otra cuenta", {
+            AddRowButton(tr("Agregar otra cuenta"), {
                 viewModel.commonBills.add(CommonBillDraft("", app.monavi.data.model.TransactionCategory.OTHER, isEnabled = true))
             })
         }
@@ -381,7 +381,7 @@ private fun FixedItemsStep(
             row(onDelete = { items.removeAll { it.id == item.id } }) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     OnbTextField(item.name, { item.name = it }, namePlaceholder, Modifier.fillMaxWidth().onboardingInput())
-                    AmountField("Monto mensual", item.amountText, { item.amountText = it }, Modifier.fillMaxWidth().onboardingInput())
+                    AmountField(tr("Monto mensual"), item.amountText, { item.amountText = it }, Modifier.fillMaxWidth().onboardingInput())
                     DayOfMonthField(dayLabel, item.dayOfMonth, { item.dayOfMonth = it })
                 }
             }
@@ -395,35 +395,35 @@ private fun FixedItemsStep(
 @Composable
 private fun DebtsStep(viewModel: OnboardingViewModel) {
     val type = MonAviTheme.type
-    FormSection(header = "¿Tienes deudas activas?") {
+    FormSection(header = tr("¿Tienes deudas activas?")) {
         row {
-            CaptionText("Tarjetas de crédito, préstamos, sobregiros — con esto MonAvi te puede avisar cuál pagar primero según la tasa de interés y si está en mora.")
+            CaptionText(tr("Tarjetas de crédito, préstamos, sobregiros — con esto MonAvi te puede avisar cuál pagar primero según la tasa de interés y si está en mora."))
         }
         viewModel.debts.toList().forEach { debt ->
             row(onDelete = { viewModel.debts.removeAll { it.id == debt.id } }) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    LabeledField("Nombre de la deuda", Modifier.fillMaxWidth()) {
-                        OnbTextField(debt.creditor, { debt.creditor = it }, "ej. Tarjeta de crédito, préstamo", Modifier.fillMaxWidth().onboardingInput())
+                    LabeledField(tr("Nombre de la deuda"), Modifier.fillMaxWidth()) {
+                        OnbTextField(debt.creditor, { debt.creditor = it }, tr("ej. Tarjeta de crédito, préstamo"), Modifier.fillMaxWidth().onboardingInput())
                     }
-                    LabeledField("¿Cuánto debes hoy?", Modifier.fillMaxWidth()) {
-                        AmountField("Saldo actual", debt.balanceText, { debt.balanceText = it }, Modifier.fillMaxWidth().onboardingInput())
+                    LabeledField(tr("¿Cuánto debes hoy?"), Modifier.fillMaxWidth()) {
+                        AmountField(tr("Saldo actual"), debt.balanceText, { debt.balanceText = it }, Modifier.fillMaxWidth().onboardingInput())
                     }
-                    LabeledField("Cupo total (si es tarjeta)", Modifier.fillMaxWidth()) {
-                        AmountField("ej. 3000", debt.creditLimitText, { debt.creditLimitText = it }, Modifier.fillMaxWidth().onboardingInput())
+                    LabeledField(tr("Cupo total (si es tarjeta)"), Modifier.fillMaxWidth()) {
+                        AmountField(tr("ej. 3000"), debt.creditLimitText, { debt.creditLimitText = it }, Modifier.fillMaxWidth().onboardingInput())
                     }
                     debt.utilization?.let { use ->
                         val high = use > 0.3
                         Text(
-                            "Usas el ${FinancialSnapshot.percent(use)} de tu cupo" + if (high) " — lo ideal es usar menos del 30% del cupo" else "",
+                            tr("Usas el %@ de tu cupo%@", FinancialSnapshot.percent(use), if (high) tr(" — lo ideal es usar menos del 30% del cupo") else ""),
                             style = type.caption.weight(FontWeight.SemiBold),
                             color = if (high) IosOrange else MonAviBrand.primary,
                         )
                     }
-                    OptionalDayOfMonthField("Día de pago (opcional)", debt.paymentDayText) { debt.paymentDayText = it }
-                    LabeledField("Tasa de interés (opcional)", Modifier.fillMaxWidth()) {
+                    OptionalDayOfMonthField(tr("Día de pago (opcional)"), debt.paymentDayText) { debt.paymentDayText = it }
+                    LabeledField(tr("Tasa de interés (opcional)"), Modifier.fillMaxWidth()) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             PercentField(
-                                if (debt.interestPeriod == InterestPeriod.ANNUAL) "ej. 24" else "ej. 2",
+                                if (debt.interestPeriod == InterestPeriod.ANNUAL) tr("ej. 24") else tr("ej. 2"),
                                 debt.interestRateText,
                                 { debt.interestRateText = it },
                                 Modifier.weight(1f).onboardingInput(),
@@ -437,36 +437,38 @@ private fun DebtsStep(viewModel: OnboardingViewModel) {
                             )
                         }
                     }
-                    LabeledField("Pago mínimo (opcional)", Modifier.fillMaxWidth()) {
-                        AmountField("ej. 60", debt.minimumPaymentText, { debt.minimumPaymentText = it }, Modifier.fillMaxWidth().onboardingInput())
+                    LabeledField(tr("Pago mínimo (opcional)"), Modifier.fillMaxWidth()) {
+                        AmountField(tr("ej. 60"), debt.minimumPaymentText, { debt.minimumPaymentText = it }, Modifier.fillMaxWidth().onboardingInput())
                     }
-                    FormToggle("Está en mora / atrasada", debt.isOverdue) { debt.isOverdue = it }
+                    FormToggle(tr("Está en mora / atrasada"), debt.isOverdue) { debt.isOverdue = it }
                 }
             }
         }
         row {
-            AddRowButton("Agregar deuda", {
-                viewModel.debts.add(DebtDraft(creditor = if (viewModel.debts.isEmpty()) "Tarjeta de crédito" else ""))
+            AddRowButton(tr("Agregar deuda"), {
+                viewModel.debts.add(DebtDraft(creditor = if (viewModel.debts.isEmpty()) tr("Tarjeta de crédito") else ""))
             })
         }
     }
 }
 
-private val IosMediumDate: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.forLanguageTag("es"))
-
-/** "1 dic 2026", como el DatePicker compacto de iOS en español. */
-internal fun iosMediumDate(date: LocalDate): String = IosMediumDate.format(date).replace(".", "")
+/** "1 dic 2026" ("Dec 1, 2026" en inglés), como el DatePicker compacto de iOS. */
+internal fun iosMediumDate(date: LocalDate): String = SpanishDates.format(
+    date.atStartOfDay(ZoneOffset.UTC).toInstant(),
+    ZoneOffset.UTC,
+    if (AppLanguage.current == AppLanguage.ENGLISH) "MMM d, yyyy" else "d MMM yyyy",
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SavingsStep(viewModel: OnboardingViewModel) {
     var showsDatePicker by remember { mutableStateOf(false) }
-    FormSection(header = "¿Tienes ahorros o inversiones actuales?") {
-        row { FormToggle("Si, tengo algo ahorrado", viewModel.hasSavings) { viewModel.hasSavings = it } }
+    FormSection(header = tr("¿Tienes ahorros o inversiones actuales?")) {
+        row { FormToggle(tr("Si, tengo algo ahorrado"), viewModel.hasSavings) { viewModel.hasSavings = it } }
         if (viewModel.hasSavings) {
             row {
                 AmountField(
-                    "¿Cuánto tienes ahorrado/invertido?",
+                    tr("¿Cuánto tienes ahorrado/invertido?"),
                     viewModel.savingsAmountText,
                     { viewModel.savingsAmountText = it },
                     Modifier.fillMaxWidth().onboardingInput(),
@@ -476,15 +478,15 @@ private fun SavingsStep(viewModel: OnboardingViewModel) {
                 OnbTextField(
                     viewModel.savingsNote,
                     { viewModel.savingsNote = it },
-                    "¿Dónde lo tienes? (ej. Cuenta de ahorros, plazo fijo)",
+                    tr("¿Dónde lo tienes? (ej. Cuenta de ahorros, plazo fijo)"),
                     Modifier.fillMaxWidth().onboardingInput(),
                 )
             }
-            row { FormToggle("Está bloqueado hasta una fecha", viewModel.savingsLocked) { viewModel.savingsLocked = it } }
+            row { FormToggle(tr("Está bloqueado hasta una fecha"), viewModel.savingsLocked) { viewModel.savingsLocked = it } }
             if (viewModel.savingsLocked) {
                 row {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        RowText("Disponible desde", Modifier.weight(1f))
+                        RowText(tr("Disponible desde"), Modifier.weight(1f))
                         Box(
                             Modifier
                                 .clip(ContinuousRoundedShape(8.dp))
@@ -497,10 +499,10 @@ private fun SavingsStep(viewModel: OnboardingViewModel) {
                     }
                 }
                 row {
-                    CaptionText("Plazo fijo, ahorro navideño… Ese día te preguntamos si ya está disponible. Si no tiene bloqueo, el dinero siempre está disponible.")
+                    CaptionText(tr("Plazo fijo, ahorro navideño… Ese día te preguntamos si ya está disponible. Si no tiene bloqueo, el dinero siempre está disponible."))
                 }
             }
-            row { CaptionText("Lo verás como una cuenta más en Hoy y en Ajustes > Cuentas.") }
+            row { CaptionText(tr("Lo verás como una cuenta más en Hoy y en Ajustes > Cuentas.")) }
         }
     }
 
@@ -525,7 +527,7 @@ private fun SavingsStep(viewModel: OnboardingViewModel) {
                 }) { Text("OK", color = MonAviBrand.primary, style = MonAviTheme.type.body.weight(FontWeight.SemiBold)) }
             },
             dismissButton = {
-                TextButton(onClick = { showsDatePicker = false }) { Text("Cancelar", color = MonAviBrand.primary, style = MonAviTheme.type.body) }
+                TextButton(onClick = { showsDatePicker = false }) { Text(tr("Cancelar"), color = MonAviBrand.primary, style = MonAviTheme.type.body) }
             },
             colors = pickerColors,
         ) {
@@ -536,11 +538,11 @@ private fun SavingsStep(viewModel: OnboardingViewModel) {
 
 @Composable
 private fun RiskToleranceStep(viewModel: OnboardingViewModel) {
-    FormSection(header = "¿Qué tanto riesgo te sientes cómodo tomando al invertir?") {
+    FormSection(header = tr("¿Qué tanto riesgo te sientes cómodo tomando al invertir?")) {
         (listOf<RiskTolerance?>(null) + RiskTolerance.entries).forEach { tolerance ->
             row {
                 InlinePickerRow(
-                    text = tolerance?.displayName ?: "Prefiero no decir",
+                    text = tolerance?.displayName ?: tr("Prefiero no decir"),
                     isSelected = viewModel.riskTolerance == tolerance,
                     onClick = { viewModel.riskTolerance = tolerance },
                 )
@@ -558,13 +560,13 @@ private fun GoalsStep(viewModel: OnboardingViewModel, header: String, caption: S
         goals.toList().forEach { goal ->
             row(onDelete = { goals.removeAll { it.id == goal.id } }) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OnbTextField(goal.text, { goal.text = it }, "Una meta", Modifier.fillMaxWidth().onboardingInput())
-                    AmountField("¿Cuánto dinero necesitas?", goal.amountText, { goal.amountText = it }, Modifier.fillMaxWidth().onboardingInput())
+                    OnbTextField(goal.text, { goal.text = it }, tr("Una meta"), Modifier.fillMaxWidth().onboardingInput())
+                    AmountField(tr("¿Cuánto dinero necesitas?"), goal.amountText, { goal.amountText = it }, Modifier.fillMaxWidth().onboardingInput())
                     viewModel.goalMonthlyHint(goal)?.let { hint -> CaptionText(hint, color = MonAviBrand.primary) }
                 }
             }
         }
-        row { AddRowButton("Agregar meta", { goals.add(GoalDraft()) }) }
+        row { AddRowButton(tr("Agregar meta"), { goals.add(GoalDraft()) }) }
     }
 }
 
@@ -572,17 +574,17 @@ private fun GoalsStep(viewModel: OnboardingViewModel, header: String, caption: S
 private fun BudgetsStep(viewModel: OnboardingViewModel) {
     val type = MonAviTheme.type
     FormSection(
-        header = "¿Quieres agregar presupuestos?",
-        footer = "Es opcional: deja vacío lo que no quieras limitar. Toca un nombre para cambiarlo o desliza para quitarlo. Puedes agregar o cambiar presupuestos cuando quieras en la pestaña Presupuestos.",
+        header = tr("¿Quieres agregar presupuestos?"),
+        footer = tr("Es opcional: deja vacío lo que no quieras limitar. Toca un nombre para cambiarlo o desliza para quitarlo. Puedes agregar o cambiar presupuestos cuando quieras en la pestaña Presupuestos."),
     ) {
         row {
-            CaptionText("Ponle un límite al mes a lo que más gastas. En Hoy verás cuánto llevas en cada uno, justo debajo del total del día.")
+            CaptionText(tr("Ponle un límite al mes a lo que más gastas. En Hoy verás cuánto llevas en cada uno, justo debajo del total del día."))
         }
         val free = viewModel.snapshot.freeMoney
         if (free.signum() > 0) {
             row {
                 Text(
-                    "Después de tus pagos fijos te quedan unos ${FinancialSnapshot.money(free)} libres al mes.",
+                    tr("Después de tus pagos fijos te quedan unos %@ libres al mes.", FinancialSnapshot.money(free)),
                     style = type.caption.weight(FontWeight.SemiBold),
                     color = MonAviBrand.primary,
                 )
@@ -596,7 +598,7 @@ private fun BudgetsStep(viewModel: OnboardingViewModel) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Filled.AutoFixHigh, null, tint = MonAviBrand.primary, modifier = Modifier.size(20.dp))
-                    Text("Usar el recomendado según mis ingresos", style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
+                    Text(tr("Usar el recomendado según mis ingresos"), style = type.subheadline.weight(FontWeight.SemiBold), color = MonAviBrand.primary)
                 }
             }
         }
@@ -604,13 +606,13 @@ private fun BudgetsStep(viewModel: OnboardingViewModel) {
             row(onDelete = { viewModel.budgets.removeAll { it.id == budget.id } }) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(budget.emoji, style = type.body)
-                    OnbTextField(budget.name, { budget.name = it }, "Nombre de la categoría", Modifier.weight(1f))
+                    OnbTextField(budget.name, { budget.name = it }, tr("Nombre de la categoría"), Modifier.weight(1f))
                     Row(Modifier.widthIn(max = 140.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("$", style = type.body.weight(FontWeight.SemiBold), color = MonAviTheme.colors.secondaryLabel)
                         OnbTextField(
                             budget.limitText,
                             { budget.limitText = it },
-                            "Sin límite",
+                            tr("Sin límite"),
                             Modifier.widthIn(min = 80.dp, max = 120.dp),
                             keyboardType = KeyboardType.Decimal,
                             textAlign = TextAlign.End,
@@ -627,7 +629,7 @@ private fun BudgetsStep(viewModel: OnboardingViewModel) {
 private fun AddBudgetMenu(viewModel: OnboardingViewModel) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        AddRowButton("Agregar categoría", { expanded = true })
+        AddRowButton(tr("Agregar categoría"), { expanded = true })
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
@@ -643,7 +645,7 @@ private fun AddBudgetMenu(viewModel: OnboardingViewModel) {
                 )
             }
             DropdownMenuItem(
-                text = { Text("🏷️ Otra (escribe el nombre)", style = MonAviTheme.type.body, color = MonAviTheme.colors.label) },
+                text = { Text(tr("🏷️ Otra (escribe el nombre)"), style = MonAviTheme.type.body, color = MonAviTheme.colors.label) },
                 onClick = {
                     expanded = false
                     viewModel.budgets.add(BudgetDraft.custom())
@@ -662,12 +664,12 @@ private fun AddBudgetMenu(viewModel: OnboardingViewModel) {
  */
 @Composable
 private fun ShortcutsStep() {
-    FormSection(header = "Registra sin esfuerzo", footer = "Configúralos cuando quieras en Ajustes > Automatizaciones.") {
+    FormSection(header = tr("Registra sin esfuerzo"), footer = tr("Configúralos cuando quieras en Ajustes > Automatizaciones.")) {
         row(padded = false) { ControlCenterShowcase(Modifier.padding(12.dp)) }
-        row { ShortcutLabel(Icons.Filled.ToggleOn, "Botones en el Centro de control: «Anotar gasto» y «Escanear factura».") }
-        row { ShortcutLabel(Icons.Filled.TouchApp, "Toca dos veces atrás del iPhone y dilo con tu voz, aun con la pantalla bloqueada.") }
-        row { ShortcutLabel(Icons.Filled.Apps, "Widgets «Tu día» y «Escanear factura» en la pantalla de inicio y la bloqueada.") }
-        row { ShortcutLabel(Icons.Filled.NotificationsActive, "Los avisos de tu banco y tus pagos con tarjeta quedan listos para confirmar.") }
+        row { ShortcutLabel(Icons.Filled.ToggleOn, tr("Botones en el Centro de control: «Anotar gasto» y «Escanear factura».")) }
+        row { ShortcutLabel(Icons.Filled.TouchApp, tr("Toca dos veces atrás del iPhone y dilo con tu voz, aun con la pantalla bloqueada.")) }
+        row { ShortcutLabel(Icons.Filled.Apps, tr("Widgets «Tu día» y «Escanear factura» en la pantalla de inicio y la bloqueada.")) }
+        row { ShortcutLabel(Icons.Filled.NotificationsActive, tr("Los avisos de tu banco y tus pagos con tarjeta quedan listos para confirmar.")) }
     }
 }
 

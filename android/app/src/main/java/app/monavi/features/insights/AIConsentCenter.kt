@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -135,9 +136,19 @@ object AIConsentCenter {
     }
 }
 
-/** Monta la hoja de permiso de IA cuando [AIConsentCenter.requestIfNeeded] la pide. */
+/**
+ * true debajo del host de toda la app (`MainScreen` monta [AIConsentHost] una sola vez, como
+ * iOS presenta la hoja sobre lo que esté abierto): los de las pantallas no se montan otra vez.
+ */
+val LocalAIConsentHostMounted = staticCompositionLocalOf { false }
+
+/**
+ * Monta la hoja de permiso de IA cuando [AIConsentCenter.requestIfNeeded] la pide. No hace nada si
+ * ya hay uno montado más arriba ([LocalAIConsentHostMounted]).
+ */
 @Composable
 fun AIConsentHost() {
+    if (LocalAIConsentHostMounted.current) return
     DisposableEffect(Unit) {
         AIConsentCenter.attachHost()
         onDispose { AIConsentCenter.detachHost() }

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,6 +29,9 @@ import app.monavi.features.settings.SettingsScreen
 import app.monavi.features.summary.SummaryEntry
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.features.dashboard.DashboardScreen
+import app.monavi.features.dashboard.AppOverlays
+import app.monavi.features.insights.AIConsentHost
+import app.monavi.features.insights.LocalAIConsentHostMounted
 
 /**
  * Las 5 pestañas de iOS (DashboardTabView.swift), en el mismo orden y con los mismos textos.
@@ -41,18 +45,28 @@ val MainTabs = listOf(
     MonAviTab("Ajustes", Icons.Filled.Settings), // gearshape.fill
 )
 
+/**
+ * La app con sesión (DashboardTabView.swift + lo que RootView pone encima de ella): las 5 pestañas,
+ * las fiestas y «¿Te pagas primero?» (`AppOverlays`) y la hoja de permiso de IA (`AIConsentHost`).
+ * Todo se monta una sola vez aquí; los hosts de las pantallas no se dibujan otra vez debajo.
+ */
 @Composable
 fun MainScreen(tabBarStyle: TabBarStyle = TabBarStyle.Glass) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
-    MainShell(selected = selected, onSelect = { selected = it }, tabBarStyle = tabBarStyle) { index ->
-        when (index) {
-            0 -> DashboardScreen()
-            1 -> SummaryEntry()
-            2 -> BudgetsEntry()
-            3 -> InsightsScreen()
-            else -> SettingsScreen()
+    AppOverlays {
+        CompositionLocalProvider(LocalAIConsentHostMounted provides true) {
+            MainShell(selected = selected, onSelect = { selected = it }, tabBarStyle = tabBarStyle) { index ->
+                when (index) {
+                    0 -> DashboardScreen()
+                    1 -> SummaryEntry()
+                    2 -> BudgetsEntry()
+                    3 -> InsightsScreen()
+                    else -> SettingsScreen()
+                }
+            }
         }
     }
+    AIConsentHost()
 }
 
 /**

@@ -76,6 +76,7 @@ import app.monavi.ui.theme.MonAviShapes
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.rounded
 import app.monavi.ui.theme.weight
+import app.monavi.core.i18n.tr
 
 // Piezas de UIKit que usan las pantallas de Ajustes y no están (todavía) en ui/components.
 // Se quedan aquí, privadas del módulo, para no tocar el sistema de diseño compartido.
@@ -178,7 +179,7 @@ internal fun SettingsNavBar(
             if (onBack != null) {
                 GlassCircleButton(
                     Icons.AutoMirrored.Filled.ArrowBackIos,
-                    contentDescription = "Atrás",
+                    contentDescription = tr("Atrás"),
                     onClick = onBack,
                     modifier = Modifier.align(Alignment.CenterStart),
                 )
@@ -443,7 +444,7 @@ internal fun IosStepper(
     ) {
         Box(
             Modifier.weight(1f).fillMaxHeight().iosClickable(enabled = canDec) { onValueChange(value - 1) }
-                .semantics { contentDescription = "Disminuir" },
+                .semantics { contentDescription = tr("Disminuir") },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Remove, null, tint = if (canDec) colors.label else colors.tertiaryLabel, modifier = Modifier.size(20.dp))
@@ -451,7 +452,7 @@ internal fun IosStepper(
         Box(Modifier.width(1.dp).height(18.dp).background(colors.separator))
         Box(
             Modifier.weight(1f).fillMaxHeight().iosClickable(enabled = canInc) { onValueChange(value + 1) }
-                .semantics { contentDescription = "Aumentar" },
+                .semantics { contentDescription = tr("Aumentar") },
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Filled.Add, null, tint = if (canInc) colors.label else colors.tertiaryLabel, modifier = Modifier.size(20.dp))
@@ -650,7 +651,7 @@ internal fun IosAlertCard(title: String, message: String?, buttons: List<AlertBu
 
 /** Alerta de error estándar de la app: "Algo salió mal" + mensaje + OK. */
 @Composable
-internal fun ErrorAlert(message: String?, onDismiss: () -> Unit, title: String = "Algo salió mal") {
+internal fun ErrorAlert(message: String?, onDismiss: () -> Unit, title: String = tr("Algo salió mal")) {
     if (message != null) {
         IosAlert(title, message, listOf(AlertButton("OK", bold = true, onClick = onDismiss)), onDismiss)
     }
@@ -724,7 +725,7 @@ fun ComingSoonScreen(title: String, onBack: (() -> Unit)?, icon: ImageVector = I
                 Icon(icon, contentDescription = null, tint = MonAviBrand.primary, modifier = Modifier.size(32.dp))
             }
             Text(
-                "Próximamente",
+                tr("Próximamente"),
                 style = MonAviTheme.type.title3.rounded().weight(FontWeight.Bold),
                 color = MonAviTheme.colors.label,
             )
@@ -759,7 +760,7 @@ internal fun DailyLogTimePickerDialog(minutes: Int, onDismiss: () -> Unit, onCon
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Hora del recordatorio", style = MonAviTheme.type.headline, color = colors.label)
+            Text(tr("Hora del recordatorio"), style = MonAviTheme.type.headline, color = colors.label)
             Spacer(Modifier.height(16.dp))
             androidx.compose.material3.TimePicker(
                 state = state,
@@ -773,7 +774,7 @@ internal fun DailyLogTimePickerDialog(minutes: Int, onDismiss: () -> Unit, onCon
                 ),
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GlassTextButton("Cancelar", onDismiss, Modifier.weight(1f))
+                GlassTextButton(tr("Cancelar"), onDismiss, Modifier.weight(1f))
                 GlassTextButton("OK", { onConfirm(state.hour * 60 + state.minute) }, Modifier.weight(1f), prominent = true)
             }
         }

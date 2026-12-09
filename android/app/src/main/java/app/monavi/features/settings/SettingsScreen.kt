@@ -89,6 +89,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Settings/SettingsView.swift (pestaña Ajustes) y del
 // NavigationStack que la envuelve. Ver README.md para las diferencias con iOS.
@@ -298,7 +299,7 @@ private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit, onBack: (() -> Uni
                 val result = runCatching { ConsentRepository.current(userId, purpose) }
                 consents = consents + (purpose to result.fold(
                     onSuccess = { ConsentRowState(granted = it?.granted ?: false, isLoaded = true) },
-                    onFailure = { ConsentRowState(isLoaded = false, errorMessage = "No se pudo cargar tu preferencia. Intenta más tarde.") },
+                    onFailure = { ConsentRowState(isLoaded = false, errorMessage = tr("No se pudo cargar tu preferencia. Intenta más tarde.")) },
                 ))
             }
         }
@@ -316,7 +317,7 @@ private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit, onBack: (() -> Uni
             consents = consents + (purpose to if (ok) {
                 previous.copy(granted = newValue, isSaving = false, errorMessage = null)
             } else {
-                previous.copy(isSaving = false, errorMessage = "No se pudo guardar el cambio. Revisa tu conexión.")
+                previous.copy(isSaving = false, errorMessage = tr("No se pudo guardar el cambio. Revisa tu conexión."))
             })
         }
     }
@@ -368,7 +369,7 @@ private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit, onBack: (() -> Uni
         setConsent = ::saveConsent,
         openUrl = { context.openUrl(it) },
         shareApp = {
-            context.shareText("Mira MonAvi, la app con la que ordeno mis finanzas y gano cashback con mis facturas: ${PlayStore.APP_URL}")
+            context.shareText(tr("Mira MonAvi, la app con la que ordeno mis finanzas y gano cashback con mis facturas:") + " " + PlayStore.APP_URL)
         },
         manageSubscription = { context.openUrl(PlayStore.SUBSCRIPTIONS_URL) },
         restorePurchases = { context.openUrl(PlayStore.SUBSCRIPTIONS_URL) },
@@ -397,34 +398,42 @@ private fun SettingsRoot(onNavigate: (SettingsRoute) -> Unit, onBack: (() -> Uni
     }
 }
 
-/** "8:00 p. m." (hora del recordatorio, como el DatePicker compacto en español). */
-internal fun formatTimeOfDay(minutes: Int, locale: Locale = Locale.forLanguageTag("es-US")): String =
+/** "8:00 p. m." / "8:00 PM" (hora del recordatorio, como el DatePicker compacto). */
+internal fun formatTimeOfDay(minutes: Int, locale: Locale = AppLanguage.current.formattingLocale): String =
     LocalTime.of(minutes / 60, minutes % 60).format(DateTimeFormatter.ofPattern("h:mm a", locale))
         .replace(" ", " ").replace(" ", " ")
 
-/** `Date.FormatStyle(date: .abbreviated)` con `.monavi` (es_US): "28 nov 2026". */
+/** `Date.FormatStyle(date: .abbreviated)` con `.monavi`: "28 nov 2026" (en inglés "Nov 28, 2026"). */
 internal fun formatAbbreviatedDate(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-    SpanishDates.format(instant, zone, "d MMM yyyy")
+    SpanishDates.format(instant, zone, if (AppLanguage.current == AppLanguage.ENGLISH) "MMM d, yyyy" else "d MMM yyyy")
+
+/** Config.privacyPolicyURL / termsOfUseURL de iOS: en inglés abren /en/privacy y /en/terms. */
+internal object LegalLinks {
+    val privacyPolicy: String
+        get() = if (AppLanguage.current == AppLanguage.ENGLISH) Config.PRIVACY_POLICY_URL_EN else Config.PRIVACY_POLICY_URL
+    val termsOfUse: String
+        get() = if (AppLanguage.current == AppLanguage.ENGLISH) Config.TERMS_OF_USE_URL_EN else Config.TERMS_OF_USE_URL
+}
 
 /** Pantalla raíz de Ajustes, sin estado propio (también la usan las capturas). */
 @Composable
 fun SettingsContent(state: SettingsUiState, actions: SettingsActions, onBack: (() -> Unit)? = null) {
     val colors = MonAviTheme.colors
-    SettingsPage(title = "Ajustes", onBack = onBack) {
+    SettingsPage(title = tr("Ajustes"), onBack = onBack) {
         SettingsSection {
-            ListRow("Mi perfil", icon = Icons.Filled.AccountCircle, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Profile) })
+            ListRow(tr("Mi perfil"), icon = Icons.Filled.AccountCircle, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Profile) })
             Sep()
-            ListRow("Invita amigos", icon = Icons.Filled.CardGiftcard, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Referral) })
+            ListRow(tr("Invita amigos"), icon = Icons.Filled.CardGiftcard, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Referral) })
         }
 
-        SettingsSection(footer = "Para el cashback, tus ingresos cuentan hasta $3,000 al mes sin verificar.") {
-            ListRow("Verificar ingresos", icon = Icons.Outlined.Verified, showsChevron = true, onClick = { actions.navigate(SettingsRoute.IncomeVerification) })
+        SettingsSection(footer = tr("Para el cashback, tus ingresos cuentan hasta $3,000 al mes sin verificar.")) {
+            ListRow(tr("Verificar ingresos"), icon = Icons.Outlined.Verified, showsChevron = true, onClick = { actions.navigate(SettingsRoute.IncomeVerification) })
         }
 
-        SettingsSection(header = "Preferencias") {
+        SettingsSection(header = tr("Preferencias")) {
             // La app se "reinicia" sola en el idioma nuevo (AppState.switchLanguage).
             MenuPickerRow(
-                title = "Idioma",
+                title = tr("Idioma"),
                 selected = state.language,
                 options = AppLanguage.entries,
                 label = { it.nativeName },
@@ -432,83 +441,83 @@ fun SettingsContent(state: SettingsUiState, actions: SettingsActions, onBack: ((
                 icon = Icons.Filled.Language,
             )
             Sep()
-            ToggleRow("Modo avanzado", state.isAdvancedMode, actions.setAdvancedMode)
+            ToggleRow(tr("Modo avanzado"), state.isAdvancedMode, actions.setAdvancedMode)
             Sep(icon = false)
             TextRow(
-                if (state.isAdvancedMode) "Ves categoría y etiquetas al anotar un movimiento detallado." else "Solo lo esencial al anotar: cuenta, tipo y monto.",
+                if (state.isAdvancedMode) tr("Ves categoría y etiquetas al anotar un movimiento detallado.") else tr("Solo lo esencial al anotar: cuenta, tipo y monto."),
                 color = colors.secondaryLabel,
                 caption = true,
             )
         }
 
         SettingsSection(
-            header = "Pantalla Hoy",
-            footer = "Si los ocultaste con la X, aquí los vuelves a mostrar. Tus metas siguen en Ahorro y tus presupuestos en la pestaña Presupuestos (cuando creas uno, en Hoy aparecen las barras).",
+            header = tr("Pantalla Hoy"),
+            footer = tr("Si los ocultaste con la X, aquí los vuelves a mostrar. Tus metas siguen en Ahorro y tus presupuestos en la pestaña Presupuestos (cuando creas uno, en Hoy aparecen las barras)."),
         ) {
-            ToggleRow("Mostrar «Tu ahorro» en Hoy", state.showSavingsCardInHoy, actions.setShowSavingsCard)
+            ToggleRow(tr("Mostrar «Tu ahorro» en Hoy"), state.showSavingsCardInHoy, actions.setShowSavingsCard)
             Sep(icon = false)
-            ToggleRow("Mostrar «Crea tu primer presupuesto»", state.showBudgetInviteInHoy, actions.setShowBudgetInvite)
+            ToggleRow(tr("Mostrar «Crea tu primer presupuesto»"), state.showBudgetInviteInHoy, actions.setShowBudgetInvite)
             Sep(icon = false)
-            ToggleRow("Mostrar «Misión de bienvenida»", state.showWelcomeMissionInHoy, actions.setShowWelcomeMission)
+            ToggleRow(tr("Mostrar «Misión de bienvenida»"), state.showWelcomeMissionInHoy, actions.setShowWelcomeMission)
         }
 
         // Doble toque (Tocar atrás), Centro de control y Apple Pay son solo de iPhone: no se muestran.
         SettingsSection(
-            header = "Automatizaciones",
-            footer = "Que los avisos de tu banco o de tu app de pagos se conviertan en movimientos por confirmar.",
+            header = tr("Automatizaciones"),
+            footer = tr("Que los avisos de tu banco o de tu app de pagos se conviertan en movimientos por confirmar."),
         ) {
-            ListRow("Movimientos del banco, solos", icon = Icons.Filled.NotificationsActive, showsChevron = true, onClick = { actions.navigate(SettingsRoute.BankAlerts) })
+            ListRow(tr("Movimientos del banco, solos"), icon = Icons.Filled.NotificationsActive, showsChevron = true, onClick = { actions.navigate(SettingsRoute.BankAlerts) })
         }
 
         NotificationsSection(state, actions)
 
         SettingsSection {
-            ListRow("Cuentas", icon = Icons.Filled.CreditCard, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Accounts) })
+            ListRow(tr("Cuentas"), icon = Icons.Filled.CreditCard, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Accounts) })
             Sep()
-            ListRow("Cuentas por pagar", icon = Icons.Filled.Inbox, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Bills) })
+            ListRow(tr("Cuentas por pagar"), icon = Icons.Filled.Inbox, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Bills) })
             Sep()
-            ListRow("Deudas", icon = Icons.Filled.CreditCardOff, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Debts) })
+            ListRow(tr("Deudas"), icon = Icons.Filled.CreditCardOff, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Debts) })
             Sep()
-            ListRow("Cashback", icon = Icons.Filled.Star, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Cashback) })
+            ListRow(tr("Cashback"), icon = Icons.Filled.Star, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Cashback) })
             Sep()
-            ListRow("Categorías", icon = Icons.Filled.GridView, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Categories) })
+            ListRow(tr("Categorías"), icon = Icons.Filled.GridView, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Categories) })
             Sep()
-            ListRow("Recurrentes", icon = Icons.Filled.Autorenew, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Recurring) })
+            ListRow(tr("Recurrentes"), icon = Icons.Filled.Autorenew, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Recurring) })
             Sep()
-            ListRow("Metas de ahorro", icon = Icons.Filled.TrackChanges, showsChevron = true, onClick = { actions.navigate(SettingsRoute.SavingsGoals) })
+            ListRow(tr("Metas de ahorro"), icon = Icons.Filled.TrackChanges, showsChevron = true, onClick = { actions.navigate(SettingsRoute.SavingsGoals) })
             Sep()
-            ListRow("Exportar / Importar CSV", icon = Icons.Filled.ImportExport, showsChevron = true, onClick = { actions.navigate(SettingsRoute.DataPortability) })
+            ListRow(tr("Exportar / Importar CSV"), icon = Icons.Filled.ImportExport, showsChevron = true, onClick = { actions.navigate(SettingsRoute.DataPortability) })
             Sep()
-            ListRow("Sugerencias", icon = Icons.Outlined.Lightbulb, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Feedback) })
+            ListRow(tr("Sugerencias"), icon = Icons.Outlined.Lightbulb, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Feedback) })
         }
 
         SettingsSection {
-            ListRow("Seguridad", icon = Icons.Filled.Security, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Security) })
+            ListRow(tr("Seguridad"), icon = Icons.Filled.Security, showsChevron = true, onClick = { actions.navigate(SettingsRoute.Security) })
         }
 
         PrivacySettingsSection(state.consents, actions.setConsent, actions.openUrl)
 
-        SettingsSection(header = "Legal y ayuda") {
-            ListRow("Ayuda y preguntas frecuentes", icon = Icons.AutoMirrored.Filled.Help, iconTint = colors.label, onClick = { actions.openUrl(Config.SUPPORT_URL) })
+        SettingsSection(header = tr("Legal y ayuda")) {
+            ListRow(tr("Ayuda y preguntas frecuentes"), icon = Icons.AutoMirrored.Filled.Help, iconTint = colors.label, onClick = { actions.openUrl(Config.SUPPORT_URL) })
             Sep()
-            ListRow("Política de privacidad", icon = Icons.Filled.PanTool, iconTint = colors.label, onClick = { actions.openUrl(Config.PRIVACY_POLICY_URL) })
+            ListRow(tr("Política de privacidad"), icon = Icons.Filled.PanTool, iconTint = colors.label, onClick = { actions.openUrl(LegalLinks.privacyPolicy) })
             Sep()
-            ListRow("Términos de uso", icon = Icons.Filled.Description, iconTint = colors.label, onClick = { actions.openUrl(Config.TERMS_OF_USE_URL) })
+            ListRow(tr("Términos de uso"), icon = Icons.Filled.Description, iconTint = colors.label, onClick = { actions.openUrl(LegalLinks.termsOfUse) })
             Sep()
-            ListRow("Escribenos", icon = Icons.Filled.Email, iconTint = colors.label, onClick = { actions.openUrl("mailto:${Config.SUPPORT_EMAIL}") })
+            ListRow(tr("Escribenos"), icon = Icons.Filled.Email, iconTint = colors.label, onClick = { actions.openUrl("mailto:${Config.SUPPORT_EMAIL}") })
         }
 
-        SettingsSection(header = "¿Te gusta MonAvi?") {
-            ListRow("Califica MonAvi en Google Play", icon = Icons.Filled.RateReview, iconTint = colors.label, onClick = { actions.openUrl(PlayStore.REVIEW_URL) })
+        SettingsSection(header = tr("¿Te gusta MonAvi?")) {
+            ListRow(tr("Califica MonAvi en Google Play"), icon = Icons.Filled.RateReview, iconTint = colors.label, onClick = { actions.openUrl(PlayStore.REVIEW_URL) })
             Sep()
-            ListRow("Comparte MonAvi", icon = Icons.Filled.IosShare, iconTint = colors.label, onClick = actions.shareApp)
+            ListRow(tr("Comparte MonAvi"), icon = Icons.Filled.IosShare, iconTint = colors.label, onClick = actions.shareApp)
         }
 
         SubscriptionSection(state.subscription, actions)
 
         SettingsSection {
             ButtonRow(
-                "Cerrar sesión",
+                tr("Cerrar sesión"),
                 onClick = actions.signOut,
                 icon = Icons.AutoMirrored.Filled.Logout,
                 destructive = true,
@@ -519,7 +528,7 @@ fun SettingsContent(state: SettingsUiState, actions: SettingsActions, onBack: ((
 
         SettingsSection {
             ListRow(
-                "Eliminar cuenta",
+                tr("Eliminar cuenta"),
                 icon = Icons.Filled.Delete,
                 iconTint = colors.systemRed,
                 titleColor = colors.systemRed,
@@ -533,39 +542,39 @@ fun SettingsContent(state: SettingsUiState, actions: SettingsActions, onBack: ((
 @Composable
 private fun NotificationsSection(state: SettingsUiState, actions: SettingsActions) {
     SettingsSection(
-        header = "Notificaciones",
-        footer = "Te avisamos antes de que venza una cuenta por pagar o una factura, el día que vence y si se pasó. Para tus pagos fijos, unos días antes y el mismo día, para que no olvides registrarlos. También te decimos qué pagar primero cuando anotas un ingreso y, si quieres, te recordamos anotar tus gastos a la hora que elijas (solo si ese día no anotaste nada).",
+        header = tr("Notificaciones"),
+        footer = tr("Te avisamos antes de que venza una cuenta por pagar o una factura, el día que vence y si se pasó. Para tus pagos fijos, unos días antes y el mismo día, para que no olvides registrarlos. También te decimos qué pagar primero cuando anotas un ingreso y, si quieres, te recordamos anotar tus gastos a la hora que elijas (solo si ese día no anotaste nada)."),
     ) {
         when (state.notificationStatus) {
             NotificationAuthStatus.AUTHORIZED -> ListRow(
-                "Notificaciones activadas",
+                tr("Notificaciones activadas"),
                 icon = Icons.Filled.CheckCircle,
                 titleColor = MonAviBrand.primary,
             )
-            NotificationAuthStatus.DENIED -> ButtonRow("Activar en Ajustes de Android", actions.openNotificationSettings, icon = Icons.Filled.NotificationsOff)
-            NotificationAuthStatus.NOT_DETERMINED -> ButtonRow("Activar notificaciones", actions.requestNotifications, icon = Icons.Filled.Notifications)
+            NotificationAuthStatus.DENIED -> ButtonRow(tr("Activar en Ajustes de Android"), actions.openNotificationSettings, icon = Icons.Filled.NotificationsOff)
+            NotificationAuthStatus.NOT_DETERMINED -> ButtonRow(tr("Activar notificaciones"), actions.requestNotifications, icon = Icons.Filled.Notifications)
         }
         Sep()
         val days = state.reminderLeadDays
         StepperRow(
-            "Avisar $days día${if (days == 1) "" else "s"} antes",
+            tr("Avisar %lld día%@ antes", days, if (days == 1) "" else "s"),
             value = days,
             range = SettingsKeys.LEAD_DAYS_RANGE,
             onValueChange = actions.setLeadDays,
         )
         Sep(icon = false)
-        ToggleRow("Recordarme anotar mis gastos", state.dailyLogReminder, actions.setDailyLogReminder)
+        ToggleRow(tr("Recordarme anotar mis gastos"), state.dailyLogReminder, actions.setDailyLogReminder)
         if (state.dailyLogReminder) {
             Sep(icon = false)
             ListRow(
-                "Hora del recordatorio",
+                tr("Hora del recordatorio"),
                 onClick = actions.pickDailyLogTime,
                 trailing = { TimePill(formatTimeOfDay(state.dailyLogMinutes)) },
             )
         }
         Sep(icon = false)
         ButtonRow(
-            if (state.testNotificationSent) "Llega en 5 segundos…" else "Probar sonido y vibración",
+            if (state.testNotificationSent) tr("Llega en 5 segundos…") else tr("Probar sonido y vibración"),
             actions.sendTestNotification,
             icon = Icons.AutoMirrored.Filled.VolumeUp,
             enabled = state.notificationStatus == NotificationAuthStatus.AUTHORIZED,
@@ -575,28 +584,28 @@ private fun NotificationsSection(state: SettingsUiState, actions: SettingsAction
 
 @Composable
 private fun SubscriptionSection(status: SubscriptionStatus, actions: SettingsActions) {
-    SettingsSection(header = "Suscripción") {
+    SettingsSection(header = tr("Suscripción")) {
         when (status) {
             is SubscriptionStatus.Active -> {
-                LabeledRow("Estado", "Activa")
+                LabeledRow(tr("Estado"), tr("Activa"))
                 // Google Play no le dice a la app si se va a renovar (sin Play Billing todavía):
                 // se muestra la fecha del periodo como "Renueva".
                 status.expiresAt?.let {
                     Sep(icon = false)
-                    LabeledRow("Renueva", formatAbbreviatedDate(it))
+                    LabeledRow(tr("Renueva"), formatAbbreviatedDate(it))
                 }
             }
-            is SubscriptionStatus.InGracePeriod -> LabeledRow("Estado", "En periodo de gracia")
-            SubscriptionStatus.Expired -> LabeledRow("Estado", "Expirada")
-            SubscriptionStatus.Revoked -> LabeledRow("Estado", "Revocada")
-            SubscriptionStatus.None, SubscriptionStatus.Unknown -> LabeledRow("Estado", "Sin suscripción")
+            is SubscriptionStatus.InGracePeriod -> LabeledRow(tr("Estado"), tr("En periodo de gracia"))
+            SubscriptionStatus.Expired -> LabeledRow(tr("Estado"), tr("Expirada"))
+            SubscriptionStatus.Revoked -> LabeledRow(tr("Estado"), tr("Revocada"))
+            SubscriptionStatus.None, SubscriptionStatus.Unknown -> LabeledRow(tr("Estado"), tr("Sin suscripción"))
         }
         Sep(icon = false)
-        ButtonRow("Administrar suscripción", actions.manageSubscription)
+        ButtonRow(tr("Administrar suscripción"), actions.manageSubscription)
         Sep(icon = false)
-        ButtonRow("Restaurar compras", actions.restorePurchases)
+        ButtonRow(tr("Restaurar compras"), actions.restorePurchases)
         Sep(icon = false)
-        ButtonRow("Canjear código", actions.redeemCode)
+        ButtonRow(tr("Canjear código"), actions.redeemCode)
     }
 }
 

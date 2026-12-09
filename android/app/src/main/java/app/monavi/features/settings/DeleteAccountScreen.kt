@@ -26,12 +26,14 @@ import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviTheme
 import app.monavi.ui.theme.weight
 import kotlinx.coroutines.launch
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Settings/DeleteAccountView.swift: hay que escribir ELIMINAR para
 // habilitar el botón (irreversible).
 
 internal object DeleteAccountRules {
-    fun isConfirmed(text: String): Boolean = text.trim().uppercase() == "ELIMINAR"
+    // En inglés se pide "DELETE" (tr("ELIMINAR")); "ELIMINAR" se acepta siempre.
+    fun isConfirmed(text: String): Boolean = text.trim().uppercase().let { it == "ELIMINAR" || it == tr("ELIMINAR").uppercase() }
 }
 
 @Composable
@@ -55,7 +57,7 @@ internal fun DeleteAccountScreen(onBack: () -> Unit) {
                     // AppState.deleteAccount: Edge Function delete-account y luego cerrar sesión.
                     runCatching { ProfileRepository.deleteAccount(userId) }.fold(
                         onSuccess = { AuthRepository.signOut() },
-                        onFailure = { errorMessage = "No se pudo eliminar la cuenta: ${it.localizedMessage ?: it}" },
+                        onFailure = { errorMessage = tr("No se pudo eliminar la cuenta: %@", it.localizedMessage ?: it) },
                     )
                     isDeleting = false
                 }
@@ -74,13 +76,13 @@ fun DeleteAccountContent(
     onDelete: () -> Unit,
 ) {
     val colors = MonAviTheme.colors
-    SettingsPage(title = "Eliminar cuenta", onBack = onBack, large = false) {
+    SettingsPage(title = tr("Eliminar cuenta"), onBack = onBack, large = false) {
         SettingsSection {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 17.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("⚠️", fontSize = 34.sp)
-                Text("Esto no se puede deshacer", style = MonAviTheme.type.title3.weight(FontWeight.Bold), color = colors.label)
+                Text(tr("Esto no se puede deshacer"), style = MonAviTheme.type.title3.weight(FontWeight.Bold), color = colors.label)
                 Text(
-                    "Se borran para siempre tus cuentas, movimientos, presupuestos, deudas, metas de ahorro, facturas, cashback y todo lo demás que hayas registrado en MonAvi. No hay forma de recuperarlo después.",
+                    tr("Se borran para siempre tus cuentas, movimientos, presupuestos, deudas, metas de ahorro, facturas, cashback y todo lo demás que hayas registrado en MonAvi. No hay forma de recuperarlo después."),
                     style = MonAviTheme.type.subheadline,
                     color = colors.secondaryLabel,
                 )
@@ -88,11 +90,11 @@ fun DeleteAccountContent(
         }
 
         SettingsSection {
-            TextRow("Escribe ELIMINAR para confirmar", subheadline = true)
+            TextRow(tr("Escribe ELIMINAR para confirmar"), subheadline = true)
             Sep(icon = false)
             FieldRow {
                 androidx.compose.foundation.layout.Box {
-                    if (confirmationText.isEmpty()) Text("ELIMINAR", style = MonAviTheme.type.body, color = colors.tertiaryLabel)
+                    if (confirmationText.isEmpty()) Text(tr("ELIMINAR"), style = MonAviTheme.type.body, color = colors.tertiaryLabel)
                     BasicTextField(
                         value = confirmationText,
                         onValueChange = onConfirmationChange,
@@ -112,7 +114,7 @@ fun DeleteAccountContent(
 
         SettingsSection {
             ButtonRow(
-                "Eliminar mi cuenta para siempre",
+                tr("Eliminar mi cuenta para siempre"),
                 onDelete,
                 destructive = true,
                 centered = true,

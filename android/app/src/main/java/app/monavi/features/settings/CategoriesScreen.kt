@@ -57,6 +57,7 @@ import app.monavi.ui.theme.MonAviTheme
 import kotlinx.coroutines.launch
 import java.text.BreakIterator
 import java.text.Normalizer
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Settings/CategoriesView.swift (CategoriesView + UserCategoryEditorView).
 
@@ -147,7 +148,7 @@ internal fun CategoriesScreen(onBack: () -> Unit) {
             scope.launch {
                 runCatching { UserCategoriesRepository.delete(category) }.fold(
                     onSuccess = { state = state.copy(categories = state.categories.filterNot { it.id == category.id }) },
-                    onFailure = { state = state.copy(errorMessage = "No se pudo borrar la categoría: ${it.localizedMessage ?: it}") },
+                    onFailure = { state = state.copy(errorMessage = tr("No se pudo borrar la categoría: %@", it.localizedMessage ?: it)) },
                 )
             }
         },
@@ -182,17 +183,17 @@ fun CategoriesContent(
 ) {
     val colors = MonAviTheme.colors
     SettingsPage(
-        title = "Categorías",
+        title = tr("Categorías"),
         onBack = onBack,
-        trailing = { GlassCircleButton(Icons.Filled.Add, "Nueva categoría", onAdd, tint = MonAviBrand.primary) },
+        trailing = { GlassCircleButton(Icons.Filled.Add, tr("Nueva categoría"), onAdd, tint = MonAviBrand.primary) },
     ) {
         SettingsSection(
-            header = "Mis categorías",
-            footer = if (state.categories.isNotEmpty()) "Desliza para borrar. Tus movimientos conservan el nombre de la categoría." else null,
+            header = tr("Mis categorías"),
+            footer = if (state.categories.isNotEmpty()) tr("Desliza para borrar. Tus movimientos conservan el nombre de la categoría.") else null,
         ) {
             if (state.categories.isEmpty()) {
                 TextRow(
-                    "Crea categorías a tu medida, con el emoji que quieras. Aparecen al anotar un movimiento.",
+                    tr("Crea categorías a tu medida, con el emoji que quieras. Aparecen al anotar un movimiento."),
                     color = colors.secondaryLabel,
                     small = true,
                 )
@@ -221,10 +222,10 @@ fun CategoriesContent(
                 }
                 Sep(icon = false)
             }
-            ButtonRow("Nueva categoría", onAdd, icon = Icons.Filled.AddCircle)
+            ButtonRow(tr("Nueva categoría"), onAdd, icon = Icons.Filled.AddCircle)
         }
 
-        SettingsSection(header = "Categorías de MonAvi") {
+        SettingsSection(header = tr("Categorías de MonAvi")) {
             TransactionCategory.entries.forEachIndexed { index, category ->
                 if (index > 0) Sep(icon = false)
                 Row(
@@ -235,7 +236,7 @@ fun CategoriesContent(
                     Spacer(Modifier.width(12.dp))
                     Text(category.displayName, style = MonAviTheme.type.body, color = colors.label, modifier = Modifier.weight(1f))
                     if (category == TransactionCategory.INCOME) {
-                        Text("Ingreso", style = MonAviTheme.type.caption, color = colors.secondaryLabel)
+                        Text(tr("Ingreso"), style = MonAviTheme.type.caption, color = colors.secondaryLabel)
                     }
                 }
             }
@@ -263,7 +264,7 @@ internal fun SwipeToDeleteRow(onDelete: () -> Unit, content: @Composable () -> U
         backgroundContent = {
             if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
                 Box(Modifier.fillMaxSize().background(colors.systemRed).padding(horizontal = 20.dp), contentAlignment = Alignment.CenterEnd) {
-                    Text("Eliminar", style = MonAviTheme.type.body.copy(fontWeight = FontWeight.SemiBold), color = Color.White)
+                    Text(tr("Eliminar"), style = MonAviTheme.type.body.copy(fontWeight = FontWeight.SemiBold), color = Color.White)
                 }
             }
         },
@@ -287,7 +288,7 @@ internal fun UserCategoryEditor(existing: UserCategory?, onCancel: () -> Unit, o
         val trimmed = name.trim()
         if (!UserCategoryRules.canSave(name, emoji, isSaving)) return
         if (UserCategoryRules.duplicatesBuiltIn(trimmed)) {
-            errorMessage = "Ya existe una categoría de MonAvi con ese nombre."
+            errorMessage = tr("Ya existe una categoría de MonAvi con ese nombre.")
             return
         }
         scope.launch {
@@ -305,9 +306,9 @@ internal fun UserCategoryEditor(existing: UserCategory?, onCancel: () -> Unit, o
                 onFailure = { error ->
                     val text = (postgrestMessage(error) ?: "") + " " + error.toString()
                     errorMessage = if (text.contains("23505") || text.contains("duplicate", ignoreCase = true)) {
-                        "Ya tienes una categoría con ese nombre."
+                        tr("Ya tienes una categoría con ese nombre.")
                     } else {
-                        "No se pudo guardar: ${error.localizedMessage ?: error}"
+                        tr("No se pudo guardar: %@", error.localizedMessage ?: error)
                     }
                 },
             )
@@ -363,9 +364,9 @@ internal fun UserCategoryEditorContent(
     val colors = MonAviTheme.colors
     Column(Modifier.fillMaxSize().background(colors.systemGroupedBackground)) {
         SheetNavBar(
-            if (isNew) "Nueva categoría" else "Editar categoría",
-            leading = { GlassTextButton("Cancelar", onCancel) },
-            trailing = { GlassTextButton("Guardar", onSave, enabled = canSave, prominent = true) },
+            if (isNew) tr("Nueva categoría") else tr("Editar categoría"),
+            leading = { GlassTextButton(tr("Cancelar"), onCancel) },
+            trailing = { GlassTextButton(tr("Guardar"), onSave, enabled = canSave, prominent = true) },
         )
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp, bottom = 32.dp),
@@ -382,7 +383,7 @@ internal fun UserCategoryEditorContent(
                     ) { Text(emoji, fontSize = 34.sp) }
                     Spacer(Modifier.width(12.dp))
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        if (name.isEmpty()) Text("Nombre, ej. Gimnasio", style = MonAviTheme.type.title3, color = colors.tertiaryLabel)
+                        if (name.isEmpty()) Text(tr("Nombre, ej. Gimnasio"), style = MonAviTheme.type.title3, color = colors.tertiaryLabel)
                         androidx.compose.foundation.text.BasicTextField(
                             value = name,
                             onValueChange = onNameChange,
@@ -398,13 +399,13 @@ internal fun UserCategoryEditorContent(
                 }
             }
 
-            SettingsSection(header = "Tipo") {
+            SettingsSection(header = tr("Tipo")) {
                 Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                     SegmentedControl(UserCategoryKind.entries, kind, { it.displayName }, onKindChange)
                 }
             }
 
-            SettingsSection(header = "Emoji") {
+            SettingsSection(header = tr("Emoji")) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     UserCategoryRules.suggestedEmojis.chunked(8).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -425,7 +426,7 @@ internal fun UserCategoryEditorContent(
                     }
                 }
                 Sep(icon = false)
-                FieldRow { IosTextField(customEmoji, onCustomEmojiChange, "O escribe cualquier emoji") }
+                FieldRow { IosTextField(customEmoji, onCustomEmojiChange, tr("O escribe cualquier emoji")) }
             }
 
             if (errorMessage != null) {

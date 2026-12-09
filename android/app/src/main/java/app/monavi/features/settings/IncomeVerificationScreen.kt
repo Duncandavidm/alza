@@ -55,6 +55,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Settings/IncomeVerificationView.swift ("Verificar ingresos").
 
@@ -121,7 +122,7 @@ internal fun IncomeVerificationScreen(onBack: () -> Unit) {
                     runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
                 } ?: return@launch
                 if (data.size > 10 * 1024 * 1024) {
-                    state = state.copy(errorMessage = "El PDF pesa más de 10 MB. Prueba con una foto o un PDF más liviano.")
+                    state = state.copy(errorMessage = tr("El PDF pesa más de 10 MB. Prueba con una foto o un PDF más liviano."))
                 } else {
                     fileData = data
                     state = state.copy(hasFile = true, fileIsPdf = true)
@@ -150,7 +151,7 @@ internal fun IncomeVerificationScreen(onBack: () -> Unit) {
                             state = state.copy(isSending = false, didSend = true, hasFile = false)
                             refresh()
                         } else {
-                            state = state.copy(isSending = false, errorMessage = "No se pudo enviar el documento. Revisa tu conexión e intenta de nuevo.")
+                            state = state.copy(isSending = false, errorMessage = tr("No se pudo enviar el documento. Revisa tu conexión e intenta de nuevo."))
                         }
                     }
                 }
@@ -164,15 +165,15 @@ fun IncomeVerificationContent(state: IncomeVerificationUiState, onBack: (() -> U
     val colors = MonAviTheme.colors
     val status = state.status
     val capText = MoneyFormat.appCurrency(status?.cap ?: BigDecimal(3000))
-    SettingsPage(title = "Verificar ingresos", onBack = onBack, large = false) {
+    SettingsPage(title = tr("Verificar ingresos"), onBack = onBack, large = false) {
         SettingsSection {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Verifica tus ingresos", style = MonAviTheme.type.title3.bold(), color = colors.label)
+                Text(tr("Verifica tus ingresos"), style = MonAviTheme.type.title3.bold(), color = colors.label)
                 Text(
-                    "Tu cashback se respalda con lo que ganas. Sin verificar, cuentan hasta $capText al mes. Si ganas más, sube un documento y, al aprobarlo, cuenta tu ingreso completo durante 6 meses.",
+                    tr("Tu cashback se respalda con lo que ganas. Sin verificar, cuentan hasta %@ al mes. Si ganas más, sube un documento y, al aprobarlo, cuenta tu ingreso completo durante 6 meses.", capText),
                     style = MonAviTheme.type.subheadline,
                     color = colors.secondaryLabel,
                 )
@@ -180,26 +181,26 @@ fun IncomeVerificationContent(state: IncomeVerificationUiState, onBack: (() -> U
         }
 
         if (status != null) {
-            SettingsSection(header = "Tu estado") {
+            SettingsSection(header = tr("Tu estado")) {
                 val verified = status.verifiedIncome
                 when {
                     status.isVerified() && verified != null -> {
-                        ListRow("Ingreso verificado: ${MoneyFormat.appCurrency(verified)} al mes", icon = Icons.Filled.Verified, titleColor = MonAviBrand.primary)
+                        ListRow(tr("Ingreso verificado: %@ al mes", MoneyFormat.appCurrency(verified)), icon = Icons.Filled.Verified, titleColor = MonAviBrand.primary)
                         status.verifiedUntil?.let {
                             Sep(icon = false)
-                            TextRow("Vigente hasta $it", color = colors.secondaryLabel, small = true)
+                            TextRow(tr("Vigente hasta %@", it), color = colors.secondaryLabel, small = true)
                         }
                     }
                     status.hasPendingRequest || state.didSend ->
-                        ListRow("Tu documento está en revisión. Te avisaremos.", icon = Icons.Filled.HourglassEmpty, iconTint = colors.label)
+                        ListRow(tr("Tu documento está en revisión. Te avisaremos."), icon = Icons.Filled.HourglassEmpty, iconTint = colors.label)
                     status.requestStatus == "rechazada" -> {
-                        ListRow("No pudimos verificar tu último documento.", icon = Icons.Outlined.HighlightOff, iconTint = MonAviBrand.alert, titleColor = MonAviBrand.alert)
+                        ListRow(tr("No pudimos verificar tu último documento."), icon = Icons.Outlined.HighlightOff, iconTint = MonAviBrand.alert, titleColor = MonAviBrand.alert)
                         status.requestNote?.let {
                             Sep(icon = false)
                             TextRow(it, color = colors.secondaryLabel, small = true)
                         }
                     }
-                    else -> TextRow("Ingresos anotados en los últimos 30 días: ${MoneyFormat.appCurrency(status.income30d)}")
+                    else -> TextRow(tr("Ingresos anotados en los últimos 30 días: %@", MoneyFormat.appCurrency(status.income30d)))
                 }
                 if (status.inReview) {
                     Sep(icon = false)
@@ -209,7 +210,7 @@ fun IncomeVerificationContent(state: IncomeVerificationUiState, onBack: (() -> U
                     ) {
                         androidx.compose.material3.Icon(Icons.Filled.Shield, null, tint = colors.label, modifier = Modifier.padding(end = 14.dp))
                         Text(
-                            "Tu cashback está en revisión: lo nuevo queda pendiente hasta que terminemos.",
+                            tr("Tu cashback está en revisión: lo nuevo queda pendiente hasta que terminemos."),
                             style = MonAviTheme.type.footnote,
                             color = colors.label,
                         )
@@ -219,31 +220,31 @@ fun IncomeVerificationContent(state: IncomeVerificationUiState, onBack: (() -> U
         }
 
         if (!(status?.hasPendingRequest ?: false) && !state.didSend) {
-            SettingsSection(header = "Documento") {
+            SettingsSection(header = tr("Documento")) {
                 MenuPickerRow(
-                    "Tipo",
+                    tr("Tipo"),
                     selected = state.kind,
                     options = IncomeDocumentKind.entries,
                     label = { it.title },
                     onSelect = actions.setKind,
                 )
                 Sep(icon = false)
-                ButtonRow("Elegir foto", actions.pickPhoto, icon = Icons.Outlined.Image)
+                ButtonRow(tr("Elegir foto"), actions.pickPhoto, icon = Icons.Outlined.Image)
                 Sep()
-                ButtonRow("Elegir PDF", actions.pickPdf, icon = Icons.Outlined.Description)
+                ButtonRow(tr("Elegir PDF"), actions.pickPdf, icon = Icons.Outlined.Description)
                 if (state.hasFile) {
                     Sep()
                     ListRow(
-                        if (state.fileIsPdf) "PDF listo para enviar" else "Foto lista para enviar",
+                        if (state.fileIsPdf) tr("PDF listo para enviar") else tr("Foto lista para enviar"),
                         icon = Icons.Filled.CheckCircle,
                         titleColor = MonAviBrand.primary,
                     )
                 }
             }
 
-            SettingsSection(footer = "Asegúrate de que se vean tu nombre y el monto. Solo el equipo de MonAvi lo ve.") {
+            SettingsSection(footer = tr("Asegúrate de que se vean tu nombre y el monto. Solo el equipo de MonAvi lo ve.")) {
                 ToggleRow(
-                    "Acepto que MonAvi revise este documento solo para verificar mis ingresos. Se borra al terminar la revisión.",
+                    tr("Acepto que MonAvi revise este documento solo para verificar mis ingresos. Se borra al terminar la revisión."),
                     state.consent,
                     actions.setConsent,
                     titleStyleSmall = true,
@@ -264,7 +265,7 @@ fun IncomeVerificationContent(state: IncomeVerificationUiState, onBack: (() -> U
                         Spacer(Modifier.width(8.dp))
                     }
                     Text(
-                        "Enviar para revisión",
+                        tr("Enviar para revisión"),
                         style = MonAviTheme.type.body.weight(FontWeight.Bold),
                         color = if (enabled) MonAviBrand.primary else colors.tertiaryLabel,
                     )

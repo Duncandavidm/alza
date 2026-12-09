@@ -46,6 +46,7 @@ import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Settings/ProfileSettingsView.swift ("Mi perfil").
 
@@ -58,8 +59,8 @@ internal object ProfileSettingsLogic {
     /** Rango del Stepper de dependientes. */
     val dependentsRange = 0..10
 
-    const val PHONE_ERROR = "Escribe un teléfono válido: de 7 a 20 dígitos; puede llevar +, espacios, guiones o paréntesis."
-    const val PHONE_SAVE_ERROR = "Revisa tu teléfono: de 7 a 20 dígitos; puede llevar +, espacios, guiones o paréntesis."
+    val PHONE_ERROR: String get() = tr("Escribe un teléfono válido: de 7 a 20 dígitos; puede llevar +, espacios, guiones o paréntesis.")
+    val PHONE_SAVE_ERROR: String get() = tr("Revisa tu teléfono: de 7 a 20 dígitos; puede llevar +, espacios, guiones o paréntesis.")
 
     /** Edad válida (1 a 120), null si está vacío; `Result.failure` si no es una edad razonable. */
     fun parseAge(text: String): Result<Int?> {
@@ -94,7 +95,7 @@ internal object ProfileSettingsLogic {
     /** "Apple", "Correo y contraseña" o "Google", según `app_metadata.provider`. */
     fun signInMethod(provider: String?): String? = when (provider?.lowercase()) {
         "apple" -> "Apple"
-        "email" -> "Correo y contraseña"
+        "email" -> tr("Correo y contraseña")
         "google" -> "Google"
         else -> null
     }
@@ -163,7 +164,7 @@ internal fun ProfileSettingsScreen(
                     isLoading = false,
                 )
             },
-            onFailure = { state.copy(isLoading = false, errorMessage = "No se pudo cargar tu perfil: ${it.localizedMessage ?: it}") },
+            onFailure = { state.copy(isLoading = false, errorMessage = tr("No se pudo cargar tu perfil: %@", it.localizedMessage ?: it)) },
         )
         // Si falla la consulta, no se muestra nada (nil).
         state = state.copy(isEmailVerified = runCatching { EmailVerificationRepository.isVerified(userId) }.getOrNull())
@@ -188,7 +189,7 @@ internal fun ProfileSettingsScreen(
             )
             state = runCatching { ProfileRepository.saveSettings(userId, row) }.fold(
                 onSuccess = { state.copy(isSaving = false, didSave = true) },
-                onFailure = { state.copy(isSaving = false, errorMessage = "No se pudo guardar tu perfil: ${it.localizedMessage ?: it}") },
+                onFailure = { state.copy(isSaving = false, errorMessage = tr("No se pudo guardar tu perfil: %@", it.localizedMessage ?: it)) },
             )
         }
     }
@@ -225,13 +226,13 @@ internal fun ProfileSettingsScreen(
 @Composable
 fun ProfileSettingsContent(state: ProfileUiState, onBack: (() -> Unit)?, actions: ProfileActions) {
     val colors = MonAviTheme.colors
-    SettingsPage(title = "Mi perfil", onBack = onBack) {
-        SettingsSection(header = "Cuenta") {
+    SettingsPage(title = tr("Mi perfil"), onBack = onBack) {
+        SettingsSection(header = tr("Cuenta")) {
             ListRow(
-                "Correo",
+                tr("Correo"),
                 trailing = {
                     Text(
-                        state.email ?: "Sin correo",
+                        state.email ?: tr("Sin correo"),
                         style = MonAviTheme.type.body,
                         color = colors.secondaryLabel,
                         maxLines = 1,
@@ -242,36 +243,36 @@ fun ProfileSettingsContent(state: ProfileUiState, onBack: (() -> Unit)?, actions
             )
             state.signInMethod?.let {
                 Sep(icon = false)
-                LabeledRow("Inicio de sesión", it)
+                LabeledRow(tr("Inicio de sesión"), it)
             }
             if (state.email != null) {
                 when (state.isEmailVerified) {
                     true -> {
                         Sep(icon = false)
-                        TextRow("Correo verificado ✓", color = MonAviBrand.primaryDark)
+                        TextRow(tr("Correo verificado ✓"), color = MonAviBrand.primaryDark)
                     }
                     false -> {
                         Sep(icon = false)
-                        ButtonRow("Verificar correo", actions.verifyEmail, icon = Icons.Outlined.MarkEmailUnread)
+                        ButtonRow(tr("Verificar correo"), actions.verifyEmail, icon = Icons.Outlined.MarkEmailUnread)
                     }
                     null -> Unit
                 }
             }
         }
 
-        SettingsSection(footer = "Comparte tu código y gana cashback por cada amigo que se una.") {
-            ListRow("Invita amigos", icon = Icons.Filled.CardGiftcard, showsChevron = true, onClick = actions.openReferral)
+        SettingsSection(footer = tr("Comparte tu código y gana cashback por cada amigo que se una.")) {
+            ListRow(tr("Invita amigos"), icon = Icons.Filled.CardGiftcard, showsChevron = true, onClick = actions.openReferral)
         }
 
         SettingsSection(
-            header = "Datos personales",
-            footer = "Opcional. Nos ayuda a darte consejos acordes a tu etapa de vida y a entender, de forma anónima y agregada, qué compran las personas como tú.",
+            header = tr("Datos personales"),
+            footer = tr("Opcional. Nos ayuda a darte consejos acordes a tu etapa de vida y a entender, de forma anónima y agregada, qué compran las personas como tú."),
         ) {
-            FieldRow { IosTextField(state.fullName, { actions.onChange(state.copy(fullName = it)) }, "Nombre") }
+            FieldRow { IosTextField(state.fullName, { actions.onChange(state.copy(fullName = it)) }, tr("Nombre")) }
             Sep(icon = false)
             FieldRow {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IosTextField(state.phone, { actions.onChange(state.copy(phone = it)) }, "Teléfono", keyboardType = KeyboardType.Phone)
+                    IosTextField(state.phone, { actions.onChange(state.copy(phone = it)) }, tr("Teléfono"), keyboardType = KeyboardType.Phone)
                     ProfileSettingsLogic.phoneError(state.phone)?.let {
                         Text(it, style = MonAviTheme.type.caption, color = MonAviBrand.alert)
                     }
@@ -279,50 +280,50 @@ fun ProfileSettingsContent(state: ProfileUiState, onBack: (() -> Unit)?, actions
             }
             Sep(icon = false)
             MenuPickerRow(
-                "Edad",
+                tr("Edad"),
                 selected = state.age,
                 options = listOf<Int?>(null) + ProfileSettingsLogic.ageOptions(state.age),
-                label = { it?.let { age -> "$age años" } ?: "Sin especificar" },
+                label = { it?.let { age -> tr("%lld años", age) } ?: tr("Sin especificar") },
                 onSelect = { actions.onChange(state.copy(age = it)) },
             )
             Sep(icon = false)
             MenuPickerRow(
-                "Género",
+                tr("Género"),
                 selected = state.gender,
                 options = listOf<ProfileGender?>(null) + ProfileGender.entries,
-                label = { it?.displayName ?: "Sin especificar" },
+                label = { it?.displayName ?: tr("Sin especificar") },
                 onSelect = { actions.onChange(state.copy(gender = it)) },
             )
             Sep(icon = false)
             MenuPickerRow(
-                "Estado civil",
+                tr("Estado civil"),
                 selected = state.maritalStatus,
                 options = listOf<MaritalStatus?>(null) + MaritalStatus.entries,
-                label = { it?.displayName ?: "Sin especificar" },
+                label = { it?.displayName ?: tr("Sin especificar") },
                 onSelect = { actions.onChange(state.copy(maritalStatus = it)) },
             )
             Sep(icon = false)
             // nil se muestra como "Sin especificar" y arranca en 0 al tocar el Stepper.
             StepperRow(
-                "Dependientes",
+                tr("Dependientes"),
                 value = state.dependentsCount ?: 0,
                 range = ProfileSettingsLogic.dependentsRange,
                 onValueChange = { actions.onChange(state.copy(dependentsCount = it)) },
-                valueText = state.dependentsCount?.toString() ?: "Sin especificar",
+                valueText = state.dependentsCount?.toString() ?: tr("Sin especificar"),
             )
             Sep(icon = false)
             FieldRow {
                 IosTextField(
                     state.occupation,
                     { actions.onChange(state.copy(occupation = it)) },
-                    "Ocupación (ej. empleado, dueño de un negocio...)",
+                    tr("Ocupación (ej. empleado, dueño de un negocio...)"),
                     singleLine = false,
                 )
             }
         }
 
         SettingsSection(
-            footer = if (state.didSave) "Tus datos se guardaron." else null,
+            footer = if (state.didSave) tr("Tus datos se guardaron.") else null,
             footerColor = MonAviBrand.primaryDark,
         ) {
             val enabled = !state.isSaving && !state.isLoading && ProfileSettingsLogic.phoneError(state.phone) == null
@@ -341,16 +342,16 @@ fun ProfileSettingsContent(state: ProfileUiState, onBack: (() -> Unit)?, actions
                     state.didSave -> {
                         Icon(Icons.Filled.CheckCircle, null, tint = tint, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Guardado", style = MonAviTheme.type.body, color = tint)
+                        Text(tr("Guardado"), style = MonAviTheme.type.body, color = tint)
                     }
-                    else -> Text("Guardar", style = MonAviTheme.type.body, color = tint)
+                    else -> Text(tr("Guardar"), style = MonAviTheme.type.body, color = tint)
                 }
             }
         }
 
-        SettingsSection(header = "Sesión") {
+        SettingsSection(header = tr("Sesión")) {
             ButtonRow(
-                "Cerrar sesión",
+                tr("Cerrar sesión"),
                 actions.signOut,
                 icon = Icons.AutoMirrored.Filled.Logout,
                 destructive = true,
@@ -359,7 +360,7 @@ fun ProfileSettingsContent(state: ProfileUiState, onBack: (() -> Unit)?, actions
             )
             Sep()
             ListRow(
-                "Eliminar cuenta",
+                tr("Eliminar cuenta"),
                 icon = Icons.Filled.Delete,
                 iconTint = colors.systemRed,
                 titleColor = colors.systemRed,

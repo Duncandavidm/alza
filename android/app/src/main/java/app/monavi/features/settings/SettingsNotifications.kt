@@ -17,6 +17,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.monavi.R
+import app.monavi.core.i18n.tr
 
 /** `UNAuthorizationStatus` reducido a lo que distingue Ajustes. */
 enum class NotificationAuthStatus { NOT_DETERMINED, DENIED, AUTHORIZED }
@@ -61,7 +62,7 @@ object SettingsNotifications {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         val sound = Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/${R.raw.monavi_alert}")
-        val channel = NotificationChannel(CHANNEL_ID, "Recordatorios", NotificationManager.IMPORTANCE_HIGH).apply {
+        val channel = NotificationChannel(CHANNEL_ID, tr("Recordatorios"), NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(
                 sound,
                 AudioAttributes.Builder()
@@ -80,9 +81,9 @@ object SettingsNotifications {
         ensureChannel(app)
         val notification = NotificationCompat.Builder(app, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle("Hoy toca pagar la luz")
-            .setContentText("Así te van a llegar los recordatorios de MonAvi: con este sonido y vibración.")
-            .setStyle(NotificationCompat.BigTextStyle().bigText("Así te van a llegar los recordatorios de MonAvi: con este sonido y vibración."))
+            .setContentTitle(tr("Hoy toca pagar la luz"))
+            .setContentText(tr("Así te van a llegar los recordatorios de MonAvi: con este sonido y vibración."))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(tr("Así te van a llegar los recordatorios de MonAvi: con este sonido y vibración.")))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .build()

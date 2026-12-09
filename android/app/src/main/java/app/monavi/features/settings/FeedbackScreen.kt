@@ -27,12 +27,16 @@ import app.monavi.ui.theme.MonAviTheme
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
+import app.monavi.core.i18n.AppLanguage
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Settings/FeedbackView.swift + FeedbackViewModel.swift ("Sugerencias").
 
 /** `Date.FormatStyle(date: .abbreviated, time: .shortened, locale: .monavi)`: fecha de core + hora local. */
 internal fun formatDateTimeShort(instant: Instant, zone: ZoneId = ZoneId.systemDefault()): String =
-    "${formatAbbreviatedDate(instant, zone)}, ${formatTimeOfDay(instant.atZone(zone).let { it.hour * 60 + it.minute })}"
+    formatAbbreviatedDate(instant, zone) +
+        (if (AppLanguage.current == AppLanguage.ENGLISH) " at " else ", ") +
+        formatTimeOfDay(instant.atZone(zone).let { it.hour * 60 + it.minute })
 
 data class FeedbackUiState(
     val draft: String = "",
@@ -51,7 +55,7 @@ internal fun FeedbackScreen(onBack: () -> Unit) {
         val userId = Backend.userId ?: return
         state = runCatching { FeedbackRepository.fetchAll(userId) }.fold(
             onSuccess = { state.copy(suggestions = it) },
-            onFailure = { state.copy(errorMessage = "No se pudieron cargar tus sugerencias: ${it.localizedMessage ?: it}") },
+            onFailure = { state.copy(errorMessage = tr("No se pudieron cargar tus sugerencias: %@", it.localizedMessage ?: it)) },
         )
     }
     LaunchedEffect(Unit) { refresh() }
@@ -97,20 +101,20 @@ fun FeedbackContent(
     onDismissError: () -> Unit = {},
 ) {
     val colors = MonAviTheme.colors
-    SettingsPage(title = "Sugerencias", onBack = onBack) {
-        SettingsSection(footer = "Leemos cada sugerencia — nos ayuda a decidir qué construir después.") {
+    SettingsPage(title = tr("Sugerencias"), onBack = onBack) {
+        SettingsSection(footer = tr("Leemos cada sugerencia — nos ayuda a decidir qué construir después.")) {
             FieldRow {
                 IosTextField(
                     state.draft,
                     onDraftChange,
-                    "¿Qué te gustaría ver en MonAvi?",
+                    tr("¿Qué te gustaría ver en MonAvi?"),
                     modifier = Modifier.heightIn(min = 66.dp),
                     singleLine = false,
                 )
             }
             Sep(icon = false)
             ButtonRow(
-                "Enviar sugerencia",
+                tr("Enviar sugerencia"),
                 onSend,
                 enabled = state.draft.trim().isNotEmpty() && !state.isSending,
                 loading = state.isSending,
@@ -118,7 +122,7 @@ fun FeedbackContent(
         }
 
         if (state.suggestions.isNotEmpty()) {
-            SettingsSection(header = "Tus sugerencias enviadas") {
+            SettingsSection(header = tr("Tus sugerencias enviadas")) {
                 state.suggestions.forEachIndexed { index, suggestion ->
                     if (index > 0) Sep(icon = false)
                     key(suggestion.id) {

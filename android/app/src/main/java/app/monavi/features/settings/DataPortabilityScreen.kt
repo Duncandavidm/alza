@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.Instant
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Settings/DataPortabilityView.swift + DataPortabilityViewModel.swift
 // ("Exportar / Importar CSV").
@@ -90,7 +91,7 @@ internal fun DataPortabilityScreen(onBack: () -> Unit) {
                 runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
             }
             if (text == null) {
-                state = state.copy(isImporting = false, errorMessage = "No se pudo leer el archivo.")
+                state = state.copy(isImporting = false, errorMessage = tr("No se pudo leer el archivo."))
                 return@launch
             }
             var transactions = 0
@@ -128,10 +129,10 @@ internal fun DataPortabilityScreen(onBack: () -> Unit) {
                 }
             }
             state = if (result.isSuccess) {
-                state.copy(isImporting = false, importSummary = "Se importaron $transactions movimientos y $recurring recurrentes.")
+                state.copy(isImporting = false, importSummary = tr("Se importaron %@ movimientos y %@ recurrentes.", transactions.toString(), recurring.toString()))
             } else {
                 val e = result.exceptionOrNull()
-                state.copy(isImporting = false, errorMessage = "No se pudo importar: ${e?.localizedMessage ?: e}")
+                state.copy(isImporting = false, errorMessage = tr("No se pudo importar: %@", e?.localizedMessage ?: e))
             }
         }
     }
@@ -158,7 +159,7 @@ internal fun DataPortabilityScreen(onBack: () -> Unit) {
                             exportFile = it
                             state.copy(isExporting = false, exportFileName = it.name)
                         },
-                        onFailure = { state.copy(isExporting = false, errorMessage = "No se pudo exportar: ${it.localizedMessage ?: it}") },
+                        onFailure = { state.copy(isExporting = false, errorMessage = tr("No se pudo exportar: %@", it.localizedMessage ?: it)) },
                     )
                 }
             }
@@ -180,7 +181,7 @@ internal fun DataPortabilityScreen(onBack: () -> Unit) {
     pendingImport?.let { uri ->
         IosSheet(onDismissRequest = { pendingImport = null }) {
             ImportConfirmContent(
-                fileName = uri.lastPathSegment?.substringAfterLast('/') ?: "archivo.csv",
+                fileName = uri.lastPathSegment?.substringAfterLast('/') ?: tr("archivo.csv"),
                 accounts = accounts,
                 selectedAccountId = selectedAccountId,
                 onSelect = { selectedAccountId = it },
@@ -204,20 +205,20 @@ fun DataPortabilityContent(
     onDismissError: () -> Unit = {},
 ) {
     val colors = MonAviTheme.colors
-    SettingsPage(title = "Exportar / Importar", onBack = onBack) {
-        SettingsSection(header = "Exportar") {
-            TextRow("Descarga todos tus movimientos y recurrentes en un CSV.", color = colors.secondaryLabel, caption = true)
+    SettingsPage(title = tr("Exportar / Importar"), onBack = onBack) {
+        SettingsSection(header = tr("Exportar")) {
+            TextRow(tr("Descarga todos tus movimientos y recurrentes en un CSV."), color = colors.secondaryLabel, caption = true)
             Sep(icon = false)
-            ButtonRow("Exportar CSV", onExport, icon = Icons.Filled.IosShare, loading = state.isExporting, enabled = !state.isExporting)
+            ButtonRow(tr("Exportar CSV"), onExport, icon = Icons.Filled.IosShare, loading = state.isExporting, enabled = !state.isExporting)
             state.exportFileName?.let {
                 Sep()
-                ButtonRow("Compartir $it", onShare, icon = Icons.Outlined.Share)
+                ButtonRow(tr("Compartir %@", it), onShare, icon = Icons.Outlined.Share)
             }
         }
-        SettingsSection(header = "Importar") {
-            TextRow("Elige un CSV exportado de MonAvi para agregar esos movimientos a una cuenta.", color = colors.secondaryLabel, caption = true)
+        SettingsSection(header = tr("Importar")) {
+            TextRow(tr("Elige un CSV exportado de MonAvi para agregar esos movimientos a una cuenta."), color = colors.secondaryLabel, caption = true)
             Sep(icon = false)
-            ButtonRow("Elegir archivo CSV", onPickFile, icon = Icons.Filled.FileDownload, enabled = !state.isImporting)
+            ButtonRow(tr("Elegir archivo CSV"), onPickFile, icon = Icons.Filled.FileDownload, enabled = !state.isImporting)
             if (state.isImporting) {
                 Sep()
                 Column(
@@ -226,7 +227,7 @@ fun DataPortabilityContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     IosActivityIndicator()
-                    Text("Importando...", style = MonAviTheme.type.body, color = colors.secondaryLabel)
+                    Text(tr("Importando..."), style = MonAviTheme.type.body, color = colors.secondaryLabel)
                 }
             }
             state.importSummary?.let {
@@ -251,17 +252,17 @@ internal fun ImportConfirmContent(
     val colors = MonAviTheme.colors
     Column(Modifier.fillMaxSize().background(colors.systemGroupedBackground)) {
         SheetNavBar(
-            "Importar CSV",
-            leading = { GlassTextButton("Cancelar", onCancel) },
-            trailing = { GlassTextButton("Importar", onConfirm, enabled = selectedAccountId != null, prominent = true) },
+            tr("Importar CSV"),
+            leading = { GlassTextButton(tr("Cancelar"), onCancel) },
+            trailing = { GlassTextButton(tr("Importar"), onConfirm, enabled = selectedAccountId != null, prominent = true) },
         )
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
             SettingsSection {
-                TextRow("Se va a importar $fileName a esta cuenta:", color = colors.secondaryLabel, small = true)
+                TextRow(tr("Se va a importar %@ a esta cuenta:", fileName), color = colors.secondaryLabel, small = true)
                 Sep(icon = false)
                 val selected = accounts.firstOrNull { it.id == selectedAccountId }
                 MenuPickerRow(
-                    "Cuenta",
+                    tr("Cuenta"),
                     selected = selected,
                     options = accounts,
                     label = { it?.name ?: "" },

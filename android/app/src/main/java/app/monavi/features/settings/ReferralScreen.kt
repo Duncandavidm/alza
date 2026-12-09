@@ -67,6 +67,7 @@ import app.monavi.ui.theme.systemFont
 import app.monavi.ui.theme.weight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import app.monavi.core.i18n.tr
 
 // Port de MonAvi/Features/Settings/ReferralView.swift ("Invita amigos").
 
@@ -95,7 +96,7 @@ class ReferralActions(
 
 /** `Config.appStoreURL` de iOS: en Android, la ficha de Google Play. */
 internal fun referralShareMessage(reward: ReferralRewardCents, code: String): String =
-    "Únete a MonAvi y gana ${reward.refereeText} de cashback con mi código $code: ${PlayStore.APP_URL}"
+    tr("Únete a MonAvi y gana %@ de cashback con mi código %@: %@", reward.refereeText, code, PlayStore.APP_URL)
 
 @Composable
 internal fun ReferralScreen(onBack: () -> Unit) {
@@ -110,7 +111,7 @@ internal fun ReferralScreen(onBack: () -> Unit) {
             onSuccess = { state.copy(summary = it, loadErrorMessage = null) },
             onFailure = {
                 if (state.summary == null) {
-                    state.copy(loadErrorMessage = "No se pudo cargar tu código. Revisa tu conexión e inténtalo de nuevo.")
+                    state.copy(loadErrorMessage = tr("No se pudo cargar tu código. Revisa tu conexión e inténtalo de nuevo."))
                 } else {
                     state
                 }
@@ -171,30 +172,30 @@ fun ReferralContent(state: ReferralUiState, onBack: (() -> Unit)?, actions: Refe
     val summary = state.summary
     val colors = MonAviTheme.colors
     when {
-        summary != null -> SettingsPage(title = "Invita amigos", onBack = onBack, large = false) {
+        summary != null -> SettingsPage(title = tr("Invita amigos"), onBack = onBack, large = false) {
             CodeSection(summary, state, actions)
-            SettingsSection(header = "Tus invitaciones") {
-                LabeledRow("Invitados", summary.invited.toString())
+            SettingsSection(header = tr("Tus invitaciones")) {
+                LabeledRow(tr("Invitados"), summary.invited.toString())
                 Sep(icon = false)
-                LabeledRow("Premiados", summary.rewarded.toString())
+                LabeledRow(tr("Premiados"), summary.rewarded.toString())
                 Sep(icon = false)
-                LabeledRow("Pendientes", summary.pending.toString())
+                LabeledRow(tr("Pendientes"), summary.pending.toString())
                 Sep(icon = false)
-                LabeledRow("Cashback ganado", Cashback.format(summary.pointsEarned), valueColor = MonAviBrand.primaryDark, valueBold = true)
+                LabeledRow(tr("Cashback ganado"), Cashback.format(summary.pointsEarned), valueColor = MonAviBrand.primaryDark, valueBold = true)
             }
             SettingsSection(
-                header = "Cómo funciona",
-                footer = "El cashback llega cuando tu amigo registra su primera factura y se confirma. Se premian hasta 10 invitaciones cada 30 días.",
+                header = tr("Cómo funciona"),
+                footer = tr("El cashback llega cuando tu amigo registra su primera factura y se confirma. Se premian hasta 10 invitaciones cada 30 días."),
             ) {
-                RuleRow(Icons.Filled.IosShare, "Comparte tu código con tus amigos.")
+                RuleRow(Icons.Filled.IosShare, tr("Comparte tu código con tus amigos."))
                 Sep()
-                RuleRow(Icons.Filled.PersonAddAlt1, "Tu amigo lo usa al unirse y gana ${state.reward.refereeText} de cashback.")
+                RuleRow(Icons.Filled.PersonAddAlt1, tr("Tu amigo lo usa al unirse y gana %@ de cashback.", state.reward.refereeText))
                 Sep()
-                RuleRow(Icons.Filled.MonetizationOn, "Tú ganas ${state.reward.referrerText} de cashback por cada amigo.")
+                RuleRow(Icons.Filled.MonetizationOn, tr("Tú ganas %@ de cashback por cada amigo.", state.reward.referrerText))
             }
             InvitedBySection(summary, state, actions)
         }
-        state.loadErrorMessage != null -> SettingsPage(title = "Invita amigos", onBack = onBack, large = false) {
+        state.loadErrorMessage != null -> SettingsPage(title = tr("Invita amigos"), onBack = onBack, large = false) {
             // ContentUnavailableView
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 120.dp),
@@ -203,31 +204,31 @@ fun ReferralContent(state: ReferralUiState, onBack: (() -> Unit)?, actions: Refe
             ) {
                 Icon(Icons.Filled.WifiOff, null, tint = colors.secondaryLabel, modifier = Modifier.size(48.dp))
                 Spacer(Modifier.size(4.dp))
-                Text("Algo salió mal", style = MonAviTheme.type.title2.weight(FontWeight.Bold), color = colors.label)
+                Text(tr("Algo salió mal"), style = MonAviTheme.type.title2.weight(FontWeight.Bold), color = colors.label)
                 Text(state.loadErrorMessage, style = MonAviTheme.type.subheadline, color = colors.secondaryLabel, textAlign = TextAlign.Center)
                 Spacer(Modifier.size(8.dp))
-                MonAviButton("Reintentar", actions.retry)
+                MonAviButton(tr("Reintentar"), actions.retry)
             }
         }
-        else -> SettingsPage(title = "Invita amigos", onBack = onBack, large = false) {
+        else -> SettingsPage(title = tr("Invita amigos"), onBack = onBack, large = false) {
             Column(
                 Modifier.fillMaxWidth().padding(vertical = 240.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 IosActivityIndicator()
-                Text("Cargando tu código…", style = MonAviTheme.type.body, color = colors.secondaryLabel)
+                Text(tr("Cargando tu código…"), style = MonAviTheme.type.body, color = colors.secondaryLabel)
             }
         }
     }
 
     state.applyErrorMessage?.let {
-        IosAlert("No se pudo usar el código", it, listOf(AlertButton("OK", bold = true, onClick = actions.dismissApplyError)), actions.dismissApplyError)
+        IosAlert(tr("No se pudo usar el código"), it, listOf(AlertButton("OK", bold = true, onClick = actions.dismissApplyError)), actions.dismissApplyError)
     }
     if (state.didApplyCode) {
         IosAlert(
-            "¡Listo!",
-            "Ganarás ${state.reward.refereeText} de cashback cuando registres tu primera factura y se confirme.",
+            tr("¡Listo!"),
+            tr("Ganarás %@ de cashback cuando registres tu primera factura y se confirme.", state.reward.refereeText),
             listOf(AlertButton("OK", bold = true, onClick = actions.dismissApplied)),
             actions.dismissApplied,
         )
@@ -249,13 +250,13 @@ private fun CodeSection(summary: ReferralSummary, state: ReferralUiState, action
     ) {
         Icon(Icons.Filled.CardGiftcard, null, tint = MonAviBrand.accentOnDark, modifier = Modifier.size(38.dp))
         Text(
-            "Invita amigos y gana ${state.reward.referrerText} de cashback",
+            tr("Invita amigos y gana %@ de cashback", state.reward.referrerText),
             style = MonAviTheme.type.title3.rounded().weight(FontWeight.Bold),
             color = MonAviBrand.onDarkSurface,
             textAlign = TextAlign.Center,
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Tu código", style = MonAviTheme.type.caption.weight(FontWeight.SemiBold), color = MonAviBrand.onDarkSurface.copy(alpha = 0.75f))
+            Text(tr("Tu código"), style = MonAviTheme.type.caption.weight(FontWeight.SemiBold), color = MonAviBrand.onDarkSurface.copy(alpha = 0.75f))
             ScaledText(
                 summary.code,
                 style = systemFont(40f, FontWeight.ExtraBold, monospaced = true).copy(letterSpacing = 6.sp),
@@ -266,7 +267,7 @@ private fun CodeSection(summary: ReferralSummary, state: ReferralUiState, action
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             val enabled = summary.code.isNotEmpty()
             CapsuleAction(
-                text = if (state.didCopy) "Copiado" else "Copiar",
+                text = if (state.didCopy) tr("Copiado") else tr("Copiar"),
                 icon = if (state.didCopy) Icons.Filled.Check else Icons.Filled.ContentCopy,
                 fill = Color.White.copy(alpha = 0.18f),
                 content = MonAviBrand.onDarkSurface,
@@ -275,7 +276,7 @@ private fun CodeSection(summary: ReferralSummary, state: ReferralUiState, action
                 modifier = Modifier.weight(1f),
             )
             CapsuleAction(
-                text = "Compartir",
+                text = tr("Compartir"),
                 icon = Icons.Filled.IosShare,
                 fill = MonAviBrand.primary,
                 content = Color.White,
@@ -322,18 +323,18 @@ private fun RuleRow(icon: ImageVector, text: String) {
 private fun InvitedBySection(summary: ReferralSummary, state: ReferralUiState, actions: ReferralActions) {
     val applied = summary.appliedCode
     if (!applied.isNullOrEmpty()) {
-        SettingsSection(header = "¿Te invitó alguien?") {
-            ListRow("Usaste el código $applied", icon = Icons.Filled.Verified)
+        SettingsSection(header = tr("¿Te invitó alguien?")) {
+            ListRow(tr("Usaste el código %@", applied), icon = Icons.Filled.Verified)
         }
     } else if (summary.canApplyCode) {
         SettingsSection(
-            header = "¿Te invitó alguien?",
-            footer = "Escribe el código de quien te invitó y gana ${state.reward.refereeText} de cashback. Solo puedes usar un código, en tus primeros 7 días.",
+            header = tr("¿Te invitó alguien?"),
+            footer = tr("Escribe el código de quien te invitó y gana %@ de cashback. Solo puedes usar un código, en tus primeros 7 días.", state.reward.refereeText),
         ) {
             FieldRow {
                 Box {
                     if (state.codeInput.isEmpty()) {
-                        Text("Código de 6 caracteres", style = MonAviTheme.type.body.monospaced(), color = MonAviTheme.colors.tertiaryLabel)
+                        Text(tr("Código de 6 caracteres"), style = MonAviTheme.type.body.monospaced(), color = MonAviTheme.colors.tertiaryLabel)
                     }
                     androidx.compose.foundation.text.BasicTextField(
                         value = state.codeInput,
@@ -353,7 +354,7 @@ private fun InvitedBySection(summary: ReferralSummary, state: ReferralUiState, a
                 }
             }
             Sep(icon = false)
-            ButtonRow("Usar código", actions.submitCode, enabled = state.canSubmitCode, centered = true, bold = true, loading = state.isApplying)
+            ButtonRow(tr("Usar código"), actions.submitCode, enabled = state.canSubmitCode, centered = true, bold = true, loading = state.isApplying)
         }
     }
 }

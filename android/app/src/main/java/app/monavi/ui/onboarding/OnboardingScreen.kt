@@ -29,10 +29,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import app.monavi.data.AccountType
-import app.monavi.data.Category
+import app.monavi.data.Backend
+import app.monavi.data.model.AccountType
+import app.monavi.data.model.BudgetPeriod
+import app.monavi.data.model.NewAccount
+import app.monavi.data.model.NewBudget
+import app.monavi.data.model.OnboardingProfileUpdate
+import app.monavi.data.model.TransactionCategory
+import app.monavi.data.model.isoSeconds
 import app.monavi.data.Fmt
-import app.monavi.data.Repo
+import app.monavi.data.repo.AccountsRepository
+import app.monavi.data.repo.BudgetsRepository
+import app.monavi.data.repo.ProfileRepository
 import app.monavi.ui.theme.Brand
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -91,14 +99,32 @@ fun OnboardingScreen(onDone: () -> Unit) {
                 busy = true
                 scope.launch {
                     try {
-                        val existing = Repo.accounts()
+                        val userId = Backend.requireUser()
+                        val existing = AccountsRepository.fetchAll(userId)
                         if (existing.isEmpty()) {
-                            Repo.createAccount("Cuenta principal", AccountType.CHECKING, mainBalance.toMoney())
+                            AccountsRepository.add(NewAccount(userId, "Cuenta principal", AccountType.CHECKING, mainBalance.toMoney(), "USD"))
                             val saved = mainBalanceOrNull(savings)
-                            if (saved != null) Repo.createAccount("Ahorros", AccountType.SAVINGS, saved)
+                            if (saved != null) AccountsRepository.add(NewAccount(userId, "Ahorros", AccountType.SAVINGS, saved, "USD"))
                         }
-                        Fmt.parseAmount(foodBudget)?.let { Repo.addBudget(Category.FOOD.raw, it) }
-                        Repo.completeOnboarding(name)
+                        Fmt.parseAmount(foodBudget)?.let { BudgetsRepository.insert(NewBudget(userId, TransactionCategory.FOOD.raw, BudgetPeriod.MONTHLY, it)) }
+                        ProfileRepository.completeOnboarding(
+                            userId,
+                            OnboardingProfileUpdate(
+                                fullName = name.trim().ifEmpty { null },
+                                country = "PA",
+                                hasVariableIncome = false,
+                                variableIncomeNotes = null,
+                                age = null,
+                                maritalStatus = null,
+                                gender = null,
+                                dependentsCount = null,
+                                occupation = null,
+                                riskTolerance = null,
+                                shortTermGoals = null,
+                                longTermGoals = null,
+                                onboardingCompletedAt = isoSeconds(java.time.Instant.now()),
+                            ),
+                        )
                         onDone()
                     } catch (e: Exception) {
                         error = "No pudimos guardar. Revisa tu conexión e intenta de nuevo."

@@ -45,12 +45,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.monavi.data.Account
-import app.monavi.data.Category
-import app.monavi.data.FinanceTransaction
+import app.monavi.data.Backend
+import app.monavi.data.expenses
+import app.monavi.data.incomes
+import app.monavi.data.model.Account
+import app.monavi.data.model.NewTransaction
+import app.monavi.data.model.TransactionCategory
+import app.monavi.data.model.FinanceTransaction
 import app.monavi.data.Fmt
-import app.monavi.data.MovementType
-import app.monavi.data.Repo
+import app.monavi.data.model.MovementType
+import app.monavi.data.repo.TransactionsRepository
 import app.monavi.ui.theme.Brand
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -75,7 +79,7 @@ fun QuickAddSheet(
     val scope = rememberCoroutineScope()
     val invoiceLocked = existing?.isFromInvoice == true
 
-    var type by remember { mutableStateOf(existing?.movementType?.let { if (it in MovementType.quickAdd) it else MovementType.GASTO } ?: initialType) }
+    var type by remember { mutableStateOf(existing?.movementType?.let { if (it in MovementType.quickAddTypes) it else MovementType.GASTO } ?: initialType) }
     var amountText by remember { mutableStateOf(existing?.amount?.abs()?.stripTrailingZeros()?.toPlainString() ?: "") }
     var category by remember { mutableStateOf(existing?.category) }
     var description by remember { mutableStateOf(existing?.description ?: "") }
@@ -105,8 +109,19 @@ fun QuickAddSheet(
         busy = true; error = null
         scope.launch {
             try {
-                if (existing != null) Repo.updateTransaction(existing, amount, type, category, description)
-                else Repo.addTransaction(acc, amount, type, category, description)
+                val cleanDescription = description.trim().ifEmpty { null }
+                if (existing != null) TransactionsRepository.update(existing, amount, type, category, cleanDescription)
+                else TransactionsRepository.add(
+                    NewTransaction(
+                        userId = Backend.requireUser(),
+                        accountId = acc,
+                        amount = type.signedAmount(amount),
+                        movementType = type,
+                        category = category,
+                        description = cleanDescription,
+                        occurredAt = java.time.Instant.now(),
+                    )
+                )
                 onSaved()
             } catch (e: Exception) {
                 error = "No se pudo guardar. Revisa tu conexión."
@@ -126,12 +141,12 @@ fun QuickAddSheet(
 
             if (!invoiceLocked) {
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    MovementType.quickAdd.forEachIndexed { i, t ->
+                    MovementType.quickAddTypes.forEachIndexed { i, t ->
                         SegmentedButton(
                             selected = type == t,
                             onClick = { type = t; allowNegative = false },
-                            shape = SegmentedButtonDefaults.itemShape(i, MovementType.quickAdd.size),
-                        ) { Text("${t.emoji} ${t.label}") }
+                            shape = SegmentedButtonDefaults.itemShape(i, MovementType.quickAddTypes.size),
+                        ) { Text("${t.emoji} ${t.displayName}") }
                     }
                 }
             }
@@ -161,11 +176,11 @@ fun QuickAddSheet(
             }
             note?.let { if (type.isInflow) Text(it, color = Brand.secondaryText, fontSize = 13.sp, textAlign = TextAlign.Center) }
 
-            val cats = if (type.isInflow) Category.incomes else Category.expenses
+            val cats = if (type.isInflow) TransactionCategory.incomes else TransactionCategory.expenses
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
                 items(cats) { c ->
                     val selected = category.equals(c.raw, ignoreCase = true)
-                    val tint = Color(c.hex)
+                    val tint = Color(c.argb)
                     Box(
                         Modifier
                             .background(if (selected) tint.copy(alpha = 0.18f) else Brand.card, RoundedCornerShape(50))

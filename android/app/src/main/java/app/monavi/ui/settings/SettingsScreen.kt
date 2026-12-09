@@ -32,7 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.monavi.BuildConfig
 import app.monavi.data.Backend
-import app.monavi.data.Repo
+import app.monavi.data.repo.AuthRepository
+import app.monavi.data.repo.ProfileRepository
 import app.monavi.ui.theme.Brand
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.launch
@@ -47,7 +48,7 @@ fun SettingsScreen() {
     var deleting by remember { mutableStateOf(false) }
     val email = Backend.client.auth.currentUserOrNull()?.email
 
-    LaunchedEffect(Unit) { name = runCatching { Repo.profile()?.fullName }.getOrNull() }
+    LaunchedEffect(Unit) { name = runCatching { ProfileRepository.fetchSettings(Backend.requireUser()).fullName }.getOrNull() }
 
     fun open(url: String) = context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
@@ -85,7 +86,7 @@ fun SettingsScreen() {
             confirmButton = {
                 TextButton(enabled = !deleting, onClick = {
                     deleting = true
-                    scope.launch { runCatching { Repo.deleteMyAccount() }; deleting = false; confirmDelete = false }
+                    scope.launch { runCatching { ProfileRepository.deleteAccount(Backend.requireUser()); AuthRepository.signOut() }; deleting = false; confirmDelete = false }
                 }) { Text("Eliminar", color = Brand.alert) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }, enabled = !deleting) { Text("Cancelar") } },

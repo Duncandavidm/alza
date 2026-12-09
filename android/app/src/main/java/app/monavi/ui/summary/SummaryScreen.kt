@@ -40,9 +40,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.monavi.data.CategoryDisplay
-import app.monavi.data.FinanceTransaction
+import app.monavi.data.Backend
+import app.monavi.data.model.FinanceTransaction
+import app.monavi.data.model.MovementType
 import app.monavi.data.Fmt
-import app.monavi.data.Repo
+import app.monavi.data.repo.TransactionsRepository
 import app.monavi.ui.components.CategoryIcon
 import app.monavi.ui.theme.Brand
 import java.math.BigDecimal
@@ -64,11 +66,11 @@ fun SummaryScreen() {
 
     LaunchedEffect(monthOffset) {
         loading = true
-        transactions = runCatching { Repo.monthTransactions(month) }.getOrDefault(emptyList())
+        transactions = runCatching { monthTransactions(month) }.getOrDefault(emptyList())
         loading = false
     }
 
-    val expenses = transactions.filter { !it.movementType.isInflow && it.movementRaw != "transferencia" }
+    val expenses = transactions.filter { !it.movementType.isInflow && it.movementType != MovementType.TRANSFERENCIA }
     val income = transactions.filter { it.movementType.isInflow }.fold(BigDecimal.ZERO) { a, t -> a + t.amount }
     val totalSpent = expenses.fold(BigDecimal.ZERO) { a, t -> a + t.amount.abs() }
     val categories = expenses.groupBy { it.category?.trim().takeUnless { c -> c.isNullOrEmpty() } ?: "Otro" }
@@ -161,3 +163,15 @@ private fun Donut(categories: List<CategoryTotal>, total: BigDecimal, modifier: 
     }
 }
 
+
+/**
+ * Movimientos del mes que se muestra. Usa la misma consulta que iOS
+ * `TransactionsRepository.fetchSince` (desde el inicio del mes, con tope de
+ * filas) y se queda con los de ese mes.
+ */
+private suspend fun monthTransactions(month: ZonedDateTime): List<FinanceTransaction> {
+    val start = month.toLocalDate().withDayOfMonth(1).atStartOfDay(month.zone)
+    val end = start.plusMonths(1).toInstant()
+    return TransactionsRepository.fetchSince(Backend.requireUser(), start.toInstant())
+        .filter { it.occurredAt.isBefore(end) }
+}

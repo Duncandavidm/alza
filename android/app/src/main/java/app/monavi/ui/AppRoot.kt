@@ -13,7 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.monavi.data.Backend
-import app.monavi.data.Repo
+import app.monavi.data.repo.ProfileRepository
 import app.monavi.ui.auth.AuthScreen
 import app.monavi.ui.main.MainScreen
 import app.monavi.ui.onboarding.OnboardingScreen
@@ -36,7 +36,7 @@ fun AppRoot() {
 private fun SignedIn(userId: String) {
     var onboarded by remember(userId) { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(userId) {
-        onboarded = runCatching { Repo.profile()?.onboardingCompletedAt != null }.getOrDefault(true)
+        onboarded = runCatching { ProfileRepository.fetchStatus(Backend.requireUser())?.onboardingCompletedAt != null }.getOrDefault(true)
     }
     when (onboarded) {
         null -> Loading()

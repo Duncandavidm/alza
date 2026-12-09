@@ -44,11 +44,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.monavi.data.BudgetProgress
-import app.monavi.data.Category
+import app.monavi.data.Backend
+import app.monavi.data.expenses
+import app.monavi.data.model.BudgetPeriod
+import app.monavi.data.model.BudgetProgress
+import app.monavi.data.model.NewBudget
+import app.monavi.data.model.TransactionCategory
 import app.monavi.data.CategoryDisplay
 import app.monavi.data.Fmt
-import app.monavi.data.Repo
+import app.monavi.data.repo.BudgetsRepository
 import app.monavi.ui.theme.Brand
 import kotlinx.coroutines.launch
 
@@ -63,7 +67,7 @@ fun BudgetsScreen() {
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(reload) {
-        progresses = runCatching { Repo.budgetProgress() }.getOrDefault(emptyList())
+        progresses = runCatching { BudgetsRepository.fetchProgress(Backend.requireUser()) }.getOrDefault(emptyList())
         loading = false
     }
 
@@ -96,7 +100,7 @@ fun BudgetsScreen() {
                         Text(CategoryDisplay.emoji(p.budget.category), fontSize = 20.sp)
                         Spacer(Modifier.width(8.dp))
                         Text(p.budget.category, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text(if (p.budget.period == "weekly") "Semanal" else "Mensual", color = Brand.secondaryText, fontSize = 13.sp)
+                        Text(if (p.budget.period == BudgetPeriod.WEEKLY) "Semanal" else "Mensual", color = Brand.secondaryText, fontSize = 13.sp)
                     }
                     LinearProgressIndicator(
                         progress = { p.ratio.coerceIn(0.0, 1.0).toFloat() },
@@ -142,7 +146,7 @@ fun BudgetsScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
-                    scope.launch { runCatching { Repo.deleteBudget(p.budget.id) }; reload++ }
+                    scope.launch { runCatching { BudgetsRepository.delete(p.budget.id) }; reload++ }
                 }) { Text("Eliminar", color = Brand.alert) }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancelar") } },
@@ -157,7 +161,7 @@ private fun AddBudgetDialog(taken: Set<String>, onClose: () -> Unit, onSaved: ()
     var weekly by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val options = Category.expenses.filter { it.raw.lowercase() !in taken }
+    val options = TransactionCategory.expenses.filter { it.raw.lowercase() !in taken }
 
     AlertDialog(
         onDismissRequest = onClose,
@@ -186,7 +190,7 @@ private fun AddBudgetDialog(taken: Set<String>, onClose: () -> Unit, onSaved: ()
                         "${c.emoji}  ${c.raw}",
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(if (category == c.raw) Color(c.hex).copy(alpha = 0.18f) else Color.Transparent, RoundedCornerShape(10.dp))
+                            .background(if (category == c.raw) Color(c.argb).copy(alpha = 0.18f) else Color.Transparent, RoundedCornerShape(10.dp))
                             .clickable { category = c.raw }
                             .padding(10.dp),
                     )
@@ -199,7 +203,7 @@ private fun AddBudgetDialog(taken: Set<String>, onClose: () -> Unit, onSaved: ()
                 onClick = {
                     busy = true
                     scope.launch {
-                        runCatching { Repo.addBudget(category!!, Fmt.parseAmount(amount)!!, if (weekly) "weekly" else "monthly") }
+                        runCatching { BudgetsRepository.add(NewBudget(Backend.requireUser(), category!!, if (weekly) BudgetPeriod.WEEKLY else BudgetPeriod.MONTHLY, Fmt.parseAmount(amount)!!)) }
                         busy = false
                         onSaved()
                     }

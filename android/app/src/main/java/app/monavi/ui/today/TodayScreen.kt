@@ -44,12 +44,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.monavi.data.Account
-import app.monavi.data.BudgetProgress
+import app.monavi.data.Backend
+import app.monavi.data.model.Account
+import app.monavi.data.model.BudgetProgress
 import app.monavi.data.CategoryDisplay
-import app.monavi.data.FinanceTransaction
+import app.monavi.data.model.FinanceTransaction
 import app.monavi.data.Fmt
-import app.monavi.data.Repo
+import app.monavi.data.repo.AccountsRepository
+import app.monavi.data.repo.BudgetsRepository
+import app.monavi.data.repo.TransactionsRepository
+import app.monavi.data.repo.UserCategoriesRepository
 import app.monavi.ui.components.Card
 import app.monavi.ui.components.CategoryIcon
 import app.monavi.ui.theme.Brand
@@ -79,10 +83,10 @@ fun TodayScreen() {
 
     LaunchedEffect(reload) {
         try {
-            accounts = Repo.accounts()
-            transactions = Repo.transactionsOn(LocalDate.now())
-            budgets = Repo.budgetProgress()
-            Repo.userCategories()
+            accounts = AccountsRepository.fetchAll(Backend.requireUser())
+            transactions = TransactionsRepository.fetchToday(Backend.requireUser())
+            budgets = BudgetsRepository.fetchProgress(Backend.requireUser())
+            CategoryDisplay.update(UserCategoriesRepository.fetchAll())
             error = null
         } catch (e: Exception) {
             error = "No pudimos cargar tus datos. Desliza para reintentar o revisa tu conexión."
@@ -158,7 +162,7 @@ fun TodayScreen() {
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
-                    scope.launch { runCatching { Repo.deleteTransaction(tx) }; reload++ }
+                    scope.launch { runCatching { TransactionsRepository.delete(tx) }; reload++ }
                 }) { Text("Eliminar", color = Brand.alert) }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancelar") } },
@@ -216,7 +220,7 @@ private fun AccountsStrip(accounts: List<Account>) {
                         fontWeight = FontWeight.Bold, fontSize = 18.sp,
                         color = if (negative) Brand.alert else Color.Unspecified,
                     )
-                    Text(a.type.label, color = Brand.secondaryText, fontSize = 12.sp)
+                    Text(a.type.displayName, color = Brand.secondaryText, fontSize = 12.sp)
                 }
             }
         }
@@ -266,7 +270,7 @@ fun TransactionRow(tx: FinanceTransaction, accounts: List<Account>) {
         CategoryIcon(if (tx.category != null) CategoryDisplay.emoji(tx.category) else tx.movementType.emoji, color)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(tx.description ?: tx.category ?: tx.movementType.label, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tx.description ?: tx.category ?: tx.movementType.displayName, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val accountName = accounts.firstOrNull { it.id == tx.accountId }?.name
             Text(
                 listOfNotNull(tx.occurredAt.atZone(ZoneId.systemDefault()).format(timeFormat), tx.category, accountName, if (tx.isFromInvoice) "🧾 Factura" else null)

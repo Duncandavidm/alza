@@ -32,7 +32,9 @@ jobs:
             -destination "generic/platform=iOS" \
             CODE_SIGNING_ALLOWED=NO \
             OTHER_SWIFT_FLAGS="-Xllvm -warn-stack-size=16384" \
-            2>&1 | tee build.log | grep -E "error|stack frame|stack size|BUILD (SUCCEEDED|FAILED)"
+            > build.log 2>&1 && echo BUILD_OK || true
+          grep -iE "error|fail" build.log | sort -u | head -80
+          tail -40 build.log
       - name: Marcos de pila de más de 16 KB
         run: |
           grep -E "stack frame size|stack size" build.log | sed -E 's#.*/MonAvi/#MonAvi/#' | sort -u > frames.txt || true

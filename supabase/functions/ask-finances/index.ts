@@ -27,6 +27,11 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { AiLimitError, callClaude, ensureAiAllowed, limitResponse } from "./ai.ts";
 
+// Solo lo del perfil que sirve para aconsejar: nunca el telefono, el genero,
+// el codigo de invitacion ni fechas o ids internos.
+const PROFILE_FOR_AI =
+  "full_name, age, marital_status, dependents_count, occupation, risk_tolerance, short_term_goals, long_term_goals, has_variable_income, variable_income_notes, country, language";
+
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
@@ -247,7 +252,7 @@ Deno.serve(async (req) => {
       { data: debts, error: debtsError },
       totalsRows,
     ] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+      supabase.from("profiles").select(PROFILE_FOR_AI).eq("id", userId).maybeSingle(),
       supabase.from("accounts").select("*").eq("user_id", userId),
       supabase
         .from("transactions")

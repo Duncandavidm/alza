@@ -36,7 +36,7 @@ SHOTS = [
      ("Mira a dónde va tu dinero", "Lo que entra, lo que sale y lo que te queda hoy."),
      ("Know where your money goes", "What came in, what went out and what's left today.")),
     ("02_voz", "02-voz",
-     ("Dilo en voz alta. MonAvi lo anota.", "«Doce dólares en el almuerzo» y listo."),
+     ("Solo dilo. MonAvi lo anota.", "«Doce dólares en el almuerzo» y listo."),
      ("Just say it. MonAvi logs it.", "“Twelve dollars on lunch” and you're done.")),
     ("03_escanear_factura", "03-escanear-factura",
      ("Escanea tu factura y gana cashback", "1% de cashback en cada factura verificada."),

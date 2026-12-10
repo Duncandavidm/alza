@@ -18,6 +18,8 @@ import app.monavi.data.model.EntitlementRow
 import app.monavi.data.model.ProfileStatusRow
 import app.monavi.data.model.SubscriptionStatus
 import app.monavi.data.repo.AuthRepository
+import app.monavi.data.repo.IncomeVerificationRepository
+import app.monavi.system.device.DeviceIdentity
 import app.monavi.data.repo.ProfileRepository
 import app.monavi.features.auth.SupabaseAuthGateway
 import app.monavi.system.widgets.MonAviWidgets
@@ -89,6 +91,8 @@ interface RootBackend {
     suspend fun fetchAppFlags(): AppFlags
     suspend fun fetchStatus(userId: String): ProfileStatusRow?
     suspend fun saveLanguagePreference(userId: String, language: String)
+    /** Revisión de muchas cuentas en el mismo teléfono (register_device, 0100). Mejor esfuerzo. */
+    suspend fun registerDevice() {}
     suspend fun signOut()
     suspend fun signOutLocal()
 }
@@ -110,6 +114,9 @@ object SupabaseRootBackend : RootBackend {
     override suspend fun fetchAppFlags() = ProfileRepository.fetchAppFlags()
     override suspend fun fetchStatus(userId: String) = ProfileRepository.fetchStatus(userId)
     override suspend fun saveLanguagePreference(userId: String, language: String) = ProfileRepository.saveLanguagePreference(userId, language)
+    override suspend fun registerDevice() {
+        DeviceIdentity.id?.let { IncomeVerificationRepository.registerDevice(it) }
+    }
     override suspend fun signOut() = AuthRepository.signOut()
     override suspend fun signOutLocal() = AuthRepository.signOutLocal()
 }
@@ -317,7 +324,12 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
             if (saved != null && row.onboardingCompletedAt != null) applyCountry(saved)
             onboardingStatus = if (row.onboardingCompletedAt != null) OnboardingStatus.Completed else OnboardingStatus.Pending
             if (row.primaryAccountId != PrimaryAccount.id) PrimaryAccount.cache(row.primaryAccountId)
-            // TODO(etapa 3): registro del dispositivo (IncomeVerificationService.registerDevice, DeviceCheck).
+            // Revisión de muchas cuentas en el mismo teléfono (0100), una vez por sesión de la app.
+            // DeviceCheck de iOS → Play Integrity: falta la cuenta de Play Console.
+            if (!didRegisterDevice) {
+                didRegisterDevice = true
+                viewModelScope.launch { runCatching { backend.registerDevice() } }
+            }
             // La IA, los avisos y los correos hablan en el idioma de la app.
             val language = AppLanguage.current.code
             if (row.language != language) backend.saveLanguagePreference(userId, language)
@@ -335,6 +347,8 @@ class AppState(private val backend: RootBackend = SupabaseRootBackend) : ViewMod
     }
 
     /** Sube al cambiar de idioma: la app completa se vuelve a armar (`.id(languageRevision)` de iOS). */
+    private var didRegisterDevice = false
+
     var languageRevision by mutableStateOf(0)
         private set
     var isRestartingForLanguage by mutableStateOf(false)

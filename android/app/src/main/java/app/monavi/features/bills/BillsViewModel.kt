@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.monavi.core.L
+import app.monavi.core.SurplusAdvice
 import app.monavi.data.model.Account
 import app.monavi.data.model.Bill
 import app.monavi.data.model.BillStatus
@@ -11,6 +12,8 @@ import app.monavi.data.model.NewBill
 import app.monavi.data.model.PaymentAdviceItem
 import app.monavi.data.repo.AccountsRepository
 import app.monavi.data.repo.BillsRepository
+import app.monavi.data.repo.DebtsRepository
+import app.monavi.data.repo.SavingsRepository
 import app.monavi.data.repo.PaymentAdviceRepository
 import app.monavi.features.budgets.GroupCReminders
 
@@ -25,6 +28,9 @@ interface BillsBackend {
     suspend fun accounts(userId: String): List<Account>
     suspend fun markAdvicePaid(item: PaymentAdviceItem, userId: String)
 
+    /** Consejo para el dinero que quedó al pagar todo (SurplusAdviceService de iOS); null si no hay. */
+    suspend fun surplusAdvice(userId: String): String? = null
+
     object Supabase : BillsBackend {
         override suspend fun fetchAll(userId: String) = BillsRepository.fetchAll(userId)
         override suspend fun add(new: NewBill) = BillsRepository.add(new)
@@ -32,6 +38,14 @@ interface BillsBackend {
         override suspend fun markPaid(bill: Bill, userId: String) = BillsRepository.markPaid(bill, userId)
         override suspend fun accounts(userId: String) = AccountsRepository.fetchAll(userId)
         override suspend fun markAdvicePaid(item: PaymentAdviceItem, userId: String) = PaymentAdviceRepository.markPaid(item, userId)
+        override suspend fun surplusAdvice(userId: String): String? {
+            // La suma de los saldos de todas sus cuentas, como iOS.
+            val surplus = runCatching { AccountsRepository.fetchAll(userId) }.getOrNull()
+                ?.fold(java.math.BigDecimal.ZERO) { sum, account -> sum + account.balance } ?: return null
+            val debts = DebtsRepository.fetchActiveByInterest(userId)
+            val goals = runCatching { SavingsRepository.fetchGoals(userId) }.getOrDefault(emptyList())
+            return SurplusAdvice.build(surplus, debts, goals)
+        }
     }
 }
 
@@ -83,9 +97,10 @@ class BillsViewModel(private val backend: BillsBackend = BillsBackend.Supabase) 
         backend.markPaid(bill, userId)
         bills = bills.map { if (it.id == bill.id) it.copy(status = BillStatus.PAGADA) else it }
         GroupCReminders.current.scheduleBillReminders(bills)
+        // Ya no queda ninguna por pagar: si sobró dinero, se le avisa qué hacer con él
+        // (deuda > meta de ahorro > consejo según el monto).
         if (pending.isEmpty()) {
-            // TODO(etapa 3): SurplusAdviceService.buildAdvice (no está en core). El aviso ya existe:
-            // GroupCReminders.current.sendSurplusAdvice(mensaje). Por ahora no se avisa nada.
+            runCatching { backend.surplusAdvice(userId) }.getOrNull()?.let { GroupCReminders.current.sendSurplusAdvice(it) }
         }
     }
 

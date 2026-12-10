@@ -8,6 +8,7 @@ import app.monavi.data.repo.TransactionsRepository
 import app.monavi.features.dashboard.DashboardStores
 import app.monavi.features.dashboard.SavingsAutomationCenter
 import app.monavi.system.widgets.MonAviWidgets
+import app.monavi.system.device.DeviceIdentity
 import app.monavi.system.reminders.ReminderSystem
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -27,6 +28,8 @@ class MonAviApp : Application() {
         AppLanguage.restore()
         // Widgets ("Tu día", Presupuestos): la app les escribe el snapshot (DayWidgetUpdater de iOS).
         MonAviWidgets.install(this)
+        // Id estable del teléfono para register_device (DeviceIdentity de iOS).
+        DeviceIdentity.install(this)
         // «Págate primero» y «Redondeo» después de cada movimiento nuevo, venga de donde venga
         // (iOS lo hace en TransactionsRepository.add).
         TransactionsRepository.onAdded = { created ->

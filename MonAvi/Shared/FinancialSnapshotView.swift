@@ -213,7 +213,7 @@ private struct MoneySplitBar: View {
             ForEach(parts) { part in
                 HStack {
                     Circle().fill(part.color).frame(width: 9, height: 9)
-                    Text(part.id)
+                    Text(L(part.id))
                     Spacer()
                     Text(FinancialSnapshot.money(part.value))
                         .fontWeight(.semibold)

@@ -268,7 +268,7 @@ struct SummaryCalculator {
             return formatted(interval.start, "MMMM yyyy").capitalized
         case .quarter:
             let quarter = (calendar.component(.month, from: interval.start) - 1) / 3 + 1
-            return "T\(quarter) \(calendar.component(.year, from: interval.start))"
+            return L("T%@ %@", "\(quarter)", "\(calendar.component(.year, from: interval.start))")
         case .last6Months:
             return "\(formatted(interval.start, "MMM")) – \(formatted(lastInstant, "MMM yyyy"))"
                 .replacingOccurrences(of: ".", with: "").capitalized
@@ -284,7 +284,7 @@ struct SummaryCalculator {
         case .day:
             return capitalizedFirst(formatted(bucket.start, L("EEEE d 'de' MMMM")))
         case .weekOfYear:
-            return "Semana del \(formatted(bucket.start, "d MMM"))".replacingOccurrences(of: ".", with: "")
+            return L("Semana del %@", formatted(bucket.start, "d MMM")).replacingOccurrences(of: ".", with: "")
         default:
             return formatted(bucket.start, "MMMM yyyy").capitalized
         }
@@ -302,10 +302,10 @@ struct SummaryCalculator {
 
     func comparisonLabel(for period: SummaryPeriod, previous: DateInterval) -> String {
         switch period {
-        case .week: return "vs semana anterior"
-        case .month: return "frente a \(formatted(previous.start, "MMMM"))"
-        case .quarter: return "vs trimestre anterior"
-        case .last6Months: return "vs 6 meses anteriores"
+        case .week: return L("vs semana anterior")
+        case .month: return L("frente a %@", formatted(previous.start, "MMMM"))
+        case .quarter: return L("vs trimestre anterior")
+        case .last6Months: return L("vs 6 meses anteriores")
         case .yearToDate: return L("vs mismo periodo de %@", "\(calendar.component(.year, from: previous.start))")
         }
     }

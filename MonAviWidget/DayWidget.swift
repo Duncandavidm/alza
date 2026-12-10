@@ -141,7 +141,9 @@ struct DayWidgetView: View {
             }
             .buttonStyle(.plain)
             if showCount {
-                Text(todayCount == 1 ? "1 mov." : "\(todayCount) mov.")
+                Group {
+                    if todayCount == 1 { Text("1 mov.") } else { Text("\(todayCount) mov.") }
+                }
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -160,7 +162,7 @@ struct DayWidgetView: View {
         }
     }
 
-    private func stat(_ label: String, _ value: String, big: Bool = false, color: Color = .primary) -> some View {
+    private func stat(_ label: LocalizedStringKey, _ value: String, big: Bool = false, color: Color = .primary) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(label)
                 .font(.caption2)

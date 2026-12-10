@@ -296,7 +296,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ de %@"
+            "value": "%@ of %@"
           }
         }
       }
@@ -336,7 +336,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ de %lld"
+            "value": "%@ of %lld"
           }
         }
       }
@@ -936,7 +936,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld de %@"
+            "value": "%lld of %@"
           }
         }
       }
@@ -946,7 +946,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld de %lld"
+            "value": "%lld of %lld"
           }
         }
       }
@@ -1127,6 +1127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "+%@ cashback"
+          }
+        }
+      }
+    },
+    "+%@ pendiente": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ pending"
           }
         }
       }
@@ -1417,6 +1427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "6 months of expenses"
+          }
+        }
+      }
+    },
+    "; lo ideal es menos del 30%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "; ideally under 30%"
           }
         }
       }
@@ -2067,6 +2087,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save %@ a month%@ as soon as you get paid, before spending."
+          }
+        }
+      }
+    },
+    "Ahorrador": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saver"
           }
         }
       }
@@ -3491,6 +3521,16 @@
         }
       }
     },
+    "Brote": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprout"
+          }
+        }
+      }
+    },
     "Bueno saber": {
       "localizations": {
         "en": {
@@ -4807,6 +4847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Social Security (CSS) certificate"
+          }
+        }
+      }
+    },
+    "Constante": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steady"
           }
         }
       }
@@ -8131,6 +8181,16 @@
         }
       }
     },
+    "Estratega": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strategist"
+          }
+        }
+      }
+    },
     "Estrategia": {
       "localizations": {
         "en": {
@@ -8217,6 +8277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tags (e.g. #movies #trip)"
+          }
+        }
+      }
+    },
+    "Experto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expert"
           }
         }
       }
@@ -8581,6 +8651,16 @@
         }
       }
     },
+    "Ganado %lld veces": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Earned %lld times"
+          }
+        }
+      }
+    },
     "Ganarás %@ de cashback cuando registres tu primera factura y se confirme.": {
       "localizations": {
         "en": {
@@ -8757,6 +8837,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Basics"
+          }
+        }
+      }
+    },
+    "Gastos fijos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed expenses"
           }
         }
       }
@@ -9631,6 +9721,26 @@
         }
       }
     },
+    "Leyenda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legend"
+          }
+        }
+      }
+    },
+    "Leyenda dorada": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golden legend"
+          }
+        }
+      }
+    },
     "Leyendo tu factura…": {
       "localizations": {
         "en": {
@@ -9657,6 +9767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You freed up %@ a month. Send it to your savings as soon as you get paid: that way you set aside %@ a month (%@ of what comes in)."
+          }
+        }
+      }
+    },
+    "Libre": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left over"
           }
         }
       }
@@ -10307,6 +10427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Matured: counts toward your level"
+          }
+        }
+      }
+    },
+    "Maestro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Master"
           }
         }
       }
@@ -12951,6 +13081,16 @@
         }
       }
     },
+    "Organizado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Organized"
+          }
+        }
+      }
+    },
     "Originalmente %@": {
       "localizations": {
         "en": {
@@ -15321,12 +15461,42 @@
         }
       }
     },
+    "Salario (1ra quincena)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salary (1st payday)"
+          }
+        }
+      }
+    },
+    "Salario (2da quincena)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salary (2nd payday)"
+          }
+        }
+      }
+    },
     "Salario / ingreso fijo": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Salary / fixed income"
+          }
+        }
+      }
+    },
+    "Salario semanal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly salary"
           }
         }
       }
@@ -15751,12 +15921,32 @@
         }
       }
     },
+    "Semana del %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week of %@"
+          }
+        }
+      }
+    },
     "Semanal": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Weekly"
+          }
+        }
+      }
+    },
+    "Semilla": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seed"
           }
         }
       }
@@ -16447,6 +16637,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yes, I already received it"
+          }
+        }
+      }
+    },
+    "T%@ %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Q%@ %@"
           }
         }
       }
@@ -19811,6 +20011,16 @@
         }
       }
     },
+    "frente a %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs. %@"
+          }
+        }
+      }
+    },
     "generar tu análisis": {
       "localizations": {
         "en": {
@@ -19827,6 +20037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "today"
+          }
+        }
+      }
+    },
+    "insignias": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "badges"
           }
         }
       }
@@ -20171,12 +20391,42 @@
         }
       }
     },
+    "vs 6 meses anteriores": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs. previous 6 months"
+          }
+        }
+      }
+    },
     "vs mismo periodo de %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "vs same period in %@"
+          }
+        }
+      }
+    },
+    "vs semana anterior": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs. last week"
+          }
+        }
+      }
+    },
+    "vs trimestre anterior": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "vs. last quarter"
           }
         }
       }

@@ -208,11 +208,11 @@ final class OnboardingViewModel: ObservableObject {
             // Mismo dia dos veces no es quincenal: una sola fila mensual.
             guard first != second else { return [income(L("Salario / ingreso fijo"), day: first)] }
             return [
-                income("Salario (1ra quincena)", day: first),
-                income("Salario (2da quincena)", day: second),
+                income(L("Salario (1ra quincena)"), day: first),
+                income(L("Salario (2da quincena)"), day: second),
             ]
         case .weekly:
-            return [income("Salario semanal", day: 1, frequency: .weekly, weekday: min(max(fixedIncomeWeekday, 1), 7))]
+            return [income(L("Salario semanal"), day: 1, frequency: .weekly, weekday: min(max(fixedIncomeWeekday, 1), 7))]
         case .daily:
             return [income(L("Ingreso diario"), day: 1, frequency: .daily)]
         }

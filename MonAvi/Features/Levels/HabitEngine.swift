@@ -497,7 +497,7 @@ struct HabitLevel: Equatable {
         let entry = table[index]
         return HabitLevel(
             number: index + 1,
-            name: entry.name,
+            name: L(entry.name),
             emoji: entry.emoji,
             minXP: entry.minXP,
             nextLevelXP: index + 1 < table.count ? table[index + 1].minXP : nil

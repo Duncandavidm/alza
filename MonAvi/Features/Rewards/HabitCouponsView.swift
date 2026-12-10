@@ -119,7 +119,7 @@ enum HabitCouponsMath {
         switch count {
         case ..<1: return nil
         case 1: return L("¡Ya lo ganaste!")
-        default: return "Ganado \(count) veces"
+        default: return L("Ganado %lld veces", count)
         }
     }
 }

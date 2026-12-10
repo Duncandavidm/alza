@@ -352,7 +352,7 @@ struct RewardBalancesHeader: View {
 
     private var cashbackSubtitle: String {
         if balance.pendingPoints > 0 {
-            return "+\(Cashback.format(cents: balance.pendingPoints)) pendiente"
+            return L("+%@ pendiente", Cashback.format(cents: balance.pendingPoints))
         }
         return L("de tus facturas")
     }

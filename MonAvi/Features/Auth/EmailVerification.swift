@@ -77,12 +77,22 @@ enum EmailVerificationLogic {
     static func sendErrorMessage(forErrorText text: String) -> String {
         let lower = text.lowercased()
         if isRateLimit(lower) {
-            return L("Ya te enviamos un código hace poco. Espera un momento antes de pedir otro.")
+            return recentlySentMessage
         }
         if isNetwork(lower) {
             return L("No hay conexión. Revisa tu internet e inténtalo de nuevo.")
         }
         return L("No se pudo enviar el código. Inténtalo de nuevo en un momento.")
+    }
+
+    /// "Ya te enviamos un código hace poco…" en el idioma de la app.
+    static var recentlySentMessage: String {
+        L("Ya te enviamos un código hace poco. Espera un momento antes de pedir otro.")
+    }
+
+    /// Supabase pidió esperar (sirve en cualquier idioma, no compara un prefijo en español).
+    static func isRecentlySent(_ message: String?) -> Bool {
+        message == recentlySentMessage
     }
 
     private static func isRateLimit(_ lower: String) -> Bool {

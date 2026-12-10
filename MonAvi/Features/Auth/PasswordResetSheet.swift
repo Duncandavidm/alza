@@ -89,7 +89,7 @@ final class PasswordResetViewModel: ObservableObject {
             )
             // Si Supabase dijo "espera", puede que ya tenga un codigo de
             // hace un momento: pasar al paso 2 igual y arrancar la espera.
-            if message.hasPrefix("Ya te enviamos") {
+            if EmailVerificationLogic.isRecentlySent(message) {
                 moveToResetStep(email: target)
             }
             errorMessage = message

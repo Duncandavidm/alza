@@ -439,7 +439,7 @@ struct FinancialSnapshot {
         for debt in debts {
             if let use = Self.utilization(of: debt), let limit = debt.creditLimit {
                 let available = max(limit - debt.balance, 0)
-                lines.append(Line(use > 0.3 ? "⚠️" : "💳", L("%@: debes %@ de %@ de cupo (te quedan %@ disponibles), usas el %@%@.", "\(debt.name)", "\(Self.money(debt.balance))", "\(Self.money(limit))", "\(Self.money(available))", "\(Self.percent(use))", "\(use > 0.3 ? "; lo ideal es menos del 30%" : "")")))
+                lines.append(Line(use > 0.3 ? "⚠️" : "💳", L("%@: debes %@ de %@ de cupo (te quedan %@ disponibles), usas el %@%@.", "\(debt.name)", "\(Self.money(debt.balance))", "\(Self.money(limit))", "\(Self.money(available))", "\(Self.percent(use))", use > 0.3 ? L("; lo ideal es menos del 30%") : "")))
             }
         }
         if let months = emergencyMonths {

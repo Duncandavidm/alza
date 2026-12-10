@@ -1,6 +1,26 @@
 {
   "sourceLanguage": "es",
   "strings": {
+    "%lld mov.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld txns"
+          }
+        }
+      }
+    },
+    "1 mov.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 txn"
+          }
+        }
+      }
+    },
     "Abre MonAvi con la cámara lista para escanear el QR de tu factura y ganar cashback.": {
       "localizations": {
         "en": {
@@ -307,6 +327,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Subscriptions"
+          }
+        }
+      }
+    },
+    "Te queda": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left"
           }
         }
       }

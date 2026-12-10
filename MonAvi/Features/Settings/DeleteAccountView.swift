@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Apple exige (Guideline 5.1.1(v)) poder eliminar la cuenta desde
 /// dentro de la app — este es ese flujo. Irreversible: pide escribir
-/// "ELIMINAR" para habilitar el boton, en vez de un simple toggle, por
+/// "ELIMINAR" ("DELETE" en inglés) para habilitar el boton, en vez de un simple toggle, por
 /// que es mas destructivo que cualquier otra accion de la app.
 struct DeleteAccountView: View {
     @EnvironmentObject private var appState: AppState
@@ -13,7 +13,9 @@ struct DeleteAccountView: View {
     @State private var errorMessage: String?
 
     private var isConfirmed: Bool {
-        confirmationText.trimmingCharacters(in: .whitespacesAndNewlines).uppercased() == "ELIMINAR"
+        // En inglés se pide "DELETE" (L("ELIMINAR")); "ELIMINAR" vale siempre.
+        let typed = confirmationText.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        return typed == "ELIMINAR" || typed == L("ELIMINAR").uppercased()
     }
 
     var body: some View {

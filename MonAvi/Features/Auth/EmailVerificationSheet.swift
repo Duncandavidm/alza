@@ -47,7 +47,7 @@ final class EmailVerificationViewModel: ObservableObject {
             )
             // Si Supabase dijo "espera", igual arrancar la espera para no
             // insistir.
-            if errorMessage?.hasPrefix("Ya te enviamos") == true {
+            if EmailVerificationLogic.isRecentlySent(errorMessage) {
                 startCooldown()
             }
         }

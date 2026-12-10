@@ -18,8 +18,31 @@ android {
         versionName = "1.0.0"
     }
 
+    // Firma de subida a Play (Play App Signing guarda la llave final). La llave NUNCA va en el
+    // repositorio: sale de variables de entorno (secretos de GitHub) o de ~/.gradle/gradle.properties.
+    fun secret(name: String): String? =
+        System.getenv(name)?.takeIf { it.isNotBlank() } ?: providers.gradleProperty(name).orNull
+    val uploadStore = secret("MONAVI_UPLOAD_STORE_FILE")
+    signingConfigs {
+        if (uploadStore != null) {
+            create("upload") {
+                storeFile = file(uploadStore)
+                storePassword = secret("MONAVI_UPLOAD_STORE_PASSWORD")
+                keyAlias = secret("MONAVI_UPLOAD_KEY_ALIAS")
+                keyPassword = secret("MONAVI_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Con la llave de subida, firmado para Play. Sin ella, `-PmonaviSmokeTest` lo firma con la
+            // llave de debug solo para la prueba de humo en el emulador (nunca se sube a Play).
+            signingConfig = when {
+                uploadStore != null -> signingConfigs.getByName("upload")
+                providers.gradleProperty("monaviSmokeTest").isPresent -> signingConfigs.getByName("debug")
+                else -> null
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

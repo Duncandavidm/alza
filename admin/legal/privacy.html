@@ -46,7 +46,7 @@
 <header><div class="wrap" style="padding:0"><div class="brand"><img src="/monavi-mark.svg" alt="" width="24" height="28">MonAvi</div></div></header>
 <div class="wrap">
   <h1>Política de Privacidad</h1>
-  <p class="updated">Última actualización: 29 de noviembre de 2026</p>
+  <p class="updated">Última actualización: 10 de diciembre de 2026</p>
   <p class="updated">In English: <a href="/en/privacy">Privacy Policy</a></p>
 
   <p>MonAvi («nosotros», «la app») es una aplicación de finanzas personales
@@ -60,7 +60,8 @@
     datos de uso y de errores para mantenerla y mejorarla, y —solo si lo aceptas— usamos tus datos para avisos de
     promociones y estudios anónimos. <strong>No te rastreamos</strong> en otras apps ni sitios, no vendemos tus datos
     personales, no usamos SDK de publicidad ni de analítica de terceros, y no recopilamos tu ubicación ni tus contactos.
-    Las fotos, el audio y los avisos de tu banco se procesan en tu iPhone y no se suben.
+    Las fotos, el audio y los avisos de tu banco se procesan en tu teléfono y no se suben. Esta política cubre MonAvi
+    en iPhone y en Android; lo que cambia en Android está en la <a href="#android">sección 12</a>.
   </div>
 
   <h2>1. Datos y cumplimiento (etiquetas de privacidad de la App Store)</h2>
@@ -83,7 +84,7 @@
         <td><span class="tag yes">Sí</span></td>
         <td>Funcionalidad de la app, personalización (consejos e insights), analítica interna</td></tr>
       <tr><td></td><td>Información de pago (número de tarjeta, datos bancarios)</td>
-        <td><span class="tag">No</span></td><td>Los pagos los procesa Apple; nunca vemos tu tarjeta</td></tr>
+        <td><span class="tag">No</span></td><td>Los pagos los procesa Apple (o Google Play en Android); nunca vemos tu tarjeta</td></tr>
       <tr><td></td><td>Información crediticia (puntaje de crédito)</td>
         <td><span class="tag">No</span></td><td>—</td></tr>
       <tr><td><strong>Compras</strong></td>
@@ -284,6 +285,8 @@
       y la página de canje que usan los comercios aliados).</li>
     <li><strong>Apple</strong> — inicio de sesión con Apple, compras dentro de la app, informes de diagnóstico
       (MetricKit) y entrega de notificaciones y pases de Apple Wallet (si eliges agregar un cupón).</li>
+    <li><strong>Google</strong> — solo en Android: compras dentro de la app (Google Play), lectura de facturas en tu
+      teléfono (ML Kit) y, si lo usas, el reconocimiento de voz de tu teléfono (ver la <a href="#android">sección 12</a>).</li>
     <li><strong>Dirección General de Ingresos (DGI) de Panamá</strong> — consultamos el CUFE de las
       facturas que escaneas en su sitio público para confirmar que son reales. No le enviamos tus datos personales.</li>
     <li><strong>Marcas con campañas</strong> — solo reciben totales de la campaña (cuántas ventas
@@ -353,13 +356,75 @@
   <p>MonAvi tiene clasificación 4+ en la App Store. Las personas menores de 18 años deben usarla con la
   autorización y supervisión de su padre, madre o tutor, quien acepta esta política en su nombre y puede ejercer
   sus derechos o pedir la eliminación de la cuenta en cualquier momento escribiendo a hola@maday.app. Las
-  compras quedan sujetas a los controles parentales de Apple.</p>
+  compras quedan sujetas a los controles parentales de Apple. En Google Play, MonAvi está dirigida a personas mayores
+  de 18 años.</p>
 
   <h2>11. Cambios a esta política</h2>
   <p>Si hacemos cambios importantes, actualizaremos la fecha de «Última actualización» en esta
   página y, cuando corresponda, te avisaremos dentro de la app.</p>
 
-  <h2>12. Contacto</h2>
+  <h2 id="android">12. Si usas MonAvi en Android</h2>
+  <p>La app de Android recopila los mismos datos que la de iPhone y los usa para lo mismo. En Google Play, la
+  sección «Seguridad de los datos» los declara con las categorías de Google. Estas son las diferencias:</p>
+  <ul>
+    <li><strong>Movimientos del banco (opcional):</strong> si activas «Movimientos del banco» y le das a MonAvi el
+      acceso a notificaciones de Android, la app lee el título y el texto de las notificaciones <strong>solo de las
+      apps de bancos, de pagos y de billetera de su lista</strong>, y puedes apagar cada una en la app. Las
+      notificaciones de cualquier otra app (mensajes, correo, redes sociales) se ignoran sin leerlas. El texto se lee en
+      tu teléfono solo para encontrar el monto, el comercio o quien te envió el dinero y los últimos 4 dígitos de la
+      tarjeta; <strong>no se guarda ni se envía a ningún servidor</strong>. Los códigos de seguridad, las compras
+      rechazadas y las promociones se ignoran. El movimiento queda en «Movimientos por confirmar» en tu teléfono y solo
+      se guarda en tu cuenta cuando tú lo registras. La excepción son los pagos con tu billetera si activas «Anotar mis
+      pagos automáticamente»: entonces se guardan solos en la cuenta de esa tarjeta, con el monto, el comercio y la
+      categoría. Tu teléfono recuerda qué cuenta usaste con cada tarjeta. Puedes quitar el acceso cuando quieras en los
+      ajustes de Android (Notificaciones &gt; Acceso a notificaciones) o desde la app.</li>
+    <li><strong>ID del dispositivo:</strong> para prevenir el fraude con el cashback (detectar varias cuentas en un
+      mismo teléfono) enviamos a nuestro servidor el identificador que Android le asigna a MonAvi en tu teléfono
+      (ANDROID_ID). Es distinto en cada app, no es el identificador de publicidad, se mantiene si reinstalas MonAvi y
+      cambia si restableces el teléfono de fábrica. Si no está disponible, la app crea un identificador aleatorio. MonAvi
+      no usa el identificador de publicidad de Google.</li>
+    <li><strong>Voz:</strong> el audio lo convierte en texto el servicio de reconocimiento de voz de tu teléfono
+      (normalmente el de Google), que puede procesarlo en sus servidores según su propia política de privacidad. MonAvi
+      solo recibe el texto: nunca recibe, guarda ni envía el audio.</li>
+    <li><strong>Cámara y fotos:</strong> el código QR y el texto de tus facturas se leen en tu teléfono con ML Kit de
+      Google, y las fotos no se suben. ML Kit puede enviar a Google datos de uso y de errores de la propia librería (por
+      ejemplo, cuánto tarda la lectura y el modelo del teléfono), nunca las imágenes. Más información en
+      <a href="https://developers.google.com/ml-kit/android-data-disclosure">la página de Google sobre los datos de ML Kit</a>.</li>
+    <li><strong>Diagnóstico:</strong> la app de Android no nos envía informes de diagnóstico propios. Si compartes los
+      datos de uso y diagnóstico con Google en tu teléfono, Google Play puede mostrarnos estadísticas de fallos y
+      rendimiento que no te identifican.</li>
+    <li><strong>Notificaciones:</strong> los recordatorios y el aviso «Pago detectado» los programa tu propio teléfono.
+      Por ahora no guardamos ningún identificador de notificaciones de Android, así que los avisos que envía nuestro
+      servidor (por ejemplo, «ganaste cashback») todavía no llegan a Android.</li>
+    <li><strong>Sesión y seguridad:</strong> en Android entras con tu correo y contraseña. Tu sesión se guarda en el
+      almacenamiento privado de la app, que otras apps no pueden leer, y MonAvi no se incluye en las copias de seguridad
+      de Android. Puedes bloquear la app con tu huella, tu rostro o el bloqueo de pantalla del teléfono.</li>
+    <li><strong>Widgets y Ajustes rápidos:</strong> los widgets guardan en tu teléfono un resumen (lo que gastaste hoy y
+      en el mes, lo que te queda, tus últimos movimientos y tus presupuestos) que se borra al cerrar sesión. El mosaico
+      de Ajustes rápidos solo abre MonAvi.</li>
+    <li><strong>Compras:</strong> en Android las suscripciones las procesa Google Play; nosotros solo recibimos la
+      confirmación de la compra y su estado, nunca tu tarjeta. Para cancelar, entra en Google Play &gt; Pagos y
+      suscripciones.</li>
+    <li><strong>Eliminar tu cuenta:</strong> en la app, en Ajustes &gt; Eliminar cuenta, o escribiendo a
+      <a href="mailto:hola@maday.app">hola@maday.app</a>. Se borra igual que en iPhone (ver la sección 8).</li>
+  </ul>
+  <h3>Permisos que la app de Android puede pedirte</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Permiso</th><th>Para qué</th><th>¿Sale algo del teléfono?</th></tr></thead>
+    <tbody>
+      <tr><td>Cámara</td><td>Escanear el código QR de tus facturas</td><td>Solo el código de la factura</td></tr>
+      <tr><td>Micrófono</td><td>Anotar un movimiento diciéndolo</td><td>Solo el texto, para interpretar el movimiento</td></tr>
+      <tr><td>Notificaciones</td><td>Recordatorios y «Pago detectado»</td><td>Nada</td></tr>
+      <tr><td>Acceso a notificaciones (opcional)</td><td>Movimientos del banco</td><td>Solo el movimiento que registras</td></tr>
+      <tr><td>Huella, rostro o bloqueo de pantalla</td><td>Bloquear la app</td><td>Nada</td></tr>
+      <tr><td>Iniciar al encender el teléfono</td><td>Volver a programar tus recordatorios</td><td>Nada</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>MonAvi no pide tu ubicación, tus contactos, tus SMS ni tus archivos.</p>
+
+  <h2>13. Contacto</h2>
   <p>Para cualquier pregunta sobre privacidad, escríbenos a
   <a href="mailto:hola@maday.app">hola@maday.app</a>. Responsable: David Muñoz Duncan, RUC 8-NT-2-793713 DV 95,
   República de Panamá.</p>

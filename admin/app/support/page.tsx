@@ -22,7 +22,8 @@ export default function SupportPage() {
           <p className="text-dim">
             Las suscripciones de MonAvi las administra Apple. En tu iPhone: Ajustes del sistema → tu nombre →
             Suscripciones → MonAvi → Cancelar suscripción. También puedes llegar ahí desde dentro de la app en
-            Ajustes → Suscripción → &quot;Administrar suscripción&quot;.
+            Ajustes → Suscripción → &quot;Administrar suscripción&quot;. En Android, las administra Google Play:
+            abre Google Play → tu foto → Pagos y suscripciones → Suscripciones → MonAvi → Cancelar suscripción.
           </p>
         </div>
 
@@ -42,12 +43,18 @@ export default function SupportPage() {
           </p>
         </div>
 
-        <div style={{ marginBottom: 18 }}>
+        <div id="eliminar-cuenta" style={{ marginBottom: 18 }}>
           <strong>¿Cómo elimino mi cuenta y mis datos?</strong>
           <p className="text-dim">
-            Escríbenos a <a href="mailto:hola@maday.app">hola@maday.app</a> pidiendo la eliminación de tu
-            cuenta y la procesamos — se borra toda tu información financiera de nuestros servidores. Esta acción
-            no se puede deshacer.
+            Desde la app, en iPhone o Android: abre MonAvi → Ajustes → Eliminar cuenta, escribe ELIMINAR y
+            confirma. Si ya no tienes la app, escríbenos desde el correo de tu cuenta a{" "}
+            <a href="mailto:hola@maday.app">hola@maday.app</a> pidiendo la eliminación y la procesamos.
+          </p>
+          <p className="text-dim">
+            Se borran de inmediato tu cuenta y todos tus datos: cuentas, movimientos, presupuestos, metas,
+            deudas, facturas, cashback, canjes y perfil. Solo se conserva lo que una ley nos obligue a guardar y
+            los estudios anónimos ya elaborados, que no te identifican. Esta acción no se puede deshacer. Si
+            tienes una suscripción, cancélala también en Apple o en Google Play: eliminar la cuenta no la cancela.
           </p>
         </div>
 

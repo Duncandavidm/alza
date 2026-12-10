@@ -25,7 +25,7 @@ está la sección **Revisar** con lo que la política de privacidad dice distint
 | ¿Tu app recopila o comparte alguno de los tipos de datos del usuario requeridos? | **Sí** |
 | ¿Todos los datos del usuario que recopila la app están encriptados en tránsito? | **Sí** (todo va por HTTPS a Supabase; las funciones del servidor hablan con la IA y la DGI por HTTPS) |
 | ¿Proporcionas una forma para que los usuarios soliciten que se borren sus datos? | **Sí**: en la app (Ajustes → Eliminar cuenta, borra la cuenta y en cascada todos sus datos) y por correo a hola@maday.app |
-| URL para pedir que se borre la cuenta (Play la exige) | `https://monavi.maday.app/support` (ver Revisar, punto 9: hay que agregar ahí los pasos de la app) |
+| URL para pedir que se borre la cuenta (Play la exige) | `https://monavi.maday.app/support#eliminar-cuenta` (ya tiene los pasos de la app y qué se borra) |
 | ¿Quieres borrar solo algunos datos sin borrar la cuenta? (opcional) | **Sí**: cada movimiento, cuenta, presupuesto, deuda, meta y sugerencia se puede borrar en la app; el perfil opcional se puede dejar en blanco en Ajustes → Mi perfil |
 | Revisión de seguridad independiente (MASA) | **No** |
 | ¿La app es parte de la política de Familias? | No (ver público objetivo en `declaraciones.md`) |
@@ -161,6 +161,8 @@ No se recopila nada.
 ---
 
 ## Revisar (la política de privacidad no coincide con la app Android)
+
+> **Actualizado el 10 de diciembre de 2026:** la política ya tiene la sección 12 «Si usas MonAvi en Android» (puntos 1–6, 8, 11 y 12), la página de soporte ya explica cómo eliminar la cuenta (punto 9) y las funciones de IA ya no mandan el teléfono ni otros datos del perfil que no sirven para aconsejar (punto 7). Queda pendiente el punto 10.
 
 La política que se publica en `https://monavi.maday.app/privacy` sale de
 `admin/legal/privacy.html` (también `privacy.en.html`). **`docs/privacy.html` ya no es la política:

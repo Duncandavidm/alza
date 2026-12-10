@@ -10,9 +10,8 @@ de la ficha si cambias un texto.
    para producción hace falta Billing (o abrir la app sin suscripción en Android).
 1. **Crear la app:** Play Console → Crear app → nombre `MonAvi`, idioma predeterminado
    **Español (Latinoamérica)**, **App**, **Gratis**, acepta las declaraciones.
-2. **Política de privacidad primero:** actualiza `admin/legal/privacy.html` (y `privacy.en.html`)
-   con los puntos de «Revisar» de `seguridad-datos.md` y la página de soporte con los pasos para
-   eliminar la cuenta. Publica el sitio.
+2. **Política de privacidad:** ya está lista (sección 12 de `https://monavi.maday.app/privacy`). Para
+   la URL de eliminar la cuenta usa `https://monavi.maday.app/support#eliminar-cuenta`.
 3. **Contenido de la app** (Política y programas → Contenido de la app), en este orden, con
    `declaraciones.md`: Política de privacidad, Acceso a la app (pega aquí la cuenta de revisión),
    Anuncios, Clasificación del contenido, Público objetivo, Seguridad de los datos (con

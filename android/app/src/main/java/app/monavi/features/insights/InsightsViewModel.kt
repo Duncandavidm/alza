@@ -68,12 +68,7 @@ object InsightsAIErrorText {
         return englishMessage(code)
     }
 
-    fun englishMessage(code: String?): String = when (code) {
-        "ai_consent" -> "To use this feature you need to allow AI. You can turn it on in Settings > Privacy."
-        "ai_budget" -> "AI features are paused for today due to high demand. They'll be back tomorrow. You can keep logging by hand."
-        "ai_quota" -> "You've reached the limit for this feature. It renews at the start of your next period."
-        else -> "Too many requests. Please try again in a few minutes."
-    }
+    fun englishMessage(code: String?): String = app.monavi.core.AIErrorMessage.englishMessage(code)
 }
 
 class InsightsViewModel(private val backend: InsightsBackend = SupabaseInsightsBackend) : ViewModel() {

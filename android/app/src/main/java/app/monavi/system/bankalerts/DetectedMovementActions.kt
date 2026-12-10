@@ -104,7 +104,7 @@ object DetectedMovementActions {
             val alreadyLinked = store.accountId(movement.cardKey) != null
             register(context, movement, userId, accountId, category = category, description = null, rememberCard = !alreadyLinked)
             val accountName = accounts.firstOrNull { it.id == accountId }?.name ?: tr("tu cuenta")
-            val categoryText = category?.let { " · ${it.emoji} ${tr(it.displayName)}" } ?: ""
+            val categoryText = category?.let { " · ${it.emoji} ${it.displayName}" } ?: ""
             BankAlertNotifications.showSimple(
                 context,
                 tag = "wallet-done-${movement.id}",

@@ -41,7 +41,22 @@ object AIErrorMessage {
     fun userMessage(failure: AIFailure): String? {
         val http = failure as? AIFailure.Http ?: return null
         if (http.code != 429) return null
-        return message(http.body)
+        val spanish = message(http.body) ?: return null
+        // El servidor manda el texto en español; en inglés se muestra el equivalente según `code` (iOS 1.1.0).
+        if (app.monavi.core.i18n.AppLanguage.current != app.monavi.core.i18n.AppLanguage.ENGLISH) return spanish
+        return englishMessage(codeOf(http.body))
+    }
+
+    private fun codeOf(body: String?): String? = runCatching {
+        ((Json.parseToJsonElement(body!!) as? JsonObject)?.get("code") as? JsonPrimitive)?.takeIf { it.isString }?.content
+    }.getOrNull()
+
+    /** El inglés de cada `code` del 429 (AIErrorMessage.swift). */
+    fun englishMessage(code: String?): String = when (code) {
+        "ai_consent" -> "To use this feature you need to allow AI. You can turn it on in Settings > Privacy."
+        "ai_budget" -> "AI features are paused for today due to high demand. They'll be back tomorrow. You can keep logging by hand."
+        "ai_quota" -> "You've reached the limit for this feature. It renews at the start of your next period."
+        else -> "Too many requests. Please try again in a few minutes."
     }
 
     /** Decodifica `{"error": "..."}`; null si el cuerpo no trae un texto util. */

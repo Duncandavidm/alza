@@ -106,7 +106,7 @@ object ReminderPlanner {
         for ((bill, due) in pending) {
             val amountText = money(bill.amount)
             val urgency = if (bill.priority == BillPriority.CRITICA || bill.priority == BillPriority.ALTA) {
-                tr(" — prioridad %@", tr(bill.priority.displayName).lowercase())
+                tr(" — prioridad %@", bill.priority.displayName.lowercase())
             } else {
                 ""
             }

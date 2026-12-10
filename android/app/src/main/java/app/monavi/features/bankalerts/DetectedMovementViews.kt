@@ -385,7 +385,7 @@ fun DetectedMovementReviewSheet(
                     title = tr("Categoría"),
                     selected = category,
                     options = listOf<TransactionCategory?>(null) + categories,
-                    label = { item -> item?.let { "${it.emoji} ${tr(it.displayName)}" } ?: tr("Sin categoría") },
+                    label = { item -> item?.let { "${it.emoji} ${it.displayName}" } ?: tr("Sin categoría") },
                     onSelect = { category = it },
                 )
             }

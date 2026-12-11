@@ -4,6 +4,30 @@ Textos listos en esta carpeta: `ficha.md` (tienda), `seguridad-datos.md` (Data s
 `declaraciones.md` (el resto de «Contenido de la app»). `contar.py` vuelve a contar los caracteres
 de la ficha si cambias un texto.
 
+## Estado en Play Console (11 de diciembre de 2026)
+
+Hecho (pasos 1 a 4, sin publicar nada):
+- App `MonAvi` creada (gratis, es-419). Ficha en es-419 y en-US con textos e imágenes.
+- Configuración de la tienda: Finanzas, etiqueta «Finanzas personales», hola@maday.app, sitio web.
+- Contenido de la app completo: privacidad, acceso (cuenta de revisión de Apple, con Pro de por
+  vida), anuncios No, ID de publicidad No, 18+, clasificación ESRB Para todos / PEGI 3 / IARC 3+,
+  seguridad de los datos, gobierno No, funciones financieras «Recompensas», salud No.
+- Prueba interna: lista de testers «Equipo MonAvi» asignada (sin versión todavía).
+- Pruebas de licencias: lista «Licencias MonAvi» con hola@maday.app, RESPOND_NORMALLY (vale para
+  todas las apps de la cuenta).
+
+Pendiente:
+- **Estado de comerciante** (Contenido de la app): llena y sin guardar. Antes de guardarla, cambiar
+  la dirección y el teléfono públicos de la cuenta de desarrollador por datos comerciales (Google
+  los muestra en la ficha).
+- La cuenta de revisión es la misma de Apple: revisarla antes de cada envío a Apple.
+- Llave de subida, primer AAB y versión de prueba interna (paso 5 en adelante).
+- Google Play Billing y suscripciones. Cuando exista el cobro: «compras digitales» Sí en la
+  clasificación, quitar la última frase de las instrucciones de acceso y agregar el bloque de
+  MonAvi Pro a las dos descripciones.
+
+## Pasos
+
 0. **Antes de todo, decide la suscripción.** En Android la app pide MonAvi Pro para pasar del
    onboarding y todavía no se puede comprar (no hay Google Play Billing). Una persona nueva se queda
    en el paywall. Para la prueba interna basta una cuenta con la suscripción activa en el servidor;

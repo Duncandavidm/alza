@@ -80,6 +80,8 @@ agregara, quítalo con `tools:node="remove"`.
 | ¿La app comparte información personal del usuario con terceros? | **No** (ver nota) |
 | ¿La app permite comprar productos digitales? | **Sí** si ya hay Google Play Billing (suscripción MonAvi Pro). **No** mientras no se pueda comprar en Android. Cambia la respuesta cuando se active el cobro |
 | ¿La app incluye o promociona contenido en línea que no viene en la descarga (por ejemplo, contenido generado por IA)? | **Sí.** La app trae del servidor los comercios aliados, sus descuentos y beneficios, y muestra respuestas y consejos generados por IA (Pregunta a MonAvi, análisis). Es contenido de finanzas personales y de comercios aliados; no hay contenido de otros usuarios |
+| ¿Incluye recompensas en metálico, tarjetas regalo, jugar para ganar, criptomonedas convertibles o activos digitales transferibles (NFT)? | **No.** El cashback no es dinero en efectivo: no se puede retirar, transferir ni cambiar por dinero, y solo se usa en los comercios aliados para canjear productos o desbloquear descuentos (lo dicen los términos de uso). Es un programa de lealtad |
+| ¿La app es principalmente informativa o educativa? | **No.** Es una herramienta de finanzas personales; los consejos y las guías son un complemento |
 | ¿Es un navegador web o buscador? / ¿Da acceso libre a internet? | No |
 | ¿Promociona o vende productos para mayores de edad (alcohol, tabaco, armas)? | No |
 | ¿La app es principalmente de noticias? | No |

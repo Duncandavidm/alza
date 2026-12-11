@@ -131,6 +131,8 @@ No se recopila nada.
 
 Método de creación de cuentas: **Nombre de usuario y contraseña** (correo y contraseña; en Android no hay inicio de sesión con Google ni con Apple. El código por correo sirve solo para verificar el correo y recuperar la contraseña).
 
+Pregunta opcional «¿Ofreces una forma de pedir que se borren algunos datos sin eliminar la cuenta?»: **se deja en blanco**. Play pide una URL solo para eso y el sitio no tiene una página así. Dentro de la app se pueden borrar movimientos, cuentas, deudas y metas uno por uno. Si más adelante se agrega esa sección al sitio, se puede contestar Sí con su enlace.
+
 ## Resumen para revisar rápido (lo que queda marcado)
 
 - Información personal: Nombre (opc.), Correo (oblig.), ID de usuario (oblig.), Teléfono (opc.), Otra información (opc.).

@@ -25,9 +25,10 @@ Google Play Billing (en curso):
   Pro) y `google-play-notifications` (renovaciones, cancelaciones y reembolsos por Pub/Sub),
   publicadas el 11 de diciembre de 2026.
 - Google Cloud: proyecto `monavi-play` con las APIs habilitadas y la cuenta de servicio
-  `monavi-play-billing@monavi-play.iam.gserviceaccount.com`. Falta su clave JSON: la bloquea la
-  política `iam.managed.disableServiceAccountKeyCreation` (apagarla solo en el proyecto, crear la
-  clave y volver a encenderla). La clave va al secreto `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` de Supabase.
+  `monavi-play-billing@monavi-play.iam.gserviceaccount.com`. Su clave JSON se creó el 11 de
+  diciembre de 2026 (la política `iam.managed.disableServiceAccountKeyCreation` se apagó solo en
+  `monavi-play` para crearla y se volvió a encender). La clave va al secreto
+  `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` de Supabase; el archivo se borra después.
 - Prompts de Chrome: `prompts-chrome-billing.md` (parte A y parte B).
 
 Pendiente:

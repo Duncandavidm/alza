@@ -125,6 +125,11 @@ Qué marcar:
   o acciones, Criptomonedas, Seguros, Tarjetas de crédito (emisión).
 - Si ninguna opción encaja, marca **«Mi app no ofrece ninguna de estas funciones financieras»**.
 
+Lo que se marcó en Play Console (la lista no trae finanzas personales ni presupuesto): **solo
+«Recompensas, puntos, programas de fidelidad y otros incentivos»**, por el cashback. No se marcó
+«Asesoramiento financiero»: MonAvi da consejos generales, no es un asesor con licencia, y esa opción
+puede pedir documentos de registro.
+
 Si Play Console pide una descripción (en inglés):
 
 ```

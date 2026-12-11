@@ -119,15 +119,17 @@ No se recopila nada.
 
 | Dato | ¿Se recopila? | ¿Se comparte? | ¿Efímero? | Obligatorio u opcional | Para qué | Nota |
 | --- | --- | --- | --- | --- | --- | --- |
-| Registros de fallas | **Sí** (por ML Kit) | No | No | Obligatorio | Análisis | La app **no** sube reportes propios en Android (`DiagnosticsRepository` no se usa y no hay Crashlytics ni Firebase). Pero las librerías de Google **ML Kit** (lectura del QR y del texto de facturas, en el teléfono) mandan a Google datos de uso y de errores de la librería. Confirma con la página de datos de ML Kit: https://developers.google.com/ml-kit/android-data-disclosure — si dice que no hace falta declararlo, cambia esta fila y la siguiente a **No** |
-| Diagnóstico | **Sí** (por ML Kit) | No | No | Obligatorio | Análisis | Igual que la fila anterior |
+| Registros de fallas | **No** | — | — | — | — | La app **no** sube reportes propios en Android (`DiagnosticsRepository` no se usa y no hay Crashlytics ni Firebase). La página de datos de ML Kit (https://developers.google.com/ml-kit/android-data-disclosure) solo habla de códigos de error de la función, no de informes de fallos ni trazas |
+| Diagnóstico | **Sí** (por ML Kit) | No | No | Obligatorio | Análisis | ML Kit (`barcode-scanning` y `text-recognition`, funciones «agrupadas») manda a Google datos del dispositivo y de la app, métricas de rendimiento como la latencia y códigos de error, «para el diagnóstico y el análisis de uso». No los pasa a terceros y van por HTTPS |
 | Otros datos de rendimiento | No | — | — | — | — | — |
 
 ### Identificadores del dispositivo u otros
 
 | Dato | ¿Se recopila? | ¿Se comparte? | ¿Efímero? | Obligatorio u opcional | Para qué | Nota |
 | --- | --- | --- | --- | --- | --- | --- |
-| ID del dispositivo u otros identificadores | **Sí** | No | No | **Obligatorio** (se manda solo una vez por sesión) | Prevención de fraudes, seguridad y cumplimiento (detectar muchas cuentas en el mismo teléfono para el cashback). Si ML Kit se declara: también Análisis | `DeviceIdentity.id` = `"android-" + ANDROID_ID` (o un UUID guardado si no hay), enviado con la RPC `register_device` (`AppState`). No se usa el ID de publicidad. No hay token de push en Android (no hay FCM) |
+| ID del dispositivo u otros identificadores | **Sí** | No | No | **Obligatorio** (se manda solo una vez por sesión) | Prevención de fraudes, seguridad y cumplimiento (detectar muchas cuentas en el mismo teléfono para el cashback) y **Análisis** (ML Kit usa identificadores por instalación) | `DeviceIdentity.id` = `"android-" + ANDROID_ID` (o un UUID guardado si no hay), enviado con la RPC `register_device` (`AppState`). No se usa el ID de publicidad. No hay token de push en Android (no hay FCM) |
+
+Método de creación de cuentas: **Nombre de usuario y contraseña** (correo y contraseña; en Android no hay inicio de sesión con Google ni con Apple. El código por correo sirve solo para verificar el correo y recuperar la contraseña).
 
 ## Resumen para revisar rápido (lo que queda marcado)
 
@@ -135,7 +137,7 @@ No se recopila nada.
 - Información financiera: Historial de compras (opc.), Otra información financiera (oblig.).
 - Fotos (opc.). Archivos y documentos (opc.).
 - Actividad en la app: Interacciones (oblig.), Otro contenido generado por el usuario (opc.).
-- Información y rendimiento: Registros de fallas y Diagnóstico (por ML Kit, confirmar).
+- Información y rendimiento: Diagnóstico (oblig., por ML Kit). Registros de fallas: No.
 - ID del dispositivo u otros (oblig.).
 - **Nada compartido.** Todo cifrado en tránsito. Se puede pedir que se borre.
 

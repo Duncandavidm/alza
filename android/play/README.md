@@ -17,17 +17,29 @@ Hecho (pasos 1 a 4, sin publicar nada):
 - Pruebas de licencias: lista «Licencias MonAvi» con hola@maday.app, RESPOND_NORMALLY (vale para
   todas las apps de la cuenta).
 
+Google Play Billing (en curso):
+- App: `PlayBillingGateway` (Play Billing Library 8.3) conectado al paywall, desde la versión 1.0.0 (3).
+  Mismos IDs que App Store: `app.monavi.sub.pro` (4.99 USD al mes) y `app.monavi.sub.pro.annual`
+  (49.99 USD al año), con oferta `prueba-gratis` de 2 semanas.
+- Servidor: migración 0116 y Edge Functions `verify-google-purchase` (verifica, confirma y guarda
+  Pro) y `google-play-notifications` (renovaciones, cancelaciones y reembolsos por Pub/Sub),
+  publicadas el 11 de diciembre de 2026.
+- Google Cloud: proyecto `monavi-play` con las APIs habilitadas y la cuenta de servicio
+  `monavi-play-billing@monavi-play.iam.gserviceaccount.com`. Falta su clave JSON: la bloquea la
+  política `iam.managed.disableServiceAccountKeyCreation` (apagarla solo en el proyecto, crear la
+  clave y volver a encenderla). La clave va al secreto `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` de Supabase.
+- Prompts de Chrome: `prompts-chrome-billing.md` (parte A y parte B).
+
 Pendiente:
-- **Estado de comerciante** (Contenido de la app): llena y sin guardar. Antes de guardarla, cambiar
-  la dirección y el teléfono públicos de la cuenta de desarrollador por datos comerciales (Google
-  los muestra en la ficha).
+- **Estado de comerciante**: sin guardar. La dirección pública sale del perfil de pagos y está
+  amarrada al DUNS: no se cambia. Cambiar solo el teléfono público y guardar la tarjeta si los datos
+  se muestran solo en el Espacio Económico Europeo y MonAvi no se distribuye ahí.
+- **Perfil de pagos**: elegir uno de los 3 existentes (David) y vincularlo a Play.
 - La cuenta de revisión es la misma de Apple: revisarla antes de cada envío a Apple.
-- Probar la versión en un teléfono real. En Android la app pide MonAvi Pro y todavía no se puede
-  comprar: cada tester necesita la suscripción activa en el servidor.
-- Próxima versión: subir `versionCode` (va en 2) en `android/app/build.gradle.kts`.
-- Google Play Billing y suscripciones. Cuando exista el cobro: «compras digitales» Sí en la
-  clasificación, quitar la última frase de las instrucciones de acceso y agregar el bloque de
-  MonAvi Pro a las dos descripciones.
+- Probar la compra con la cuenta de licencias (hola@maday.app) en la prueba interna.
+- Próxima versión: subir `versionCode` (va en 3) en `android/app/build.gradle.kts`.
+- Cuando el cobro funcione: «compras digitales» Sí en la clasificación, quitar la última frase de
+  las instrucciones de acceso y agregar el bloque de MonAvi Pro a las dos descripciones.
 
 ## Pasos
 

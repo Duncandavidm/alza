@@ -147,7 +147,7 @@ solo sirve para que la persona anote las deudas que ya tiene y planee cómo paga
 
 | Tarjeta | Respuesta |
 | --- | --- |
-| App de gobierno | **No.** MonAvi no es del gobierno ni está afiliada a la DGI. La descripción de la tienda ya lo dice y da el enlace de la fuente pública (ver `ficha.md`) |
+| App de gobierno | **No.** MonAvi no es del gobierno ni está afiliada a ninguna entidad de gobierno. La descripción de la tienda no nombra a ninguna institución. Si en la revisión Google pregunta por el escaneo de facturas, se puede agregar a la descripción una línea genérica: «MonAvi no está afiliada a ninguna entidad de gobierno.» |
 | Apps de salud | No es una app de salud (marca «Mi app no tiene funciones de salud») |
 | App de noticias | No |
 | Rastreo de contactos / estado de COVID-19 | No |

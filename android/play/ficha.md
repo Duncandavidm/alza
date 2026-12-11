@@ -96,13 +96,11 @@ TUS DATOS PROTEGIDOS
 
 MonAvi es una herramienta para organizar tu dinero: no es un banco, no presta dinero y no hace pagos ni transferencias por ti.
 
-MonAvi no está afiliada a la Dirección General de Ingresos (DGI) de Panamá ni a ninguna entidad de gobierno. Para verificar tus facturas, consulta la información pública de facturas electrónicas de la DGI: https://dgi-fep.mef.gob.pa
-
 Términos de uso: https://monavi.maday.app/terms
 Política de privacidad: https://monavi.maday.app/privacy
 ```
 
-Conteo: 3107 de 4000.
+Conteo: 2873 de 4000.
 
 **Versión B: con el bloque de suscripción** (cuando Google Play Billing esté listo). Es la
 versión A con este bloque insertado justo antes de «Términos de uso:». No lleva precios ni
@@ -115,7 +113,7 @@ MONAVI PRO
 MonAvi Pro es una suscripción mensual o anual que se renueva automáticamente. El cobro lo hace Google Play a tu cuenta de Google. Puedes cancelarla cuando quieras en Google Play > Pagos y suscripciones. El cashback, los descuentos y los canjes se activan cuando tu suscripción está activa y ya terminó la prueba gratis, si tuviste una.
 ```
 
-Conteo del bloque: 346. Versión A + bloque + su línea en blanco: 3455 de 4000.
+Conteo del bloque: 346. Versión A + bloque + su línea en blanco: 3221 de 4000.
 
 ---
 
@@ -190,13 +188,11 @@ YOUR DATA, PROTECTED
 
 MonAvi is a tool to organize your money: it is not a bank, it does not lend money and it does not make payments or transfers for you.
 
-MonAvi is not affiliated with Panama's Dirección General de Ingresos (DGI) or with any government entity. To verify your receipts, it checks the DGI's public electronic invoice information: https://dgi-fep.mef.gob.pa
-
 Terms of Use: https://monavi.maday.app/en/terms
 Privacy Policy: https://monavi.maday.app/en/privacy
 ```
 
-Conteo: 3010 de 4000.
+Conteo: 2792 de 4000.
 
 **Version B: with the subscription block** (insert right before "Terms of Use:")
 
@@ -205,7 +201,7 @@ MONAVI PRO
 MonAvi Pro is an auto-renewing monthly or yearly subscription. Payment is charged to your Google account through Google Play. You can cancel anytime in Google Play > Payments & subscriptions. Cashback, discounts and redemptions unlock once your subscription is active and your free trial, if you had one, has ended.
 ```
 
-Conteo del bloque: 326. Version A + bloque + su línea en blanco: 3338 de 4000.
+Conteo del bloque: 326. Version A + bloque + su línea en blanco: 3120 de 4000.
 
 ---
 

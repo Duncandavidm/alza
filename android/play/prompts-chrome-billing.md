@@ -61,3 +61,50 @@ En Supabase > Edge Functions > Secrets, crear el secreto
 `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` y pegar ahí el contenido completo del
 archivo JSON descargado. Después borrar el archivo de la computadora. Nunca
 pegarlo en el chat ni en el repo.
+
+## 3. Google Play Billing, parte B (crear las suscripciones y conectar)
+
+Requisitos antes de pegarlo:
+- Perfil de pagos vinculado a Play (sin eso Play no deja poner precios).
+- AAB 1.0.0 (3) descargado del artefacto `monavi-play-aab` de GitHub Actions
+  (trae la biblioteca de facturación).
+- Pasos 5 y 6 de la parte A hechos.
+
+Precios y prueba copiados de App Store Connect (11 de diciembre de 2026):
+mensual 4.99 USD y anual 49.99 USD, ambos con 2 semanas gratis.
+
+```
+Vamos a crear las suscripciones de MonAvi Pro en Google Play y conectarlas al servidor. Reglas: no escribas contraseñas, códigos, datos bancarios ni de tarjeta. No actives ningún precio ni suscripción hasta mostrarme el resumen del paso 4 y recibir mi «sí». No toques Producción.
+
+PASO 1. Subir la versión con la biblioteca de facturación.
+Play Console > MonAvi > Probar y publicar > Pruebas > Prueba interna > Crear versión. Te voy a indicar el archivo AAB 1.0.0 (3) para subir (el selector de archivos lo manejo yo si hace falta). Notas de la versión (es-419): «Suscripción MonAvi Pro con Google Play.» Revisa, guarda y publica en la prueba interna. Dime si sale algún error o advertencia nueva.
+
+PASO 2. Suscripción mensual.
+Monetizar con Play > Productos > Suscripciones > Crear suscripción.
+- ID del producto: app.monavi.sub.pro
+- Nombre: MonAvi Pro mensual
+- Ficha (es-419): beneficios «Dashboard completo y metas», «Consejos con IA», «Cashback en comercios aliados de Panamá»; descripción «Todo tu dinero bajo control.»
+Agrega un plan base:
+- ID: mensual · Renovación automática · Período de facturación: 1 mes
+- Precio: 4.99 USD como precio base; deja que Play convierta los demás países. Luego revisa que Panamá y Estados Unidos queden en 4.99 USD y dime el precio que quedó en Colombia.
+- Período de gracia y suspensión: deja los valores predeterminados.
+Agrega una oferta a ese plan base:
+- ID: prueba-gratis · Elegibilidad: adquisición de clientes nuevos, «Nunca tuvo ninguna suscripción» · Fase: prueba gratis de 2 semanas.
+
+PASO 3. Suscripción anual.
+Igual que el paso 2, con:
+- ID del producto: app.monavi.sub.pro.annual · Nombre: MonAvi Pro anual
+- Plan base ID: anual · Renovación automática · 1 año · 49.99 USD (Panamá y Estados Unidos en 49.99 USD)
+- Oferta ID: prueba-gratis · misma elegibilidad · prueba gratis de 2 semanas.
+
+PASO 4. Antes de activar, muéstrame un resumen: los dos productos, sus planes base, precios en Panamá, Estados Unidos y Colombia, y las ofertas con su duración y elegibilidad. Espera mi «sí». Con mi «sí», activa los dos planes base y las dos ofertas.
+
+PASO 5. Notificaciones al servidor.
+En Google Cloud (proyecto monavi-play) > Pub/Sub > Temas > play-billing > Crear suscripción:
+- ID: play-billing-supabase · Tipo de entrega: Push
+- Extremo: https://jfhevxztsvnlsuwkwtmd.supabase.co/functions/v1/google-play-notifications
+- Sin autenticación · Plazo de confirmación 60 s · Política de reintentos: retirada exponencial · el resto como viene.
+Crea la suscripción. Luego vuelve a Play Console > Configuración de la monetización > Notificaciones en tiempo real, pulsa «Enviar notificación de prueba» y dime si en Pub/Sub la suscripción play-billing-supabase la entregó sin errores (métricas o «Mensajes sin confirmar» en 0).
+
+AL FINAL dime: estado de la versión 1.0.0 (3), los dos productos con sus precios y ofertas activas, y el resultado de la notificación de prueba.
+```

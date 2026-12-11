@@ -62,6 +62,7 @@ import app.monavi.system.bankalerts.DetectedMovementActions
 import app.monavi.ui.components.IosTextField
 import app.monavi.ui.components.ListRow
 import app.monavi.ui.components.MonAviButton
+import app.monavi.ui.components.MonAviButtonStyle
 import app.monavi.ui.theme.MonAviBrand
 import app.monavi.ui.theme.MonAviDimens
 import app.monavi.ui.theme.MonAviTheme
@@ -144,7 +145,7 @@ internal fun BankAlertsScreen(
                 ButtonRow(tr("Quitar el acceso en Ajustes de Android"), { BankNotificationListener.openSettings(context) }, icon = Icons.Filled.Settings)
             }
         } else {
-            DisclosureSection(onAccept = { BankNotificationListener.openSettings(context) })
+            DisclosureSection(onAccept = { BankNotificationListener.openSettings(context) }, onDecline = onBack)
         }
 
         SettingsSection(
@@ -212,11 +213,12 @@ internal fun BankAlertsScreen(
 
 /**
  * El aviso claro antes de pedir el acceso (Google Play lo exige para el acceso a
- * notificaciones): qué se lee, para qué, qué se guarda y cómo apagarlo. El
- * botón solo abre la pantalla del sistema; la persona decide ahí.
+ * notificaciones): qué se lee, para qué, qué se guarda y cómo apagarlo. «Aceptar»
+ * solo abre la pantalla del sistema (la persona decide ahí); «Ahora no» cierra la
+ * pantalla sin pedir nada, para que rechazar sea tan claro como aceptar.
  */
 @Composable
-private fun DisclosureSection(onAccept: () -> Unit) {
+private fun DisclosureSection(onAccept: () -> Unit, onDecline: () -> Unit) {
     val colors = MonAviTheme.colors
     SettingsSection(
         header = tr("Qué lee MonAvi y por qué"),
@@ -231,7 +233,10 @@ private fun DisclosureSection(onAccept: () -> Unit) {
         NoteRow(Icons.Filled.Lock, tr("Todo pasa en tu teléfono: el texto de la notificación no se guarda ni se envía a ningún servidor. Solo se guarda en tu cuenta el movimiento que confirmes (o el pago con tu billetera, si eliges anotarlo solo)."), primary = true)
         Sep()
         Box(Modifier.fillMaxWidth().padding(horizontal = MonAviDimens.listRowHorizontalPadding, vertical = 12.dp)) {
-            MonAviButton(tr("Aceptar y activar el acceso"), onAccept, fillMaxWidth = true)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                MonAviButton(tr("Aceptar y activar el acceso"), onAccept, fillMaxWidth = true)
+                MonAviButton(tr("Ahora no"), onDecline, style = MonAviButtonStyle.Borderless, fillMaxWidth = true)
+            }
         }
     }
 }

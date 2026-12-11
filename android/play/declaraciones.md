@@ -208,6 +208,7 @@ Las usa para una sola cosa: encontrar el monto, el comercio y los últimos 4 dí
 Todo pasa en tu teléfono: el texto de la notificación no se guarda ni se envía a ningún servidor. Solo se guarda en tu cuenta el movimiento que confirmes (o el pago con tu billetera, si eliges anotarlo solo).
 
 [Aceptar y activar el acceso]
+[Ahora no]
 
 Android te pedirá permitir el acceso a notificaciones para MonAvi. Puedes quitarlo cuando quieras.
 ```
@@ -226,15 +227,14 @@ It uses them for one thing only: finding the amount, the merchant and the card's
 Everything happens on your phone: the notification text is never saved or sent to any server. Only the transaction you confirm is saved to your account (or your wallet payment, if you choose to log it automatically).
 
 [Accept and turn on access]
+[Not now]
 
 Android will ask you to allow notification access for MonAvi. You can remove it at any time.
 ```
 
-> **Punto dudoso:** el aviso tiene el botón «Aceptar y activar el acceso» pero **no tiene un botón
-> para decir que no** (la persona puede volver atrás). La política de Google pide que el aviso deje
-> aceptar o rechazar con una acción clara. Recomiendo agregar un botón «Ahora no» debajo (cambio de
-> código, no se hizo aquí). Además, la política de privacidad tiene que describir este uso (ver
-> Revisar en `seguridad-datos.md`, punto 2).
+> Debajo de «Aceptar y activar el acceso» está el botón **«Ahora no»** (en inglés «Not now»), que
+> cierra la pantalla sin pedir nada: rechazar es tan claro como aceptar, como pide Google. La
+> política de privacidad tiene que describir este uso (ver Revisar en `seguridad-datos.md`, punto 2).
 
 Si el revisor pide un video: graba Ajustes → Movimientos del banco → se ve el aviso → «Aceptar y
 activar el acceso» → pantalla del sistema → activar MonAvi → volver → «Pruébalo» con el texto de

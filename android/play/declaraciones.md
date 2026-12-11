@@ -22,24 +22,17 @@ Nombre de las instrucciones: `Cuenta de revisión`
 Usuario y contraseña: **[cuenta de revisión: la pone David]** (no escribas la contraseña en este
 repositorio; pégala solo en Play Console).
 
-Otras instrucciones (en inglés, el revisor las lee así):
+Otras instrucciones (en inglés, el revisor las lee así). Play Console admite **máximo 500
+caracteres**; este texto tiene 484:
 
 ```
-Sign in with the email and password above on the first screen ("Iniciar sesión" in Spanish). No other step is needed: the account already has an active MonAvi Pro subscription, a verified email and sample data. Two-step verification is off.
-
-The app follows the phone language (Spanish or English). To change it inside the app: Settings > Language.
-
-What to try:
-- Today tab: tap the microphone and say "12 dollars on lunch", or tap + to add a transaction.
-- Budgets, Debts (debt-free date) and Savings goals from the main tabs.
-- Ask MonAvi: type a question such as "How much did I spend this month?" (AI features are already allowed for this account).
-- Rewards: scan the QR code of a Panamanian electronic receipt. Outside Panama you can open a receipt image or PDF from the Files app with "Share > MonAvi".
-- Bank transactions (optional, uses notification access): Settings > Bank transactions. The screen explains what is read before asking for access. Without a bank app installed, use "Try it" at the bottom of that screen: tap "Test with this notice" with the sample text already filled in; a "Payment detected" notification appears.
-
-If you open the subscription screen, it shows "Subscriptions on Android aren't available yet" because Google Play Billing is not connected in this version; the review account does not need to buy anything.
+Sign in with the email and password above ("Iniciar sesión"). The account has active MonAvi Pro, a verified email and sample data; 2-step verification is off. Try: Today tab mic ("12 dollars on lunch") or +; Budgets, Debts, Savings goals; Ask MonAvi (AI allowed). Rewards: scan a Panamanian receipt QR, or share a receipt image/PDF to MonAvi. Bank transactions: Settings > Bank transactions > "Try it" > "Test with this notice". Purchases aren't available on Android yet; none needed.
 ```
 
-Si para cuando subas la app ya hay Google Play Billing, borra el último párrafo.
+Marca la casilla **«Los detalles de inicio de sesión… proporcionan acceso completo a todas las
+funciones… incluido contenido premium»**, porque la cuenta de revisión tiene MonAvi Pro activo.
+
+Si para cuando subas la app ya hay Google Play Billing, borra la última frase.
 
 ---
 

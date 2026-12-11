@@ -211,14 +211,10 @@ Dónde: **Presencia en la tienda → Configuración de la tienda** (Store settin
 
 - Tipo de app: **App** (no juego).
 - Categoría: **Finanzas** (Finance).
-- Etiquetas (hasta 5, se eligen de la lista que da Play Console; elige las que más se parezcan):
-  1. Presupuesto / Budgeting
-  2. Control de gastos / Expense tracker
-  3. Finanzas personales / Personal finance
-  4. Ahorro / Savings
-  5. Administración del dinero / Money management
-
-  Si la lista no trae alguna, cámbiala por «Gestión de deudas» o «Recompensas / cashback» si aparecen.
+- Etiquetas: la lista de Play Console solo trae **Finanzas personales** de las que buscábamos
+  (no hay Presupuesto, Control de gastos, Ahorro, Administración del dinero, Gestión de deudas ni
+  Recompensas). Se dejó solo **Finanzas personales**. No se agregó «Finanzas», porque ya es la
+  categoría, ni «Programas de fidelización», porque esa etiqueta es de apps de puntos de tiendas.
   No elijas etiquetas de banca, préstamos, pagos, inversión ni criptomonedas.
 
 ## Datos de contacto (Store settings → Detalles de contacto)

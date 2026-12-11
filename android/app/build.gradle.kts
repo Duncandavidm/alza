@@ -117,6 +117,8 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:functions-kt")
     implementation("io.github.jan-tennert.supabase:storage-kt")
     implementation("io.ktor:ktor-client-okhttp:3.0.3")
+    // Google Play Billing (suscripciones MonAvi Pro).
+    implementation("com.android.billingclient:billing-ktx:8.3.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
     // Capturas de pantalla (Roborazzi + Robolectric) de los componentes de diseño.

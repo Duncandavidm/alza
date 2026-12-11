@@ -93,7 +93,7 @@ fun PaywallScreen(
     userId: String?,
     onEntitlementMayHaveChanged: suspend () -> Unit,
     onSignOut: suspend () -> Unit,
-    store: PaywallStore = remember { PaywallStore() },
+    store: PaywallStore = rememberPlayPaywallStore(),
     animateAppearance: Boolean = true,
     loadOnAppear: Boolean = true,
 ) {

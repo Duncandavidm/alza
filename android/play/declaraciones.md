@@ -79,6 +79,7 @@ agregara, quítalo con `tools:node="remove"`.
 | ¿La app comparte la ubicación física actual del usuario con otros usuarios? | **No** (la app no usa la ubicación) |
 | ¿La app comparte información personal del usuario con terceros? | **No** (ver nota) |
 | ¿La app permite comprar productos digitales? | **Sí** si ya hay Google Play Billing (suscripción MonAvi Pro). **No** mientras no se pueda comprar en Android. Cambia la respuesta cuando se active el cobro |
+| ¿La app incluye o promociona contenido en línea que no viene en la descarga (por ejemplo, contenido generado por IA)? | **Sí.** La app trae del servidor los comercios aliados, sus descuentos y beneficios, y muestra respuestas y consejos generados por IA (Pregunta a MonAvi, análisis). Es contenido de finanzas personales y de comercios aliados; no hay contenido de otros usuarios |
 | ¿Es un navegador web o buscador? / ¿Da acceso libre a internet? | No |
 | ¿Promociona o vende productos para mayores de edad (alcohol, tabaco, armas)? | No |
 | ¿La app es principalmente de noticias? | No |

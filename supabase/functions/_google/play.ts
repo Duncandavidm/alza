@@ -39,15 +39,33 @@ let cachedToken: { value: string; expiresAt: number } | null = null;
 function serviceAccount(): ServiceAccount {
   const raw = Deno.env.get("GOOGLE_PLAY_SERVICE_ACCOUNT_JSON");
   if (!raw) throw new PlayNotConfiguredError("Falta el secreto GOOGLE_PLAY_SERVICE_ACCOUNT_JSON");
-  try {
-    const parsed = JSON.parse(raw.trim());
-    if (typeof parsed?.client_email !== "string" || typeof parsed?.private_key !== "string") {
-      throw new Error("sin client_email o private_key");
+  // Se acepta el JSON tal cual o en base64 (una sola linea, sin comillas: no
+  // se corrompe al pegarlo en el panel de Supabase).
+  let text = raw.trim();
+  if (!text.startsWith("{") && /^[A-Za-z0-9+/=\s]+$/.test(text)) {
+    try {
+      text = new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
+    } catch {
+      // sigue con el texto original
     }
-    return parsed as ServiceAccount;
-  } catch (error) {
-    throw new PlayNotConfiguredError(`GOOGLE_PLAY_SERVICE_ACCOUNT_JSON mal pegado: ${String(error)}`);
   }
+  try {
+    const parsed = JSON.parse(text);
+    if (typeof parsed?.client_email === "string" && typeof parsed?.private_key === "string") {
+      return parsed as ServiceAccount;
+    }
+  } catch {
+    // El pegado en el panel a veces altera el JSON (saltos de linea, comillas):
+    // se rescatan los dos datos que hacen falta directo del texto.
+  }
+  const email = text.match(/[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.iam\.gserviceaccount\.com/)?.[0];
+  const key = text.match(/-----BEGIN PRIVATE KEY-----[\s\S]*?-----END PRIVATE KEY-----/)?.[0];
+  if (email && key) return { client_email: email, private_key: key };
+  // Diagnostico sin revelar el secreto.
+  throw new PlayNotConfiguredError(
+    `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON ilegible (largo ${raw.length}, correo ${email ? "si" : "no"}, ` +
+      `llave ${text.includes("BEGIN PRIVATE KEY") ? "inicio" : "sin inicio"}/${text.includes("END PRIVATE KEY") ? "fin" : "sin fin"})`,
+  );
 }
 
 function base64url(bytes: Uint8Array): string {

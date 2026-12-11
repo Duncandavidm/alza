@@ -12,7 +12,8 @@ Hecho (pasos 1 a 4, sin publicar nada):
 - Contenido de la app completo: privacidad, acceso (cuenta de revisión de Apple, con Pro de por
   vida), anuncios No, ID de publicidad No, 18+, clasificación ESRB Para todos / PEGI 3 / IARC 3+,
   seguridad de los datos, gobierno No, funciones financieras «Recompensas», salud No.
-- Prueba interna: lista de testers «Equipo MonAvi» asignada (sin versión todavía).
+- Prueba interna: versión **1.0.0 (2)** publicada el 11 de diciembre de 2026 (SDK objetivo 36),
+  solo para la lista «Equipo MonAvi». La primera, con SDK 35, Play la rechazó y se descartó.
 - Pruebas de licencias: lista «Licencias MonAvi» con hola@maday.app, RESPOND_NORMALLY (vale para
   todas las apps de la cuenta).
 
@@ -21,7 +22,9 @@ Pendiente:
   la dirección y el teléfono públicos de la cuenta de desarrollador por datos comerciales (Google
   los muestra en la ficha).
 - La cuenta de revisión es la misma de Apple: revisarla antes de cada envío a Apple.
-- Llave de subida, primer AAB y versión de prueba interna (paso 5 en adelante).
+- Probar la versión en un teléfono real. En Android la app pide MonAvi Pro y todavía no se puede
+  comprar: cada tester necesita la suscripción activa en el servidor.
+- Próxima versión: subir `versionCode` (va en 2) en `android/app/build.gradle.kts`.
 - Google Play Billing y suscripciones. Cuando exista el cobro: «compras digitales» Sí en la
   clasificación, quitar la última frase de las instrucciones de acceso y agregar el bloque de
   MonAvi Pro a las dos descripciones.

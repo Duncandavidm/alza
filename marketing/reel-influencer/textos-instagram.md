@@ -1,6 +1,6 @@
 # Reel «Sal de tus deudas» (influencer de MonAvi): textos para Instagram
 
-> No publicar hasta que David escriba "aprobado" para la publicación.
+> Aprobado por David el 12 de diciembre de 2026 para publicar.
 
 Archivo: `reel-sal-de-tus-deudas.mp4` (1080x1920, 30 fps, 27 s: 24.5 s hablando + 2.5 s de cierre)
 

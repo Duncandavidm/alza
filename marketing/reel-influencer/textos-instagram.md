@@ -2,7 +2,7 @@
 
 > No publicar hasta que David escriba "aprobado" para la publicación.
 
-Archivo: `reel-sal-de-tus-deudas.mp4` (1080x1920, 30 fps, 24.5 s: 22 s hablando + 2.5 s de cierre)
+Archivo: `reel-sal-de-tus-deudas.mp4` (1080x1920, 30 fps, 27 s: 24.5 s hablando + 2.5 s de cierre)
 
 ## El personaje
 
@@ -11,11 +11,11 @@ Archivo: `reel-sal-de-tus-deudas.mp4` (1080x1920, 30 fps, 24.5 s: 22 s hablando 
 - No dice su nombre. El nombre interno «Vale» es solo para el equipo.
 - Imagen de referencia: `personaje-vertical.jpg`. Usarla para que la cara sea la misma en los próximos reels.
 - Voz: «Eli - Bright, Friendly & Positive» de la biblioteca de ElevenLabs (latina neutra, joven y cálida). Modelo eleven_v4.
-- Video: HeyGen Avatar 6 turbo, a partir de la foto y la voz. Subtítulos y cierre agregados con ffmpeg.
+- Video: HeyGen Avatar 6 turbo, a partir de la foto y la voz. Subtítulos y cierre agregados con ffmpeg. El final (desde «Y en Panamá») se rehízo aparte y se une con un corte en el segundo 16.2.
 
 ## Guion (voz)
 
-¿Sientes que el dinero se te va… y las deudas nunca bajan? Mira esto. Con MonAvi armas tu presupuesto en minutos, y la app te dice la fecha exacta en que sales de tus deudas. Te avisa antes del corte de tu tarjeta, para que no pagues intereses de más. Y en Panamá, ganas cashback por tus facturas. Descarga MonAvi gratis… y empieza hoy.
+¿Sientes que el dinero se te va… y las deudas nunca bajan? Mira esto. Con MonAvi armas tu presupuesto en minutos, y la app te dice la fecha exacta en que sales de tus deudas. Te avisa antes del corte de tu tarjeta, para que no pagues intereses de más. Y en Panamá, ganas cashback por tus facturas para usar en comercios aliados. Pruébala gratis por catorce días… y empieza hoy.
 
 ## Texto de la publicación
 
@@ -25,9 +25,10 @@ Con MonAvi:
 📊 Armas tu presupuesto en minutos
 📅 Ves la fecha exacta en que sales de tus deudas
 🔔 Te avisa antes del corte de tu tarjeta
-🧾 En Panamá, ganas cashback por tus facturas
+🧾 En Panamá, ganas cashback por tus facturas para usar en comercios aliados
 
-Descárgala gratis en la App Store y empieza hoy. 💚
+Pruébala gratis 14 días en la App Store y empieza hoy. 💚
+Luego $4.99 al mes. Cancela cuando quieras.
 
 #FinanzasPersonales #SalDeTusDeudas #Presupuesto #Ahorro #Panamá #MonAvi
 
@@ -43,5 +44,6 @@ Sal de tus deudas 💚
 ## Notas
 
 - El personaje no da ningún testimonio personal (ni montos ni «yo salí de mis deudas»). Solo dice lo que hace la app.
-- Funciones que menciona: presupuesto, fecha de libertad de deudas, aviso de fecha de corte y 1 % de cashback por facturas verificadas en Panamá.
+- Funciones que menciona: presupuesto, fecha de libertad de deudas, aviso de fecha de corte y 1 % de cashback por facturas verificadas en Panamá, que se canjea en comercios aliados.
+- MonAvi no es gratis: tiene 14 días de prueba gratis y después cuesta $4.99 al mes ($49.99 al año). Nunca decir solo «gratis». En pantalla sale «14 días gratis, luego $4.99 al mes» desde que dice «Pruébala», y el cierre agrega «Cancela cuando quieras».
 - No nombra empresas, instituciones ni personas. No muestra el número de WhatsApp.

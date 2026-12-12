@@ -37,7 +37,7 @@ Sal de tus deudas 💚
 
 ## Al publicar
 
-- Activar la etiqueta de contenido hecho con IA de Meta («Información de IA»). El video ya trae «Personaje creado con IA» arriba a la izquierda.
+- Activar la etiqueta de contenido hecho con IA de Meta («Información de IA»). El video no trae ninguna etiqueta escrita (decisión de David), así que el aviso queda solo en Meta.
 - El botón dice solo App Store: Android todavía está en prueba interna.
 
 ## Notas

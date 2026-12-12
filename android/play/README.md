@@ -28,14 +28,21 @@ Google Play Billing (en curso):
   `monavi-play-billing@monavi-play.iam.gserviceaccount.com`. Su clave JSON se creó el 11 de
   diciembre de 2026 (la política `iam.managed.disableServiceAccountKeyCreation` se apagó solo en
   `monavi-play` para crearla y se volvió a encender). La clave va al secreto
-  `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` de Supabase; el archivo se borra después.
+  `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` de Supabase (guardada en base64); el archivo se borra después.
+  Probado el 12 de diciembre de 2026: el servidor entra a la API de Google Play.
+- Notificaciones en tiempo real: tema `projects/monavi-play/topics/play-billing` (publicador:
+  `google-play-developer-notifications@system.gserviceaccount.com`; la política
+  `iam.allowedPolicyMemberDomains` se abrió solo en `monavi-play` y se volvió a heredar) y
+  suscripción push `play-billing-supabase` hacia `google-play-notifications`. Configurado en Play
+  («Solo compras anuladas y suscripciones»); la notificación de prueba llegó con 200.
 - Prompts de Chrome: `prompts-chrome-billing.md` (parte A y parte B).
 
 Pendiente:
 - **Estado de comerciante**: sin guardar. La dirección pública sale del perfil de pagos y está
   amarrada al DUNS: no se cambia. Cambiar solo el teléfono público y guardar la tarjeta si los datos
   se muestran solo en el Espacio Económico Europeo y MonAvi no se distribuye ahí.
-- **Perfil de pagos**: elegir uno de los 3 existentes (David) y vincularlo a Play.
+- **Perfil de pagos**: «David Cristobal Muñoz Duncan» (Empresa), por vincular. Después, crear las
+  dos suscripciones como borrador y activarlas solo con el «sí» de David.
 - La cuenta de revisión es la misma de Apple: revisarla antes de cada envío a Apple.
 - Probar la compra con la cuenta de licencias (hola@maday.app) en la prueba interna.
 - Próxima versión: subir `versionCode` (va en 3) en `android/app/build.gradle.kts`.

@@ -6,7 +6,7 @@ Formato: 10 imágenes de 1080x1350 (4:5), en orden `01.jpg` a `10.jpg`.
 
 | # | Lámina | Pantalla en el iPhone |
 |---|---|---|
-| 01 | Portada: «Lo mejor de MonAvi 💚», 8 funciones que ponen tu dinero en orden | (solo Vale) |
+| 01 | Portada: «Lo mejor de MonAvi 💚», 8 funciones que ponen tu dinero en orden | (Vale de cuerpo completo) |
 | 02 | Hoy: tu día de un vistazo | Hoy, sin alertas: +65 $, cuentas y movimientos con cashback |
 | 03 | Con tu voz: lo dices y queda anotado | Grabación real: «Anotado: Recibo de luz · $60.00» |
 | 04 | Salud financiera en 4 niveles | Tu salud financiera |
@@ -15,7 +15,7 @@ Formato: 10 imágenes de 1080x1350 (4:5), en orden `01.jpg` a `10.jpg`.
 | 07 | Metas de ahorro | Metas, fondo por escalones, Págate primero y Redondeo |
 | 08 | Cashback por tus facturas | Cashback y cupones |
 | 09 | Análisis: pregúntale lo que sea | Pregunta y respuesta con tus datos |
-| 10 | Pruébala 14 días gratis, luego $4.99 al mes | Ícono y App Store |
+| 10 | Pruébala 14 días gratis, luego $4.99 al mes | Vale señala la oferta y el botón de App Store |
 
 ## Texto de la publicación
 
@@ -38,4 +38,4 @@ Luego $4.99 al mes. Cancela cuando quieras.
 ## Notas para publicar
 - Activar «Información de IA» en Meta (Vale es generada con IA). No se escribe etiqueta en las imágenes.
 - Solo App Store (Android aún no es público).
-- Las fotos de Vale salen de sus dos videos; no se gastaron créditos nuevos.
+- Fotos de Vale: 9 poses nuevas de medio cuerpo y cuerpo completo, todas con la boca cerrada y con gestos (señala, pulgar arriba, brazos cruzados, factura en mano…). Diseño: Vale a la izquierda y el iPhone a la derecha, adonde ella señala.

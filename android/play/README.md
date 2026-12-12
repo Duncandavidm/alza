@@ -36,13 +36,18 @@ Google Play Billing (en curso):
   suscripción push `play-billing-supabase` hacia `google-play-notifications`. Configurado en Play
   («Solo compras anuladas y suscripciones»); la notificación de prueba llegó con 200.
 - Prompts de Chrome: `prompts-chrome-billing.md` (parte A y parte B).
+- Perfil de pagos vinculado: «David Cristobal Muñoz Duncan» (Empresa, Panamá).
+- Suscripciones activas desde el 12 de diciembre de 2026: `app.monavi.sub.pro` (plan `mensual`,
+  4,99 USD) y `app.monavi.sub.pro.annual` (plan `anual`, 49,99 USD), cada una con la oferta
+  `prueba-gratis` (2 semanas, clientes nuevos), en 175 países. Ventajas: «Dashboard completo y
+  metas», «Consejos con IA», «Cashback por tus facturas en Panamá». En Play Console los precios se
+  escriben con coma (4,99): con punto los lee como 499.
 
 Pendiente:
 - **Estado de comerciante**: sin guardar. La dirección pública sale del perfil de pagos y está
   amarrada al DUNS: no se cambia. Cambiar solo el teléfono público y guardar la tarjeta si los datos
   se muestran solo en el Espacio Económico Europeo y MonAvi no se distribuye ahí.
-- **Perfil de pagos**: «David Cristobal Muñoz Duncan» (Empresa), por vincular. Después, crear las
-  dos suscripciones como borrador y activarlas solo con el «sí» de David.
+- **Cuenta bancaria** en «Cómo recibes los pagos» del perfil de pagos (la agrega David).
 - La cuenta de revisión es la misma de Apple: revisarla antes de cada envío a Apple.
 - Probar la compra con la cuenta de licencias (hola@maday.app) en la prueba interna.
 - Próxima versión: subir `versionCode` (va en 3) en `android/app/build.gradle.kts`.

@@ -119,6 +119,7 @@ struct RootView: View {
         .onChange(of: screen) { old, new in
             // Recien inicio sesion con su clave o Apple: no pedir Face ID encima.
             if old == .auth && new != .auth { lock.clearAfterSignIn() }
+            if old == .dashboard && new != .dashboard { HomeReadiness.shared.reset() }
             if new == .dashboard { checkBenefitsCelebration() }
         }
         // Terminó la prueba gratis y empezó el plan pagado.
@@ -160,6 +161,8 @@ struct RootView: View {
                 DashboardTabView()
                     // Pais/moneda nuevos: se redibuja todo con la moneda nueva.
                     .id(appState.country)
+                    // Hoy aparece completo, no por partes (HomeReadiness).
+                    .overlay { HomeLoadingCover() }
                     .transition(.opacity)
             case .loadFailed:
                 StartupErrorView()

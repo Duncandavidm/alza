@@ -137,14 +137,22 @@ final class DayJournalViewModel: ObservableObject {
                 .execute()
                 .value
 
-            todayTransactions = try await txTask
-            accounts = try await accountsTask
-            debts = (try? await supabase
+            // Las deudas se piden a la vez (antes, después de lo demás: los
+            // avisos de tarjeta aparecían un momento más tarde).
+            async let debtsTask: [Debt] = supabase
                 .from("debts")
                 .select()
                 .eq("user_id", value: userId)
                 .execute()
-                .value) ?? debts
+                .value
+
+            let loadedTransactions = try await txTask
+            let loadedAccounts = try await accountsTask
+            let loadedDebts = (try? await debtsTask) ?? debts
+            // Todo junto, para que Hoy se actualice de una vez.
+            todayTransactions = loadedTransactions
+            accounts = loadedAccounts
+            debts = loadedDebts
             NotificationManager.scheduleCardPayments(debts)
             NotificationManager.scheduleSavingsAvailability(accounts)
         } catch {

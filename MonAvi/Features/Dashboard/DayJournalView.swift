@@ -96,6 +96,9 @@ struct DayJournalView: View {
     @State private var suggestionAmountText = ""
     /// El guardián: movimientos de los ultimos meses para comparar.
     @State private var guardTransactions: [FinanceTransaction] = []
+    /// Cuándo se bajaron completos los 3 meses del guardián: después, por
+    /// un rato, solo se suma lo del día (ver GuardTransactionsCache).
+    @State private var guardFetchedAt: Date?
     /// «Anotar el ingreso» desde una alerta del guardián.
     @State private var incomeRequest: IncomeRequest?
     @State private var isShowingSpending = false
@@ -151,15 +154,7 @@ struct DayJournalView: View {
                     }
                 }
             }
-            .task { await refresh() }
-            .task { await refreshBudgets() }
-            .task { await refreshRecurring() }
-            .task { await refreshBills() }
-            .task { await refreshDgiConsent() }
-            .task { await refreshFeaturedRewards() }
-            .task { await appState.subscriptionStore.refreshRenewalInfo() }
-            .task { await showPreviousDayIfNeeded() }
-            .task { await refreshHealthAlert() }
+            .task { await loadAll() }
             // Cortes de la cadena de modificadores (ver AnyView arriba).
             .boxedForStack()
             .sheet(item: $transferRequest, onDismiss: {
@@ -469,7 +464,7 @@ struct DayJournalView: View {
             .padding(.bottom, 110)
         }
         .refreshable {
-            await refresh()
+            await refresh(fullGuard: true)
             await refreshBudgets()
             await refreshFeaturedRewards()
         }
@@ -1369,13 +1364,27 @@ struct DayJournalView: View {
 
     /// Movimientos desde 3 meses antes del inicio de este mes (para
     /// comparar con el promedio) y el aviso de cuenta en negativo.
-    private func refreshGuard() async {
+    /// Los 3 meses de movimientos del guardián se bajan completos al abrir
+    /// (o cada 10 minutos, o al deslizar para actualizar). Entre medio solo
+    /// se suma lo del día, que ya viene con `viewModel.refresh`.
+    private func refreshGuard(full: Bool = false) async {
         guard let userId = appState.currentUserId else { return }
-        let calendar = Calendar.current
-        if let monthStart = calendar.dateInterval(of: .month, for: Date())?.start,
-           let since = calendar.date(byAdding: .month, value: -3, to: monthStart),
-           let items = try? await TransactionsRepository.shared.fetchSince(userId: userId, date: since, limit: 3000) {
-            guardTransactions = items
+        let now = Date()
+        if !full, viewModel.isViewingToday,
+           GuardTransactionsCache.isFresh(fetchedAt: guardFetchedAt, now: now) {
+            guardTransactions = GuardTransactionsCache.merge(
+                cached: guardTransactions,
+                day: viewModel.selectedDate,
+                dayTransactions: viewModel.todayTransactions
+            )
+        } else {
+            let calendar = Calendar.current
+            if let monthStart = calendar.dateInterval(of: .month, for: now)?.start,
+               let since = calendar.date(byAdding: .month, value: -3, to: monthStart),
+               let items = try? await TransactionsRepository.shared.fetchSince(userId: userId, date: since, limit: 3000) {
+                guardTransactions = items
+                guardFetchedAt = now
+            }
         }
         NotificationManager.scheduleNegativeBalanceReminder(moneyGuard.negativeAccounts)
         incomeStatus = try? await IncomeVerificationService.status()
@@ -1714,19 +1723,51 @@ struct DayJournalView: View {
 
     // MARK: - Datos
 
-    private func refresh() async {
+    /// Al aparecer Hoy: todo se pide a la vez (antes iba uno detrás de
+    /// otro y la pantalla se armaba por partes). Cuando llega lo principal,
+    /// la animación de carga de la app se quita y Hoy se ve completo.
+    private func loadAll() async {
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { @MainActor in await refresh() }
+            group.addTask { @MainActor in await refreshBudgets() }
+            group.addTask { @MainActor in await refreshRecurring() }
+            group.addTask { @MainActor in await refreshBills() }
+            group.addTask { @MainActor in await refreshHealthAlert() }
+        }
+        HomeReadiness.shared.markReady()
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { @MainActor in await refreshDgiConsent() }
+            group.addTask { @MainActor in await refreshFeaturedRewards() }
+            group.addTask { @MainActor in await appState.subscriptionStore.refreshRenewalInfo() }
+            group.addTask { @MainActor in await showPreviousDayIfNeeded() }
+        }
+    }
+
+    /// El día, las cuentas y luego, a la vez, misión, puntos, widget,
+    /// guardián e ingreso extra. `fullGuard` vuelve a bajar los 3 meses
+    /// del guardián (al deslizar para actualizar).
+    private func refresh(fullGuard: Bool = false) async {
         guard let userId = appState.currentUserId else { return }
         await viewModel.refresh(userId: userId)
-        await welcomeMission.refresh()
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { @MainActor in await welcomeMission.refresh() }
+            group.addTask { @MainActor in await refreshPoints(userId: userId) }
+            // Widget "Tu día": gastado hoy y en el mes, y ultimos movimientos.
+            group.addTask { @MainActor in await DayWidgetUpdater.refresh(userId: userId) }
+            group.addTask { @MainActor in await refreshGuard(full: fullGuard) }
+            group.addTask { @MainActor in await refreshExtraIncome(userId: userId) }
+        }
+    }
+
+    private func refreshPoints(userId: UUID) async {
         pointsByTransaction = await CardPointsRepository.shared.pointsByTransaction(
             userId: userId, day: viewModel.selectedDate
         )
-        // Widget "Tu día": gastado hoy y en el mes, y ultimos movimientos.
-        await DayWidgetUpdater.refresh(userId: userId)
-        await refreshGuard()
-        if viewModel.isViewingToday {
-            await ExtraIncomeAdvisor.shared.refreshPending(userId: userId)
-        }
+    }
+
+    private func refreshExtraIncome(userId: UUID) async {
+        guard viewModel.isViewingToday else { return }
+        await ExtraIncomeAdvisor.shared.refreshPending(userId: userId)
     }
 
     /// Abre la revision del movimiento detectado que se toco en la

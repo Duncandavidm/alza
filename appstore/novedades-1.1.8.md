@@ -33,6 +33,7 @@ Thanks for using MonAvi!
 - Hoy (la propuesta con fondo blanco que elegiste):
   - Fondo blanco y avisos con su color de siempre (naranja, verde).
   - Cada aviso: un solo botón lleno y lo secundario como texto («Aún no», «Ahora no»). El texto y el botón empiezan en la misma línea.
+  - Los avisos con botones muestran solo el título y los botones, sin el texto de explicación (VoiceOver sí lo lee).
   - La X es igual en todas las tarjetas (un circulito arriba a la derecha).
   - El mismo radio en tarjetas y botones, y un poco más de aire entre secciones.
   - Textos más cortos: «¿Ya está libre tu dinero de Banco General?» / «Se liberaba el 2 de diciembre. Tienes $1,843.42.» / «Pasarlo a otra cuenta».

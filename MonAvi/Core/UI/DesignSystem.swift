@@ -169,18 +169,14 @@ struct ActionCard<Actions: View>: View {
                 Text(verbatim: emoji)
                     .frame(width: 20)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(MonAviFont.cardTitle)
-                        .foregroundStyle(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let message, !message.isEmpty {
-                        Text(message)
-                            .font(MonAviFont.body)
-                            .foregroundStyle(Color.monaviSecondaryText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+                // Solo el título y los botones (lo pidió David: el texto de
+                // explicación ocupaba mucho). La explicación queda para
+                // VoiceOver.
+                Text(title)
+                    .font(MonAviFont.cardTitle)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHint(message ?? "")
             }
             .padding(.trailing, onClose == nil ? 0 : 28)
             // Los botones empiezan donde empieza el texto. Si no caben en

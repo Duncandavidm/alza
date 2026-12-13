@@ -58,6 +58,9 @@ final class NotificationRouter: ObservableObject {
     /// «Escanea la factura de este pago» (1.1.5): Hoy abre la cámara unida
     /// a ese gasto de Wallet.
     @Published var receiptScanTransactionId: UUID?
+    /// «Gasto anotado ✓» de Wallet tocado: Hoy pregunta «¿Te dieron
+    /// factura?» para ese gasto.
+    @Published var walletInvoiceOfferId: UUID?
 
     /// monavi://scan (widget) o un archivo abierto con MonAvi.
     func handleOpenURL(_ url: URL) {
@@ -124,6 +127,11 @@ final class NotificationRouter: ObservableObject {
             } else {
                 InvoiceScanRequest.request()
             }
+            return
+        }
+        if normalized == "wallet_expense" {
+            destination = nil
+            walletInvoiceOfferId = (userInfo["transactionId"] as? String).flatMap(UUID.init(uuidString:))
             return
         }
         if normalized == "detected" {

@@ -109,6 +109,9 @@ struct QuickAddView: View {
                             .foregroundStyle(.secondary)
                     }
                     entrySummary
+                    if let invoiceTarget = expenseNeedingInvoice {
+                        scanInvoiceChip(for: invoiceTarget)
+                    }
                     if existingTransaction == nil, viewModel.accounts.count > 1 {
                         accountChip
                     }
@@ -453,6 +456,31 @@ struct QuickAddView: View {
 
     /// "De: Cuenta principal ▾" — para elegir de que cuenta salio el dinero
     /// cuando hay varias (banco, efectivo, ahorros, tarjeta...).
+    /// Un gasto ya anotado (ej. por Wallet) que todavía no tiene factura:
+    /// se puede escanear aquí mismo y queda unida a él (Panamá).
+    private var expenseNeedingInvoice: FinanceTransaction? {
+        guard let existingTransaction, onScanInvoice != nil,
+              existingTransaction.movementType == .gasto,
+              !existingTransaction.isFromInvoice,
+              AppCountry.current == .panama else { return nil }
+        return existingTransaction
+    }
+
+    private func scanInvoiceChip(for expense: FinanceTransaction) -> some View {
+        Button {
+            onScanInvoice?(expense)
+            dismiss()
+        } label: {
+            Label("Escanear la factura de este gasto", systemImage: "qrcode.viewfinder")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(MonAviBrand.primary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(Capsule().stroke(MonAviBrand.primary, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
     private var accountChip: some View {
         let current = viewModel.accounts.first { $0.id == accountId }
         return Menu {

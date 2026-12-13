@@ -601,6 +601,16 @@
         }
       }
     },
+    "%@ por %@. Escanéala y gana cashback: se une a este gasto, no se anota dos veces.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ for %2$@. Scan it and earn cashback: it’s linked to this expense, not logged twice."
+          }
+        }
+      }
+    },
     "%@ por %lld": {
       "localizations": {
         "en": {
@@ -8091,6 +8101,16 @@
         }
       }
     },
+    "Es otro gasto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It’s a different expense"
+          }
+        }
+      }
+    },
     "Es para todos los clientes de MonAvi: te llega en la próxima entrega.": {
       "localizations": {
         "en": {
@@ -8297,6 +8317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan receipt"
+          }
+        }
+      }
+    },
+    "Escanear la factura de este gasto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the receipt for this expense"
           }
         }
       }
@@ -19641,6 +19671,16 @@
         }
       }
     },
+    "Tu pago": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your payment"
+          }
+        }
+      }
+    },
     "Tu panorama personal": {
       "localizations": {
         "en": {
@@ -20331,6 +20371,16 @@
         }
       }
     },
+    "Un gasto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An expense"
+          }
+        }
+      }
+    },
     "Un límite al mes para lo que más gastas.": {
       "localizations": {
         "en": {
@@ -20377,6 +20427,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Domestic partnership"
+          }
+        }
+      }
+    },
+    "Unir a ese gasto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link to that expense"
           }
         }
       }
@@ -21287,6 +21347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "And %lld more: tap them to review them one by one."
+          }
+        }
+      }
+    },
+    "Ya anotaste «%@» por %@ a las %@. Si es la misma compra, la factura se une a ese gasto y no se anota dos veces.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already logged “%1$@” for %2$@ at %3$@. If it’s the same purchase, the receipt is linked to that expense and isn’t logged twice."
           }
         }
       }
@@ -23037,6 +23107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Which category?"
+          }
+        }
+      }
+    },
+    "¿Es la factura de este gasto?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is this the receipt for this expense?"
           }
         }
       }

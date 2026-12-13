@@ -54,6 +54,8 @@ struct DayJournalView: View {
     @AppStorage("monavi.hideWelcomeMissionInHoy") private var hideWelcomeMission = false
     @State private var didLoadBudgets = false
     @State private var invoiceExpense: FinanceTransaction?
+    /// «Gasto anotado ✓» de Wallet tocado: «¿Te dieron factura?».
+    @State private var walletInvoiceOffer: FinanceTransaction?
     @State private var editingTransaction: FinanceTransaction?
     /// Deslizar a la izquierda (o "Eliminar"): se confirma antes de borrar.
     @State private var pendingDeletion: FinanceTransaction?
@@ -222,8 +224,26 @@ struct DayJournalView: View {
             .onChange(of: router.receiptScanTransactionId) { _, id in
                 openReceiptScan(for: id)
             }
+            .onChange(of: router.walletInvoiceOfferId) { _, id in
+                offerWalletInvoice(for: id)
+            }
+            .alert(
+                "¿Te dieron factura?",
+                isPresented: Binding(get: { walletInvoiceOffer != nil }, set: { if !$0 { walletInvoiceOffer = nil } }),
+                presenting: walletInvoiceOffer
+            ) { expense in
+                Button("Escanear factura") {
+                    walletInvoiceOffer = nil
+                    pendingInvoiceExpense = expense
+                    openPendingInvoiceForExpense()
+                }
+                Button("Ahora no", role: .cancel) {}
+            } message: { expense in
+                Text(walletInvoiceMessage(expense))
+            }
             .onAppear {
                 openReceiptScan(for: router.receiptScanTransactionId)
+                offerWalletInvoice(for: router.walletInvoiceOfferId)
                 openDetectedMovement(router.detectedMovementToReview)
                 openQuickAddFromWidget(router.quickAddRequestedAt)
             }
@@ -302,8 +322,8 @@ struct DayJournalView: View {
             .navigationDestination(isPresented: $isShowingBills) { BillsView() }
             .navigationDestination(isPresented: $isShowingIncomeVerification) { IncomeVerificationView() }
             .boxedForStack()
-            .sheet(item: $editingTransaction) { transaction in
-                QuickAddView(viewModel: viewModel, existingTransaction: transaction)
+            .sheet(item: $editingTransaction, onDismiss: openPendingInvoiceForExpense) { transaction in
+                QuickAddView(viewModel: viewModel, existingTransaction: transaction, onScanInvoice: { pendingInvoiceExpense = $0 })
             }
             .confirmationDialog(
                 TransactionRowText.deleteTitle,
@@ -1711,6 +1731,26 @@ struct DayJournalView: View {
             pendingInvoiceExpense = transaction
             try? await Task.sleep(nanoseconds: 400_000_000)
             openPendingInvoiceForExpense()
+        }
+    }
+
+    private func walletInvoiceMessage(_ expense: FinanceTransaction) -> String {
+        let name = expense.description ?? L("Tu pago")
+        let money = abs(expense.amount).formatted(.appCurrency)
+        return L("%@ por %@. Escanéala y gana cashback: se une a este gasto, no se anota dos veces.", name, money)
+    }
+
+    /// Tocó «Gasto anotado ✓» (Wallet): pregunta «¿Te dieron factura?»
+    /// para ese gasto. Si ya tiene factura o ya no existe, solo queda Hoy.
+    @MainActor
+    private func offerWalletInvoice(for id: UUID?) {
+        guard let id else { return }
+        router.walletInvoiceOfferId = nil
+        Task {
+            guard let transaction = try? await TransactionsRepository.shared.fetch(id: id),
+                  !transaction.isFromInvoice else { return }
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            walletInvoiceOffer = transaction
         }
     }
 

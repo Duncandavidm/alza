@@ -133,14 +133,18 @@ enum DetectedMovementActions {
             guard DetectedMovementStore.shared.add(movement) else { return true } // ya se avisó este mismo pago
             // La tarjeta queda enlazada a esa cuenta (se cambia en «Tus tarjetas»).
             let alreadyLinked = DetectedMovementStore.shared.accountId(forCard: movement.cardKey) != nil
-            try await register(movement, userId: userId, accountId: accountId, category: category, description: nil, rememberCard: !alreadyLinked)
+            let created = try await register(movement, userId: userId, accountId: accountId, category: category, description: nil, rememberCard: !alreadyLinked)
             let accountName = accounts.first { $0.id == accountId }?.name ?? L("tu cuenta")
             let categoryText = category.map { " · \($0.emoji) \($0.displayName)" } ?? ""
             sendSimple(
                 id: "wallet-done-\(movement.id)",
                 title: L("Gasto anotado ✓"),
                 body: L("%@ por %@ en %@%@. Toca para revisarlo.", movement.title, abs(movement.amount).formatted(.appCurrency), accountName, categoryText),
-                userInfo: ["screen": "home"]
+                // Tocarlo pregunta «¿Te dieron factura?» (Panamá): la
+                // factura se une a ESTE gasto, sin borrar ni anotar otro.
+                userInfo: AppCountry.current == .panama
+                    ? ["screen": "wallet_expense", "transactionId": created.id.uuidString]
+                    : ["screen": "home"]
             )
             NotificationCenter.default.post(name: .recurringLoggedFromNotification, object: nil)
             return true

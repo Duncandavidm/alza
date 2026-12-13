@@ -32,8 +32,8 @@ struct ScanDraft: Identifiable {
     var amountText: String = ""
     var category: TransactionCategory?
     var mergeCandidate: FinanceTransaction?
-    /// La factura siempre se registra como gasto nuevo (no se pregunta si
-    /// unirla con otro movimiento).
+    /// Sin uso: si la persona dice que es la factura de ese gasto, se une
+    /// como `linkedTransaction` (ver ScanReviewView).
     var mergeWithCandidate: Bool = false
     /// «¿Te dieron factura?» despues de anotar un gasto a mano: la factura
     /// se une a ESE gasto (no se crea otro). Si el monto de la factura es

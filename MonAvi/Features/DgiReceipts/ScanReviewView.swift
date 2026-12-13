@@ -20,6 +20,12 @@ struct ScanReviewView: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var checkedMergeForAmount: Decimal?
+    /// «¿Es la factura de este gasto?»: un gasto del mismo monto ese día
+    /// sin factura (ej. el que anotó Wallet). Se pregunta una sola vez.
+    @State private var mergeOffer: FinanceTransaction?
+    @State private var mergeAsked = false
+    /// La pregunta salió al tocar «Aceptar»: al responder, se guarda.
+    @State private var saveAfterMergeAnswer = false
     @State private var isShowingIncomeForm = false
     @StateObject private var incomeViewModel = DashboardViewModel()
 
@@ -161,10 +167,12 @@ struct ScanReviewView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Aceptar") {
-                        if needsAccountQuestion {
-                            isAskingAccount = true
+                        if let candidate = pendingMergeCandidate {
+                            mergeAsked = true
+                            saveAfterMergeAnswer = true
+                            mergeOffer = candidate
                         } else {
-                            Task { await save() }
+                            continueSaving()
                         }
                     }
                         .disabled(selectedAccountId == nil || isSaving || draft.isDuplicate)
@@ -175,8 +183,30 @@ struct ScanReviewView: View {
             }
             .task {
                 // Con el monto ya leido de la factura, ofrecer de una vez
-                // la fusion con un gasto parecido del mismo dia.
+                // unirla al gasto del mismo monto ese dia (ej. el de Wallet).
                 await checkMerge()
+                if let candidate = pendingMergeCandidate {
+                    mergeAsked = true
+                    mergeOffer = candidate
+                }
+            }
+            .alert(
+                "¿Es la factura de este gasto?",
+                isPresented: Binding(get: { mergeOffer != nil }, set: { if !$0 { mergeOffer = nil } }),
+                presenting: mergeOffer
+            ) { candidate in
+                Button("Unir a ese gasto") {
+                    draft.linkedTransaction = candidate
+                    draft.splitByCategory = false
+                    selectedAccountId = candidate.accountId
+                    mergeOffer = nil
+                    finishMergeAnswer()
+                }
+                Button("Es otro gasto", role: .cancel) {
+                    finishMergeAnswer()
+                }
+            } message: { candidate in
+                Text(mergeMessage(candidate))
             }
             .sheet(isPresented: $isAskingAccount) {
                 chooseAccountSheet
@@ -375,7 +405,44 @@ struct ScanReviewView: View {
         guard draft.linkedTransaction == nil else { return }
         guard let userId = appState.currentUserId, amount > 0, checkedMergeForAmount != amount else { return }
         checkedMergeForAmount = amount
-        draft.mergeCandidate = await viewModel.mergeCandidate(for: draft, userId: userId, amount: amount)
+        let candidate = await viewModel.mergeCandidate(for: draft, userId: userId, amount: amount)
+        // Solo un gasto que todavía no tiene factura.
+        if let candidate, candidate.movementType == .gasto, !candidate.isFromInvoice {
+            draft.mergeCandidate = candidate
+        } else {
+            draft.mergeCandidate = nil
+        }
+    }
+
+    /// El gasto parecido que todavía no se preguntó (y es del monto actual).
+    private var pendingMergeCandidate: FinanceTransaction? {
+        guard !mergeAsked, draft.linkedTransaction == nil, checkedMergeForAmount == amount else { return nil }
+        return draft.mergeCandidate
+    }
+
+    private func mergeMessage(_ candidate: FinanceTransaction) -> String {
+        let name = candidate.description ?? L("Un gasto")
+        let money = abs(candidate.amount).formatted(.appCurrency)
+        let time = candidate.occurredAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: .monavi))
+        return L("Ya anotaste «%@» por %@ a las %@. Si es la misma compra, la factura se une a ese gasto y no se anota dos veces.", name, money, time)
+    }
+
+    private func finishMergeAnswer() {
+        guard saveAfterMergeAnswer else { return }
+        saveAfterMergeAnswer = false
+        // Que la alerta termine de cerrarse antes de abrir «¿De qué cuenta salió?».
+        Task {
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            continueSaving()
+        }
+    }
+
+    private func continueSaving() {
+        if needsAccountQuestion {
+            isAskingAccount = true
+        } else {
+            Task { await save() }
+        }
     }
 
     private func save() async {

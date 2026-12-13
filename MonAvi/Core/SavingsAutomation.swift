@@ -10,20 +10,24 @@ enum SavingsAutomationMath {
     /// Ingresos chicos no se ofrecen (10% de $8 no motiva).
     static var minimumIncome: Decimal { AppCountry.current == .colombia ? 100_000 : 20 }
 
+    /// Lo más que se propone apartar de un ingreso (nivel agresivo, 1.1.7).
+    static let maxShare = Decimal(1) / Decimal(5)
+
     /// Unidad del redondeo: al dólar siguiente, o a los mil pesos.
     static var roundUpUnit: Decimal { AppCountry.current == .colombia ? 1_000 : 1 }
 
     /// Lo juntado del redondeo se aporta al llegar a esto.
     static var roundUpFlushAmount: Decimal { AppCountry.current == .colombia ? 20_000 : 5 }
 
-    /// Cuánto apartar de un ingreso: el 10% (o `share`, menos si le queda
-    /// poco libre o primero van sus deudas), redondeado hacia abajo a la
-    /// unidad (un ingreso de $455 propone $45). nil si no vale la pena.
+    /// Cuánto apartar de un ingreso: el 10% (o `share`: el nivel que eligió,
+    /// o menos si le queda poco libre o primero van sus deudas; nunca más
+    /// del 20%), redondeado hacia abajo a la unidad (un ingreso de $455
+    /// propone $45). nil si no vale la pena.
     static func payYourselfFirstAmount(income: Decimal, share: Decimal = Decimal(1) / Decimal(10)) -> Decimal? {
         let income = abs(income)
         guard income >= minimumIncome, share > 0 else { return nil }
         let unit = roundUpUnit
-        var quotient = income * min(share, Decimal(1) / Decimal(10)) / unit
+        var quotient = income * min(share, maxShare) / unit
         var rounded = Decimal()
         NSDecimalRound(&rounded, &quotient, 0, .down)
         let amount = rounded * unit
@@ -118,9 +122,13 @@ final class SavingsAutomation: ObservableObject {
 
     private func prepareOffer(userId: UUID, amount: Decimal, income: Decimal) async {
         var amount = amount
-        // Lo que le cabe: si le queda poco libre o primero van sus deudas,
-        // se propone menos (o nada) en vez del 10 % de siempre.
-        if let snapshot = try? await FinancialHealthLoader.load(userId: userId).snapshot {
+        if let level = AutoSavingsPlanner.chosenLevel {
+            // Eligió cuánto apartar en «Ahorro automático»: se respeta.
+            guard let chosen = SavingsAutomationMath.payYourselfFirstAmount(income: income, share: level.share) else { return }
+            amount = chosen
+        } else if let snapshot = try? await FinancialHealthLoader.load(userId: userId).snapshot {
+            // Lo que le cabe: si le queda poco libre o primero van sus deudas,
+            // se propone menos (o nada) en vez del 10 % de siempre.
             let share = GoalPlanner.payYourselfFirstShare(snapshot)
             guard let fitting = SavingsAutomationMath.payYourselfFirstAmount(income: income, share: share) else { return }
             amount = fitting

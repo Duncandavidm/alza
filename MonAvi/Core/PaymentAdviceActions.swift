@@ -86,6 +86,8 @@ enum PaymentAdviceActions {
                 )
             )
             CardPaymentTracker.markPaid(debtId: debtId)
+            // Para el seguimiento de «Salir de deudas» (0120).
+            await DebtPlanRepository.recordPayment(userId: userId, debtId: debtId, amount: amount)
             return
         }
 
@@ -102,6 +104,7 @@ enum PaymentAdviceActions {
         )
         try await applyDebtPayment(debtId: debtId, amount: amount)
         CardPaymentTracker.markPaid(debtId: debtId)
+        await DebtPlanRepository.recordPayment(userId: userId, debtId: debtId, amount: amount)
     }
 
     private static func accountName(_ id: UUID) async throws -> String {

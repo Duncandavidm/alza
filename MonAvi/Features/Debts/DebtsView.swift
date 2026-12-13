@@ -37,6 +37,16 @@ struct DebtsView: View {
 
             DebtFreedomSection(debts: viewModel.debts, strategy: payoffStrategy)
 
+            if viewModel.debts.contains(where: { $0.status != .paidOff && $0.balance > 0 }) {
+                Section {
+                    NavigationLink {
+                        DebtPlanView()
+                    } label: {
+                        Label("Compara 3 formas y arma tu plan de pagos", systemImage: "calendar.badge.checkmark")
+                    }
+                }
+            }
+
             if viewModel.debts.isEmpty && !viewModel.isLoading {
                 ContentUnavailableView(
                     "Sin deudas registradas",

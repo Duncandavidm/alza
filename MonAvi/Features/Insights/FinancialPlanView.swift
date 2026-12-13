@@ -9,11 +9,15 @@ struct FinancialPlanView: View {
     @State private var plan: FinancialPlan?
     @State private var expandedStep: Int?
     @State private var errorMessage: String?
+    @State private var fourSteps: FourStepsSummary?
+    @AppStorage("monavi.payYourselfFirst") private var payYourselfFirst = true
+    @AppStorage(AutoSavingsPlanner.levelKey) private var autoLevelRaw = 0
 
     var body: some View {
         List {
             if let plan {
                 headerSection(plan)
+                fourStepsSection
                 stepsSection(plan)
                 readinessSection(plan.readiness)
                 Section {
@@ -32,6 +36,11 @@ struct FinancialPlanView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
         .refreshable { await load() }
+        .onAppear {
+            // Al volver de «Salir de deudas» o «Ahorro automático».
+            guard plan != nil, let userId = appState.currentUserId else { return }
+            Task { fourSteps = await FourStepsSummary.load(userId: userId) }
+        }
     }
 
     // MARK: - Secciones
@@ -60,6 +69,85 @@ struct FinancialPlanView: View {
             }
             .padding(.vertical, 6)
         }
+    }
+
+    /// «Tu plan en 4 pasos» (1.1.7): diagnóstico, deudas, más ingresos y
+    /// ahorro automático, en ese orden.
+    private var fourStepsSection: some View {
+        let summary = fourSteps
+        let debtsDone = summary.map { $0.activeDebts == 0 } ?? false
+        let autoLevel = AutoSavingsLevel(rawValue: autoLevelRaw)
+        let savingsDone = payYourselfFirst && autoLevel != nil
+        return Section {
+            fourStepRow(number: 1, title: L("Diagnóstico"), detail: L("Tus ingresos y tus fugas de dinero"), status: .upcoming, isSoon: true)
+            NavigationLink {
+                DebtPlanView()
+            } label: {
+                fourStepRow(number: 2, title: L("Salir de deudas"), detail: debtsDetail(summary), status: debtsDone ? .done : .current, isSoon: false)
+            }
+            fourStepRow(number: 3, title: L("Más ingresos"), detail: L("Valida una idea extra o prepara tu aumento"), status: .upcoming, isSoon: true)
+            NavigationLink {
+                AutoSavingsView()
+            } label: {
+                fourStepRow(
+                    number: 4,
+                    title: L("Ahorro automático"),
+                    detail: savingsDone ? L("Apartas el %@ de cada ingreso", autoLevel?.percentText ?? "") : L("Págate primero, redondeo y tu meta"),
+                    status: savingsDone ? .done : (debtsDone ? .current : .upcoming),
+                    isSoon: false
+                )
+            }
+        } header: {
+            Text("Tu plan en 4 pasos")
+        } footer: {
+            Text("Ve en orden: primero entiende tu dinero, luego elimina deudas, suma ingresos y por último automatiza el ahorro.")
+        }
+    }
+
+    private func fourStepRow(number: Int, title: String, detail: String, status: FinancialPlan.Status, isSoon: Bool) -> some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(status == .upcoming ? Color(.tertiarySystemFill) : MonAviBrand.primary)
+                    .frame(width: 34, height: 34)
+                if status == .done {
+                    Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(.white)
+                } else {
+                    Text("\(number)").font(.footnote.weight(.bold))
+                        .foregroundStyle(status == .current ? .white : .secondary)
+                }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(title)
+                        .font(.body.weight(status == .current ? .semibold : .regular))
+                        .foregroundStyle(isSoon ? .secondary : .primary)
+                    if isSoon {
+                        Text("Pronto")
+                            .font(.caption2.weight(.bold))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(Color.orange.opacity(0.15), in: Capsule())
+                            .foregroundStyle(.orange)
+                    }
+                }
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func debtsDetail(_ summary: FourStepsSummary?) -> String {
+        guard let summary else { return L("Compara 3 formas y elige tu plan") }
+        if summary.activeDebts == 0 { return L("No tienes deudas 🎉") }
+        guard summary.hasPlan, let months = summary.freedomMonths else { return L("Compara 3 formas y elige tu plan") }
+        let month = DebtPayoffPlanner.monthText(DebtPayoffPlanner.date(afterMonths: months))
+        if summary.planExtra > 0 {
+            return L("Libre en %@ con %@ extra al mes", month, summary.planExtra.formatted(.appCurrency))
+        }
+        return L("Libre en %@", month)
     }
 
     private func stepsSection(_ plan: FinancialPlan) -> some View {
@@ -167,9 +255,32 @@ struct FinancialPlanView: View {
         do {
             plan = try await FinancialPlanLoader.load(userId: userId)
             errorMessage = nil
+            fourSteps = await FourStepsSummary.load(userId: userId)
         } catch {
             if plan == nil { errorMessage = error.localizedDescription }
         }
+    }
+}
+
+/// Lo que muestra «Tu plan en 4 pasos» del paso de deudas.
+struct FourStepsSummary: Equatable {
+    let activeDebts: Int
+    let hasPlan: Bool
+    let freedomMonths: Int?
+    let planExtra: Decimal
+
+    static func load(userId: UUID) async -> FourStepsSummary? {
+        let debts: [Debt]? = try? await SupabaseManager.shared.client
+            .from("debts").select().eq("user_id", value: userId).execute().value
+        guard let debts else { return nil }
+        let items = DebtPayoffPlanner.items(from: debts)
+        let plan = try? await DebtPlanRepository.load(userId: userId)
+        var months: Int?
+        if let plan {
+            let ordered = DebtPlanMath.order(items, strategy: plan.strategy, extra: plan.extra)
+            months = DebtPayoffPlanner.run(ordered, extra: plan.extra, recordMonths: 0).result.months
+        }
+        return FourStepsSummary(activeDebts: items.count, hasPlan: plan != nil, freedomMonths: months, planExtra: plan?.extra ?? 0)
     }
 }
 

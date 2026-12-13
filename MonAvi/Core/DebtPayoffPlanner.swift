@@ -59,8 +59,24 @@ enum DebtPayoffPlanner {
     }
 
     static func simulate(_ items: [Item], extra: Decimal = 0, strategy: DebtPayoffStrategy) -> Result {
-        let ordered = order(items, strategy: strategy)
-        guard !ordered.isEmpty else { return Result(monthsByDebt: [:], months: 0, totalInterest: 0) }
+        run(order(items, strategy: strategy), extra: extra, recordMonths: 0).result
+    }
+
+    /// Un mes del plan: lo que se paga a cada deuda y lo que queda debiendo.
+    struct Month: Equatable {
+        /// 1 = el primer mes.
+        let number: Int
+        let payments: [UUID: Decimal]
+        /// Lo que queda debiendo en total al final del mes.
+        let remaining: Decimal
+
+        var paid: Decimal { payments.values.reduce(0, +) }
+    }
+
+    /// Simula con las deudas ya en el orden en que reciben lo extra.
+    /// `recordMonths`: cuántos meses guardar en detalle (0 = ninguno).
+    static func run(_ ordered: [Item], extra: Decimal = 0, recordMonths: Int = maxMonths) -> (result: Result, months: [Month]) {
+        guard !ordered.isEmpty else { return (Result(monthsByDebt: [:], months: 0, totalInterest: 0), []) }
 
         var balances = ordered.map { NSDecimalNumber(decimal: $0.balance).doubleValue }
         let rates = ordered.map { NSDecimalNumber(decimal: $0.monthlyRate).doubleValue / 100 }
@@ -69,10 +85,12 @@ enum DebtPayoffPlanner {
         var done: [UUID: Int] = [:]
         var interest = 0.0
         var month = 0
+        var months: [Month] = []
         let epsilon = 0.005
 
         while month < maxMonths, balances.contains(where: { $0 > epsilon }) {
             month += 1
+            var paid = [Double](repeating: 0, count: balances.count)
             for index in balances.indices where balances[index] > epsilon {
                 let charge = balances[index] * rates[index]
                 balances[index] += charge
@@ -84,24 +102,35 @@ enum DebtPayoffPlanner {
                 let pay = min(payments[index], balances[index], available)
                 balances[index] -= pay
                 available -= pay
+                paid[index] += pay
             }
             // ...y lo que sobra (lo extra y lo que se liberó) a la que toca.
             for index in balances.indices where balances[index] > epsilon && available > epsilon {
                 let pay = min(available, balances[index])
                 balances[index] -= pay
                 available -= pay
+                paid[index] += pay
             }
             for index in balances.indices where balances[index] <= epsilon && done[ordered[index].id] == nil {
                 done[ordered[index].id] = month
             }
+            if month <= recordMonths {
+                var byDebt: [UUID: Decimal] = [:]
+                for index in paid.indices where paid[index] > epsilon {
+                    byDebt[ordered[index].id] = Decimal(paid[index]).roundedTo(2)
+                }
+                let left = balances.reduce(0) { $0 + max($1, 0) }
+                months.append(Month(number: month, payments: byDebt, remaining: Decimal(left).roundedTo(2)))
+            }
         }
 
         let allDone = done.count == ordered.count
-        return Result(
+        let result = Result(
             monthsByDebt: done,
             months: allDone ? (done.values.max() ?? 0) : nil,
             totalInterest: Decimal(interest).roundedTo(0)
         )
+        return (result, months)
     }
 
     /// Lo que cambia al pagar `extra` más al mes.

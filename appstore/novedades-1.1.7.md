@@ -8,18 +8,11 @@ en su idioma (Español es el principal; Inglés en la ficha en inglés).
 ```
 ¡Gracias por usar MonAvi!
 
-• Al escanear una factura, si tienes varias cuentas te preguntamos de cuál salió el gasto. Te sugerimos la cuenta según la forma de pago de la factura.
-• Los avisos de próximos pagos de tarjetas y préstamos, «¿Ya está disponible tu dinero?» y «Este mes te entraron… extra» en Hoy ya se pueden cerrar con la X.
-• Cuando desbloqueas los descuentos en comercios aliados te avisamos y lo celebramos. Si escaneaste tu factura durante la prueba gratis, ves en Premios que ya casi están listos.
-• MonAvi en inglés queda más completo: niveles, insignias, resumen, onboarding y el widget «Tu día» ahora salen en inglés.
-• En inglés, eliminar tu cuenta ya acepta la palabra DELETE.
-• Los montos se leen bien en inglés: «$10 of $50».
-• Si entras con Apple ocultando tu correo y ya tenías cuenta, te ayudamos a llegar a ella con un código y quedan unidas.
-• Cuando te entra dinero extra, aparte de tus ingresos fijos, MonAvi te dice qué hacer con él: abonar a tu deuda más cara, apartar para tu meta o guardarlo como colchón.
-• Ahora puedes cerrar una cuenta: te preguntamos a dónde pasa el dinero y por qué la cierras, y su historial se queda.
-• Al elegir la fecha de un ahorro bloqueado ves claro el año y cuánto falta.
-• Nuevo «Tu plan en 4 pasos» en Plan financiero. Salir de deudas: compara bola de nieve, avalancha e híbrida, elige cuánto pagar de más y sigue tu plan mes a mes, viendo si vas adelantado o atrasado. Ahorro automático: en qué orden ahorrar y cuánto apartar de cada ingreso (5 %, 10 % o 20 %), con lo que juntas en 6 meses y en un año.
-• ¿Pagaste con Apple Pay y te dieron factura? Toca el aviso «Gasto anotado» o el gasto en Hoy y escanéala: se une a ese gasto, sin borrarlo ni anotarlo dos veces.
+• Nuevo «Tu plan en 4 pasos»: arma tu plan para salir de deudas y ahorra en automático.
+• ¿Pagaste con Apple Pay y te dieron factura? Escanéala y se une a ese gasto.
+• Te decimos qué hacer con el dinero extra que te entra.
+• Ahora puedes cerrar una cuenta sin perder su historial.
+• Más avisos en Hoy se cierran con la X.
 • Mejoras y correcciones.
 ```
 
@@ -28,18 +21,11 @@ en su idioma (Español es el principal; Inglés en la ficha en inglés).
 ```
 Thanks for using MonAvi!
 
-• When you scan a receipt and have several accounts, we ask which one the expense came from. We suggest one based on the payment method on the receipt.
-• Upcoming card and loan payment alerts, "Is your money available yet?" and "This month you got… extra" in Today can now be closed with the X.
-• When you unlock discounts at partner stores, we let you know and celebrate it. If you scanned your receipt during the free trial, Rewards shows they're almost ready.
-• MonAvi in English is more complete: levels, badges, summary, onboarding and the "Your day" widget are now in English.
-• Deleting your account now accepts the word DELETE.
-• Amounts read naturally: "$10 of $50".
-• If you sign in with Apple hiding your email and already had an account, we help you reach it with a code and link them.
-• When you get extra money on top of your fixed income, MonAvi tells you what to do with it: pay down your most expensive debt, set it aside for your goal or keep it as a cushion.
-• You can now close an account: we ask where the money goes and why you're closing it, and its history stays.
-• When choosing the date for locked savings, you clearly see the year and how long is left.
-• New "Your 4-step plan" in Financial plan. Get out of debt: compare snowball, avalanche and hybrid, choose how much extra to pay and follow your plan month by month, seeing whether you're ahead or behind. Automatic savings: what order to save in and how much to set aside from each income (5%, 10% or 20%), with what you'd have in 6 months and a year.
-• Paid with Apple Pay and got a receipt? Tap the "Expense logged" alert or the expense in Today and scan it: it's linked to that expense, without deleting it or logging it twice.
+• New "Your 4-step plan": build your plan to get out of debt and save automatically.
+• Paid with Apple Pay and got a receipt? Scan it and it's linked to that expense.
+• We tell you what to do with extra money you receive.
+• You can now close an account without losing its history.
+• More alerts in Today can be closed with the X.
 • Improvements and fixes.
 ```
 

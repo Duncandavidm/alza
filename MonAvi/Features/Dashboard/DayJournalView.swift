@@ -361,7 +361,7 @@ struct DayJournalView: View {
     /// para que `body` no cargue su tamaño en la pila (ver arriba).
     private var journalScroll: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: MonAviLayout.sectionSpacing) {
                 header
 
                 if isSearching {
@@ -418,10 +418,8 @@ struct DayJournalView: View {
 
                 // Presupuestos: siempre a la vista, antes de avisos y movimientos.
                 if !budgetsViewModel.progresses.isEmpty && !isSearching {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Tus presupuestos del mes")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: MonAviLayout.itemSpacing) {
+                        MonAviSectionTitle("Tus presupuestos del mes")
                         BudgetCandyBarRow(progresses: budgetsViewModel.progresses, barHeight: 96) { progress in
                             selectedBudgetProgress = progress
                         }
@@ -440,29 +438,16 @@ struct DayJournalView: View {
                     )
                 }
 
-                cardDueRows
-
-                savingsAvailableRows
-
-                extraIncomeRows
-
-                recurringSuggestionCards
-
-                if !billsViewModel.pending.isEmpty {
-                    billsStrip
-                }
-
-                ForEach(recurringViewModel.dueToday.filter { !hiddenForNow.contains("r-\($0.id)") }) { item in
-                    recurringReminderRow(item)
-                        .overlay(alignment: .topTrailing) { hideForNowButton("r-\(item.id)") }
-                }
+                // «Para hacer hoy»: pagos, avisos y recordatorios juntos.
+                todoSection
 
                 transactionList
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, MonAviLayout.margin)
             .padding(.top, 8)
             .padding(.bottom, 110)
         }
+        .background(Color.monaviScreen.ignoresSafeArea())
         .refreshable {
             await refresh(fullGuard: true)
             await refreshBudgets()
@@ -520,7 +505,7 @@ struct DayJournalView: View {
                 Image(systemName: "calendar")
                     .frame(width: 38, height: 38)
             }
-            .background(Circle().fill(Color(.secondarySystemBackground)))
+            .background(Circle().fill(Color.monaviCard))
             .accessibilityLabel("Ver otro día")
 
             NavigationLink {
@@ -529,7 +514,7 @@ struct DayJournalView: View {
                 Image(systemName: "gearshape.fill")
                     .frame(width: 38, height: 38)
             }
-            .background(Circle().fill(Color(.secondarySystemBackground)))
+            .background(Circle().fill(Color.monaviCard))
             .accessibilityLabel("Ajustes")
         }
         .buttonStyle(.plain)
@@ -563,7 +548,7 @@ struct DayJournalView: View {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemBackground)))
+        .background(Color.monaviCard, in: MonAviLayout.shape)
         .transition(.move(edge: .top).combined(with: .opacity))
     }
 
@@ -617,7 +602,7 @@ struct DayJournalView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Capsule().fill(Color(.secondarySystemBackground)))
+        .background(Capsule().fill(Color.monaviCard))
     }
 
     /// El cliente cancelo la suscripcion (desde Ajustes de iOS o el sheet de
@@ -629,26 +614,17 @@ struct DayJournalView: View {
         Button {
             Task { await appState.subscriptionStore.openManageSubscriptions() }
         } label: {
-            HStack(spacing: 10) {
-                Text("⏳")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Tu suscripción no se va a renovar")
-                        .font(.subheadline.weight(.medium))
-                    if let endDate = appState.subscriptionStore.currentPeriodEndDate {
-                        Text("Finaliza el \(endDate.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: .monavi))) — hasta ahí tienes acceso completo.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
+            MonAviRowLabel(
+                emoji: "⏳",
+                tint: MonAviBrand.alert,
+                title: L("Tu suscripción no se va a renovar"),
+                subtitle: appState.subscriptionStore.currentPeriodEndDate.map {
+                    L("Finaliza el %@ — hasta ahí tienes acceso completo.", $0.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: .monavi)))
                 }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(12)
-            .foregroundStyle(.primary)
+            )
+            .monaviCard()
         }
-        .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.alert.opacity(0.12)))
+        .buttonStyle(.plain)
     }
 
     /// Cuentas por pagar pendientes, mas cercanas primero — el diferenciador
@@ -657,26 +633,18 @@ struct DayJournalView: View {
         NavigationLink {
             BillsView()
         } label: {
-            HStack(spacing: 10) {
-                Text("🧾")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(billsViewModel.pending.count) cuenta(s) por pagar")
-                        .font(.subheadline.weight(.medium))
-                    if let next = billsViewModel.pending.first {
-                        Text("\(next.name) — \(next.dueDateValue.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .monavi)))\(next.isOverdue ? " (vencida)" : "")")
-                            .font(.caption)
-                            .foregroundStyle(next.isOverdue ? MonAviBrand.alert : .secondary)
-                    }
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(12)
-            .foregroundStyle(.primary)
+            MonAviRowLabel(
+                emoji: "🧾",
+                tint: .monaviWarning,
+                title: L("%@ cuenta(s) por pagar", "\(billsViewModel.pending.count)"),
+                subtitle: billsViewModel.pending.first.map { next in
+                    "\(next.name) — \(next.dueDateValue.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: .monavi)))\(next.isOverdue ? L(" (vencida)") : "")"
+                },
+                subtitleColor: billsViewModel.pending.first?.isOverdue == true ? Color.monaviAlertText : .monaviSecondaryText
+            )
+            .monaviCard()
         }
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemBackground)))
+        .buttonStyle(.plain)
     }
 
     /// "Tu ahorro": lo primero despues del dia. Total apartado en metas y
@@ -702,7 +670,7 @@ struct DayJournalView: View {
                             .foregroundStyle(.primary)
                     }
                     // Espacio para la X (va encima, fuera del enlace).
-                    Color.clear.frame(width: 26, height: 1)
+                    Color.clear.frame(width: 28, height: 1)
                 }
 
                 if savingsViewModel.goals.isEmpty {
@@ -729,24 +697,11 @@ struct DayJournalView: View {
                     }
                 }
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 16).fill(Color(.secondarySystemBackground)))
+            .monaviCard()
         }
         .buttonStyle(.plain)
         .overlay(alignment: .topTrailing) {
-            Button {
-                withAnimation(.easeInOut(duration: 0.25)) { hideSavingsCard = true }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 26, height: 26)
-                    .background(Circle().fill(Color(.tertiarySystemFill)))
-                    .padding(8)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Ocultar Tu ahorro")
+            CardCloseButton(label: "Ocultar Tu ahorro", inset: 8) { hideSavingsCard = true }
         }
     }
 
@@ -766,76 +721,45 @@ struct DayJournalView: View {
 
     private func suggestionCard(_ suggestion: RecurringDetector.Suggestion) -> some View {
         let amount = suggestion.amount.formatted(.appCurrency)
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 10) {
-                Text("🔁")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(suggestion.paidThisMonth ? L("¿%@ es un gasto fijo?", "\(suggestion.name)") : L("¿Ya pagaste %@ este mes?", "\(suggestion.name)"))
-                        .font(.subheadline.weight(.semibold))
-                    Text(suggestion.paidThisMonth
-                         ? L("Lo pagaste %@ (%@). Si lo guardamos como fijo, te lo recordamos cada mes.", "\(suggestion.datesText)", "\(amount)")
-                         : L("Lo pagaste %@ (%@). ¿Lo registramos este mes?", "\(suggestion.datesText)", "\(amount)"))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-            }
+        return ActionCard(
+            emoji: "🔁",
+            title: suggestion.paidThisMonth ? L("¿%@ es un gasto fijo?", "\(suggestion.name)") : L("¿Ya pagaste %@ este mes?", "\(suggestion.name)"),
+            message: suggestion.paidThisMonth
+                ? L("Lo pagaste %@ (%@). Si lo guardamos como fijo, te lo recordamos cada mes.", "\(suggestion.datesText)", "\(amount)")
+                : L("Lo pagaste %@ (%@). ¿Lo registramos este mes?", "\(suggestion.datesText)", "\(amount)"),
+            onClose: { _ = hiddenForNow.insert("s-\(suggestion.id)") },
+            closeLabel: "Ocultar por ahora"
+        ) {
             if suggestion.paidThisMonth {
-                HStack(spacing: 8) {
-                    Button("Sí, guardarlo como fijo") {
-                        Task { await acceptSuggestion(suggestion, paidAmount: nil) }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(MonAviBrand.primary)
-                    Button("No es fijo") { dismissSuggestion(suggestion) }
-                        .buttonStyle(.bordered)
+                Button("Sí, guardarlo como fijo") {
+                    Task { await acceptSuggestion(suggestion, paidAmount: nil) }
                 }
-                .font(.footnote.weight(.semibold))
+                .buttonStyle(MonAviPrimaryButtonStyle())
+                Button("No es fijo") { dismissSuggestion(suggestion) }
+                    .buttonStyle(MonAviTextButtonStyle())
             } else {
-                HStack(spacing: 8) {
-                    Button("Sí, \(amount)") {
-                        Task { await acceptSuggestion(suggestion, paidAmount: suggestion.amount) }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(MonAviBrand.primary)
-                    Button("Sí, otro monto") {
-                        suggestionAmountText = ""
-                        otherAmountSuggestion = suggestion
-                    }
-                    .buttonStyle(.bordered)
+                Button("Sí, \(amount)") {
+                    Task { await acceptSuggestion(suggestion, paidAmount: suggestion.amount) }
                 }
-                .font(.footnote.weight(.semibold))
-                HStack(spacing: 16) {
+                .buttonStyle(MonAviPrimaryButtonStyle())
+                Button("Otro monto") {
+                    suggestionAmountText = ""
+                    otherAmountSuggestion = suggestion
+                }
+                .buttonStyle(MonAviTextButtonStyle())
+                Menu {
                     Button("Aún no lo pago") {
                         Task { await acceptSuggestion(suggestion, paidAmount: nil) }
                     }
                     Button("No es un gasto fijo") { dismissSuggestion(suggestion) }
-                        .foregroundStyle(.secondary)
+                } label: {
+                    Text("Más")
+                        .font(MonAviFont.button)
+                        .foregroundStyle(Color.monaviLink)
+                        .padding(.vertical, 10)
                 }
-                .font(.footnote.weight(.semibold))
-                .buttonStyle(.borderless)
             }
         }
-        .padding(12)
-        .padding(.trailing, 18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.1)))
-        .overlay(alignment: .topTrailing) { hideForNowButton("s-\(suggestion.id)") }
-    }
-
-    /// X para ocultar un aviso por ahora (no responde nada: vuelve a
-    /// aparecer la proxima vez que se abra la app).
-    private func hideForNowButton(_ key: String) -> some View {
-        Button {
-            withAnimation(.easeOut(duration: 0.2)) { _ = hiddenForNow.insert(key) }
-        } label: {
-            Image(systemName: "xmark")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.secondary)
-                .padding(10)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Ocultar por ahora")
     }
 
     private func dismissSuggestion(_ suggestion: RecurringDetector.Suggestion) {
@@ -861,90 +785,51 @@ struct DayJournalView: View {
     /// gasta mas de lo que gana. Toca para ver el analisis completo.
     /// Solo el título en rojo; el detalle está al tocarlo. La X lo oculta.
     private func debtAlertBanner(_ alert: FinancialSnapshot.Alert) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 0) {
             NavigationLink {
                 FinancialHealthView()
             } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                    Text(alert.title)
-                        .font(.subheadline.weight(.bold))
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 4)
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
-                }
-                .foregroundStyle(.red)
-                .contentShape(Rectangle())
+                MonAviRowLabel(emoji: "⚠️", tint: MonAviBrand.alert, title: alert.title, titleColor: .monaviAlertText)
+                    .padding(.vertical, MonAviLayout.cardPadding)
+                    .padding(.leading, MonAviLayout.cardPadding)
             }
             .buttonStyle(.plain)
-            Button {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    debtAlertDismissedTitle = alert.title
-                    debtAlertDismissedAt = Date().timeIntervalSince1970
-                }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 28, height: 28)
-                    .background(Circle().fill(Color(.systemBackground).opacity(0.7)))
+            CardCloseButton(inset: 8) {
+                debtAlertDismissedTitle = alert.title
+                debtAlertDismissedAt = Date().timeIntervalSince1970
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Cerrar")
         }
-        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.red.opacity(0.1)))
+        .background(Color.monaviCard, in: MonAviLayout.shape)
     }
 
     /// «🟡 Tu salud financiera · En camino ›». Toca para ver el detalle
     /// y el siguiente paso.
     private func healthLevelRow(_ level: FinancialSnapshot.Health) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 0) {
             NavigationLink {
                 FinancialHealthView()
             } label: {
-                HStack(spacing: 10) {
-                    Text(level.emoji)
-                    Text("Tu salud financiera")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    Spacer(minLength: 4)
-                    Text(level.title)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(level.color)
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 12)
-                .padding(.leading, 12)
-                .contentShape(Rectangle())
+                MonAviRowLabel(
+                    emoji: level.emoji,
+                    tint: level.color,
+                    title: L("Tu salud financiera"),
+                    value: level.title,
+                    valueColor: level.color
+                )
+                .padding(.vertical, MonAviLayout.cardPadding)
+                .padding(.leading, MonAviLayout.cardPadding)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(L("Tu salud financiera: %@", level.title))
 
             // La X: se oculta esta semana y vuelve el lunes.
-            Button {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    healthLevelDismissedAt = Date().timeIntervalSince1970
-                }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 26, height: 26)
-                    .background(Circle().fill(Color(.tertiarySystemFill)))
-                    .padding(.trailing, 8)
-                    .padding(.vertical, 8)
-                    .contentShape(Rectangle())
+            CardCloseButton(label: "Ocultar Tu salud financiera hasta el lunes", inset: 8) {
+                healthLevelDismissedAt = Date().timeIntervalSince1970
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Ocultar Tu salud financiera hasta el lunes")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(level.color.opacity(0.12)))
+        .background(Color.monaviCard, in: MonAviLayout.shape)
     }
 
     /// true si el aviso rojo de deudas está a la vista (no se repite el nivel).
@@ -965,46 +850,28 @@ struct DayJournalView: View {
     private var cardDueRows: some View {
         if viewModel.isViewingToday && !isSearching {
             ForEach(visibleDueItems) { item in
-                let days = CreditCardSchedule.daysUntil(item.due)
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .top, spacing: 10) {
-                        Text("💳")
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(days == 0 ? L("Hoy vence %@", "\(item.debt.creditor)") : (days == 1 ? L("%@ vence en 1 día", "\(item.debt.creditor)") : L("%@ vence en %@ días", "\(item.debt.creditor)", "\(days)")))
-                                .font(.subheadline.weight(.semibold))
-                            Text("Debes \(item.debt.balance.formatted(.appCurrency)) · mínimo \(item.debt.estimatedMinimum.formatted(.appCurrency))")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 28)
-                    }
-                    Button("Registrar pago") {
-                        cardPaymentRequest = CardPaymentRequest(debtId: item.debt.id)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.orange)
-                    .font(.footnote.weight(.semibold))
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Color.orange.opacity(0.12)))
-                .overlay(alignment: .topTrailing) {
-                    Button {
-                        let key = DueAlertDismissal.key(debtId: item.debt.id, due: item.due, daysUntil: days)
-                        withAnimation(.easeOut(duration: 0.2)) {
-                            dueAlertsDismissedRaw = DueAlertDismissal.dismiss(key, raw: dueAlertsDismissedRaw)
-                        }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .padding(10)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Cerrar")
-                }
+                cardDueRow(item)
             }
+        }
+    }
+
+    private func cardDueRow(_ item: CreditCardSchedule.Upcoming) -> some View {
+        let days = CreditCardSchedule.daysUntil(item.due)
+        let creditor = item.debt.creditor
+        return ActionCard(
+            emoji: "💳",
+            tint: .monaviWarning,
+            title: days == 0 ? L("Hoy vence %@", creditor) : (days == 1 ? L("%@ vence en 1 día", creditor) : L("%@ vence en %@ días", creditor, "\(days)")),
+            message: L("Debes %@ · mínimo %@", item.debt.balance.formatted(.appCurrency), item.debt.estimatedMinimum.formatted(.appCurrency)),
+            onClose: {
+                let key = DueAlertDismissal.key(debtId: item.debt.id, due: item.due, daysUntil: days)
+                dueAlertsDismissedRaw = DueAlertDismissal.dismiss(key, raw: dueAlertsDismissedRaw)
+            }
+        ) {
+            Button("Registrar pago") {
+                cardPaymentRequest = CardPaymentRequest(debtId: item.debt.id)
+            }
+            .buttonStyle(MonAviPrimaryButtonStyle(tint: .monaviWarning))
         }
     }
 
@@ -1022,42 +889,30 @@ struct DayJournalView: View {
     private var savingsAvailableRows: some View {
         if viewModel.isViewingToday && !isSearching {
             ForEach(visibleSavingsAvailable) { account in
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .top, spacing: 10) {
-                        Text("💰")
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("¿Ya está disponible tu dinero de \(account.name)?")
-                                .font(.subheadline.weight(.semibold))
-                            Text(L("Marcaste que se liberaba el %@. Tienes %@.", SavingsAvailability.label(account.availableOn) ?? L("día de hoy"), account.balance.formatted(.currency(code: account.currency))))
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 28)
-                    }
-                    HStack(spacing: 8) {
-                        Button("Sí, pasarlo a otra cuenta") {
-                            transferRequest = AccountTransferRequest(sourceAccountId: account.id)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(MonAviBrand.primary)
-                        Button("Aún no") {
-                            snoozeDate = Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
-                            snoozeAccount = account
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                    .font(.footnote.weight(.semibold))
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.1)))
-                .overlay(alignment: .topTrailing) {
-                    closeCardButton {
-                        let key = DueAlertDismissal.savingsKey(accountId: account.id, availableOn: account.availableOn)
-                        savingsAvailableDismissedRaw = DueAlertDismissal.dismiss(key, raw: savingsAvailableDismissedRaw)
-                    }
-                }
+                savingsAvailableRow(account)
             }
+        }
+    }
+
+    private func savingsAvailableRow(_ account: Account) -> some View {
+        ActionCard(
+            emoji: "💰",
+            title: L("¿Ya está libre tu dinero de %@?", account.name),
+            message: L("Se liberaba el %@. Tienes %@.", SavingsAvailability.label(account.availableOn) ?? L("día de hoy"), account.balance.formatted(.currency(code: account.currency))),
+            onClose: {
+                let key = DueAlertDismissal.savingsKey(accountId: account.id, availableOn: account.availableOn)
+                savingsAvailableDismissedRaw = DueAlertDismissal.dismiss(key, raw: savingsAvailableDismissedRaw)
+            }
+        ) {
+            Button("Pasarlo a otra cuenta") {
+                transferRequest = AccountTransferRequest(sourceAccountId: account.id)
+            }
+            .buttonStyle(MonAviPrimaryButtonStyle())
+            Button("Aún no") {
+                snoozeDate = Calendar.current.date(byAdding: .day, value: 7, to: Date()) ?? Date()
+                snoozeAccount = account
+            }
+            .buttonStyle(MonAviTextButtonStyle())
         }
     }
 
@@ -1069,66 +924,63 @@ struct DayJournalView: View {
         }
     }
 
-    /// La X de las tarjetas de Hoy (misma que la de los avisos de pago).
-    private func closeCardButton(_ action: @escaping () -> Void) -> some View {
-        Button {
-            withAnimation(.easeOut(duration: 0.2)) { action() }
-        } label: {
-            Image(systemName: "xmark")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.secondary)
-                .padding(10)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Cerrar")
-    }
-
     /// «Este mes te entraron $945 extra» (1.1.7): ingresos que no son de
     /// los fijos y todavía no tienen plan, con qué hacer con ellos.
     @ViewBuilder
     private var extraIncomeRows: some View {
         if viewModel.isViewingToday && !isSearching, let offer = extraIncome.pending {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .top, spacing: 10) {
-                    Text("💡")
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(ExtraIncomeLogic.title(offer.plan, monthly: true))
-                            .font(.subheadline.weight(.semibold))
-                        Text(ExtraIncomeLogic.message(offer.plan))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 28)
-                }
-                HStack(spacing: 8) {
-                    if offer.plan.hasActions {
-                        Button("Hacerlo") {
-                            Task {
-                                await extraIncome.accept(offer)
-                                await refresh()
-                            }
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(MonAviBrand.primary)
-                        Button("Ahora no") { extraIncome.dismiss(offer) }
-                            .buttonStyle(.bordered)
-                    } else {
-                        Button("Entendido") { extraIncome.dismiss(offer) }
-                            .buttonStyle(.bordered)
-                    }
-                }
-                .font(.footnote.weight(.semibold))
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.1)))
-            .overlay(alignment: .topTrailing) {
+            ActionCard(
+                emoji: "💡",
+                title: ExtraIncomeLogic.title(offer.plan, monthly: true),
+                message: ExtraIncomeLogic.message(offer.plan),
                 // Igual que «Ahora no»: ese dinero extra ya no se vuelve a ofrecer.
-                closeCardButton { extraIncome.dismiss(offer) }
+                onClose: { extraIncome.dismiss(offer) }
+            ) {
+                if offer.plan.hasActions {
+                    Button("Hacerlo") {
+                        Task {
+                            await extraIncome.accept(offer)
+                            await refresh()
+                        }
+                    }
+                    .buttonStyle(MonAviPrimaryButtonStyle())
+                    Button("Ahora no") { extraIncome.dismiss(offer) }
+                        .buttonStyle(MonAviTextButtonStyle())
+                } else {
+                    Button("Entendido") { extraIncome.dismiss(offer) }
+                        .buttonStyle(MonAviPrimaryButtonStyle())
+                }
             }
         }
+    }
+
+    /// «Para hacer hoy»: todo lo que pide una acción, junto y con su
+    /// título. No sale si no hay nada.
+    @ViewBuilder
+    private var todoSection: some View {
+        let reminders = recurringViewModel.dueToday.filter { !hiddenForNow.contains("r-\($0.id)") }
+        if hasTodoCards(reminders: reminders) {
+            VStack(alignment: .leading, spacing: MonAviLayout.itemSpacing) {
+                MonAviSectionTitle("Para hacer hoy")
+                cardDueRows
+                savingsAvailableRows
+                extraIncomeRows
+                recurringSuggestionCards
+                if !billsViewModel.pending.isEmpty {
+                    billsStrip
+                }
+                ForEach(reminders) { item in
+                    recurringReminderRow(item)
+                }
+            }
+        }
+    }
+
+    private func hasTodoCards(reminders: [RecurringTransaction]) -> Bool {
+        if !billsViewModel.pending.isEmpty || !reminders.isEmpty { return true }
+        guard viewModel.isViewingToday && !isSearching else { return false }
+        if !visibleDueItems.isEmpty || !visibleSavingsAvailable.isEmpty || extraIncome.pending != nil { return true }
+        return suggestionsModel.suggestions.contains { !hiddenForNow.contains("s-\($0.id)") }
     }
 
     private func saveSnooze() async {
@@ -1167,7 +1019,6 @@ struct DayJournalView: View {
                     message: L("Lo nuevo queda pendiente mientras revisamos."),
                     action: nil
                 )
-                .overlay(alignment: .topTrailing) { hideForNowButton("g-income") }
             } else if incomeStatus.shouldOfferVerification {
                 incomeNotice(
                     emoji: "✅",
@@ -1175,25 +1026,11 @@ struct DayJournalView: View {
                     message: L("Así cuentan completos en tu cashback."),
                     action: L("Verificar ahora")
                 )
-                .overlay(alignment: .topTrailing) { hideForNowButton("g-income") }
             }
         }
         let warnings = moneyGuard.warnings.filter { !isGuardDismissed($0) }.prefix(3)
         ForEach(Array(warnings)) { warning in
             moneyGuardRow(warning)
-                .overlay(alignment: .topTrailing) {
-                    Button {
-                        withAnimation(.easeOut(duration: 0.2)) { dismissGuard(warning) }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.secondary)
-                            .padding(10)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Cerrar")
-                }
         }
     }
 
@@ -1231,26 +1068,19 @@ struct DayJournalView: View {
 
     private func moneyGuardRow(_ warning: MoneyGuard.Warning) -> some View {
         let tint = guardTint(warning.severity)
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 10) {
-                Text(warning.emoji)
-                // Solo el título y el botón; el detalle queda para VoiceOver.
-                Text(warning.title)
-                    .font(.subheadline.weight(.semibold))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityHint(warning.message)
-                Spacer(minLength: 24)
-            }
+        // Solo el título y el botón; el detalle queda para VoiceOver.
+        return ActionCard(
+            emoji: warning.emoji,
+            tint: tint,
+            title: warning.title,
+            onClose: { dismissGuard(warning) }
+        ) {
             if let action = warning.action, let title = warning.actionTitle {
                 Button(title) { perform(action) }
-                    .buttonStyle(.borderedProminent)
-                    .tint(tint)
-                    .font(.footnote.weight(.semibold))
+                    .buttonStyle(MonAviPrimaryButtonStyle(tint: tint))
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(tint.opacity(warning.severity == .danger ? 0.1 : 0.12)))
+        .accessibilityHint(warning.message)
     }
 
     /// «¿X es tu cuenta principal?» (1.1.2): solo si nunca eligió una y
@@ -1261,45 +1091,19 @@ struct DayJournalView: View {
         let everyday = viewModel.accounts.filter { !$0.type.isReserve && !$0.type.isLiability }
         if PrimaryAccount.id == nil, !primaryPromptDismissed, everyday.count >= 2,
            let suggested = viewModel.accounts.first(where: { $0.id == suggestedPrimaryId }) ?? everyday.first {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .top, spacing: 10) {
-                    Text("⭐")
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L("¿%@ es tu cuenta principal?", suggested.name))
-                            .font(.subheadline.weight(.semibold))
-                        Text("Ahí se anota lo que dices por voz y lo de Anotar rápido. Puedes cambiarla cuando quieras.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 24)
+            ActionCard(
+                emoji: "⭐",
+                title: L("¿%@ es tu cuenta principal?", suggested.name),
+                message: L("Ahí se anota lo que dices por voz y lo de Anotar rápido. Puedes cambiarla cuando quieras."),
+                onClose: { primaryPromptDismissed = true },
+                closeLabel: "Ocultar"
+            ) {
+                Button(L("Sí, es esa")) {
+                    Task { try? await PrimaryAccount.set(suggested.id) }
                 }
-                HStack(spacing: 8) {
-                    Button(L("Sí, es esa")) {
-                        Task { try? await PrimaryAccount.set(suggested.id) }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(MonAviBrand.primary)
-                    Button(L("Elegir otra")) { isChoosingPrimary = true }
-                        .buttonStyle(.bordered)
-                }
-                .font(.footnote.weight(.semibold))
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.1)))
-            .overlay(alignment: .topTrailing) {
-                Button {
-                    withAnimation(.easeOut(duration: 0.2)) { primaryPromptDismissed = true }
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.secondary)
-                        .padding(10)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Ocultar")
+                .buttonStyle(MonAviPrimaryButtonStyle())
+                Button(L("Elegir otra")) { isChoosingPrimary = true }
+                    .buttonStyle(MonAviTextButtonStyle())
             }
             .confirmationDialog("Elige tu cuenta principal", isPresented: $isChoosingPrimary, titleVisibility: .visible) {
                 ForEach(viewModel.accounts.filter { $0.type != .loan }) { account in
@@ -1317,34 +1121,24 @@ struct DayJournalView: View {
     }
 
     private func incomeNotice(emoji: String, title: String, message: String, action: String?) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 10) {
-                Text(emoji)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.semibold))
-                    Text(message)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 24)
-            }
+        ActionCard(
+            emoji: emoji,
+            title: title,
+            message: message,
+            onClose: { _ = hiddenForNow.insert("g-income") },
+            closeLabel: "Ocultar por ahora"
+        ) {
             if let action {
                 Button(action) { isShowingIncomeVerification = true }
-                    .buttonStyle(.borderedProminent)
-                    .tint(MonAviBrand.primary)
-                    .font(.footnote.weight(.semibold))
+                    .buttonStyle(MonAviPrimaryButtonStyle())
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.1)))
     }
 
     private func guardTint(_ severity: MoneyGuard.Warning.Severity) -> Color {
         switch severity {
-        case .danger: return .red
-        case .caution: return .orange
+        case .danger: return MonAviBrand.alert
+        case .caution: return .monaviWarning
         case .info: return MonAviBrand.primary
         }
     }
@@ -1402,10 +1196,9 @@ struct DayJournalView: View {
     /// tarjeta) a la vista en Hoy. Antes solo estaban en Ajustes > Cuentas
     /// y la cuenta de ahorros del onboarding "no se veia".
     private var accountsStrip: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Tus cuentas")
-                    .font(.headline)
+        VStack(alignment: .leading, spacing: MonAviLayout.itemSpacing) {
+            HStack(alignment: .firstTextBaseline) {
+                MonAviSectionTitle("Tus cuentas")
                 Spacer()
                 NavigationLink {
                     DashboardView()
@@ -1457,44 +1250,31 @@ struct DayJournalView: View {
     /// hoy y todavia no se ha confirmado. Los fijos pueden variar (la luz no
     /// es igual cada mes): se confirma el monto de siempre con un toque, o
     /// se escribe el que de verdad fue con "Fue otro monto".
-    @ViewBuilder
     private func recurringReminderRow(_ item: RecurringTransaction) -> some View {
         let isIncome = item.movementType.isInflow
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 10) {
-                Text(isIncome ? "💵" : "🧾")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(isIncome ? L("¿Recibiste %@ hoy?", "\(item.name)") : L("¿Pagaste %@ hoy?", "\(item.name)"))
-                        .font(.subheadline.weight(.semibold))
-                    Text("Normalmente son \(item.amount, format: .appCurrency). ¿Fue lo mismo?")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
+        let amount = item.amount.formatted(.appCurrency)
+        return ActionCard(
+            emoji: isIncome ? "💵" : "🧾",
+            tint: .monaviWarning,
+            title: isIncome ? L("¿Recibiste %@ hoy?", "\(item.name)") : L("¿Pagaste %@ hoy?", "\(item.name)"),
+            message: L("Normalmente son %@. ¿Fue lo mismo?", amount),
+            onClose: { _ = hiddenForNow.insert("r-\(item.id)") },
+            closeLabel: "Ocultar por ahora"
+        ) {
+            Button("Sí, \(amount)") {
+                Task { await confirmRecurring(item) }
             }
-            HStack(spacing: 8) {
-                Button("Sí, \(item.amount.formatted(.appCurrency))") {
-                    Task { await confirmRecurring(item) }
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.orange)
-
-                Button("Fue otro monto") {
-                    customAmountText = ""
-                    amountPromptItem = item
-                }
-                .buttonStyle(.bordered)
-
-                Button("Aún no") {
-                    recurringViewModel.dismissReminder(for: item)
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
+            .buttonStyle(MonAviPrimaryButtonStyle(tint: .monaviWarning))
+            Button("Fue otro monto") {
+                customAmountText = ""
+                amountPromptItem = item
             }
-            .font(.footnote.weight(.semibold))
+            .buttonStyle(MonAviTextButtonStyle())
+            Button("Aún no") {
+                recurringViewModel.dismissReminder(for: item)
+            }
+            .buttonStyle(MonAviTextButtonStyle(tint: .monaviSecondaryText))
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.orange.opacity(0.12)))
     }
 
     // MARK: - Lista de movimientos
@@ -1502,36 +1282,47 @@ struct DayJournalView: View {
     @ViewBuilder
     private var transactionList: some View {
         if isSearching, let results = viewModel.searchResults {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: MonAviLayout.itemSpacing) {
                 Text("\(results.count) resultado(s)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.footnote)
+                    .foregroundStyle(Color.monaviSecondaryText)
 
                 if results.isEmpty && !viewModel.isSearching {
                     Text("Nada por ahí.")
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, 8)
+                        .foregroundStyle(Color.monaviSecondaryText)
+                        .monaviCard()
                 } else {
-                    ForEach(results) { transaction in
-                        journalRow(transaction)
-                        Divider()
-                    }
+                    transactionCard(results)
                 }
             }
         } else {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: MonAviLayout.itemSpacing) {
+                MonAviSectionTitle("Tus movimientos")
                 if viewModel.todayTransactions.isEmpty && !viewModel.isLoading {
                     Text(viewModel.isViewingToday ? L("Todavía no has anotado nada hoy. Toca el + para empezar.") : L("No hay movimientos ese día."))
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, 8)
+                        .font(MonAviFont.body)
+                        .foregroundStyle(Color.monaviSecondaryText)
+                        .monaviCard()
                 } else {
-                    ForEach(viewModel.todayTransactions) { transaction in
-                        journalRow(transaction)
-                        Divider()
-                    }
+                    transactionCard(viewModel.todayTransactions)
                 }
             }
         }
+    }
+
+    /// Los movimientos en una sola tarjeta blanca, con una rayita entre uno
+    /// y otro.
+    private func transactionCard(_ transactions: [FinanceTransaction]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(transactions) { transaction in
+                journalRow(transaction)
+                if transaction.id != transactions.last?.id {
+                    Divider().padding(.leading, 16 + 32 + 12)
+                }
+            }
+        }
+        .background(Color.monaviCard)
+        .clipShape(MonAviLayout.shape)
     }
 
     /// Deslizar a la izquierda = eliminar (con confirmacion); a la derecha =
@@ -1542,9 +1333,11 @@ struct DayJournalView: View {
     private func journalRow(_ transaction: FinanceTransaction) -> some View {
         SwipeActionsRow(
             onEdit: { editingTransaction = transaction },
-            onDelete: { pendingDeletion = transaction }
+            onDelete: { pendingDeletion = transaction },
+            rowBackground: .monaviCard
         ) {
             journalRowContent(transaction)
+                .padding(.horizontal, MonAviLayout.cardPadding)
                 .contentShape(Rectangle())
                 .onTapGesture { open(transaction) }
         }
@@ -1568,9 +1361,10 @@ struct DayJournalView: View {
 
     @ViewBuilder
     private func journalRowContent(_ transaction: FinanceTransaction) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
             Text(CategoryDisplay.emoji(for: transaction.category) ?? transaction.movementType.emoji)
                 .font(.title2)
+                .frame(width: 32)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(transaction.description ?? CategoryDisplay.name(for: transaction.category) ?? transaction.movementType.displayName)
@@ -1605,10 +1399,10 @@ struct DayJournalView: View {
             Spacer()
 
             Text(transaction.amount, format: .appCurrency)
-                .font(.body.weight(.semibold))
+                .font(.system(.body, design: MonAviBrand.fontDesign, weight: .semibold))
                 .foregroundStyle(transaction.movementType.tintColor)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 12)
     }
 
     // MARK: - Accesos rapidos (abajo)
@@ -1885,7 +1679,7 @@ struct DayJournalView: View {
                     .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(MonAviBrand.primary)
                     .frame(width: 40, height: 40)
-                    .background(MonAviBrand.primary.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(MonAviBrand.primary.opacity(0.12), in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Crea tu primer presupuesto")
                         .font(.subheadline.weight(.semibold))
@@ -1900,25 +1694,13 @@ struct DayJournalView: View {
                     .font(.title3)
                     .foregroundStyle(MonAviBrand.primary)
                 // Espacio para la X (va encima, fuera del boton).
-                Color.clear.frame(width: 22, height: 1)
+                Color.clear.frame(width: 28, height: 1)
             }
-            .padding(12)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .monaviCard()
         }
         .buttonStyle(.plain)
         .overlay(alignment: .topTrailing) {
-            Button {
-                withAnimation(.easeInOut(duration: 0.25)) { hideBudgetInvite = true }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 26, height: 26)
-                    .background(Circle().fill(Color(.tertiarySystemFill)))
-                    .padding(6)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Ocultar Crea tu primer presupuesto")
+            CardCloseButton(label: "Ocultar Crea tu primer presupuesto", inset: 8) { hideBudgetInvite = true }
         }
     }
 
@@ -2046,7 +1828,7 @@ private struct AccountBalanceChip: View {
                 }
             }
             Text(account.displayAmount, format: .currency(code: account.currency))
-                .font(.headline)
+                .font(.system(.headline, design: MonAviBrand.fontDesign, weight: .bold))
                 .foregroundStyle(account.type.isLiability ? Color.orange : Color.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -2070,7 +1852,7 @@ private struct AccountBalanceChip: View {
         }
         .frame(width: 150, alignment: .leading)
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.secondarySystemBackground)))
+        .background(Color.monaviCard, in: MonAviLayout.shape)
     }
 }
 

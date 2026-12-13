@@ -94,15 +94,7 @@ struct WelcomeMissionCard: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(MonAviBrand.primaryDark)
                     .monospacedDigit()
-                Button(action: onHide) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 26, height: 26)
-                        .background(Circle().fill(Color(.systemBackground).opacity(0.7)))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Ocultar misión de bienvenida")
+                CardCloseButton(label: "Ocultar misión de bienvenida", inset: 0, action: onHide)
             }
 
             GeometryReader { geometry in
@@ -142,7 +134,7 @@ struct WelcomeMissionCard: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 13)
-                    .background(Capsule().fill(MonAviBrand.primary))
+                    .background(MonAviBrand.primary, in: MonAviLayout.shape)
                 }
                 .buttonStyle(.plain)
                 .disabled(viewModel.isClaiming)
@@ -152,13 +144,10 @@ struct WelcomeMissionCard: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(MonAviBrand.primary.opacity(0.08))
-        )
+        .padding(MonAviLayout.cardPadding)
+        .background(Color.monaviCard, in: MonAviLayout.shape)
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            MonAviLayout.shape
                 .stroke(MonAviBrand.primary.opacity(0.25), lineWidth: 1)
         )
         .alert("Algo salió mal", isPresented: Binding(get: { viewModel.errorMessage != nil }, set: { if !$0 { viewModel.errorMessage = nil } })) {

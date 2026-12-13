@@ -27,9 +27,7 @@ struct DetectedMovementsCard: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.10)))
+            .monaviCard()
         }
     }
 
@@ -77,8 +75,8 @@ struct DetectedMovementsCard: View {
             }
             .font(.footnote.weight(.semibold))
         }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.systemBackground)))
+        .padding(12)
+        .background(Color.monaviScreen, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func subtitle(_ movement: DetectedMovement) -> String {

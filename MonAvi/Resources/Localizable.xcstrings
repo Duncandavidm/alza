@@ -51,6 +51,16 @@
         }
       }
     },
+    " (vencida)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (overdue)"
+          }
+        }
+      }
+    },
     " A alguna deuda le falta la tasa de interés: agrégala en Editar para que el cálculo sea exacto.": {
       "localizations": {
         "en": {
@@ -12101,6 +12111,16 @@
         }
       }
     },
+    "Más": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        }
+      }
+    },
     "Más barato en %@: %@": {
       "localizations": {
         "en": {
@@ -13951,6 +13971,16 @@
         }
       }
     },
+    "Ocultar Tu salud financiera hasta el lunes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Your financial health until Monday"
+          }
+        }
+      }
+    },
     "Ocultar contraseña": {
       "localizations": {
         "en": {
@@ -14147,6 +14177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Other document"
+          }
+        }
+      }
+    },
+    "Otro monto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other amount"
           }
         }
       }
@@ -14681,6 +14721,16 @@
         }
       }
     },
+    "Para hacer hoy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To do today"
+          }
+        }
+      }
+    },
     "Para pasar a %@ %@": {
       "localizations": {
         "en": {
@@ -14847,6 +14897,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move everything (%@)"
+          }
+        }
+      }
+    },
+    "Pasarlo a otra cuenta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move it to another account"
           }
         }
       }
@@ -16977,6 +17037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "It's available tomorrow, %@."
+          }
+        }
+      }
+    },
+    "Se liberaba el %@. Tienes %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was set to unlock on %1$@. You have %2$@."
           }
         }
       }
@@ -20187,6 +20257,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your amounts will be shown in %lld. The country and currency stay fixed on your account."
+          }
+        }
+      }
+    },
+    "Tus movimientos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your activity"
           }
         }
       }
@@ -23417,6 +23497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Is your money from %lld available yet?"
+          }
+        }
+      }
+    },
+    "¿Ya está libre tu dinero de %@?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is your %@ money available yet?"
           }
         }
       }

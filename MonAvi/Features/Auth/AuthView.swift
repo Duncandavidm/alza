@@ -25,6 +25,15 @@ struct AuthView: View {
                 appState.setHoldingAuthScreen(hold)
             }
         }
+        .sheet(isPresented: $viewModel.showsAppleAccountLink, onDismiss: {
+            viewModel.appleAccountLinkClosed()
+        }) {
+            AppleAccountLinkSheet()
+        }
+        .onAppear {
+            let state = appState
+            viewModel.holdAuthScreen = { hold in state.setHoldingAuthScreen(hold) }
+        }
         .onChange(of: viewModel.showsSignInOverlay) { _, isShowing in
             if isShowing {
                 // Que el teclado no se quede encima de la pantalla de carga.

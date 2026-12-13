@@ -3601,6 +3601,16 @@
         }
       }
     },
+    "Buscar mi cuenta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find my account"
+          }
+        }
+      }
+    },
     "Buscar o #etiqueta": {
       "localizations": {
         "en": {
@@ -6921,6 +6931,16 @@
         }
       }
     },
+    "Elegiste ocultar tu correo con Apple. Si ya tenías cuenta, escribe tu correo y te enviamos un código para entrar a ella. Así siempre llegas a tu cuenta, entres con Apple o con tu correo.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You chose to hide your email with Apple. If you already had an account, enter your email and we'll send you a code to get into it. That way you always reach your account, whether you sign in with Apple or with your email."
+          }
+        }
+      }
+    },
     "Elige **Correo**. En **Remitente**, escribe el correo de avisos de tu banco.": {
       "localizations": {
         "en": {
@@ -7867,6 +7887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Type just the number, for example 52.30. Open MonAvi to log %@."
+          }
+        }
+      }
+    },
+    "Escribe tu correo de siempre, no el que creó Apple.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your usual email, not the one Apple created."
           }
         }
       }
@@ -11527,6 +11557,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "We couldn't find a transaction in that text. The notice has to include the amount with its currency (B/., $ or USD) and say whether it was a purchase, a payment or money received."
+          }
+        }
+      }
+    },
+    "No encontramos una cuenta con ese correo. Revísalo o toca «Soy nuevo».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't find an account with that email. Check it or tap \"I'm new\"."
           }
         }
       }
@@ -16501,6 +16541,16 @@
         }
       }
     },
+    "Soy nuevo, empezar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'm new, let's start"
+          }
+        }
+      }
+    },
     "Streaming, música, gimnasio, apps — lo que se cobre solo cada mes.": {
       "localizations": {
         "en": {
@@ -16907,6 +16957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You get about %@ a month in fixed income%@."
+          }
+        }
+      }
+    },
+    "Te enviamos un código de 6 dígitos a %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We sent a 6-digit code to %@."
           }
         }
       }
@@ -17997,6 +18057,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your emergency fund is complete: protect it and don't use it for treats."
+          }
+        }
+      }
+    },
+    "Tu correo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your email"
+          }
+        }
+      }
+    },
+    "Tu cuenta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your account"
           }
         }
       }
@@ -21687,6 +21767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Did you get %@?"
+          }
+        }
+      }
+    },
+    "¿Ya tenías cuenta en MonAvi?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Did you already have a MonAvi account?"
           }
         }
       }

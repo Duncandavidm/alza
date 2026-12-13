@@ -32,6 +32,13 @@ final class AuthViewModel: ObservableObject {
     private let supabase = SupabaseManager.shared.client
     private(set) var currentAppleNonce: String?
 
+    /// Correo oculto de Apple en una cuenta recién creada: AuthView muestra
+    /// «¿Ya tenías cuenta en MonAvi?» (AppleAccountLinkSheet).
+    @Published var showsAppleAccountLink = false
+    /// Deja la app en la pantalla de inicio (sin pasar al registro) mientras
+    /// se decide si la persona ya tenía cuenta. Lo conecta AuthView.
+    var holdAuthScreen: @MainActor (Bool) -> Void = { _ in }
+
     var isEmailFormValid: Bool {
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmedEmail.contains("@") else { return false }
@@ -78,16 +85,31 @@ final class AuthViewModel: ObservableObject {
             defer { isSigningIn = false }
             showSignInOverlay(message: L("Bienvenido"))
 
+            // Que no pase al registro antes de saber si ya tenía cuenta.
+            holdAuthScreen(true)
             do {
-                try await supabase.auth.signInWithIdToken(
+                let session = try await supabase.auth.signInWithIdToken(
                     credentials: .init(provider: .apple, idToken: idToken, nonce: nonce)
                 )
-                scheduleOverlayFallbackDismiss()
+                if AppleAccountLinkLogic.shouldAsk(email: session.user.email, createdAt: session.user.createdAt) {
+                    showsAppleAccountLink = true
+                } else {
+                    holdAuthScreen(false)
+                    scheduleOverlayFallbackDismiss()
+                }
             } catch {
+                holdAuthScreen(false)
                 await hideSignInOverlay()
                 errorMessage = L("No se pudo iniciar sesión con Apple: %@", "\(error.localizedDescription)")
             }
         }
+    }
+
+    /// Se cerró «¿Ya tenías cuenta?»: entró a su cuenta de siempre o
+    /// empieza como nuevo. En los dos casos la app sigue sola.
+    func appleAccountLinkClosed() {
+        holdAuthScreen(false)
+        scheduleOverlayFallbackDismiss()
     }
 
     // MARK: - Correo y contraseña

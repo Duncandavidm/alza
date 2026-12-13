@@ -1,4 +1,4 @@
-# Novedades de la versión 1.1.7 (62)
+# Novedades de la versión 1.1.7 (63)
 
 Texto para «Novedades de esta versión» en App Store Connect. Pega cada bloque
 en su idioma (Español es el principal; Inglés en la ficha en inglés).
@@ -12,7 +12,8 @@ en su idioma (Español es el principal; Inglés en la ficha en inglés).
 • ¿Pagaste con Apple Pay y te dieron factura? Escanéala y se une a ese gasto.
 • Te decimos qué hacer con el dinero extra que te entra.
 • Ahora puedes cerrar una cuenta sin perder su historial.
-• Más avisos en Hoy se cierran con la X.
+• Hoy más limpio: avisos cortos que se cierran con la X, y abre completo de una vez.
+• Los botones de abajo ahora tienen color.
 • Mejoras y correcciones.
 ```
 
@@ -25,7 +26,8 @@ Thanks for using MonAvi!
 • Paid with Apple Pay and got a receipt? Scan it and it's linked to that expense.
 • We tell you what to do with extra money you receive.
 • You can now close an account without losing its history.
-• More alerts in Today can be closed with the X.
+• A cleaner Today: short alerts you can close with the X, and it opens all at once.
+• The buttons at the bottom now have color.
 • Improvements and fixes.
 ```
 
@@ -47,6 +49,22 @@ Thanks for using MonAvi!
   - Al tocar «Gasto anotado ✓» se abre Hoy con «¿Te dieron factura?» (Escanear factura / Ahora no). Escaneada, queda unida a ese gasto y ya no llega el aviso de la hora. Solo Panamá; si ese gasto ya tiene factura, no pregunta.
   - Al tocar un gasto sin factura en Hoy, «Editar movimiento» tiene el botón «Escanear la factura de este gasto».
   - Si escaneas desde el botón de la cámara y ese día hay un gasto del mismo monto sin factura, pregunta «¿Es la factura de este gasto?» (Unir a ese gasto / Es otro gasto). Si la lees con el monto, pregunta enseguida; si escribes el monto a mano, pregunta al tocar «Aceptar».
+- Botones de abajo: los mismos íconos, cada uno con su color (Hoy verde,
+  Resumen azul, Presupuestos naranja, Análisis morado, Ajustes gris). El
+  nombre del botón tocado sale en verde.
+- Hoy (build 63, la propuesta con fondo blanco que elegiste):
+  - Fondo blanco y avisos con su color de siempre (naranja, verde).
+  - Cada aviso: un solo botón lleno y lo secundario como texto («Aún no», «Ahora no»). El texto y el botón empiezan en la misma línea.
+  - Los avisos con botones muestran solo el título y los botones, sin el texto de explicación (VoiceOver sí lo lee).
+  - La X es igual en todas las tarjetas (un circulito arriba a la derecha).
+  - El mismo radio en tarjetas y botones, y un poco más de aire entre secciones.
+  - Textos más cortos: «¿Ya está libre tu dinero de Banco General?» / «Se liberaba el 2 de diciembre. Tienes $1,843.42.» / «Pasarlo a otra cuenta».
+  - En «¿Ya pagaste Luz este mes?» quedan «Sí, $55», «Otro monto» y «Más» (adentro: «Aún no lo pago» y «No es un gasto fijo»).
+  - El naranja de «Registrar pago» es más oscuro para que se lea mejor.
+  - Si con letra grande los botones no caben en una línea, van uno debajo del otro.
+  - Las barras de presupuesto y la lista de movimientos siguen igual.
+- Hoy ya no se arma por partes al abrir; sale el logo un momento (máximo 1.5 s) y aparece completo.
+- Fuera de Hoy, las demás pantallas siguen igual de diseño.
 - Eliminar cuenta: en inglés pedía escribir DELETE pero solo aceptaba ELIMINAR. Ahora acepta las dos.
 - Montos y progresos decían «de» en inglés («$10 de $50»). Ahora «of».
 - El aviso «Ya te enviamos un código» se reconoce en los dos idiomas (en inglés no arrancaba la espera antes de pedir otro código).
@@ -56,7 +74,7 @@ Thanks for using MonAvi!
 ## Antes de mandar a revisión
 
 1. Que la compilación de GitHub (Build) esté en verde.
-2. Subir el build 62 desde Xcode (si ya subiste del 56 al 61, el 62 los reemplaza; elige el 62 en la versión 1.1.7) (Product → Archive → Distribute).
-3. Probar en TestFlight escaneando una factura con 2 o más cuentas: que pregunte «¿De qué cuenta salió?» y que el gasto quede en la cuenta elegida. Cerrar con la X un aviso de próximo pago en Hoy y ver que no vuelve al abrir la app. Al abrir 1.1.7 por primera vez con el plan pagado y una factura escaneada, debe salir una vez «¡Desbloqueaste tus beneficios!» y «Ver mis beneficios» debe abrir Premios. Para probar el correo oculto: con una cuenta de correo y contraseña ya creada, entra con un Apple ID que nunca haya usado MonAvi, elige «Ocultar mi correo», escribe el correo de esa cuenta y el código: debes quedar en esa cuenta, y al cerrar sesión y volver a entrar con Apple también. Anotar un ingreso que no sea de los fijos y ver el consejo; revisar la tarjeta «Este mes te entraron…» en Hoy. En Hoy, «Sí, pasarlo a otra cuenta» en el ahorro del 2 de diciembre: al pasar todo debe preguntar «¿Cierras esta cuenta?». Cerrar una cuenta de prueba y ver que sus movimientos siguen en el historial. En Análisis → Tu plan → «Salir de deudas»: mover el extra, tocar otra forma, «Seguir este plan», registrar un pago de deuda y ver que aparece en «Pagaste». En «Ahorro automático», elegir un nivel y anotar un ingreso fijo: debe proponer ese porcentaje. Pagar con Apple Pay, tocar «Gasto anotado ✓» y escanear la factura: debe quedar un solo gasto, con la factura. Tocar un gasto sin factura en Hoy y ver «Escanear la factura de este gasto». Escanear desde el botón de la cámara la factura de un gasto ya anotado: debe preguntar «¿Es la factura de este gasto?».
+2. Quitar de revisión la 1.1.7 con el build 62 y subir el build 63 desde Xcode (Product → Archive → Distribute). En la versión 1.1.7 elige el build 63.
+3. Probar en TestFlight los colores de los botones de abajo y Hoy (modo claro y oscuro, letra grande, cerrar cada aviso con la X). Escanear una factura con 2 o más cuentas: que pregunte «¿De qué cuenta salió?» y que el gasto quede en la cuenta elegida. Cerrar con la X un aviso de próximo pago en Hoy y ver que no vuelve al abrir la app. Al abrir 1.1.7 por primera vez con el plan pagado y una factura escaneada, debe salir una vez «¡Desbloqueaste tus beneficios!» y «Ver mis beneficios» debe abrir Premios. Para probar el correo oculto: con una cuenta de correo y contraseña ya creada, entra con un Apple ID que nunca haya usado MonAvi, elige «Ocultar mi correo», escribe el correo de esa cuenta y el código: debes quedar en esa cuenta, y al cerrar sesión y volver a entrar con Apple también. Anotar un ingreso que no sea de los fijos y ver el consejo; revisar la tarjeta «Este mes te entraron…» en Hoy. En Hoy, «Sí, pasarlo a otra cuenta» en el ahorro del 2 de diciembre: al pasar todo debe preguntar «¿Cierras esta cuenta?». Cerrar una cuenta de prueba y ver que sus movimientos siguen en el historial. En Análisis → Tu plan → «Salir de deudas»: mover el extra, tocar otra forma, «Seguir este plan», registrar un pago de deuda y ver que aparece en «Pagaste». En «Ahorro automático», elegir un nivel y anotar un ingreso fijo: debe proponer ese porcentaje. Pagar con Apple Pay, tocar «Gasto anotado ✓» y escanear la factura: debe quedar un solo gasto, con la factura. Tocar un gasto sin factura en Hoy y ver «Escanear la factura de este gasto». Escanear desde el botón de la cámara la factura de un gasto ya anotado: debe preguntar «¿Es la factura de este gasto?».
 4. Probar en TestFlight con el iPhone en inglés: Ajustes → Idioma → English, y revisar Nivel e insignias, Resumen y el widget «Tu día».
 5. Pegar los textos de arriba y mandar a revisión (lo haces tú).

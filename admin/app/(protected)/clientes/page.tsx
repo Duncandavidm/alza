@@ -66,6 +66,15 @@ export default async function ClientesPage({
     supabase,
     rows.map((row) => row.id)
   );
+  // Cuentas que no cuentan en las métricas (revisión de Apple, robot de Google Play).
+  const testIds = new Set<string>();
+  if (rows.length > 0) {
+    const { data: excluded } = await supabase
+      .from("metrics_excluded_users")
+      .select("user_id")
+      .in("user_id", rows.map((row) => row.id));
+    for (const item of (excluded ?? []) as { user_id: string }[]) testIds.add(item.user_id);
+  }
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const pageHref = (page: number) => {
@@ -84,7 +93,7 @@ export default async function ClientesPage({
           <p className="text-dim" style={{ margin: 0 }}>
             {formatInt(total)} {total === 1 ? "cuenta" : "cuentas"}
             {search ? ` que coinciden con “${search}”` : ""}
-            {search ? "" : " · las métricas no cuentan la cuenta de prueba de Apple"}
+            {search ? "" : " · las métricas no cuentan las cuentas de prueba"}
           </p>
         </div>
         <span className="pii-note">🔒 Datos personales: no compartir</span>
@@ -155,6 +164,12 @@ export default async function ClientesPage({
                         <>
                           {" "}
                           <span className="badge rechazada">Suspendida</span>
+                        </>
+                      )}
+                      {testIds.has(row.id) && (
+                        <>
+                          {" "}
+                          <span className="badge expirada">Prueba</span>
                         </>
                       )}
                       <div className="text-dim">{row.email ?? "—"}</div>

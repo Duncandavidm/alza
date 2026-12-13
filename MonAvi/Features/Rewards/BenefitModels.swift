@@ -78,28 +78,60 @@ struct BenefitEntry: Decodable, Identifiable, Hashable {
     }
 }
 
-/// Respuesta de `my_benefits()`. `unlocked` es false hasta que la persona
-/// escanea su primera factura fiscal.
+/// Respuesta de `my_benefits()`. Desde 0117 los descuentos se abren con
+/// las dos cosas: plan pagado y al menos una factura escaneada (`active`).
+/// `unlocked` sigue siendo "ya escaneó una factura" para las versiones
+/// viejas de la app.
 struct BenefitsResponse: Decodable, Hashable {
     var unlocked: Bool
     var benefits: [BenefitEntry]
+    /// Plan pagado + factura escaneada (0117). nil con un servidor viejo.
+    var active: Bool?
+    /// Ya escaneó, pero sigue en la prueba gratis (o sin plan pagado).
+    var needsPaidPlan: Bool = false
+    /// Cuándo termina la prueba gratis (empieza el plan pagado).
+    var trialEndsAt: Date?
+    /// Se desbloquearon y la app aún no lo celebra.
+    var celebrate: Bool = false
+    /// "receipt" (escaneó con el plan pagado), "plan" (empezó el plan ya con
+    /// factura) o "existing" (los tenía antes de 1.1.7).
+    var unlockVia: String?
 
     static let empty = BenefitsResponse(unlocked: false, benefits: [])
 
-    init(unlocked: Bool, benefits: [BenefitEntry]) {
+    /// Los descuentos se pueden usar.
+    var isOpen: Bool { active ?? unlocked }
+
+    init(unlocked: Bool, benefits: [BenefitEntry], active: Bool? = nil, needsPaidPlan: Bool = false,
+         trialEndsAt: Date? = nil, celebrate: Bool = false, unlockVia: String? = nil) {
         self.unlocked = unlocked
         self.benefits = benefits
+        self.active = active
+        self.needsPaidPlan = needsPaidPlan
+        self.trialEndsAt = trialEndsAt
+        self.celebrate = celebrate
+        self.unlockVia = unlockVia
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         unlocked = (try? container.decodeIfPresent(Bool.self, forKey: .unlocked)) ?? false
         benefits = (try? container.decodeIfPresent([BenefitEntry].self, forKey: .benefits)) ?? []
+        active = try? container.decodeIfPresent(Bool.self, forKey: .active)
+        needsPaidPlan = (try? container.decodeIfPresent(Bool.self, forKey: .needsPaidPlan)) ?? false
+        trialEndsAt = try? container.decodeIfPresent(Date.self, forKey: .trialEndsAt)
+        celebrate = (try? container.decodeIfPresent(Bool.self, forKey: .celebrate)) ?? false
+        unlockVia = try? container.decodeIfPresent(String.self, forKey: .unlockVia)
     }
 
     enum CodingKeys: String, CodingKey {
         case unlocked
         case benefits
+        case active
+        case needsPaidPlan = "needs_paid_plan"
+        case trialEndsAt = "trial_ends_at"
+        case celebrate
+        case unlockVia = "unlock_via"
     }
 }
 
@@ -107,6 +139,8 @@ struct BenefitsResponse: Decodable, Hashable {
 enum BenefitState: Equatable {
     /// Aun no escanea su primera factura.
     case locked
+    /// Ya escaneó; se abre cuando empiece su plan pagado («🔒 Pronto»).
+    case pendingPlan
     /// Ya genero un codigo que sigue vigente.
     case active(RewardRedemption)
     /// Lo puede usar.
@@ -122,8 +156,8 @@ enum BenefitsMath {
     /// Vigencia del codigo de un descuento (lo fija `use_benefit`).
     static let codeLifetime: TimeInterval = 15 * 60
 
-    static func state(of entry: BenefitEntry, unlocked: Bool, now: Date = Date()) -> BenefitState {
-        guard unlocked else { return .locked }
+    static func state(of entry: BenefitEntry, unlocked: Bool, waitingForPlan: Bool = false, now: Date = Date()) -> BenefitState {
+        guard unlocked else { return waitingForPlan ? .pendingPlan : .locked }
         if let redemption = entry.activeRedemption, redemption.isUsable(now: now) {
             return .active(redemption)
         }
@@ -163,6 +197,27 @@ enum BenefitsMath {
         }
         guard let best = percents.max(), best > 0 else { return nil }
         return "hasta \(best)%"
+    }
+
+    /// «¡Desbloqueaste tus beneficios!» (o «¡Empezó tu plan y…!» si se
+    /// abrieron al empezar el plan pagado) con el mejor descuento.
+    static func celebrationTitle(unlockVia: String?) -> String {
+        unlockVia == "plan" ? L("¡Empezó tu plan y desbloqueaste tus beneficios!") : L("¡Desbloqueaste tus beneficios!")
+    }
+
+    static func celebrationMessage(_ entries: [BenefitEntry]) -> String {
+        if let best = bestPercentText(entries) {
+            return L("Ya tienes descuentos de %@ en comercios aliados. Los usas en caja desde Premios.", best)
+        }
+        return L("Ya tienes descuentos en comercios aliados. Los usas en caja desde Premios.")
+    }
+
+    /// Título de la tarjeta de Premios mientras espera el plan pagado.
+    static func almostReadyTitle(_ entries: [BenefitEntry]) -> String {
+        if let best = bestPercentText(entries) {
+            return L("Tus descuentos de %@ ya casi están listos", best)
+        }
+        return L("Tus descuentos ya casi están listos")
     }
 
     /// Titulo del dialogo antes de generar el codigo.

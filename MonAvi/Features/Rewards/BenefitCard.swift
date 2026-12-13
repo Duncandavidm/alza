@@ -119,6 +119,7 @@ struct BenefitCard: View {
     private var primaryTitle: String {
         switch state {
         case .locked: return L("Desbloquear")
+        case .pendingPlan: return L("Pronto")
         case .active: return L("Ver mi código")
         case .available: return L("Usar")
         case .cooldown, .usedUp: return L("Usado")
@@ -128,6 +129,7 @@ struct BenefitCard: View {
     private var primarySymbol: String {
         switch state {
         case .locked: return "qrcode.viewfinder"
+        case .pendingPlan: return "lock.fill"
         case .active: return "qrcode"
         case .available: return "percent"
         case .cooldown, .usedUp: return "checkmark"
@@ -137,13 +139,14 @@ struct BenefitCard: View {
     private var isPrimaryEnabled: Bool {
         switch state {
         case .locked, .active, .available: return true
-        case .cooldown, .usedUp: return false
+        case .pendingPlan, .cooldown, .usedUp: return false
         }
     }
 
     private var footnote: String? {
         switch state {
         case .locked: return L("Escanea tu primera factura fiscal para usarlo")
+        case .pendingPlan: return L("Se activa cuando empiece tu plan pagado")
         case .active: return L("Tienes un código listo para usar")
         case .available: return nil
         case .cooldown(let date): return BenefitsMath.availableAgainText(date)
@@ -179,6 +182,49 @@ struct BenefitsUnlockCard: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(MonAviBrand.primary.opacity(0.10))
         )
+    }
+}
+
+/// Aviso arriba de los descuentos cuando ya escaneó pero sigue en la prueba
+/// gratis: se abren solos cuando empiece el plan pagado.
+struct BenefitsAlmostReadyCard: View {
+    let title: String
+    let planStartsAt: Date?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                Text("🔓").font(.system(size: 34))
+                Text(title)
+                    .font(.system(.headline, design: MonAviBrand.fontDesign, weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Escaneaste tu primera factura", systemImage: "checkmark")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(MonAviBrand.primary)
+                Label(planText, systemImage: "circle")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text("Se activan solos cuando termine tu prueba gratis. Te avisamos ese día.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(MonAviBrand.primary.opacity(0.10))
+        )
+    }
+
+    private var planText: String {
+        guard let planStartsAt else { return L("Empieza tu plan pagado") }
+        let day = planStartsAt.formatted(Date.FormatStyle(locale: .monavi).day().month(.wide))
+        return L("Empieza tu plan pagado · %@", day)
     }
 }
 

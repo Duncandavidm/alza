@@ -93,12 +93,33 @@ final class CelebrationCenter: ObservableObject {
     }
 }
 
-/// Que se celebra: titulo, mensaje y emoji grande.
+/// Que se celebra: titulo, mensaje y emoji grande. Con `action`, el boton
+/// principal lleva a esa pantalla y abajo sale «Ahora no».
 struct CelebrationEvent: Identifiable, Equatable {
     let id = UUID()
     let emoji: String
     let title: String
     let message: String
+    var action: CelebrationAction? = nil
+}
+
+/// A donde lleva el boton principal de una fiesta.
+enum CelebrationAction: Equatable {
+    /// Premios > Beneficios (beneficios en comercios aliados desbloqueados).
+    case openRewards
+
+    var title: String {
+        switch self {
+        case .openRewards: return L("Ver mis beneficios")
+        }
+    }
+
+    @MainActor
+    func perform() {
+        switch self {
+        case .openRewards: NotificationRouter.shared.destination = .rewards
+        }
+    }
 }
 
 /// Pantalla de fiesta reutilizable (meta de ahorro, mes en presupuesto,
@@ -130,8 +151,11 @@ struct CelebrationOverlay: View {
                     .multilineTextAlignment(.center)
                     .opacity(0.9)
                 Spacer()
-                Button(action: onDismiss) {
-                    Text("¡Genial!")
+                Button {
+                    event.action?.perform()
+                    onDismiss()
+                } label: {
+                    Text(event.action?.title ?? L("¡Genial!"))
                         .font(.headline)
                         .foregroundStyle(MonAviBrand.primaryDark)
                         .frame(maxWidth: .infinity)
@@ -139,6 +163,17 @@ struct CelebrationOverlay: View {
                         .background(Capsule().fill(Color.white))
                 }
                 .buttonStyle(.plain)
+                if event.action != nil {
+                    Button(action: onDismiss) {
+                        Text("Ahora no")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.vertical, 6)
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .opacity(0.85)
+                }
             }
             .foregroundStyle(.white)
             .padding(24)

@@ -21,6 +21,8 @@ struct ScanInvoiceView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var savedCount = 0
+    /// Guardó al menos una factura en esta sesión de la cámara.
+    @State private var didSaveAny = false
     /// QR ya guardados en esta sesion de camara: si la misma factura sigue
     /// frente a la camara despues de guardarla, no se vuelve a abrir.
     @State private var savedPayloads: Set<String> = []
@@ -87,6 +89,13 @@ struct ScanInvoiceView: View {
                 didHandleInitialPayload = true
                 handleScan(initialPayload)
             }
+            .onDisappear {
+                // Primera factura con el plan pagado: RootView celebra los
+                // beneficios desbloqueados al cerrarse la cámara.
+                if didSaveAny {
+                    NotificationCenter.default.post(name: .invoiceScanSessionEnded, object: nil)
+                }
+            }
         }
     }
 
@@ -146,6 +155,7 @@ struct ScanInvoiceView: View {
     private func handleSaved() {
         // Momento feliz: primera factura guardada → reseña (una sola vez).
         ReviewPrompter.happyMoment(.firstInvoice)
+        didSaveAny = true
         if let pendingPayload { savedPayloads.insert(pendingPayload) }
         pendingPayload = nil
         if linkTo != nil || initialPayload != nil {

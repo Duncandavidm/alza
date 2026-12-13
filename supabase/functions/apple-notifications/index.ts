@@ -15,8 +15,14 @@
 // verify_jwt: false (Apple no manda JWT de Supabase). Se configura en
 // App Store Connect > App > Informacion de la app > Notificaciones del
 // servidor de App Store (Produccion y Sandbox, Version 2).
+//
+// Beneficios en comercios aliados (0117): cuando termina la prueba gratis
+// y empieza el plan pagado de alguien que ya escaneo una factura, el
+// trigger de subscriptions marca el desbloqueo y aqui se le avisa por push
+// (una sola vez, y solo si la app no lo celebro antes).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { sendPushToUser } from "./apns.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -138,6 +144,27 @@ async function ipKey(ip: string): Promise<string> {
   return `${x.slice(0, 8)}-${x.slice(8, 12)}-4${x.slice(13, 16)}-8${x.slice(17, 20)}-${x.slice(20, 32)}`;
 }
 
+/// Push «Desbloqueaste tus beneficios» si toca (claim_benefits_unlock_push
+/// devuelve true una sola vez). Nunca lanza: el aviso no debe tumbar la
+/// actualizacion de la suscripcion.
+async function notifyBenefitsUnlocked(supabase: ReturnType<typeof createClient>, userId: string): Promise<void> {
+  try {
+    const { data: claimed, error } = await supabase.rpc("claim_benefits_unlock_push", { p_user: userId });
+    if (error || claimed !== true) return;
+    await sendPushToUser(supabase, userId, {
+      title: "🎉 Desbloqueaste tus beneficios",
+      body: "Ya tienes descuentos en comercios aliados. Toca para verlos.",
+      data: { screen: "rewards" },
+      en: {
+        title: "🎉 You unlocked your perks",
+        body: "You now have discounts at partner merchants. Tap to see them.",
+      },
+    });
+  } catch (pushError) {
+    console.error("aviso de beneficios", String(pushError));
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return ok({ ok: true, info: "MonAvi App Store notifications" });
 
@@ -218,6 +245,11 @@ Deno.serve(async (req) => {
         is_trial: isFreeTrial(tx),
       });
       if (error) throw error;
+    }
+    if (status === "active" && !isFreeTrial(tx)) {
+      for (const row of rows as { user_id: string }[]) {
+        await notifyBenefitsUnlocked(supabase, row.user_id);
+      }
     }
     console.log("apple-notifications", notificationType, status);
     return ok({ updated: rows.length, status, type: notificationType });

@@ -7171,6 +7171,26 @@
         }
       }
     },
+    "Empieza tu plan pagado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your paid plan starts"
+          }
+        }
+      }
+    },
+    "Empieza tu plan pagado · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your paid plan starts · %@"
+          }
+        }
+      }
+    },
     "En %@": {
       "localizations": {
         "en": {
@@ -7737,6 +7757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scan my first receipt"
+          }
+        }
+      }
+    },
+    "Escaneaste tu primera factura": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You scanned your first invoice"
           }
         }
       }
@@ -14611,6 +14641,16 @@
         }
       }
     },
+    "Pronto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soon"
+          }
+        }
+      }
+    },
     "Pronto habrá comercios aliados": {
       "localizations": {
         "en": {
@@ -15597,6 +15637,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Healthy: under 20%% · Caution: 20 to 36%% · Overindebted: over 36%% of your income"
+          }
+        }
+      }
+    },
+    "Se activa cuando empiece tu plan pagado": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turns on when your paid plan starts"
+          }
+        }
+      }
+    },
+    "Se activan solos cuando termine tu prueba gratis. Te avisamos ese día.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They turn on by themselves when your free trial ends. We'll let you know that day."
           }
         }
       }
@@ -18071,6 +18131,16 @@
         }
       }
     },
+    "Tu factura dice que pagaste con %@, por eso marcamos %@. Si fue otra cuenta, tócala antes de guardar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your invoice says you paid with %1$@, so we selected %2$@. If it was another account, tap it before saving."
+          }
+        }
+      }
+    },
     "Tu factura es la prueba del pago: dice el comercio, el monto y que pagaste con tarjeta. Así nadie puede inventar compras.": {
       "localizations": {
         "en": {
@@ -18387,6 +18457,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your information was saved."
+          }
+        }
+      }
+    },
+    "Tus descuentos de %@ ya casi están listos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your %@ discounts are almost ready"
+          }
+        }
+      }
+    },
+    "Tus descuentos ya casi están listos": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your discounts are almost ready"
           }
         }
       }
@@ -19281,6 +19371,16 @@
         }
       }
     },
+    "Ver mis beneficios": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See my benefits"
+          }
+        }
+      }
+    },
     "Ver otro día": {
       "localizations": {
         "en": {
@@ -19747,6 +19847,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "You already have some of these budgets"
+          }
+        }
+      }
+    },
+    "Ya tienes descuentos de %@ en comercios aliados. Los usas en caja desde Premios.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You now have %@ discounts at partner stores. Use them at checkout from Rewards."
+          }
+        }
+      }
+    },
+    "Ya tienes descuentos en comercios aliados. Los usas en caja desde Premios.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You now have discounts at partner stores. Use them at checkout from Rewards."
           }
         }
       }
@@ -20521,6 +20641,16 @@
         }
       }
     },
+    "¡Desbloqueaste tus beneficios!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You unlocked your benefits!"
+          }
+        }
+      }
+    },
     "¡Descuento aplicado!": {
       "localizations": {
         "en": {
@@ -20547,6 +20677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enjoy it! Ask for your tax receipt and scan it: every receipt earns you cashback toward your next redemption."
+          }
+        }
+      }
+    },
+    "¡Empezó tu plan y desbloqueaste tus beneficios!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan started and you unlocked your benefits!"
           }
         }
       }
@@ -21831,6 +21971,16 @@
         }
       }
     },
+    "🔒 Pronto": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "🔒 Soon"
+          }
+        }
+      }
+    },
     "🔥 %@ días": {
       "localizations": {
         "en": {
@@ -21897,16 +22047,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "🧾 Scan the receipt for this payment and earn 1%"
-          }
-        }
-      }
-    },
-    "Tu factura dice que pagaste con %@, por eso marcamos %@. Si fue otra cuenta, tócala antes de guardar.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your invoice says you paid with %1$@, so we selected %2$@. If it was another account, tap it before saving."
           }
         }
       }

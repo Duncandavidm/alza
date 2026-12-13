@@ -94,11 +94,29 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             lock.handleScenePhase(phase)
+            if phase == .active { checkBenefitsCelebration() }
         }
         .onChange(of: screen) { old, new in
             // Recien inicio sesion con su clave o Apple: no pedir Face ID encima.
             if old == .auth && new != .auth { lock.clearAfterSignIn() }
+            if new == .dashboard { checkBenefitsCelebration() }
         }
+        // Terminó la prueba gratis y empezó el plan pagado.
+        .onChange(of: appState.isInFreeTrial) { _, _ in checkBenefitsCelebration() }
+        .onChange(of: lock.isLocked) { _, locked in
+            if !locked { checkBenefitsCelebration() }
+        }
+        // Se cerró la cámara después de guardar una factura.
+        .onReceive(NotificationCenter.default.publisher(for: .invoiceScanSessionEnded)) { _ in
+            checkBenefitsCelebration()
+        }
+    }
+
+    /// «¡Desbloqueaste tus beneficios!» si toca (plan pagado + factura).
+    private func checkBenefitsCelebration() {
+        guard screen == .dashboard, !appState.isInFreeTrial, !lock.isLocked else { return }
+        let userId = appState.currentUserId
+        Task { await BenefitsCelebration.check(userId: userId) }
     }
     private var screenStack: some View {
         ZStack {

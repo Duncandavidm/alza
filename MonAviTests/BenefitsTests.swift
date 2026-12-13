@@ -175,4 +175,69 @@ final class BenefitsTests: XCTestCase {
         XCTAssertEqual(RewardsMath.categoryTitle("Mascotas", info: info), "🐾 Mascotas")
         XCTAssertEqual(RewardsMath.categoryTitle("Belleza", info: info), "Belleza")
     }
+
+    // MARK: - Plan pagado + factura (0117)
+
+    private func withPlanFields(_ json: String, fields: String) -> String {
+        json.replacingOccurrences(of: "\"benefits\": [", with: "\(fields),\n  \"benefits\": [")
+    }
+
+    func testOldServerKeepsUnlockedMeaning() throws {
+        let response = try decode(benefitsJSON(unlocked: true, activeExpires: nil, againAt: nil))
+        XCTAssertNil(response.active)
+        XCTAssertTrue(response.isOpen)
+        XCTAssertFalse(response.needsPaidPlan)
+        XCTAssertFalse(response.celebrate)
+    }
+
+    func testScannedInTrialWaitsForPaidPlan() throws {
+        let json = withPlanFields(
+            benefitsJSON(unlocked: true, activeExpires: nil, againAt: nil),
+            fields: #""active": false, "needs_paid_plan": true, "trial_ends_at": "2026-12-27T15:00:00Z", "celebrate": false, "unlock_via": null"#
+        )
+        let response = try decode(json)
+        XCTAssertFalse(response.isOpen)
+        XCTAssertTrue(response.needsPaidPlan)
+        XCTAssertNotNil(response.trialEndsAt)
+        let entry = try XCTUnwrap(response.benefits.first)
+        XCTAssertEqual(
+            BenefitsMath.state(of: entry, unlocked: response.isOpen, waitingForPlan: response.needsPaidPlan, now: now),
+            .pendingPlan
+        )
+        XCTAssertEqual(BenefitsMath.almostReadyTitle(response.benefits), "Tus descuentos de hasta 20% ya casi están listos")
+    }
+
+    func testNotScannedStaysLockedEvenWithPlan() throws {
+        let json = withPlanFields(
+            benefitsJSON(unlocked: false, activeExpires: nil, againAt: nil),
+            fields: #""active": false, "needs_paid_plan": false, "celebrate": false"#
+        )
+        let response = try decode(json)
+        let entry = try XCTUnwrap(response.benefits.first)
+        XCTAssertEqual(
+            BenefitsMath.state(of: entry, unlocked: response.isOpen, waitingForPlan: response.needsPaidPlan, now: now),
+            .locked
+        )
+    }
+
+    func testCelebrationTexts() throws {
+        let json = withPlanFields(
+            benefitsJSON(unlocked: true, activeExpires: nil, againAt: nil),
+            fields: #""active": true, "needs_paid_plan": false, "celebrate": true, "unlock_via": "plan""#
+        )
+        let response = try decode(json)
+        XCTAssertTrue(response.isOpen)
+        XCTAssertTrue(response.celebrate)
+        XCTAssertEqual(BenefitsMath.celebrationTitle(unlockVia: response.unlockVia), "¡Empezó tu plan y desbloqueaste tus beneficios!")
+        XCTAssertEqual(BenefitsMath.celebrationTitle(unlockVia: "receipt"), "¡Desbloqueaste tus beneficios!")
+        XCTAssertEqual(BenefitsMath.celebrationTitle(unlockVia: "existing"), "¡Desbloqueaste tus beneficios!")
+        XCTAssertEqual(
+            BenefitsMath.celebrationMessage(response.benefits),
+            "Ya tienes descuentos de hasta 20% en comercios aliados. Los usas en caja desde Premios."
+        )
+        XCTAssertEqual(
+            BenefitsMath.celebrationMessage([]),
+            "Ya tienes descuentos en comercios aliados. Los usas en caja desde Premios."
+        )
+    }
 }

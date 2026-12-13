@@ -281,7 +281,12 @@ struct RewardsView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 40)
         } else {
-            if !response.unlocked && !response.benefits.isEmpty {
+            if response.needsPaidPlan && !response.isOpen && !response.benefits.isEmpty {
+                BenefitsAlmostReadyCard(
+                    title: BenefitsMath.almostReadyTitle(response.benefits),
+                    planStartsAt: response.trialEndsAt
+                )
+            } else if !response.isOpen && !response.benefits.isEmpty {
                 BenefitsUnlockCard(bestDiscount: BenefitsMath.bestPercentText(response.benefits)) {
                     isScanningInvoice = true
                 }
@@ -294,15 +299,15 @@ struct RewardsView: View {
                 )
                 .padding(.top, 12)
             } else if merchantFilter == nil && viewModel.selectedCategory == nil {
-                marketplace(unlocked: response.unlocked)
+                marketplace(unlocked: response.isOpen)
             } else {
                 ForEach(visibleBenefits) { (entry: BenefitEntry) in
                     BenefitCard(
                         entry: entry,
-                        state: BenefitsMath.state(of: entry, unlocked: response.unlocked),
+                        state: BenefitsMath.state(of: entry, unlocked: response.isOpen, waitingForPlan: response.needsPaidPlan),
                         isWorking: isRedeeming,
                         onDirections: { openDirections(for: entry.item) },
-                        onPrimary: { primaryAction(for: entry, unlocked: response.unlocked) }
+                        onPrimary: { primaryAction(for: entry, unlocked: response.isOpen) }
                     )
                 }
                 if merchantFilter == nil, let category = viewModel.selectedCategory {
@@ -425,10 +430,11 @@ struct RewardsView: View {
 
     /// Descuento o bono gratis por ser de MonAvi.
     private func benefitTile(_ entry: BenefitEntry, unlocked: Bool) -> some View {
-        let state = BenefitsMath.state(of: entry, unlocked: unlocked)
+        let state = BenefitsMath.state(of: entry, unlocked: unlocked, waitingForPlan: viewModel.benefits.needsPaidPlan)
         let button: (title: String, enabled: Bool) = {
             switch state {
             case .locked: return ("Desbloquear", true)
+            case .pendingPlan: return (L("🔒 Pronto"), false)
             case .available: return ("Usar", true)
             case .active: return (L("Ver código"), true)
             case .cooldown: return ("Disponible pronto", false)
@@ -475,9 +481,11 @@ struct RewardsView: View {
     }
 
     private func primaryAction(for entry: BenefitEntry, unlocked: Bool) {
-        switch BenefitsMath.state(of: entry, unlocked: unlocked) {
+        switch BenefitsMath.state(of: entry, unlocked: unlocked, waitingForPlan: viewModel.benefits.needsPaidPlan) {
         case .locked:
             isScanningInvoice = true
+        case .pendingPlan:
+            break
         case .active(let redemption):
             presentedRedemption = redemption
         case .available:

@@ -17,6 +17,8 @@ struct DayJournalView: View {
     /// Avisos del guardián cerrados con la X (1.1.4): quedan cerrados aunque
     /// se vuelva a abrir la app. JSON [id: fecha en que se cerró].
     @AppStorage("monavi.guardDismissed") private var guardDismissedRaw = ""
+    /// Avisos de próximos pagos cerrados con la X (DueAlertDismissal).
+    @AppStorage("monavi.dueAlertsDismissed") private var dueAlertsDismissedRaw = ""
     /// Sube al cambiar la cuenta principal: «Tus cuentas» se reordena.
     @State private var primaryRevision = 0
     /// Sugerencia de cuenta principal (la más usada en 30 días).
@@ -948,11 +950,12 @@ struct DayJournalView: View {
     }
 
     /// "Tu tarjeta vence el 15 (en 3 días): debes $1,600 · mínimo $80" con el
-    /// boton para registrar el pago y de que cuenta salio.
+    /// boton para registrar el pago y de que cuenta salio. La X lo cierra
+    /// para ese vencimiento (vuelve a salir el día que vence).
     @ViewBuilder
     private var cardDueRows: some View {
         if viewModel.isViewingToday && !isSearching {
-            ForEach(CreditCardSchedule.upcoming(viewModel.debts)) { item in
+            ForEach(visibleDueItems) { item in
                 let days = CreditCardSchedule.daysUntil(item.due)
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .top, spacing: 10) {
@@ -964,7 +967,7 @@ struct DayJournalView: View {
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
-                        Spacer()
+                        Spacer(minLength: 28)
                     }
                     Button("Registrar pago") {
                         cardPaymentRequest = CardPaymentRequest(debtId: item.debt.id)
@@ -976,7 +979,30 @@ struct DayJournalView: View {
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Color.orange.opacity(0.12)))
+                .overlay(alignment: .topTrailing) {
+                    Button {
+                        let key = DueAlertDismissal.key(debtId: item.debt.id, due: item.due, daysUntil: days)
+                        withAnimation(.easeOut(duration: 0.2)) {
+                            dueAlertsDismissedRaw = DueAlertDismissal.dismiss(key, raw: dueAlertsDismissedRaw)
+                        }
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.secondary)
+                            .padding(10)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Cerrar")
+                }
             }
+        }
+    }
+
+    private var visibleDueItems: [CreditCardSchedule.Upcoming] {
+        CreditCardSchedule.upcoming(viewModel.debts).filter { item in
+            let key = DueAlertDismissal.key(debtId: item.debt.id, due: item.due, daysUntil: CreditCardSchedule.daysUntil(item.due))
+            return !DueAlertDismissal.isDismissed(key, raw: dueAlertsDismissedRaw)
         }
     }
 

@@ -4,14 +4,9 @@ import SwiftUI
 /// radio y las letras, para que todas las pantallas se vean de la misma
 /// familia.
 ///
-/// 1. Espaciado: de 8 en 8. 16 dentro de cada tarjeta, 24 entre secciones.
-/// 2. Jerarquía: título grande, una línea corta y un solo botón lleno; lo
-///    secundario va como texto.
-/// 3. Grid: márgenes de 16 a los lados; todo arranca en el mismo borde.
-/// 4. Contraste: texto oscuro sobre fondo de tarjeta; sobre fotos, siempre
-///    con un degradado oscuro detrás.
-/// 5. Consistencia: el mismo radio (16) en tarjetas y botones; dos letras:
-///    SF redondeada (títulos y montos) y SF normal (el resto).
+/// Fondo blanco (lo eligió David al ver el antes y después). Avisos con su
+/// color de siempre, un solo botón lleno (lo secundario como texto), el
+/// texto y el botón alineados, la misma X y el mismo radio (16) en todo.
 enum MonAviLayout {
     /// Radio de tarjetas y botones.
     static let radius: CGFloat = 16
@@ -34,19 +29,19 @@ enum MonAviLayout {
 /// Las dos letras de la app.
 enum MonAviFont {
     /// Título de tarjeta.
-    static let cardTitle = Font.system(.headline, design: MonAviBrand.fontDesign, weight: .bold)
-    /// Título de sección («PARA HACER HOY»).
-    static let sectionTitle = Font.system(.footnote, design: MonAviBrand.fontDesign, weight: .bold)
+    static let cardTitle = Font.subheadline.weight(.semibold)
+    /// Título de sección («Tus cuentas»).
+    static let sectionTitle = Font.headline
     /// Texto de apoyo de una tarjeta.
-    static let body = Font.subheadline
+    static let body = Font.footnote
     /// Botones.
     static let button = Font.subheadline.weight(.semibold)
 }
 
-/// Fondo de las pantallas con tarjetas (gris claro; negro en modo oscuro).
+/// Fondo blanco (negro en modo oscuro) y tarjetas gris claro.
 extension Color {
-    static let monaviScreen = Color(.systemGroupedBackground)
-    static let monaviCard = Color(.secondarySystemGroupedBackground)
+    static let monaviScreen = Color(.systemBackground)
+    static let monaviCard = Color(.secondarySystemBackground)
     /// Texto de apoyo con más contraste que `.secondary` sobre la tarjeta.
     static let monaviSecondaryText = Color(.secondaryLabel)
     /// Naranja de avisos de pago: más oscuro que `.orange` para que el texto
@@ -84,8 +79,8 @@ struct MonAviPrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(MonAviFont.button)
             .foregroundStyle(.white)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 14)
             .background(tint, in: MonAviLayout.shape)
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
@@ -99,7 +94,7 @@ struct MonAviTextButtonStyle: ButtonStyle {
         configuration.label
             .font(MonAviFont.button)
             .foregroundStyle(tint)
-            .padding(.vertical, 10)
+            .padding(.vertical, 8)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.5 : 1)
     }
@@ -110,7 +105,7 @@ struct CardCloseButton: View {
     var label: LocalizedStringKey = "Cerrar"
     /// Aire alrededor del círculo (área de toque). 12 = a 12 del borde de
     /// la tarjeta cuando va encima, arriba a la derecha.
-    var inset: CGFloat = 12
+    var inset: CGFloat = 10
     let action: () -> Void
 
     var body: some View {
@@ -120,7 +115,7 @@ struct CardCloseButton: View {
             Image(systemName: "xmark")
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(.secondary)
-                .frame(width: 28, height: 28)
+                .frame(width: 26, height: 26)
                 .background(Circle().fill(Color(.tertiarySystemFill)))
                 .padding(inset)
                 .contentShape(Rectangle())
@@ -138,10 +133,8 @@ struct MonAviSectionTitle: View {
 
     var body: some View {
         Text(text)
-            .textCase(.uppercase)
             .font(MonAviFont.sectionTitle)
-            .tracking(0.5)
-            .foregroundStyle(Color.monaviSecondaryText)
+            .foregroundStyle(.primary)
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -172,33 +165,37 @@ struct ActionCard<Actions: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: emoji)
-                .font(.system(size: 16))
-                .frame(width: MonAviLayout.iconSize, height: MonAviLayout.iconSize)
-                .background(Circle().fill(tint.opacity(0.14)))
-                .accessibilityHidden(true)
-                .padding(.bottom, 8)
-            Text(title)
-                .font(MonAviFont.cardTitle)
-                .foregroundStyle(.primary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.trailing, onClose == nil ? 0 : 28)
-            if let message, !message.isEmpty {
-                Text(message)
-                    .font(MonAviFont.body)
-                    .foregroundStyle(Color.monaviSecondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
+            HStack(alignment: .top, spacing: 10) {
+                Text(verbatim: emoji)
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(MonAviFont.cardTitle)
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let message, !message.isEmpty {
+                        Text(message)
+                            .font(MonAviFont.body)
+                            .foregroundStyle(Color.monaviSecondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
-            // Si los botones no caben en una línea (letra grande), van uno
-            // debajo del otro.
+            .padding(.trailing, onClose == nil ? 0 : 28)
+            // Los botones empiezan donde empieza el texto. Si no caben en
+            // una línea (letra grande), van uno debajo del otro.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { actions() }
                 VStack(alignment: .leading, spacing: 4) { actions() }
             }
-            .padding(.top, 12)
+            .padding(.top, 10)
+            .padding(.leading, 30)
         }
-        .monaviCard()
+        .padding(.vertical, 14)
+        .padding(.horizontal, MonAviLayout.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint.opacity(0.12), in: MonAviLayout.shape)
         .overlay(alignment: .topTrailing) {
             if let onClose {
                 CardCloseButton(label: closeLabel, action: onClose)
@@ -220,6 +217,7 @@ extension ActionCard where Actions == EmptyView {
 /// y la flechita. Sin aire propio: lo pone quien la usa.
 struct MonAviRowLabel: View {
     let emoji: String
+    /// Sin uso visible por ahora (el emoji va solo); queda por si se pinta.
     var tint: Color = MonAviBrand.primary
     let title: String
     var titleColor: Color = .primary
@@ -233,9 +231,7 @@ struct MonAviRowLabel: View {
     var body: some View {
         HStack(spacing: 12) {
             Text(verbatim: emoji)
-                .font(.system(size: 16))
-                .frame(width: MonAviLayout.iconSize, height: MonAviLayout.iconSize)
-                .background(Circle().fill(tint.opacity(0.14)))
+                .frame(width: 20)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

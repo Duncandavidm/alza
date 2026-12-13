@@ -145,7 +145,7 @@ struct WelcomeMissionCard: View {
             }
         }
         .padding(MonAviLayout.cardPadding)
-        .background(Color.monaviCard, in: MonAviLayout.shape)
+        .background(MonAviBrand.primary.opacity(0.08), in: MonAviLayout.shape)
         .overlay(
             MonAviLayout.shape
                 .stroke(MonAviBrand.primary.opacity(0.25), lineWidth: 1)

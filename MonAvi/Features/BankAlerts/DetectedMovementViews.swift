@@ -27,7 +27,7 @@ struct DetectedMovementsCard: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .monaviCard()
+            .monaviCard(fill: MonAviBrand.primary.opacity(0.10))
         }
     }
 

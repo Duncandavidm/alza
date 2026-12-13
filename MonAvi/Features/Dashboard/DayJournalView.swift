@@ -447,7 +447,6 @@ struct DayJournalView: View {
             .padding(.top, 8)
             .padding(.bottom, 110)
         }
-        .background(Color.monaviScreen.ignoresSafeArea())
         .refreshable {
             await refresh(fullGuard: true)
             await refreshBudgets()
@@ -622,7 +621,7 @@ struct DayJournalView: View {
                     L("Finaliza el %@ — hasta ahí tienes acceso completo.", $0.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: .monavi)))
                 }
             )
-            .monaviCard()
+            .monaviCard(fill: MonAviBrand.alert.opacity(0.12))
         }
         .buttonStyle(.plain)
     }
@@ -800,7 +799,7 @@ struct DayJournalView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.monaviCard, in: MonAviLayout.shape)
+        .background(MonAviBrand.alert.opacity(0.1), in: MonAviLayout.shape)
     }
 
     /// «🟡 Tu salud financiera · En camino ›». Toca para ver el detalle
@@ -829,7 +828,7 @@ struct DayJournalView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.monaviCard, in: MonAviLayout.shape)
+        .background(level.color.opacity(0.12), in: MonAviLayout.shape)
     }
 
     /// true si el aviso rojo de deudas está a la vista (no se repite el nivel).
@@ -961,7 +960,6 @@ struct DayJournalView: View {
         let reminders = recurringViewModel.dueToday.filter { !hiddenForNow.contains("r-\($0.id)") }
         if hasTodoCards(reminders: reminders) {
             VStack(alignment: .leading, spacing: MonAviLayout.itemSpacing) {
-                MonAviSectionTitle("Para hacer hoy")
                 cardDueRows
                 savingsAvailableRows
                 extraIncomeRows
@@ -1282,47 +1280,36 @@ struct DayJournalView: View {
     @ViewBuilder
     private var transactionList: some View {
         if isSearching, let results = viewModel.searchResults {
-            VStack(alignment: .leading, spacing: MonAviLayout.itemSpacing) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text("\(results.count) resultado(s)")
-                    .font(.footnote)
-                    .foregroundStyle(Color.monaviSecondaryText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                 if results.isEmpty && !viewModel.isSearching {
                     Text("Nada por ahí.")
-                        .foregroundStyle(Color.monaviSecondaryText)
-                        .monaviCard()
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 8)
                 } else {
-                    transactionCard(results)
+                    ForEach(results) { transaction in
+                        journalRow(transaction)
+                        Divider()
+                    }
                 }
             }
         } else {
-            VStack(alignment: .leading, spacing: MonAviLayout.itemSpacing) {
-                MonAviSectionTitle("Tus movimientos")
+            VStack(alignment: .leading, spacing: 4) {
                 if viewModel.todayTransactions.isEmpty && !viewModel.isLoading {
                     Text(viewModel.isViewingToday ? L("Todavía no has anotado nada hoy. Toca el + para empezar.") : L("No hay movimientos ese día."))
-                        .font(MonAviFont.body)
-                        .foregroundStyle(Color.monaviSecondaryText)
-                        .monaviCard()
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 8)
                 } else {
-                    transactionCard(viewModel.todayTransactions)
+                    ForEach(viewModel.todayTransactions) { transaction in
+                        journalRow(transaction)
+                        Divider()
+                    }
                 }
             }
         }
-    }
-
-    /// Los movimientos en una sola tarjeta blanca, con una rayita entre uno
-    /// y otro.
-    private func transactionCard(_ transactions: [FinanceTransaction]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(transactions) { transaction in
-                journalRow(transaction)
-                if transaction.id != transactions.last?.id {
-                    Divider().padding(.leading, 16 + 32 + 12)
-                }
-            }
-        }
-        .background(Color.monaviCard)
-        .clipShape(MonAviLayout.shape)
     }
 
     /// Deslizar a la izquierda = eliminar (con confirmacion); a la derecha =
@@ -1333,11 +1320,9 @@ struct DayJournalView: View {
     private func journalRow(_ transaction: FinanceTransaction) -> some View {
         SwipeActionsRow(
             onEdit: { editingTransaction = transaction },
-            onDelete: { pendingDeletion = transaction },
-            rowBackground: .monaviCard
+            onDelete: { pendingDeletion = transaction }
         ) {
             journalRowContent(transaction)
-                .padding(.horizontal, MonAviLayout.cardPadding)
                 .contentShape(Rectangle())
                 .onTapGesture { open(transaction) }
         }
@@ -1361,10 +1346,9 @@ struct DayJournalView: View {
 
     @ViewBuilder
     private func journalRowContent(_ transaction: FinanceTransaction) -> some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
             Text(CategoryDisplay.emoji(for: transaction.category) ?? transaction.movementType.emoji)
                 .font(.title2)
-                .frame(width: 32)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(transaction.description ?? CategoryDisplay.name(for: transaction.category) ?? transaction.movementType.displayName)
@@ -1399,10 +1383,10 @@ struct DayJournalView: View {
             Spacer()
 
             Text(transaction.amount, format: .appCurrency)
-                .font(.system(.body, design: MonAviBrand.fontDesign, weight: .semibold))
+                .font(.body.weight(.semibold))
                 .foregroundStyle(transaction.movementType.tintColor)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 6)
     }
 
     // MARK: - Accesos rapidos (abajo)

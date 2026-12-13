@@ -15,19 +15,19 @@ struct DashboardTabView: View {
         // principal (1 MB en el iPhone). Eso cerraba la app al abrir (1.1.5/1.1.6).
         TabView {
             AnyView(DayJournalView())
-                .tabItem { Label("Hoy", systemImage: "book.fill") }
+                .tabItem { TabIcon.label("Hoy", symbol: "book.fill", color: TabIcon.green) }
 
             AnyView(SummaryView())
-                .tabItem { Label("Resumen", systemImage: "chart.pie.fill") }
+                .tabItem { TabIcon.label("Resumen", symbol: "chart.pie.fill", color: TabIcon.blue) }
 
             AnyView(BudgetsView())
-                .tabItem { Label("Presupuestos", systemImage: "wallet.pass.fill") }
+                .tabItem { TabIcon.label("Presupuestos", symbol: "wallet.pass.fill", color: TabIcon.orange) }
 
             AnyView(InsightsView())
-                .tabItem { Label("Análisis", systemImage: "sparkles") }
+                .tabItem { TabIcon.label("Análisis", symbol: "sparkles", color: TabIcon.purple) }
 
             AnyView(SettingsView())
-                .tabItem { Label("Ajustes", systemImage: "gearshape.fill") }
+                .tabItem { TabIcon.label("Ajustes", symbol: "gearshape.fill", color: TabIcon.gray) }
         }
         .tint(MonAviBrand.primary)
         .task {
@@ -173,5 +173,32 @@ struct DashboardTabView: View {
     private func refreshReminders() async {
         guard let userId = appState.currentUserId else { return }
         await ReminderScheduler.refreshAll(userId: userId)
+    }
+}
+
+/// Los íconos de los botones de abajo, cada uno con su color (1.1.8):
+/// Hoy verde, Resumen azul, Presupuestos naranja, Análisis morado y Ajustes
+/// gris. El nombre del botón tocado sale en verde.
+enum TabIcon {
+    static let green = UIColor(MonAviBrand.primary)
+    static let blue = UIColor(red: 0.18, green: 0.50, blue: 0.93, alpha: 1)
+    static let orange = UIColor(red: 0.91, green: 0.53, blue: 0.12, alpha: 1)
+    static let purple = UIColor(red: 0.56, green: 0.36, blue: 0.90, alpha: 1)
+    static let gray = UIColor(red: 0.42, green: 0.45, blue: 0.50, alpha: 1)
+
+    static func label(_ title: LocalizedStringKey, symbol: String, color: UIColor) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(uiImage: image(symbol, color: color))
+        }
+    }
+
+    /// El símbolo pintado de su color (`alwaysOriginal`): así la barra no lo
+    /// vuelve gris cuando no está tocado.
+    static func image(_ symbol: String, color: UIColor) -> UIImage {
+        let config = UIImage.SymbolConfiguration(textStyle: .body, scale: .large)
+        let base = UIImage(systemName: symbol, withConfiguration: config) ?? UIImage()
+        return base.withTintColor(color, renderingMode: .alwaysOriginal)
     }
 }

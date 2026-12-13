@@ -224,27 +224,12 @@ struct DayJournalView: View {
             .onChange(of: router.receiptScanTransactionId) { _, id in
                 openReceiptScan(for: id)
             }
-            .onChange(of: router.walletInvoiceOfferId) { _, id in
-                offerWalletInvoice(for: id)
-            }
-            .alert(
-                "¿Te dieron factura?",
-                isPresented: Binding(get: { walletInvoiceOffer != nil }, set: { if !$0 { walletInvoiceOffer = nil } }),
-                presenting: walletInvoiceOffer
-            ) { expense in
-                Button("Escanear factura") {
-                    walletInvoiceOffer = nil
-                    pendingInvoiceExpense = expense
-                    // Que la alerta termine de cerrarse antes de abrir la cámara.
-                    Task {
-                        try? await Task.sleep(nanoseconds: 350_000_000)
-                        openPendingInvoiceForExpense()
-                    }
-                }
-                Button("Ahora no", role: .cancel) {}
-            } message: { expense in
-                Text(walletInvoiceMessage(expense))
-            }
+            .modifier(WalletInvoiceOfferAlert(
+                offer: $walletInvoiceOffer,
+                requestedId: router.walletInvoiceOfferId,
+                onRequest: offerWalletInvoice(for:),
+                onScan: scanWalletInvoice(_:)
+            ))
             .onAppear {
                 openReceiptScan(for: router.receiptScanTransactionId)
                 offerWalletInvoice(for: router.walletInvoiceOfferId)
@@ -327,7 +312,7 @@ struct DayJournalView: View {
             .navigationDestination(isPresented: $isShowingIncomeVerification) { IncomeVerificationView() }
             .boxedForStack()
             .sheet(item: $editingTransaction, onDismiss: openPendingInvoiceForExpense) { transaction in
-                QuickAddView(viewModel: viewModel, existingTransaction: transaction, onScanInvoice: { pendingInvoiceExpense = $0 })
+                QuickAddView(viewModel: viewModel, existingTransaction: transaction, onScanInvoice: queueInvoiceScan)
             }
             .confirmationDialog(
                 TransactionRowText.deleteTitle,
@@ -1738,10 +1723,20 @@ struct DayJournalView: View {
         }
     }
 
-    private func walletInvoiceMessage(_ expense: FinanceTransaction) -> String {
-        let name = expense.description ?? L("Tu pago")
-        let money = abs(expense.amount).formatted(.appCurrency)
-        return L("%@ por %@. Escanéala y gana cashback: se une a este gasto, no se anota dos veces.", name, money)
+    /// «Escanear la factura de este gasto» en Editar movimiento: la cámara
+    /// se abre al cerrarse la hoja.
+    private func queueInvoiceScan(_ expense: FinanceTransaction) {
+        pendingInvoiceExpense = expense
+    }
+
+    /// «Escanear factura» en la alerta: la cámara se abre unida a ese gasto
+    /// cuando la alerta termina de cerrarse.
+    private func scanWalletInvoice(_ expense: FinanceTransaction) {
+        pendingInvoiceExpense = expense
+        Task {
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            openPendingInvoiceForExpense()
+        }
     }
 
     /// Tocó «Gasto anotado ✓» (Wallet): pregunta «¿Te dieron factura?»
@@ -2007,4 +2002,37 @@ private struct AccountBalanceChip: View {
 private struct IncomeRequest: Identifiable {
     let id = UUID()
     let accountId: UUID?
+}
+
+/// «Gasto anotado ✓» de Wallet tocado: «¿Te dieron factura?» para ese
+/// gasto. Va aparte para que Hoy no se haga pesado de compilar.
+private struct WalletInvoiceOfferAlert: ViewModifier {
+    @Binding var offer: FinanceTransaction?
+    let requestedId: UUID?
+    let onRequest: (UUID?) -> Void
+    let onScan: (FinanceTransaction) -> Void
+
+    private var isPresented: Binding<Bool> {
+        Binding(get: { offer != nil }, set: { if !$0 { offer = nil } })
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: requestedId) { _, id in onRequest(id) }
+            .alert("¿Te dieron factura?", isPresented: isPresented, presenting: offer) { expense in
+                Button("Escanear factura") {
+                    offer = nil
+                    onScan(expense)
+                }
+                Button("Ahora no", role: .cancel) {}
+            } message: { expense in
+                Text(Self.message(expense))
+            }
+    }
+
+    private static func message(_ expense: FinanceTransaction) -> String {
+        let name = expense.description ?? L("Tu pago")
+        let money = abs(expense.amount).formatted(.appCurrency)
+        return L("%@ por %@. Escanéala y gana cashback: se une a este gasto, no se anota dos veces.", name, money)
+    }
 }

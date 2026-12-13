@@ -235,7 +235,11 @@ struct DayJournalView: View {
                 Button("Escanear factura") {
                     walletInvoiceOffer = nil
                     pendingInvoiceExpense = expense
-                    openPendingInvoiceForExpense()
+                    // Que la alerta termine de cerrarse antes de abrir la cámara.
+                    Task {
+                        try? await Task.sleep(nanoseconds: 350_000_000)
+                        openPendingInvoiceForExpense()
+                    }
                 }
                 Button("Ahora no", role: .cancel) {}
             } message: { expense in

@@ -13,7 +13,7 @@ en su idioma (Español es el principal; Inglés en la ficha en inglés).
 • Te decimos qué hacer con el dinero extra que te entra.
 • Ahora puedes cerrar una cuenta sin perder su historial.
 • Hoy más limpio: avisos cortos que se cierran con la X, y abre completo de una vez.
-• Los botones de abajo ahora tienen color.
+• Cada sección del menú de abajo tiene su propio color, para encontrarla de un vistazo.
 • Mejoras y correcciones.
 ```
 
@@ -27,7 +27,7 @@ Thanks for using MonAvi!
 • We tell you what to do with extra money you receive.
 • You can now close an account without losing its history.
 • A cleaner Today: short alerts you can close with the X, and it opens all at once.
-• The buttons at the bottom now have color.
+• Each section in the bottom menu has its own color, so you can find it at a glance.
 • Improvements and fixes.
 ```
 

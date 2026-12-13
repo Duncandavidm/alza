@@ -20,6 +20,8 @@ struct DayJournalView: View {
     @AppStorage("monavi.guardDismissed") private var guardDismissedRaw = ""
     /// Avisos de próximos pagos cerrados con la X (DueAlertDismissal).
     @AppStorage("monavi.dueAlertsDismissed") private var dueAlertsDismissedRaw = ""
+    /// «¿Ya está disponible tu dinero?» cerrado con la X: vuelve a la semana.
+    @AppStorage("monavi.savingsAvailableDismissed") private var savingsAvailableDismissedRaw = ""
     /// Sube al cambiar la cuenta principal: «Tus cuentas» se reordena.
     @State private var primaryRevision = 0
     /// Sugerencia de cuenta principal (la más usada en 30 días).
@@ -1024,7 +1026,7 @@ struct DayJournalView: View {
     @ViewBuilder
     private var savingsAvailableRows: some View {
         if viewModel.isViewingToday && !isSearching {
-            ForEach(viewModel.accounts.filter { SavingsAvailability.isDue($0) }) { account in
+            ForEach(visibleSavingsAvailable) { account in
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(alignment: .top, spacing: 10) {
                         Text("💰")
@@ -1035,7 +1037,7 @@ struct DayJournalView: View {
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
-                        Spacer()
+                        Spacer(minLength: 28)
                     }
                     HStack(spacing: 8) {
                         Button("Sí, pasarlo a otra cuenta") {
@@ -1054,8 +1056,37 @@ struct DayJournalView: View {
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.1)))
+                .overlay(alignment: .topTrailing) {
+                    closeCardButton {
+                        let key = DueAlertDismissal.savingsKey(accountId: account.id, availableOn: account.availableOn)
+                        savingsAvailableDismissedRaw = DueAlertDismissal.dismiss(key, raw: savingsAvailableDismissedRaw)
+                    }
+                }
             }
         }
+    }
+
+    private var visibleSavingsAvailable: [Account] {
+        viewModel.accounts.filter { account in
+            guard SavingsAvailability.isDue(account) else { return false }
+            let key = DueAlertDismissal.savingsKey(accountId: account.id, availableOn: account.availableOn)
+            return !DueAlertDismissal.isDismissed(key, raw: savingsAvailableDismissedRaw, within: 7 * 24 * 3600)
+        }
+    }
+
+    /// La X de las tarjetas de Hoy (misma que la de los avisos de pago).
+    private func closeCardButton(_ action: @escaping () -> Void) -> some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.2)) { action() }
+        } label: {
+            Image(systemName: "xmark")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.secondary)
+                .padding(10)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Cerrar")
     }
 
     /// «Este mes te entraron $945 extra» (1.1.7): ingresos que no son de
@@ -1074,7 +1105,7 @@ struct DayJournalView: View {
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer()
+                    Spacer(minLength: 28)
                 }
                 HStack(spacing: 8) {
                     if offer.plan.hasActions {
@@ -1098,6 +1129,10 @@ struct DayJournalView: View {
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.1)))
+            .overlay(alignment: .topTrailing) {
+                // Igual que «Ahora no»: ese dinero extra ya no se vuelve a ofrecer.
+                closeCardButton { extraIncome.dismiss(offer) }
+            }
         }
     }
 

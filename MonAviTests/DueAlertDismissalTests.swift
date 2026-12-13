@@ -53,6 +53,18 @@ final class DueAlertDismissalTests: XCTestCase {
         XCTAssertTrue(DueAlertDismissal.isDismissed(fresh, raw: updated))
     }
 
+    func testSavingsCloseComesBackAfterAWeek() {
+        let account = UUID()
+        let key = DueAlertDismissal.savingsKey(accountId: account, availableOn: "2026-12-02")
+        let raw = DueAlertDismissal.dismiss(key, raw: "", now: date(2026, 12, 13))
+        let week: TimeInterval = 7 * 24 * 3600
+        XCTAssertTrue(DueAlertDismissal.isDismissed(key, raw: raw, within: week, now: date(2026, 12, 19)))
+        XCTAssertFalse(DueAlertDismissal.isDismissed(key, raw: raw, within: week, now: date(2026, 12, 21)))
+        // Otra fecha marcada es otro aviso.
+        let moved = DueAlertDismissal.savingsKey(accountId: account, availableOn: "2026-12-20")
+        XCTAssertFalse(DueAlertDismissal.isDismissed(moved, raw: raw, within: week, now: date(2026, 12, 14)))
+    }
+
     func testBadStoredTextIsIgnored() {
         XCTAssertFalse(DueAlertDismissal.isDismissed("x", raw: "no es json"))
     }

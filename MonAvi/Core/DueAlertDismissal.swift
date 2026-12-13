@@ -21,6 +21,19 @@ enum DueAlertDismissal {
         decode(raw)[key] != nil
     }
 
+    /// Cerrado hace menos de `seconds` (ej. «¿Ya está disponible tu
+    /// dinero?» vuelve a salir a la semana si no se hizo nada).
+    static func isDismissed(_ key: String, raw: String, within seconds: TimeInterval, now: Date = Date()) -> Bool {
+        guard let stamp = decode(raw)[key] else { return false }
+        return now.timeIntervalSince1970 - stamp < seconds
+    }
+
+    /// Llave de «¿Ya está disponible tu dinero?»: cuenta + fecha marcada
+    /// (si cambia la fecha, es otro aviso).
+    static func savingsKey(accountId: UUID, availableOn: String?) -> String {
+        "savings|\(accountId.uuidString)|\(availableOn ?? "")"
+    }
+
     /// Guarda el cierre y borra los de hace más de 60 días.
     static func dismiss(_ key: String, raw: String, now: Date = Date()) -> String {
         let stamp = now.timeIntervalSince1970

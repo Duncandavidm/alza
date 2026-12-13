@@ -9,7 +9,7 @@ en su idioma (Español es el principal; Inglés en la ficha en inglés).
 ¡Gracias por usar MonAvi!
 
 • Al escanear una factura, si tienes varias cuentas te preguntamos de cuál salió el gasto. Te sugerimos la cuenta según la forma de pago de la factura.
-• Los avisos de próximos pagos de tarjetas y préstamos en Hoy ya se pueden cerrar con la X.
+• Los avisos de próximos pagos de tarjetas y préstamos, «¿Ya está disponible tu dinero?» y «Este mes te entraron… extra» en Hoy ya se pueden cerrar con la X.
 • Cuando desbloqueas los descuentos en comercios aliados te avisamos y lo celebramos. Si escaneaste tu factura durante la prueba gratis, ves en Premios que ya casi están listos.
 • MonAvi en inglés queda más completo: niveles, insignias, resumen, onboarding y el widget «Tu día» ahora salen en inglés.
 • En inglés, eliminar tu cuenta ya acepta la palabra DELETE.
@@ -29,7 +29,7 @@ en su idioma (Español es el principal; Inglés en la ficha en inglés).
 Thanks for using MonAvi!
 
 • When you scan a receipt and have several accounts, we ask which one the expense came from. We suggest one based on the payment method on the receipt.
-• Upcoming card and loan payment alerts in Today can now be closed with the X.
+• Upcoming card and loan payment alerts, "Is your money available yet?" and "This month you got… extra" in Today can now be closed with the X.
 • When you unlock discounts at partner stores, we let you know and celebrate it. If you scanned your receipt during the free trial, Rewards shows they're almost ready.
 • MonAvi in English is more complete: levels, badges, summary, onboarding and the "Your day" widget are now in English.
 • Deleting your account now accepts the word DELETE.
@@ -46,7 +46,7 @@ Thanks for using MonAvi!
 ## Qué cambió (para ti, no para la tienda)
 
 - Factura escaneada: el gasto se guardaba en la cuenta principal sin preguntar (la fila «Cuenta» estaba al final y era fácil no verla). Ahora «Cuenta» va justo debajo del monto y, con 2 o más cuentas, al tocar «Aceptar» sale «¿De qué cuenta salió?». La cuenta sugerida sale de la forma de pago de la factura (Tarjeta Crédito → tarjeta; Débito, Clave o ACH → cuenta bancaria; Efectivo → efectivo); si no se puede saber, la principal. Los préstamos ya no salen como opción.
-- Avisos de próximos pagos en Hoy («Tarjeta de crédito vence en 2 días», «Préstamo vence en 5 días»): ahora tienen X. Cerrado no vuelve a salir para ese vencimiento; el día que vence («Hoy vence…») sale una vez más por si no se ha pagado, y también se cierra. Con el vencimiento del mes siguiente vuelve a salir solo.
+- Avisos de próximos pagos en Hoy («Tarjeta de crédito vence en 2 días», «Préstamo vence en 5 días»): ahora tienen X. Cerrado no vuelve a salir para ese vencimiento; el día que vence («Hoy vence…») sale una vez más por si no se ha pagado, y también se cierra. Con el vencimiento del mes siguiente vuelve a salir solo. «¿Ya está disponible tu dinero?» también tiene X: vuelve a la semana si no se hizo nada (o antes, si cambias la fecha). «Este mes te entraron… extra» también: la X es igual que «Ahora no».
 - Beneficios en comercios aliados: se desbloqueaban sin aviso. Ahora se activan cuando se cumplen las dos cosas: plan pagado y al menos una factura escaneada. Ese momento sale una sola vez una fiesta «¡Desbloqueaste tus beneficios!» con el botón «Ver mis beneficios» (y una notificación si pasa porque terminó la prueba gratis). Si escaneó durante la prueba, en Premios ve la tarjeta «Tus descuentos ya casi están listos» con lo que falta, y los beneficios con candado y «🔒 Pronto». El servidor ya está listo (la parte de la notificación funciona desde hoy, también con 1.1.6); la 1.1.6 sigue viendo los beneficios como antes.
 - «Ocultar mi correo» de Apple: quien ya tenía cuenta con su correo y entraba con Apple ocultándolo quedaba en una cuenta nueva vacía. Ahora, si la app ve el correo oculto en una cuenta recién creada, pregunta «¿Ya tenías cuenta en MonAvi?». Escribe su correo, le llega un código de 6 dígitos, entra a su cuenta de siempre y el inicio con Apple queda unido a ella (la cuenta vacía se borra). Si no hay cuenta con ese correo, se le dice; con «Soy nuevo, empezar» sigue como cualquier usuario. Quien ya usaba MonAvi con Apple no ve nada: Apple siempre manda el mismo usuario y vuelve solo a su cuenta. El servidor ya está listo (0118).
 - Ingresos extra: «Págate primero» parte de los ingresos fijos; si los pagos fijos y las deudas se los llevan, calculaba 0 y no decía nada aunque entrara dinero extra. Ahora un ingreso que no se parece (±10 %) a los ingresos fijos guardados es extra: al anotarlo (voz o a mano) sale «Te entraron $375 extra» con qué hacer, según sus datos: con deuda, 80 % a la deuda que más cobra (si cobran igual, la más chica) y el resto a su meta o como colchón; sin deuda, 70 % a la meta y el resto libre. «Hacerlo» registra el abono y el aporte. En Hoy queda la tarjeta «Este mes te entraron $X extra» con lo que todavía no tiene plan. Sin ingresos fijos guardados no sale (no se puede saber qué es extra).

@@ -645,6 +645,9 @@ struct OnboardingView: View {
                 Toggle("Está bloqueado hasta una fecha", isOn: $viewModel.savingsLocked)
                 if viewModel.savingsLocked {
                     DatePicker("Disponible desde", selection: $viewModel.savingsAvailableOn, displayedComponents: .date)
+                    Text(SavingsAvailability.releaseHint(viewModel.savingsAvailableOn))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(MonAviBrand.primary)
                     Text("Plazo fijo, ahorro navideño… Ese día te preguntamos si ya está disponible. Si no tiene bloqueo, el dinero siempre está disponible.")
                         .font(.caption)
                         .foregroundStyle(.secondary)

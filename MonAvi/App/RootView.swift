@@ -6,6 +6,7 @@ struct RootView: View {
     @ObservedObject private var lock = BiometricLock.shared
     @ObservedObject private var celebrations = CelebrationCenter.shared
     @ObservedObject private var savingsAutomation = SavingsAutomation.shared
+    @ObservedObject private var extraIncome = ExtraIncomeAdvisor.shared
 
     /// Que pantalla toca mostrar. Todos los estados de "todavia no se
     /// sabe" caen en `.loading`, asi la misma BrandLoadingView se queda
@@ -91,6 +92,25 @@ struct RootView: View {
             } else {
                 Text(L("Entraron %@. Aparta el 10%% para «%@» antes de gastarlo.", offer.income.formatted(.appCurrency), offer.goal.name))
             }
+        }
+        // Ingreso extra (1.1.7): qué hacer con ese dinero.
+        .alert(
+            extraIncome.offer.map { ExtraIncomeLogic.title($0.plan, monthly: false) } ?? "",
+            isPresented: Binding(
+                get: { extraIncome.offer != nil && screen == .dashboard },
+                set: { if !$0, let offer = extraIncome.offer { extraIncome.dismiss(offer) } }
+            ),
+            presenting: extraIncome.offer
+        ) { offer in
+            if offer.plan.hasActions {
+                Button(L("Hacerlo")) { Task { await extraIncome.accept(offer) } }
+                Button(L("Ahora no"), role: .cancel) { extraIncome.dismiss(offer) }
+                Button(L("No volver a preguntar")) { extraIncome.neverAskAgain() }
+            } else {
+                Button(L("Entendido"), role: .cancel) { extraIncome.dismiss(offer) }
+            }
+        } message: { offer in
+            Text(ExtraIncomeLogic.message(offer.plan))
         }
         .onChange(of: scenePhase) { _, phase in
             lock.handleScenePhase(phase)

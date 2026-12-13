@@ -43,6 +43,9 @@ struct AddAccountView: View {
                     Toggle("El dinero está bloqueado hasta una fecha", isOn: $isLocked)
                     if isLocked {
                         DatePicker("Disponible desde", selection: $availableOn, displayedComponents: .date)
+                        Text(SavingsAvailability.releaseHint(availableOn))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(MonAviBrand.primary)
                         Text("Ese día te preguntamos si ya está disponible y te ayudamos a pasarlo a otra cuenta.")
                             .font(.caption)
                             .foregroundStyle(.secondary)

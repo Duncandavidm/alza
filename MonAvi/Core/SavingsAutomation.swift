@@ -83,11 +83,17 @@ final class SavingsAutomation: ObservableObject {
     }
 
     /// Lo llama TransactionsRepository después de guardar un movimiento.
-    func didAdd(_ transaction: NewTransaction) {
+    func didAdd(_ transaction: NewTransaction, id: UUID) {
         switch transaction.movementType {
-        case .ingreso where transaction.amount > 0 && Self.isPayYourselfFirstOn:
-            guard let amount = SavingsAutomationMath.payYourselfFirstAmount(income: transaction.amount) else { return }
-            Task { await prepareOffer(userId: transaction.userId, amount: amount, income: transaction.amount) }
+        case .ingreso where transaction.amount > 0:
+            Task {
+                // Ingreso extra (no es de los fijos): consejo de qué hacer
+                // con él en vez del 10 % de «Págate primero» (1.1.7).
+                if await ExtraIncomeAdvisor.shared.offerIfExtra(transactionId: id, transaction: transaction) { return }
+                guard Self.isPayYourselfFirstOn,
+                      let amount = SavingsAutomationMath.payYourselfFirstAmount(income: transaction.amount) else { return }
+                await prepareOffer(userId: transaction.userId, amount: amount, income: transaction.amount)
+            }
         case .gasto where Self.isRoundUpOn:
             let difference = SavingsAutomationMath.roundUpDifference(expense: transaction.amount)
             guard difference > 0 else { return }

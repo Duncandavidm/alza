@@ -1501,6 +1501,36 @@
         }
       }
     },
+    "Abona %@ a esa deuda y aparta %@ para «%@».": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay %1$@ toward that debt and set aside %2$@ for \"%3$@\"."
+          }
+        }
+      }
+    },
+    "Abona %@ a esa deuda y deja %@ en tu cuenta como colchón.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay %1$@ toward that debt and leave %2$@ in your account as a cushion."
+          }
+        }
+      }
+    },
+    "Abona %@ a esa deuda.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay %@ toward that debt."
+          }
+        }
+      }
+    },
     "Abona extra a %@ primero: es tu deuda más cara (%@%% al mes).": {
       "localizations": {
         "en": {
@@ -2931,6 +2961,16 @@
         }
       }
     },
+    "Aparta %@ para «%@» y usa %@ como quieras, sin culpa.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set aside %1$@ for \"%2$@\" and use %3$@ however you like, guilt-free."
+          }
+        }
+      }
+    },
     "Apartar %@": {
       "localizations": {
         "en": {
@@ -3047,6 +3087,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Set it aside as soon as you get paid."
+          }
+        }
+      }
+    },
+    "Apártalo para «%@»: te acerca a tu meta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set it aside for \"%@\": it brings you closer to your goal."
           }
         }
       }
@@ -4171,12 +4221,32 @@
         }
       }
     },
+    "Cerrando…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closing…"
+          }
+        }
+      }
+    },
     "Cerrar": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Close"
+          }
+        }
+      }
+    },
+    "Cerrar cuenta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close account"
           }
         }
       }
@@ -4207,6 +4277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You closed %@ within all your budgets. Way to go!"
+          }
+        }
+      }
+    },
+    "Cerraste la cuenta y su historial se queda en MonAvi. ¡Vamos por la siguiente meta!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You closed the account and its history stays in MonAvi. On to the next goal!"
           }
         }
       }
@@ -5371,6 +5451,16 @@
         }
       }
     },
+    "Cumplió su propósito": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It served its purpose"
+          }
+        }
+      }
+    },
     "Cuota sugerida": {
       "localizations": {
         "en": {
@@ -5537,6 +5627,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tell me a bit (optional)"
+          }
+        }
+      }
+    },
+    "Cuéntanos la razón (opcional)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell us the reason (optional)"
           }
         }
       }
@@ -7641,6 +7741,16 @@
         }
       }
     },
+    "Esa fecha ya pasó: te preguntamos hoy si ya está disponible.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That date has passed: we'll ask you today if it's available."
+          }
+        }
+      }
+    },
     "Escalón %@ de %@ · %@": {
       "localizations": {
         "en": {
@@ -8187,6 +8297,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Not enough this month; check it if you can set something aside"
+          }
+        }
+      }
+    },
+    "Este mes te entraron %@ extra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You got %@ extra this month"
           }
         }
       }
@@ -9081,12 +9201,32 @@
         }
       }
     },
+    "Guárdalo como colchón para imprevistos. Si aún no tienes fondo de emergencia, créalo en Ahorro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it as a cushion for surprises. If you don't have an emergency fund yet, create one in Savings."
+          }
+        }
+      }
+    },
     "Género": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Gender"
+          }
+        }
+      }
+    },
+    "Hacerlo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do it"
           }
         }
       }
@@ -9747,6 +9887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questions, analysis and voice notes use Claude, Anthropic's AI. Only the data needed to answer is sent, and it isn't used to train models. If you turn it off, nothing is sent."
+          }
+        }
+      }
+    },
+    "Le diste un destino a tu dinero. Así avanzas más rápido.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You gave your money a purpose. That's how you move faster."
           }
         }
       }
@@ -11381,6 +11531,16 @@
         }
       }
     },
+    "Necesitas al menos otra cuenta en MonAvi. Crea otra antes de cerrar esta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You need at least one other account in MonAvi. Create another one before closing this one."
+          }
+        }
+      }
+    },
     "Necesitas al menos una cuenta en MonAvi. Crea otra antes de eliminar esta.": {
       "localizations": {
         "en": {
@@ -11521,6 +11681,16 @@
         }
       }
     },
+    "No encontramos esta cuenta.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't find this account."
+          }
+        }
+      }
+    },
     "No encontramos la factura": {
       "localizations": {
         "en": {
@@ -11577,6 +11747,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "We didn’t understand the amount"
+          }
+        }
+      }
+    },
+    "No era necesaria": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It wasn't needed"
           }
         }
       }
@@ -12127,6 +12307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't load your expenses: %@"
+          }
+        }
+      }
+    },
+    "No se pudo cerrar la cuenta: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't close the account: %@"
           }
         }
       }
@@ -12711,6 +12901,16 @@
         }
       }
     },
+    "No, la sigo usando": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No, I still use it"
+          }
+        }
+      }
+    },
     "Nombre": {
       "localizations": {
         "en": {
@@ -13187,6 +13387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Another account"
+          }
+        }
+      }
+    },
+    "Otra razón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other reason"
           }
         }
       }
@@ -13861,6 +14071,26 @@
         }
       }
     },
+    "Pasar el dinero a": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the money to"
+          }
+        }
+      }
+    },
+    "Pasar lo de esta cuenta a": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move this account's items to"
+          }
+        }
+      }
+    },
     "Pasar movimientos a %@ y eliminar": {
       "localizations": {
         "en": {
@@ -13877,6 +14107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Move everything (%@)"
+          }
+        }
+      }
+    },
+    "Pasaste todo. ¿Cierras «%@»?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You moved everything. Close \"%@\"?"
           }
         }
       }
@@ -14831,6 +15071,16 @@
         }
       }
     },
+    "Queda en $0 sin anotarse como gasto. Sus pagos fijos y metas pasan a %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It goes to $0 without being recorded as an expense. Its fixed payments and goals move to %@."
+          }
+        }
+      }
+    },
     "Quedan %@": {
       "localizations": {
         "en": {
@@ -14967,6 +15217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "RUC %lld"
+          }
+        }
+      }
+    },
+    "Razón": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reason"
           }
         }
       }
@@ -15631,6 +15891,16 @@
         }
       }
     },
+    "Salir antes de «%@» te libera dinero cada mes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paying off \"%@\" sooner frees up money every month."
+          }
+        }
+      }
+    },
     "Salir de las deudas con intereses altos o en mora.": {
       "localizations": {
         "en": {
@@ -15851,6 +16121,56 @@
         }
       }
     },
+    "Se libera el %@ (en %@ días).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's available on %1$@ (in %2$@ days)."
+          }
+        }
+      }
+    },
+    "Se libera el %@ (en %@ meses).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's available on %1$@ (in %2$@ months)."
+          }
+        }
+      }
+    },
+    "Se libera el %@ (en 1 mes).": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's available on %@ (in 1 month)."
+          }
+        }
+      }
+    },
+    "Se libera hoy.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's available today."
+          }
+        }
+      }
+    },
+    "Se libera mañana, %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's available tomorrow, %@."
+          }
+        }
+      }
+    },
     "Se muestran los últimos %@.": {
       "localizations": {
         "en": {
@@ -15867,6 +16187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Showing the last %lld."
+          }
+        }
+      }
+    },
+    "Se pasa como transferencia: no cuenta como gasto ni como ingreso. Sus pagos fijos y metas también pasan a %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It moves as a transfer: it doesn't count as an expense or income. Its fixed payments and goals also move to %@."
           }
         }
       }
@@ -16137,6 +16467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "If you pay by card at a partner merchant and scan the receipt, you earn your cashback plus the merchant's extra bonus."
+          }
+        }
+      }
+    },
+    "Si ya cumplió su propósito, ciérrala. Sus movimientos se quedan en tu historial.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If it already served its purpose, close it. Its transactions stay in your history."
           }
         }
       }
@@ -16611,6 +16951,26 @@
         }
       }
     },
+    "Sus movimientos se quedan en tu historial y tus resúmenes no cambian.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its transactions stay in your history and your summaries don't change."
+          }
+        }
+      }
+    },
+    "Sus pagos fijos y metas pasan a %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its fixed payments and goals move to %@."
+          }
+        }
+      }
+    },
     "Suscribirme": {
       "localizations": {
         "en": {
@@ -16667,6 +17027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yes, %lld"
+          }
+        }
+      }
+    },
+    "Sí, cerrar la cuenta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, close the account"
           }
         }
       }
@@ -16961,6 +17331,16 @@
         }
       }
     },
+    "Te entraron %@ extra": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You got %@ extra"
+          }
+        }
+      }
+    },
     "Te enviamos un código de 6 dígitos a %@.": {
       "localizations": {
         "en": {
@@ -17127,6 +17507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Asks for the amount, category, and what it was, and logs the expense in MonAvi without opening the app. Great for Back Tap."
+          }
+        }
+      }
+    },
+    "Te preguntamos a dónde pasa el dinero. Sus movimientos se quedan en tu historial.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll ask where the money goes. Its transactions stay in your history."
           }
         }
       }
@@ -17427,6 +17817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "It has %@ transactions. You can move them to another account so you don't lose your history (that account's balance doesn't change)."
+          }
+        }
+      }
+    },
+    "Tiene %@. ¿A dónde pasa?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It has %@. Where does it go?"
           }
         }
       }
@@ -17767,6 +18167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "All accounts"
+          }
+        }
+      }
+    },
+    "Todavía debes %@ en %@. Págala antes de cerrarla.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You still owe %1$@ on %2$@. Pay it off before closing it."
           }
         }
       }
@@ -19891,12 +20301,32 @@
         }
       }
     },
+    "Ya no la uso": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't use it anymore"
+          }
+        }
+      }
+    },
     "Ya no te quedan preguntas %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "You have no questions left %@"
+          }
+        }
+      }
+    },
+    "Ya no tengo ese dinero": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't have that money anymore"
           }
         }
       }
@@ -20257,6 +20687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thursday"
+          }
+        }
+      }
+    },
+    "la otra cuenta": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the other account"
           }
         }
       }
@@ -20691,6 +21131,16 @@
         }
       }
     },
+    "¡Buen uso de tu dinero extra!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Great use of your extra money!"
+          }
+        }
+      }
+    },
     "¡Canje listo!": {
       "localizations": {
         "en": {
@@ -20707,6 +21157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You completed all 7 steps! 🎉"
+          }
+        }
+      }
+    },
+    "¡Cumpliste el propósito de %@!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You fulfilled the purpose of %@!"
           }
         }
       }
@@ -21017,6 +21477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” is still negative"
+          }
+        }
+      }
+    },
+    "«%@» te cobra %@ al mes, más de lo que rinde cualquier ahorro.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%1$@\" charges you %2$@ a month, more than any savings earns."
           }
         }
       }
@@ -21527,6 +21997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Did you ask for a fiscal receipt today? Scan it in MonAvi and earn cashback 🧾"
+          }
+        }
+      }
+    },
+    "¿Por qué la cierras?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why are you closing it?"
           }
         }
       }

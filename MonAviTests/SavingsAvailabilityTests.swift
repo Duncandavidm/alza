@@ -49,4 +49,19 @@ final class SavingsAvailabilityTests: XCTestCase {
         let nextYear = SavingsAvailability.suggestedDate(now: date(2026, 12, 20), calendar: calendar)
         XCTAssertEqual(SavingsAvailability.string(from: nextYear, calendar: calendar), "2027-12-01")
     }
+
+    /// 1.1.7: el año siempre a la vista para no guardar el siguiente sin querer.
+    func testReleaseHintShowsYearAndDistance() {
+        let now = date(2026, 12, 2)
+        let nextYear = SavingsAvailability.releaseHint(date(2027, 12, 2), now: now, calendar: calendar)
+        XCTAssertTrue(nextYear.contains("2027"), nextYear)
+        XCTAssertTrue(nextYear.contains("12"), nextYear)
+        let soon = SavingsAvailability.releaseHint(date(2026, 12, 12), now: now, calendar: calendar)
+        XCTAssertTrue(soon.contains("2026") && soon.contains("10"), soon)
+        XCTAssertNotEqual(SavingsAvailability.releaseHint(date(2026, 12, 2), now: now, calendar: calendar), nextYear)
+        XCTAssertNotEqual(
+            SavingsAvailability.releaseHint(date(2026, 11, 30), now: now, calendar: calendar),
+            SavingsAvailability.releaseHint(date(2026, 12, 2), now: now, calendar: calendar)
+        )
+    }
 }

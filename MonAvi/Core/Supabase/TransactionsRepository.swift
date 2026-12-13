@@ -149,7 +149,7 @@ final class TransactionsRepository {
         // noche ya no hace falta.
         NotificationManager.scheduleDailyLogReminders(loggedToday: true)
         // «Págate primero» y «Redondeo» (1.1.5).
-        SavingsAutomation.shared.didAdd(new)
+        SavingsAutomation.shared.didAdd(new, id: created.id)
         return created
     }
 

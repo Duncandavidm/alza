@@ -10,6 +10,7 @@ struct DayJournalView: View {
     @ObservedObject private var router = NotificationRouter.shared
     /// Avisos del banco detectados por Atajos, por confirmar.
     @ObservedObject private var detectedStore = DetectedMovementStore.shared
+    @ObservedObject private var extraIncome = ExtraIncomeAdvisor.shared
     @State private var reviewingDetected: DetectedMovement?
     /// "¿Ya pagaste…?" ocultas con la X: solo por ahora. Al volver a abrir
     /// la app aparecen de nuevo hasta que la persona responda.
@@ -436,6 +437,8 @@ struct DayJournalView: View {
                 cardDueRows
 
                 savingsAvailableRows
+
+                extraIncomeRows
 
                 recurringSuggestionCards
 
@@ -1046,6 +1049,49 @@ struct DayJournalView: View {
         }
     }
 
+    /// «Este mes te entraron $945 extra» (1.1.7): ingresos que no son de
+    /// los fijos y todavía no tienen plan, con qué hacer con ellos.
+    @ViewBuilder
+    private var extraIncomeRows: some View {
+        if viewModel.isViewingToday && !isSearching, let offer = extraIncome.pending {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top, spacing: 10) {
+                    Text("💡")
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(ExtraIncomeLogic.title(offer.plan, monthly: true))
+                            .font(.subheadline.weight(.semibold))
+                        Text(ExtraIncomeLogic.message(offer.plan))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer()
+                }
+                HStack(spacing: 8) {
+                    if offer.plan.hasActions {
+                        Button("Hacerlo") {
+                            Task {
+                                await extraIncome.accept(offer)
+                                await refresh()
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(MonAviBrand.primary)
+                        Button("Ahora no") { extraIncome.dismiss(offer) }
+                            .buttonStyle(.bordered)
+                    } else {
+                        Button("Entendido") { extraIncome.dismiss(offer) }
+                            .buttonStyle(.bordered)
+                    }
+                }
+                .font(.footnote.weight(.semibold))
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14).fill(MonAviBrand.primary.opacity(0.1)))
+        }
+    }
+
     private func saveSnooze() async {
         guard let account = snoozeAccount else { return }
         do {
@@ -1634,6 +1680,9 @@ struct DayJournalView: View {
         // Widget "Tu día": gastado hoy y en el mes, y ultimos movimientos.
         await DayWidgetUpdater.refresh(userId: userId)
         await refreshGuard()
+        if viewModel.isViewingToday {
+            await ExtraIncomeAdvisor.shared.refreshPending(userId: userId)
+        }
     }
 
     /// Abre la revision del movimiento detectado que se toco en la

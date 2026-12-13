@@ -17,6 +17,12 @@ struct AccountTransferView: View {
     @State private var amountText = ""
     @State private var isSaving = false
     @State private var errorMessage: String?
+    /// Pasó todo un ahorro: «¿Cierras esta cuenta?» (1.1.7).
+    @State private var emptiedSource: Account?
+    @State private var emptiedDestinationId: UUID?
+    @State private var isAskingClose = false
+    @State private var isShowingCloseSheet = false
+    @State private var didTransfer = false
 
     private var source: Account? { accounts.first { $0.id == fromId } }
     private var destination: Account? { accounts.first { $0.id == toId } }
@@ -76,15 +82,35 @@ struct AccountTransferView: View {
             .navigationTitle("Pasar a otra cuenta")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancelar") { dismiss() }
+                    Button(didTransfer ? L("Listo") : L("Cancelar")) { didTransfer ? finish() : dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Pasar") { Task { await save() } }
-                        .disabled(isSaving || amount <= 0 || source == nil || destination == nil || amount > (source?.balance ?? 0))
+                        .disabled(isSaving || didTransfer || amount <= 0 || source == nil || destination == nil || amount > (source?.balance ?? 0))
                 }
             }
             .task { await load() }
+            .confirmationDialog(
+                L("Pasaste todo. ¿Cierras «%@»?", emptiedSource?.name ?? ""),
+                isPresented: $isAskingClose,
+                titleVisibility: .visible
+            ) {
+                Button("Sí, cerrar la cuenta") { isShowingCloseSheet = true }
+                Button("No, la sigo usando", role: .cancel) { finish() }
+            } message: {
+                Text("Si ya cumplió su propósito, ciérrala. Sus movimientos se quedan en tu historial.")
+            }
+            .sheet(isPresented: $isShowingCloseSheet, onDismiss: { finish() }) {
+                if let emptiedSource {
+                    CloseAccountSheet(accountId: emptiedSource.id, presetDestinationId: emptiedDestinationId)
+                }
+            }
         }
+    }
+
+    private func finish() {
+        onDone?()
+        dismiss()
     }
 
     private func load() async {
@@ -113,8 +139,14 @@ struct AccountTransferView: View {
         do {
             try await AccountTransfers.transfer(amount: amount, from: source, to: destination, userId: userId)
             NotificationCenter.default.post(name: .recurringLoggedFromNotification, object: nil)
-            onDone?()
-            dismiss()
+            if CloseAccountLogic.shouldOfferClose(after: amount, from: source) {
+                emptiedDestinationId = destination.id
+                emptiedSource = source
+                didTransfer = true
+                isAskingClose = true
+            } else {
+                finish()
+            }
         } catch {
             errorMessage = L("No se pudo hacer la transferencia: %@", "\(error.localizedDescription)")
         }
@@ -140,15 +172,11 @@ struct AccountDetailView: View {
     @State private var balanceMessage: String?
     @Environment(\.dismiss) private var dismiss
 
-    // Nombre y eliminar (1.0.8)
+    // Nombre (1.0.8) y cerrar cuenta (1.1.7)
     @State private var shownName: String?
     @State private var isRenaming = false
     @State private var renameText = ""
-    @State private var otherAccounts: [Account] = []
-    @State private var movementCount = 0
-    @State private var isShowingDeleteOptions = false
-    @State private var isShowingLastAccountNotice = false
-    @State private var isDeleting = false
+    @State private var isShowingCloseSheet = false
     @State private var actionMessage: String?
 
     // Tipo e historial (1.1.3)
@@ -236,6 +264,9 @@ struct AccountDetailView: View {
                     Toggle("El dinero está bloqueado hasta una fecha", isOn: $isLocked)
                     if isLocked {
                         DatePicker("Disponible desde", selection: $availableOn, displayedComponents: .date)
+                        Text(SavingsAvailability.releaseHint(availableOn))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(MonAviBrand.primary)
                     }
                     Button(isSaving ? L("Guardando…") : L("Guardar")) { Task { await saveAvailability() } }
                         .disabled(isSaving)
@@ -279,23 +310,19 @@ struct AccountDetailView: View {
 
             Section {
                 Button(role: .destructive) {
-                    if otherAccounts.isEmpty {
-                        isShowingLastAccountNotice = true
-                    } else {
-                        isShowingDeleteOptions = true
-                    }
+                    isShowingCloseSheet = true
                 } label: {
-                    Label(isDeleting ? L("Eliminando…") : L("Eliminar esta cuenta"), systemImage: "trash")
+                    Label("Cerrar cuenta", systemImage: "archivebox")
                 }
-                .disabled(isDeleting)
                 if let actionMessage {
                     Text(actionMessage).font(.footnote).foregroundStyle(.secondary)
                 }
+            } footer: {
+                Text("Te preguntamos a dónde pasa el dinero. Sus movimientos se quedan en tu historial.")
             }
         }
         .navigationTitle(name)
         .onAppear { isPrimary = PrimaryAccount.id == account.id }
-        .task { await loadDeleteContext() }
         .task { await loadHistory() }
         .alert("Cambiar nombre", isPresented: $isRenaming) {
             TextField("Nombre de la cuenta", text: $renameText)
@@ -304,25 +331,11 @@ struct AccountDetailView: View {
         } message: {
             Text("Ponle el nombre que quieras, ej. \"Ahorro viaje\".")
         }
-        .alert("No se puede eliminar", isPresented: $isShowingLastAccountNotice) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Necesitas al menos una cuenta en MonAvi. Crea otra antes de eliminar esta.")
-        }
-        .confirmationDialog("¿Eliminar \(name)?", isPresented: $isShowingDeleteOptions, titleVisibility: .visible) {
-            if movementCount > 0 {
-                ForEach(otherAccounts.prefix(4)) { other in
-                    Button("Pasar movimientos a \(other.name) y eliminar") {
-                        Task { await delete(moveTo: other.id) }
-                    }
-                }
+        .sheet(isPresented: $isShowingCloseSheet) {
+            CloseAccountSheet(accountId: account.id) {
+                onChange?()
+                dismiss()
             }
-            Button(movementCount > 0 ? L("Eliminar con sus movimientos") : L("Eliminar"), role: .destructive) {
-                Task { await delete(moveTo: nil) }
-            }
-            Button("Cancelar", role: .cancel) {}
-        } message: {
-            Text(deleteMessage)
         }
         .onAppear {
             if let date = SavingsAvailability.date(from: account.availableOn) {
@@ -391,27 +404,6 @@ struct AccountDetailView: View {
         }
     }
 
-    private var deleteMessage: String {
-        var parts: [String] = []
-        if movementCount > 0 {
-            parts.append(movementCount == 1 ? L("Tiene 1 movimiento. Puedes pasarlo a otra cuenta para no perder tu historial (el saldo de esa cuenta no cambia).") : L("Tiene %@ movimientos. Puedes pasarlos a otra cuenta para no perder tu historial (el saldo de esa cuenta no cambia).", "\(movementCount)"))
-        }
-        if !account.type.isLiability, account.balance != 0 {
-            parts.append(L("Su saldo deja de contarse; si ese dinero sigue existiendo, pásalo antes con «Pasar a otra cuenta»."))
-        }
-        parts.append(L("Esto no se puede deshacer."))
-        return parts.joined(separator: " ")
-    }
-
-    private struct DeleteParams: Encodable {
-        let pAccountId: UUID
-        let pMoveTo: UUID?
-        enum CodingKeys: String, CodingKey {
-            case pAccountId = "p_account_id"
-            case pMoveTo = "p_move_to"
-        }
-    }
-
     private func markAsPrimary() async {
         isSavingPrimary = true
         primaryMessage = nil
@@ -422,20 +414,6 @@ struct AccountDetailView: View {
             onChange?()
         } catch {
             primaryMessage = L("No se pudo marcar como principal. Revisa tu conexión e inténtalo de nuevo.")
-        }
-    }
-
-    private func loadDeleteContext() async {
-        guard let userId = appState.currentUserId else { return }
-        let supabase = SupabaseManager.shared.client
-        if let accounts: [Account] = try? await supabase
-            .from("accounts").select().eq("user_id", value: userId).execute().value {
-            otherAccounts = accounts.filter { $0.id != account.id }
-        }
-        if let response = try? await supabase
-            .from("transactions").select("id", head: true, count: .exact)
-            .eq("account_id", value: account.id).execute() {
-            movementCount = response.count ?? 0
         }
     }
 
@@ -450,20 +428,6 @@ struct AccountDetailView: View {
             onChange?()
         } catch {
             actionMessage = L("No se pudo cambiar el nombre: %@", "\(error.localizedDescription)")
-        }
-    }
-
-    private func delete(moveTo: UUID?) async {
-        isDeleting = true
-        defer { isDeleting = false }
-        do {
-            try await SupabaseManager.shared.client
-                .rpc("delete_finance_account", params: DeleteParams(pAccountId: account.id, pMoveTo: moveTo))
-                .execute()
-            onChange?()
-            dismiss()
-        } catch {
-            actionMessage = L("No se pudo eliminar: %@", "\(error.localizedDescription)")
         }
     }
 

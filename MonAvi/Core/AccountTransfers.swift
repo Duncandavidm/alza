@@ -39,6 +39,24 @@ enum SavingsAvailability {
         return date.formatted(style.locale(.monavi))
     }
 
+    /// Debajo de la fecha, con el año siempre a la vista: «Se libera el 2
+    /// de diciembre de 2027 (en 12 meses)». Así no se guarda el año
+    /// siguiente sin darse cuenta.
+    static func releaseHint(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        let day = calendar.startOfDay(for: date)
+        let today = calendar.startOfDay(for: now)
+        let label = date.formatted(Date.FormatStyle().day().month(.wide).year().locale(.monavi))
+        let days = calendar.dateComponents([.day], from: today, to: day).day ?? 0
+        if days < 0 { return L("Esa fecha ya pasó: te preguntamos hoy si ya está disponible.") }
+        if days == 0 { return L("Se libera hoy.") }
+        if days == 1 { return L("Se libera mañana, %@.", label) }
+        if days < 31 { return L("Se libera el %@ (en %@ días).", label, "\(days)") }
+        let months = max(1, calendar.dateComponents([.month], from: today, to: day).month ?? 1)
+        return months == 1
+            ? L("Se libera el %@ (en 1 mes).", label)
+            : L("Se libera el %@ (en %@ meses).", label, "\(months)")
+    }
+
     /// Fecha sugerida para un ahorro bloqueado: el 1 de diciembre (de este
     /// año, o del siguiente si ya paso).
     static func suggestedDate(now: Date = Date(), calendar: Calendar = .current) -> Date {

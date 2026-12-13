@@ -21900,6 +21900,16 @@
           }
         }
       }
+    },
+    "Tu factura dice que pagaste con %@, por eso marcamos %@. Si fue otra cuenta, tócala antes de guardar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your invoice says you paid with %1$@, so we selected %2$@. If it was another account, tap it before saving."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -14,6 +14,9 @@ struct ScanReviewView: View {
 
     @State var draft: ScanDraft
     @State private var selectedAccountId: UUID?
+    /// La persona tocó «Cuenta» ella misma: ya no se le pregunta al guardar.
+    @State private var accountWasChosen = false
+    @State private var isAskingAccount = false
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var checkedMergeForAmount: Decimal?
@@ -32,6 +35,34 @@ struct ScanReviewView: View {
 
     private var splitPreview: [DgiCategorySplitLine] {
         DgiInvoiceLookupLogic.splitLines(breakdown: draft.invoiceDetails?.breakdown ?? [], total: amount)
+    }
+
+    private var paymentMethods: [String] {
+        draft.invoiceDetails?.paymentMethods ?? []
+    }
+
+    /// Cuentas para el gasto (sin préstamos), la principal primero.
+    private var accountOptions: [Account] {
+        ScanAccountSuggester.options(from: accounts, primaryId: PrimaryAccount.id)
+    }
+
+    private var suggestedAccount: Account? {
+        ScanAccountSuggester.suggestedAccount(paymentMethods: paymentMethods, options: accountOptions, primaryId: PrimaryAccount.id)
+    }
+
+    /// Con dos o más cuentas se pregunta de cuál salió antes de guardar.
+    private var needsAccountQuestion: Bool {
+        draft.linkedTransaction == nil && accountOptions.count >= 2 && !accountWasChosen
+    }
+
+    private var accountSelection: Binding<UUID?> {
+        Binding(
+            get: { selectedAccountId },
+            set: { newValue in
+                selectedAccountId = newValue
+                accountWasChosen = true
+            }
+        )
     }
 
     private var dateText: String {
@@ -75,18 +106,20 @@ struct ScanReviewView: View {
                     if let linked = draft.linkedTransaction {
                         LabeledContent("Se une a tu gasto", value: linked.description ?? L("Gasto de hoy"))
                     } else {
+                        // Justo debajo del monto, para que se vea de qué
+                        // cuenta sale el gasto.
+                        Picker("Cuenta", selection: accountSelection) {
+                            ForEach(accountOptions) { account in
+                                Text(account.name).tag(Optional(account.id))
+                            }
+                        }
+
                         if !isSplitting {
                             Picker("Categoría", selection: $draft.category) {
                                 Text("Sin categoría").tag(TransactionCategory?.none)
                                 ForEach(TransactionCategory.allCases) { category in
                                     Text("\(category.emoji) \(category.displayName)").tag(Optional(category))
                                 }
-                            }
-                        }
-
-                        Picker("Cuenta", selection: $selectedAccountId) {
-                            ForEach(accounts) { account in
-                                Text(account.name).tag(Optional(account.id))
                             }
                         }
                     }
@@ -127,17 +160,28 @@ struct ScanReviewView: View {
                     Button("Cancelar") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Aceptar") { Task { await save() } }
+                    Button("Aceptar") {
+                        if needsAccountQuestion {
+                            isAskingAccount = true
+                        } else {
+                            Task { await save() }
+                        }
+                    }
                         .disabled(selectedAccountId == nil || isSaving || draft.isDuplicate)
                 }
             }
             .onAppear {
-                selectedAccountId = selectedAccountId ?? draft.linkedTransaction?.accountId ?? PrimaryAccount.defaultAccount(in: accounts, isInflow: false)?.id
+                selectedAccountId = selectedAccountId ?? draft.linkedTransaction?.accountId ?? suggestedAccount?.id
             }
             .task {
                 // Con el monto ya leido de la factura, ofrecer de una vez
                 // la fusion con un gasto parecido del mismo dia.
                 await checkMerge()
+            }
+            .sheet(isPresented: $isAskingAccount) {
+                chooseAccountSheet
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $isShowingIncomeForm) {
                 AddTransactionView(
@@ -147,6 +191,93 @@ struct ScanReviewView: View {
                 )
             }
         }
+    }
+
+    /// «¿De qué cuenta salió?»: la cuenta sugerida viene marcada (la de la
+    /// forma de pago de la factura, o la principal); se toca otra si fue
+    /// esa y se guarda.
+    private var chooseAccountSheet: some View {
+        VStack(spacing: 14) {
+            Text("💸")
+                .font(.system(size: 40))
+                .padding(.top, 24)
+            Text(amount, format: .currency(code: "USD"))
+                .font(.system(size: 36, weight: .bold, design: .rounded))
+            if let merchant = draft.merchantDisplayName {
+                Text(merchant)
+                    .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+            }
+            Text("¿De qué cuenta salió?")
+                .font(.headline)
+                .padding(.top, 4)
+            ScrollView {
+                VStack(spacing: 8) {
+                    ForEach(accountOptions) { account in
+                        Button {
+                            selectedAccountId = account.id
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: AccountIcon.symbol(for: account.type))
+                                    .foregroundStyle(MonAviBrand.primary)
+                                    .frame(width: 24)
+                                Text(account.name)
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                if account.id == PrimaryAccount.id {
+                                    Text("Principal")
+                                        .font(.caption2.weight(.semibold))
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(Capsule().fill(Color.yellow.opacity(0.3)))
+                                }
+                                Spacer()
+                                Image(systemName: selectedAccountId == account.id ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(selectedAccountId == account.id ? MonAviBrand.primary : Color.secondary)
+                            }
+                            .padding(12)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(selectedAccountId == account.id ? MonAviBrand.primary.opacity(0.12) : Color(.secondarySystemBackground))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 24)
+            }
+            Button {
+                accountWasChosen = true
+                isAskingAccount = false
+                Task { await save() }
+            } label: {
+                Text("Guardar")
+                    .bold()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(MonAviBrand.primary)
+            .padding(.horizontal, 24)
+            .disabled(selectedAccountId == nil || isSaving)
+            Text(accountHint)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+                .padding(.bottom, 16)
+        }
+    }
+
+    private var accountHint: String {
+        if ScanAccountSuggester.accountType(forPaymentMethods: paymentMethods) != nil,
+           let suggested = suggestedAccount, suggested.id != PrimaryAccount.id {
+            return L("Tu factura dice que pagaste con %@, por eso marcamos %@. Si fue otra cuenta, tócala antes de guardar.",
+                     paymentMethods.joined(separator: ", "), suggested.name)
+        }
+        return L("Tu cuenta principal viene marcada. Si pagaste con otra cuenta o con tu tarjeta, tócala antes de guardar.")
     }
 
     @ViewBuilder

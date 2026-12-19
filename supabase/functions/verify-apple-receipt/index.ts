@@ -1,37 +1,21 @@
 // Edge Function: verify-apple-receipt
 //
-// Recibe {userId, originalTransactionId} desde la app (despues de una compra
-// o restauracion via StoreKit 2), consulta el App Store Server API de Apple
-// (GET /inApps/v1/subscriptions/{originalTransactionId} — no el endpoint de
-// una sola transaccion, que no trae el periodo de gracia de facturacion) y
-// hace upsert en public.subscriptions con la service role key.
+// Recibe {originalTransactionId} desde la app (despues de una compra o
+// restauracion via StoreKit 2), consulta el App Store Server API de Apple
+// (GET /inApps/v1/subscriptions/{originalTransactionId}) y hace upsert en
+// public.subscriptions con la service role key.
 //
-// IMPORTANTE — sin probar: este entorno no tiene Deno ni acceso a un sandbox
-// de Apple, asi que esta funcion no se ha ejecutado ni contra sandbox ni
-// contra produccion. Antes de usarla con compras reales: probar con
-// `supabase functions serve` + una compra sandbox, y revisar que el
-// decodificado de la JWS de Apple sea correcto.
-//
-// Ademas, por simplicidad esta version decodifica el payload de la JWS que
-// regresa Apple (signedTransactionInfo) SIN validar la cadena de
-// certificados x5c contra el root de Apple. Para produccion real conviene
-// verificar esa firma (ver "Verifying the signature" en la doc de Apple:
-// https://developer.apple.com/documentation/appstoreserverapi/verifying-the-signatures).
-//
-// Seguridad (ver supabase/functions/README_SECURITY.md): userId SIEMPRE
-// del JWT verificado (nunca del body) — antes esta funcion confiaba en el
-// userId que mandara el cliente y lo usaba con la service role key (que
-// salta RLS) para hacer upsert en subscriptions; cualquier usuario
-// autenticado podia pisar la suscripcion de otro con su propio
-// originalTransactionId. Rate limit: 30 llamadas / 10 minutos (restaurar compras manda cada renovacion).
+// Seguridad: userId SIEMPRE de la sesion validada con Supabase Auth (nunca
+// del body). La compra debe ser de esta app (bundleId) y, si trae
+// appAccountToken, de esta cuenta (la app compra con appAccountToken = id
+// del usuario). Rate limit: 30 llamadas / 10 minutos, y si el limite no se
+// puede revisar se rechaza (falla cerrado).
 //
 // Secrets necesarios (supabase secrets set ...):
-//   APPLE_BUNDLE_ID              -> ej. app.monavi
-//   APPLE_ISSUER_ID              -> App Store Connect > Users and Access > Integrations > In-App Purchase
-//   APPLE_KEY_ID                 -> id de la "In-App Purchase Key" (.p8)
-//   APPLE_PRIVATE_KEY             -> contenido del .p8 (con -----BEGIN PRIVATE KEY-----)
+//   APPLE_BUNDLE_ID, APPLE_ISSUER_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY
 //   APPLE_ENVIRONMENT (opcional) -> "sandbox" para forzar sandbox; si no se
 //                                    pone, intenta produccion y cae a sandbox
+//                                    (necesario para la revision de Apple).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -55,17 +39,15 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-function getVerifiedUserId(req: Request): string | null {
+/** Valida la sesion con Supabase Auth (firma, vencimiento y que el usuario
+ * exista), no solo decodificando el token: asi no depende de que la
+ * funcion este desplegada con verify_jwt. */
+async function getVerifiedUserId(req: Request, supabase: ReturnType<typeof createClient>): Promise<string | null> {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return null;
-  const parts = authHeader.slice(7).split(".");
-  if (parts.length !== 3) return null;
-  try {
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return typeof payload.sub === "string" ? payload.sub : null;
-  } catch {
-    return null;
-  }
+  const { data, error } = await supabase.auth.getUser(authHeader.slice(7));
+  if (error || !data?.user) return null;
+  return data.user.id;
 }
 
 async function checkRateLimit(
@@ -83,7 +65,7 @@ async function checkRateLimit(
   });
   if (error) {
     console.error("rate limit check failed", error);
-    return true;
+    return false;
   }
   return data === true;
 }
@@ -94,18 +76,17 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const userId = getVerifiedUserId(req);
+    const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    const userId = await getVerifiedUserId(req, supabase);
     if (!userId) {
       return jsonResponse({ error: "No autorizado" }, 401);
     }
 
     const body = await req.json();
     const originalTransactionId = body?.originalTransactionId;
-    if (typeof originalTransactionId !== "string" || originalTransactionId.length === 0 || originalTransactionId.length > 100) {
+    if (typeof originalTransactionId !== "string" || !/^\d{1,30}$/.test(originalTransactionId)) {
       return jsonResponse({ error: "originalTransactionId invalido" }, 400);
     }
-
-    const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
     const allowed = await checkRateLimit(supabase, userId, "verify-apple-receipt", 30, 600);
     if (!allowed) {
@@ -123,6 +104,22 @@ Deno.serve(async (req) => {
     const renewalInfo = lastTransaction.signedRenewalInfo
       ? decodeJWSPayload(lastTransaction.signedRenewalInfo)
       : null;
+
+    // La compra tiene que ser de esta app y de esta persona: la app compra
+    // con appAccountToken = id del usuario. Si el token es de OTRA cuenta
+    // que sigue existiendo, no se comparte el Pro (evita pasarse el numero
+    // de transaccion entre personas o quitarselo al dueno real).
+    if (decoded.bundleId && decoded.bundleId !== APPLE_BUNDLE_ID.trim()) {
+      return jsonResponse({ error: "Compra no válida para esta app." }, 403);
+    }
+    const token = typeof decoded.appAccountToken === "string" ? decoded.appAccountToken.toLowerCase() : null;
+    if (token && token !== userId.toLowerCase()) {
+      const { data: owner } = await supabase.auth.admin.getUserById(token);
+      if (owner?.user) {
+        console.warn("apple purchase token belongs to another account", { userId });
+        return jsonResponse({ error: "Esta suscripción pertenece a otra cuenta de MonAvi." }, 403);
+      }
+    }
 
     const status = mapStatus(lastTransaction.status);
     // En gracia, Apple sigue dando acceso hasta gracePeriodExpiresDate (no
@@ -147,7 +144,7 @@ Deno.serve(async (req) => {
     return jsonResponse({ status, expiresAt });
   } catch (error) {
     console.error(error);
-    return jsonResponse({ error: String(error) }, 500);
+    return jsonResponse({ error: "No pudimos verificar la compra. Intenta de nuevo." }, 500);
   }
 });
 
@@ -162,8 +159,7 @@ function isFreeTrial(transaction: unknown): boolean {
 /** Estados del App Store Server API (campo "status" en lastTransactions):
  * 1 activa, 2 expirada, 3 en reintento de cobro (sin gracia configurada o
  * ya agotada — sin acceso), 4 en periodo de gracia de facturacion (CON
- * acceso, ver supabase/functions/README para activarlo en App Store
- * Connect), 5 revocada (reembolso). */
+ * acceso), 5 revocada (reembolso). */
 function mapStatus(appleStatus: number): string {
   switch (appleStatus) {
     case 1: return "active";
@@ -183,11 +179,8 @@ interface LastTransaction {
   signedRenewalInfo?: string;
 }
 
-/** GET /inApps/v1/subscriptions/{originalTransactionId}: a diferencia del
- * endpoint de una sola transaccion, este trae el estado real de la
- * suscripcion (activa/gracia/expirada/revocada) en signedRenewalInfo —
- * sin este, no hay forma de saber que un usuario esta en periodo de
- * gracia de facturacion. */
+/** GET /inApps/v1/subscriptions/{originalTransactionId}: trae el estado
+ * real de la suscripcion (activa/gracia/expirada/revocada). */
 async function fetchSubscriptionStatus(originalTransactionId: string, jwt: string) {
   const environments = FORCED_ENVIRONMENT === "sandbox"
     ? ["https://api.storekit-sandbox.itunes.apple.com"]
@@ -212,10 +205,8 @@ async function fetchSubscriptionStatus(originalTransactionId: string, jwt: strin
   throw lastError;
 }
 
-/** La respuesta trae un grupo por subscriptionGroupIdentifier (hoy solo
- * tenemos uno, "MonAvi Pro") con su lastTransactions — busca la que coincide
- * con el originalTransactionId que mando el cliente, por si en el futuro
- * hay mas de un grupo. */
+/** Busca, entre los grupos de suscripcion, la transaccion que coincide con
+ * el originalTransactionId que mando el cliente. */
 function findLastTransaction(
   statusInfo: { data?: { lastTransactions?: LastTransaction[] }[] },
   originalTransactionId: string,
@@ -229,7 +220,8 @@ function findLastTransaction(
   return null;
 }
 
-/** Decodifica (sin verificar firma) el payload base64url de una JWS. */
+/** Decodifica el payload base64url de una JWS (llega directo de Apple por
+ * HTTPS, autenticado con nuestra llave). */
 function decodeJWSPayload(jws: string): {
   productId: string;
   transactionId: string;
@@ -237,6 +229,9 @@ function decodeJWSPayload(jws: string): {
   expiresDate?: number;
   revocationDate?: number;
   gracePeriodExpiresDate?: number;
+  bundleId?: string;
+  appAccountToken?: string;
+  environment?: string;
 } {
   const [, payload] = jws.split(".");
   const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));

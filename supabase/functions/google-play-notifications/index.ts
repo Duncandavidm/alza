@@ -42,8 +42,24 @@ const ok = (note: string) => new Response(JSON.stringify({ ok: true, note }), {
   headers: { "Content-Type": "application/json" },
 });
 
+function timingSafeEqual(a: string, b: string): boolean {
+  const ea = new TextEncoder().encode(a);
+  const eb = new TextEncoder().encode(b);
+  let diff = ea.length ^ eb.length;
+  for (let i = 0; i < Math.max(ea.length, eb.length); i++) diff |= (ea[i] ?? 0) ^ (eb[i] ?? 0);
+  return diff === 0;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+
+  // Opcional: si se configura GOOGLE_RTDN_TOKEN, la URL de la suscripción
+  // push de Pub/Sub debe llevar ?token=<ese valor>; si no, se rechaza.
+  const expectedToken = Deno.env.get("GOOGLE_RTDN_TOKEN");
+  if (expectedToken) {
+    const given = new URL(req.url).searchParams.get("token") ?? "";
+    if (!timingSafeEqual(given, expectedToken)) return new Response("forbidden", { status: 403 });
+  }
 
   let notification: Record<string, any>;
   try {
@@ -65,8 +81,22 @@ Deno.serve(async (req) => {
 
   try {
     // Reembolso o contracargo: la compra queda anulada.
+    // Nunca se confía en el mensaje: antes de quitar el Pro se le pregunta a
+    // Google por ese token. Si Google dice que sigue vigente, no se toca.
     const voided = notification.voidedPurchaseNotification;
     if (voided && typeof voided.purchaseToken === "string") {
+      if (voided.purchaseToken.length > 1000) return ok("token inválido");
+      let stillValid = false;
+      try {
+        const current = mapSubscription(await fetchSubscription(voided.purchaseToken));
+        stillValid = current.status === "active" || current.status === "in_grace_period";
+      } catch (error) {
+        if (error instanceof PlayApiError && [400, 404, 410].includes(error.status)) {
+          return ok("token desconocido");
+        }
+        throw error;
+      }
+      if (stillValid) return ok("google la ve vigente");
       const { error } = await supabase
         .from("subscriptions")
         .update({ status: "revoked", expires_at: new Date().toISOString(), is_trial: false })

@@ -405,7 +405,7 @@ async function processReceipt(
   const authorizedAt = extractAuthorizedAt(html);
   const lines = extractLines(html);
 
-  await supabase
+  const { data: claimed } = await supabase
     .from("dgi_receipts")
     .update({
       status: "confirmada",
@@ -416,7 +416,12 @@ async function processReceipt(
       dgi_checked_at: now.toISOString(),
       dgi_check_count: receipt.dgi_check_count + 1,
     })
-    .eq("id", receipt.id);
+    .eq("id", receipt.id)
+    .eq("status", "pendiente")
+    .select("id");
+  // Si otra corrida ya la confirmó (la inmediata y la de cada hora pueden
+  // cruzarse), esta no vuelve a sumar puntos.
+  if (!claimed || claimed.length === 0) return null;
 
   // Detalle de productos (estudio de mercado) y comercio para el catalogo
   // RUC -> nombre que autocompleta futuros escaneos. Si falla, no frena

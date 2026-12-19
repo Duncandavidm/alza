@@ -27,17 +27,14 @@ function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...CORS_HEADERS } });
 }
 
-function getVerifiedUserId(req: Request): string | null {
+/** Valida la sesión con Supabase Auth (firma, vencimiento, usuario
+ * existente), sin depender de que la función tenga verify_jwt. */
+async function getVerifiedUserId(req: Request): Promise<string | null> {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return null;
-  const parts = authHeader.slice(7).split(".");
-  if (parts.length !== 3) return null;
-  try {
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return typeof payload.sub === "string" ? payload.sub : null;
-  } catch {
-    return null;
-  }
+  const { data, error } = await createClient(SUPABASE_URL, SERVICE_ROLE_KEY).auth.getUser(authHeader.slice(7));
+  if (error || !data?.user) return null;
+  return data.user.id;
 }
 
 function base64(bytes: Uint8Array): string {
@@ -60,7 +57,7 @@ const KIND_LABEL: Record<string, string> = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
-  const userId = getVerifiedUserId(req);
+  const userId = await getVerifiedUserId(req);
   if (!userId) return jsonResponse({ error: "No autorizado" }, 401);
 
   let body: { verification_id?: string };
@@ -79,6 +76,9 @@ Deno.serve(async (req) => {
     .maybeSingle();
   if (error || !row || row.user_id !== userId) return jsonResponse({ error: "No encontrada" }, 404);
   if (row.status !== "pendiente" || !row.document_path || row.ai_summary) return jsonResponse({ ok: true, ai: false });
+  // Solo archivos de la carpeta de esta persona, sin "..": <uid>/<uuid>.<ext>.
+  const safePath = new RegExp(`^${userId}/[0-9a-f-]{36}\\.(pdf|jpg|jpeg|png|heic)$`, "i");
+  if (!safePath.test(String(row.document_path))) return jsonResponse({ ok: true, ai: false });
 
   try {
     await ensureAiAllowed(supabase, userId, "read-income-document");

@@ -44,17 +44,14 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-function getVerifiedUserId(req: Request): string | null {
+/** Valida la sesión con Supabase Auth (firma, vencimiento, usuario
+ * existente), sin depender de que la función tenga verify_jwt. */
+async function getVerifiedUserId(req: Request): Promise<string | null> {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return null;
-  const parts = authHeader.slice(7).split(".");
-  if (parts.length !== 3) return null;
-  try {
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
-    return typeof payload.sub === "string" ? payload.sub : null;
-  } catch {
-    return null;
-  }
+  const { data, error } = await createClient(SUPABASE_URL, SERVICE_ROLE_KEY).auth.getUser(authHeader.slice(7));
+  if (error || !data?.user) return null;
+  return data.user.id;
 }
 
 Deno.serve(async (req) => {
@@ -63,18 +60,28 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const userId = getVerifiedUserId(req);
+    const userId = await getVerifiedUserId(req);
     if (!userId) {
       return jsonResponse({ error: "No autorizado" }, 401);
     }
 
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+    // Archivos de la persona (documentos de ingresos y logo del negocio):
+    // se borran antes que la cuenta para no dejar datos personales.
+    for (const bucket of ["income-docs", "business-logos"]) {
+      const { data: files } = await supabase.storage.from(bucket).list(userId, { limit: 1000 });
+      const paths = (files ?? []).map((f) => `${userId}/${f.name}`);
+      if (paths.length > 0) {
+        const { error: removeError } = await supabase.storage.from(bucket).remove(paths);
+        if (removeError) console.error("storage cleanup", bucket, removeError.message);
+      }
+    }
     const { error } = await supabase.auth.admin.deleteUser(userId);
     if (error) throw error;
 
     return jsonResponse({ deleted: true });
   } catch (error) {
     console.error(error);
-    return jsonResponse({ error: String(error) }, 500);
+    return jsonResponse({ error: "No pudimos eliminar la cuenta. Intenta de nuevo." }, 500);
   }
 });

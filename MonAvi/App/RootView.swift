@@ -7,6 +7,8 @@ struct RootView: View {
     @ObservedObject private var celebrations = CelebrationCenter.shared
     @ObservedObject private var savingsAutomation = SavingsAutomation.shared
     @ObservedObject private var extraIncome = ExtraIncomeAdvisor.shared
+    /// Tapa de privacidad sin Face ID: se pone al ir al fondo, se quita al volver.
+    @State private var privacyCover = false
 
     /// Que pantalla toca mostrar. Todos los estados de "todavia no se
     /// sabe" caen en `.loading`, asi la misma BrandLoadingView se queda
@@ -66,11 +68,14 @@ struct RootView: View {
                 } else if scenePhase != .active {
                     BiometricLockView(lock: lock, interactive: false)
                 }
-            } else if scenePhase != .active && !lock.isAuthenticating
+            } else if privacyCover && !lock.isAuthenticating
                         && (screen == .dashboard || screen == .onboarding) {
-                // Sin Face ID igual se tapan saldos y montos en el selector
-                // de apps (y en la foto que iOS guarda de la pantalla).
+                // Sin Face ID igual se tapan saldos y montos en la foto que
+                // iOS guarda para el selector de apps. Solo al irse al fondo
+                // (no con alertas ni el centro de control) y al volver se
+                // desvanece suave, sin parpadeo.
                 BiometricLockView(lock: lock, interactive: false)
+                    .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.25), value: lock.isLocked)
@@ -119,6 +124,11 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             lock.handleScenePhase(phase)
+            if phase == .background {
+                privacyCover = true
+            } else if phase == .active && privacyCover {
+                withAnimation(.easeOut(duration: 0.3)) { privacyCover = false }
+            }
             if phase == .active { checkBenefitsCelebration() }
         }
         .onChange(of: screen) { old, new in

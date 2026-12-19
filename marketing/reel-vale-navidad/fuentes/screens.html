@@ -1,0 +1,141 @@
+<!doctype html><html><head><meta charset=utf-8><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0E1614; }
+  body { font-family: "Inter", "Noto Color Emoji", sans-serif; color: #fff; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  .layer { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; }
+  .bg { position: absolute; left: -54px; top: -96px; width: 1188px; height: 2112px; object-fit: cover; }
+  .shade { position: absolute; inset: 0; }
+  .cap { position: absolute; left: 60px; right: 60px; text-align: center; font-weight: 800;
+         font-size: 84px; line-height: 1.06; letter-spacing: -1.5px;
+         text-shadow: 0 6px 30px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.5); opacity: 0; }
+  .cap .hl { color: #5FE3C4; }
+  .cap.small { font-size: 54px; font-weight: 700; letter-spacing: -.5px; }
+  .chip { display: inline-block; background: #00A585; color: #fff; border-radius: 999px; padding: 10px 28px;
+          font-size: 40px; font-weight: 800; letter-spacing: 0; text-shadow: none; }
+  /* Teléfono */
+  .phone { position: absolute; left: 50%; width: 600px; height: 1298px; margin-left: -300px;
+           border-radius: 92px; background: #111; padding: 20px;
+           box-shadow: 0 40px 90px rgba(0,0,0,.55), inset 0 0 0 3px #2a2a2a, inset 0 0 0 7px #0b0b0b; }
+  .screen { position: relative; width: 560px; height: 1258px; border-radius: 74px; overflow: hidden; background: #F2F2F7; }
+  .screen > .scr { position: absolute; inset: 0; }
+  .island { position: absolute; top: 18px; left: 50%; width: 170px; height: 48px; margin-left: -85px;
+            background: #000; border-radius: 30px; z-index: 50; }
+  .seq { position: absolute; left: 0; top: 0; width: 560px; height: 1212px; }
+  /* Pantallas de la app (diseño a 390pt, escaladas) */
+  .app { position: absolute; left: 0; top: 0; width: 390px; height: 876px; transform: scale(1.4359); transform-origin: 0 0;
+         background: #F2F2F7; color: #111; font-family: "Inter", "Noto Color Emoji", sans-serif; }
+  .sb { height: 54px; display: flex; justify-content: space-between; align-items: center; padding: 14px 30px 0 34px;
+        font-weight: 600; font-size: 16px; }
+  .sb .ic { font-size: 12px; letter-spacing: 2px; }
+  .nav { padding: 6px 18px 4px; display: flex; justify-content: space-between; align-items: center; color: #00A585; font-size: 16px; }
+  .ttl { font-size: 32px; font-weight: 800; letter-spacing: -.6px; padding: 2px 18px 12px; }
+  .card { background: #fff; border-radius: 14px; margin: 0 16px 12px; padding: 14px 16px; }
+  .sec { font-size: 13px; color: #6b6b70; text-transform: uppercase; letter-spacing: .3px; padding: 8px 32px 6px; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #E4E9E7; font-size: 15px; }
+  .row:last-child { border-bottom: 0; }
+  .muted { color: #6b6b70; }
+  .green { color: #00A585; }
+  .orange { color: #D9730D; }
+  .big { font-size: 26px; font-weight: 800; letter-spacing: -.4px; }
+  .bar { height: 8px; background: #E4E9E7; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .bar > i { display: block; height: 100%; background: #00A585; border-radius: 6px; }
+  .lvls { display: flex; gap: 6px; margin-top: 12px; }
+  .lvl { flex: 1; text-align: center; font-size: 11px; font-weight: 600; padding: 8px 2px; border-radius: 10px; background: #F2F2F7; color: #6b6b70; }
+  .lvl b { display: block; font-size: 18px; margin-bottom: 2px; }
+  .lvl.on { background: #E6F6F2; color: #027A64; box-shadow: inset 0 0 0 2px #00A585; }
+  .btn { background: #00A585; color: #fff; text-align: center; border-radius: 14px; padding: 14px; font-weight: 700; font-size: 16px; margin: 6px 16px; }
+  .toggle { width: 50px; height: 30px; border-radius: 16px; background: #00A585; position: relative; flex: none; }
+  .toggle::after { content: ""; position: absolute; right: 2px; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .step { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 15px; }
+  .dot { width: 26px; height: 26px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: #fff; }
+  .alertwrap { position: absolute; inset: 0; background: rgba(0,0,0,.38); display: flex; align-items: center; justify-content: center; }
+  .alert { width: 280px; background: rgba(245,245,247,.97); border-radius: 16px; text-align: center; overflow: hidden; }
+  .alert .at { font-weight: 700; font-size: 17px; padding: 18px 16px 4px; }
+  .alert .am { font-size: 13.5px; padding: 0 16px 16px; line-height: 1.35; }
+  .alert .ab { border-top: 1px solid #d1d1d6; padding: 11px; font-size: 17px; color: #007AFF; }
+  .alert .ab.b { font-weight: 700; }
+  /* CTA */
+  .cta { position: absolute; left: 0; right: 0; text-align: center; }
+  .icon { width: 230px; height: 230px; border-radius: 52px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+  .store { display: inline-flex; align-items: center; gap: 18px; background: #000; color: #fff; border-radius: 26px;
+           padding: 22px 46px; border: 2px solid rgba(255,255,255,.35); box-shadow: 0 16px 40px rgba(0,0,0,.4); }
+  .store .s1 { font-size: 26px; font-weight: 500; text-align: left; line-height: 1; }
+  .store .s2 { font-size: 52px; font-weight: 700; letter-spacing: -1px; line-height: 1.05; }
+  .ripple { position: absolute; border-radius: 50%; border: 6px solid rgba(255,255,255,.9); opacity: 0; }
+
+html,body{background:transparent!important;width:700px;height:1400px}
+.phone{top:30px}
+</style></head><body><div id=stage></div><script>
+const SB = `<div class="sb"><span>9:41</span><span class="ic">●●● ◠ ▭</span></div>`;
+const P=new URLSearchParams(location.search); const k=P.get('k'); const T=parseFloat(P.get('t')||'0');
+function party(t){
+  const em=["🎉","🎊","💸","🧾","🎁","⭐️","💚","🥳","💰","🛍️","✨","🏆"];
+  const r=(i,k)=>{const v=Math.sin(i*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
+  let h='';const W=390,H=876;
+  if(t<3.2){for(let i=0;i<28;i++){const a=(-90+(r(i,8)-.5)*110)*Math.PI/180,s=480+r(i,9)*420;
+    const x=W/2+Math.cos(a)*s*t,y=H*.92+Math.sin(a)*s*t+.5*900*t*t;
+    h+=`<span style="position:absolute;left:${x}px;top:${y}px;font-size:${22+r(i,5)*18}px;transform:translate(-50%,-50%) rotate(${(r(i,7)-.5)*3*t}rad)">${em[Math.floor(r(i,1)*12)%12]}</span>`}}
+  for(let i=100;i<138;i++){const d=r(i,3)*4*.4;if(t<=d)continue;const e=t-d;const y=((e*(90+r(i,4)*110))%(H+80))-40;
+    const x=r(i,2)*W+Math.sin(e*(.6+r(i,6)*1.6))*22;
+    h+=`<span style="position:absolute;left:${x}px;top:${y}px;font-size:${22+r(i,5)*18}px;transform:translate(-50%,-50%) rotate(${(r(i,7)-.5)*3*e}rad)">${em[Math.floor(r(i,1)*12)%12]}</span>`}
+  return h;}
+const pop=Math.min(1,T/0.6), sc=0.2+0.8*(1-Math.pow(1-pop,3))*(1+0.12*Math.sin(pop*Math.PI));
+const SCREENS={
+ meta:`<div class="app">${SB}
+  <div class="nav"><span>‹ Hoy</span><span style="font-weight:700;color:#111">Metas de ahorro</span><span>+</span></div>
+  <div style="height:10px"></div>
+  <div class="card" style="padding:18px 16px">
+    <div style="display:flex;align-items:center;gap:12px"><div style="font-size:38px">🎁</div>
+      <div style="flex:1"><div style="font-weight:800;font-size:19px">Regalos de Navidad</div><div class="muted" style="font-size:13px">Meta: diciembre</div></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px"><span class="big">$240</span><span class="muted">de $300</span></div>
+    <div class="bar" style="height:10px"><i style="width:80%"></i></div>
+    <div class="green" style="font-size:14px;font-weight:700;margin-top:8px">Vas a tiempo · te faltan $60</div>
+  </div>
+  <div class="sec">Tus aportes</div>
+  <div class="card" style="padding-top:4px;padding-bottom:4px">
+    <div class="row"><span>🎁 Aporte semanal</span><span class="green"><b>+$20.00</b></span></div>
+    <div class="row"><span>🎁 Aporte semanal</span><span class="green"><b>+$20.00</b></span></div>
+    <div class="row"><span>🎁 Aporte semanal</span><span class="green"><b>+$20.00</b></span></div>
+    <div class="row"><span>🎁 Aporte semanal</span><span class="green"><b>+$20.00</b></span></div>
+  </div>
+  <div class="btn">Aportar a la meta</div>
+ </div>`,
+ hoy:`<div class="app">${SB}
+  <div class="ttl" style="padding-top:8px">Hoy</div>
+  <div class="card"><div class="muted" style="font-size:13px">Te queda para gastar este mes</div>
+    <div class="big green" style="font-size:34px">$412.50</div>
+    <div class="muted" style="font-size:13px">de $1,250.00 · faltan 12 días</div></div>
+  <div class="sec">Presupuestos</div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;font-size:15px"><span>🎁 <b>Regalos</b></span><span><b>$50</b> <span class="muted">libres</span></span></div>
+    <div class="bar"><i style="width:75%;background:#D9730D"></i></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">$150 de $200</div>
+    <div style="height:12px"></div>
+    <div style="display:flex;justify-content:space-between;font-size:15px"><span>🍽️ <b>Comida</b></span><span><b>$130</b> <span class="muted">libres</span></span></div>
+    <div class="bar"><i style="width:63%"></i></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">$220 de $350</div>
+    <div style="height:12px"></div>
+    <div style="display:flex;justify-content:space-between;font-size:15px"><span>🚗 <b>Transporte</b></span><span><b>$60</b> <span class="muted">libres</span></span></div>
+    <div class="bar"><i style="width:50%"></i></div>
+    <div class="muted" style="font-size:12.5px;margin-top:6px">$60 de $120</div>
+  </div>
+  <div class="sec">Tu meta</div>
+  <div class="card"><div style="display:flex;justify-content:space-between;font-size:15px"><span>🎁 <b>Regalos de Navidad</b></span><span class="green"><b>80%</b></span></div>
+    <div class="bar"><i style="width:80%"></i></div></div>
+ </div>`,
+ celebra:`<div class="app" style="background:linear-gradient(135deg,#027A64,#0E1614);color:#fff;overflow:hidden">
+  <div style="position:absolute;inset:0;background:linear-gradient(135deg,#027A64,#0E1614);opacity:.96"></div>
+  <div style="position:absolute;inset:0">${party(T)}</div>
+  <div style="position:absolute;left:24px;right:24px;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:${pop}">
+    <div style="font-size:88px;transform:scale(${sc}) rotate(${-30*(1-pop)}deg)">🏆</div>
+    <div style="font-family:'Inter';font-size:34px;font-weight:900;margin-top:18px;letter-spacing:-.5px">¡Meta cumplida!</div>
+    <div style="font-size:19px;font-weight:600;opacity:.9;margin-top:14px;line-height:1.3">Llegaste a tu meta «Regalos de Navidad». Tu yo del futuro te lo agradece.</div>
+  </div>
+  <div style="position:absolute;left:24px;right:24px;bottom:42px;background:#fff;color:#027A64;border-radius:999px;text-align:center;padding:16px;font-weight:700;font-size:17px;opacity:${pop}">¡Genial!</div>
+  <div style="position:absolute;top:0;left:0;right:0">${SB}</div>
+ </div>`
+};
+if(k==='frame'){document.getElementById('stage').innerHTML=`<div class="phone"><div class="screen" style="background:transparent"><div class="island"></div></div></div>`;}
+else document.getElementById('stage').innerHTML=`<div class="phone"><div class="screen"><div class="island"></div><div class="scr">${SCREENS[k]}</div></div></div>`;
+</script></body></html>

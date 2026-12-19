@@ -71,10 +71,8 @@ struct RootView: View {
                 }
             } else if privacyCover && !lock.isAuthenticating
                         && (screen == .dashboard || screen == .onboarding) {
-                // Sin Face ID igual se tapan saldos y montos en la foto que
-                // iOS guarda para el selector de apps. Solo al irse al fondo
-                // (no con alertas ni el centro de control) y al volver se
-                // desvanece suave, sin parpadeo.
+                // Sin Face ID igual se tapan saldos y montos en el selector
+                // de apps. Entra y sale con un fundido corto, sin parpadeo.
                 BiometricLockView(lock: lock, interactive: false)
                     .transition(.opacity)
             }
@@ -127,6 +125,10 @@ struct RootView: View {
             lock.handleScenePhase(phase)
             if phase == .background {
                 privacyCover = true
+            } else if phase == .inactive && !privacyCover {
+                // Al deslizar hacia el selector de apps la app queda
+                // inactiva y su tarjeta se ve en vivo: se tapa ya.
+                withAnimation(.easeIn(duration: 0.15)) { privacyCover = true }
             } else if phase == .active && privacyCover {
                 withAnimation(.easeOut(duration: 0.3)) { privacyCover = false }
             }

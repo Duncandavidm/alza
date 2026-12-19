@@ -11,6 +11,14 @@
 
 ## Texto de la publicación
 
-Esta Navidad, regala sin quedarte en cero 🎄💚 Arma tu meta de regalos, mira cuánto te queda y celebra cuando la cumplas. Pruébala gratis 14 días en la App Store. Luego $4.99 al mes. Cancela cuando quieras.
+Esta Navidad, regala sin quedarte en cero 🎄💚
 
-#Navidad #FinanzasPersonales #Ahorro #Regalos #Panamá #MonAvi
+Arma tu meta de regalos en MonAvi, aparta un poquito cada semana y mira en todo momento cuánto te queda para no pasarte. Y cuando la cumples… ¡MonAvi te lo celebra! 🎉
+
+📲 Descárgala en la App Store: 14 días gratis, luego $4.99 al mes. Cancela cuando quieras.
+
+#Navidad #FinanzasPersonales #Ahorro #Regalos #Presupuesto #Panamá #MonAvi
+
+## Versión corta (historias / anuncio)
+
+¿Tu lista de regalos es más larga que tu presupuesto? 🎁 Arma tu meta de Navidad en MonAvi. 14 días gratis, luego $4.99 al mes. Cancela cuando quieras.

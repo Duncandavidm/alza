@@ -1,8 +1,10 @@
 package app.monavi.data
 
+import android.content.Context
 import app.monavi.data.model.MonAviJson
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.SessionManager
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
@@ -21,10 +23,19 @@ object Backend {
 
     val json: Json = MonAviJson
 
+    /** Sesión cifrada en el Keystore; MonAviApp la instala antes de crear el cliente. */
+    private var sessionManager: SessionManager? = null
+
+    fun install(context: Context) {
+        if (sessionManager == null) sessionManager = EncryptedSessionManager(context)
+    }
+
     val client: SupabaseClient by lazy {
         createSupabaseClient(URL, PUBLISHABLE_KEY) {
             defaultSerializer = KotlinXSerializer(json)
-            install(Auth)
+            install(Auth) {
+                Backend.sessionManager?.let { sessionManager = it }
+            }
             install(Postgrest)
             install(Functions)
             install(Storage)

@@ -108,10 +108,12 @@ struct DayWidgetView: View {
                         Text(item.title)
                             .font(.caption.weight(.medium))
                             .lineLimit(1)
+                            .privacySensitive()
                         Spacer()
                         Text((item.isIncome ? "+" : "−") + money(item.amount))
                             .font(.caption.weight(.semibold).monospacedDigit())
                             .foregroundStyle(item.isIncome ? brand : .primary)
+                            .privacySensitive()
                     }
                 }
                 if (snapshot?.recent ?? []).isEmpty {
@@ -173,6 +175,7 @@ struct DayWidgetView: View {
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .privacySensitive()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

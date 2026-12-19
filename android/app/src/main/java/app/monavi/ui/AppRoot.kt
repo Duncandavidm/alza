@@ -86,9 +86,9 @@ fun AppRoot(appState: AppState = viewModel()) {
         previousScreen = screen
     }
 
-    // Con el bloqueo activo, "recientes" no muestra la foto de la app (API 33+).
-    LaunchedEffect(lock.isEnabled) {
-        if (Build.VERSION.SDK_INT >= 33) (context as? Activity)?.setRecentsScreenshotEnabled(!lock.isEnabled)
+    // "Recientes" nunca muestra la foto de la app (saldos, montos), con o sin bloqueo (API 33+).
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33) (context as? Activity)?.setRecentsScreenshotEnabled(false)
     }
 
     CompositionLocalProvider(LocalAppState provides appState) {
@@ -147,6 +147,11 @@ fun AppRoot(appState: AppState = viewModel()) {
                 BiometricLockScreen(lock = lock, interactive = true)
             }
             if (lockApplies && !lock.isLocked && !isActive) {
+                BiometricLockScreen(lock = lock, interactive = false)
+            } else if (!lockApplies && !isActive && Build.VERSION.SDK_INT < 33 && !lock.isAuthenticating &&
+                (screen == RootScreen.Dashboard || screen == RootScreen.Onboarding)
+            ) {
+                // Android 12 o menos (sin setRecentsScreenshotEnabled): se tapan los montos al salir.
                 BiometricLockScreen(lock = lock, interactive = false)
             }
         }

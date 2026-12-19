@@ -90,6 +90,7 @@ fun MFAChallengeScreen(
     onSignOut: suspend () -> Unit,
     model: MFAChallengeModel = remember { MFAChallengeModel() },
 ) {
+    SecureScreen()
     val scope = rememberCoroutineScope()
     var isSigningOut by remember { mutableStateOf(false) }
     val colors = MonAviTheme.colors

@@ -330,6 +330,7 @@ fun PasswordResetSheet(
     IosSheet(
         onDismissRequest = onDismiss,
         dismissEnabled = !model.isWorking && model.step != PasswordResetModel.Step.Done,
+        secure = true,
     ) {
         PasswordResetContent(model, onCancel = onDismiss)
     }

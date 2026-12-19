@@ -66,6 +66,11 @@ struct RootView: View {
                 } else if scenePhase != .active {
                     BiometricLockView(lock: lock, interactive: false)
                 }
+            } else if scenePhase != .active && !lock.isAuthenticating
+                        && (screen == .dashboard || screen == .onboarding) {
+                // Sin Face ID igual se tapan saldos y montos en el selector
+                // de apps (y en la foto que iOS guarda de la pantalla).
+                BiometricLockView(lock: lock, interactive: false)
             }
         }
         .animation(.easeInOut(duration: 0.25), value: lock.isLocked)

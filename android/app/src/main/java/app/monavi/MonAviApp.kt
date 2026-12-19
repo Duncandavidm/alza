@@ -35,7 +35,8 @@ class MonAviApp : Application() {
         TransactionsRepository.onAdded = { created ->
             appScope.launch { SavingsAutomationCenter.shared.didAdd(created, appScope) }
         }
-        // Crea el cliente al arrancar para recuperar la sesión guardada.
+        // Crea el cliente al arrancar para recuperar la sesión guardada (cifrada en el Keystore).
+        Backend.install(this)
         Backend.client
         // Avisos locales (recordatorios): motor de alarmas, ganchos y reprogramar al iniciar sesión.
         // Después de `onAdded` de arriba: lo encadena, no lo reemplaza.

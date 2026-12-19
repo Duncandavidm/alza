@@ -49,6 +49,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.SecureFlagPolicy
 import app.monavi.core.i18n.tr
 import app.monavi.ui.components.IosActivityIndicator
 import app.monavi.ui.components.iosClickable
@@ -290,6 +291,7 @@ fun IosSheetScaffold(
 fun IosSheet(
     onDismissRequest: () -> Unit,
     dismissEnabled: Boolean = true,
+    secure: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val canDismiss by rememberUpdatedState(dismissEnabled)
@@ -303,7 +305,11 @@ fun IosSheet(
         shape = IosSheetShape,
         containerColor = MonAviTheme.colors.systemBackground,
         dragHandle = null,
-        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = dismissEnabled),
+        properties = ModalBottomSheetProperties(
+            // secure: sin capturas ni grabación de pantalla (claves y códigos).
+            securePolicy = if (secure) SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit,
+            shouldDismissOnBackPress = dismissEnabled,
+        ),
         modifier = Modifier.statusBarsPadding().padding(top = 10.dp),
     ) {
         content()

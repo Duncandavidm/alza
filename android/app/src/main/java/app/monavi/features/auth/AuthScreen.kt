@@ -1,6 +1,7 @@
 package app.monavi.features.auth
 
 import androidx.compose.animation.AnimatedVisibility
+import app.monavi.features.security.SecureScreen
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -69,6 +70,7 @@ fun AuthScreen(
     animateAppearance: Boolean = true,
     initialShowsPasswordReset: Boolean = false,
 ) {
+    SecureScreen()
     var showsPasswordReset by rememberSaveable { mutableStateOf(initialShowsPasswordReset) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current

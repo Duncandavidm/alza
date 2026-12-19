@@ -1,5 +1,6 @@
 package app.monavi.system.reminders
 
+import app.monavi.system.NotificationPrivacy
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.PendingIntent
@@ -102,6 +103,7 @@ object ReminderNotifier {
                 // de prueba y el de "te sobró dinero" (`foregroundPresentation` de iOS).
                 .setSilent(isAppInForeground && NotificationManager.Presentation.BANNER !in presentation)
             addActions(app, builder, reminder)
+            NotificationPrivacy.apply(app, builder, SettingsNotifications.CHANNEL_ID)
             NotificationManagerCompat.from(app).notify(reminder.id, NOTIFICATION_ID, builder.build())
         }
     }
@@ -135,13 +137,16 @@ object ReminderNotifier {
     }
 
     private fun simple(context: Context, reminder: PlannedReminder, action: String, title: String) =
-        NotificationCompat.Action.Builder(0, title, actionIntent(context, reminder, action, mutable = false)).build()
+        NotificationCompat.Action.Builder(0, title, actionIntent(context, reminder, action, mutable = false))
+            .setAuthenticationRequired(true)
+            .build()
 
     /** `UNTextInputNotificationAction`: se escribe el monto en la misma notificación. */
     private fun textInput(context: Context, reminder: PlannedReminder, action: String, title: String, placeholder: String) =
         NotificationCompat.Action.Builder(0, title, actionIntent(context, reminder, action, mutable = true))
             .addRemoteInput(RemoteInput.Builder(KEY_TYPED_TEXT).setLabel(placeholder).build())
             .setAllowGeneratedReplies(false)
+            .setAuthenticationRequired(true)
             .build()
 
     /**

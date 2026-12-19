@@ -1,5 +1,6 @@
 package app.monavi.system.bankalerts
 
+import app.monavi.system.NotificationPrivacy
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -80,6 +81,10 @@ object BankAlertNotifications {
         return PendingIntent.getBroadcast(context, (action + id).hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
+    /** Botón que guarda algo: con el teléfono bloqueado pide desbloquear primero. */
+    private fun lockedAction(title: String, intent: PendingIntent) =
+        NotificationCompat.Action.Builder(0, title, intent).setAuthenticationRequired(true).build()
+
     /** «Pago detectado» / «Ingreso detectado»: "Café La Esquina · $12.40 (•4021) · Toca para registrar." */
     fun showDetected(context: Context, movement: DetectedMovement) {
         val app = context.applicationContext
@@ -102,9 +107,10 @@ object BankAlertNotifications {
             .setGroup(CHANNEL_ID)
             .setAutoCancel(true)
             .setContentIntent(review)
-            .addAction(0, tr("Registrar"), actionIntent(app, ACTION_REGISTER, movement.id))
+            .addAction(lockedAction(tr("Registrar"), actionIntent(app, ACTION_REGISTER, movement.id)))
             .addAction(0, tr("Revisar y editar"), review)
-            .addAction(0, tr("Descartar"), actionIntent(app, ACTION_DISMISS, movement.id))
+            .addAction(lockedAction(tr("Descartar"), actionIntent(app, ACTION_DISMISS, movement.id)))
+            .let { NotificationPrivacy.apply(app, it, CHANNEL_ID) }
             .build()
         runCatching { NotificationManagerCompat.from(app).notify(tag(movement.id), 0, notification) }
     }
@@ -123,6 +129,7 @@ object BankAlertNotifications {
             .setGroup(CHANNEL_ID)
             .setAutoCancel(true)
             .setContentIntent(openIntent(app, openUrl, tag.hashCode()))
+            .let { NotificationPrivacy.apply(app, it, CHANNEL_ID) }
             .build()
         runCatching { NotificationManagerCompat.from(app).notify(tag, 0, notification) }
     }

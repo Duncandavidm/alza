@@ -1,6 +1,7 @@
 package app.monavi.features.settings
 
 import android.content.Context
+import app.monavi.features.security.SecureScreen
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -65,6 +66,7 @@ internal fun csvAuthority(context: Context) = "${context.packageName}.settings.e
 
 @Composable
 internal fun DataPortabilityScreen(onBack: () -> Unit) {
+    SecureScreen()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf(DataPortabilityUiState()) }

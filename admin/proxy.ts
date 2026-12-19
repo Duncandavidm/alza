@@ -64,19 +64,30 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
+  requestHeaders.set("x-pathname", pathname);
   const next = () => withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }), csp);
 
   if (PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) {
-    return next();
+    const response = next();
+    // La caja y el login no deben aparecer en buscadores.
+    if (pathname === "/login" || pathname.startsWith("/canjear")) {
+      response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
+    return response;
   }
 
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const valid = await isValidSessionToken(token);
   if (!valid) {
     const loginUrl = new URL("/login", request.url);
-    return withSecurityHeaders(NextResponse.redirect(loginUrl), csp);
+    const redirectResponse = withSecurityHeaders(NextResponse.redirect(loginUrl), csp);
+    redirectResponse.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return redirectResponse;
   }
-  return next();
+  const response = next();
+  response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
 }
 
 export const config = {

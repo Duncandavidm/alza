@@ -30,10 +30,19 @@ async function hmac(secret: string, message: string): Promise<string> {
   return Buffer.from(signature).toString("base64url");
 }
 
+/// La firma incluye una huella de la clave del panel: si se cambia
+/// ADMIN_PANEL_PASSWORD (o SESSION_SECRET) en Vercel, todas las sesiones
+/// abiertas (incluida una robada) dejan de valer al instante.
+async function signingKey(): Promise<string> {
+  const password = (process.env.ADMIN_PANEL_PASSWORD ?? "").trim();
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`monavi-admin:${password}`));
+  return `${getSessionSecret()}:${Buffer.from(digest).toString("base64url")}`;
+}
+
 export async function createSessionToken(): Promise<string> {
   const expiresAt = Date.now() + SESSION_TTL_MS;
   const payload = String(expiresAt);
-  const signature = await hmac(getSessionSecret(), payload);
+  const signature = await hmac(await signingKey(), payload);
   return `${payload}.${signature}`;
 }
 
@@ -45,7 +54,7 @@ export async function isValidSessionToken(token: string | undefined): Promise<bo
   const expiresAt = Number(payload);
   if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) return false;
 
-  const expectedSignature = await hmac(getSessionSecret(), payload);
+  const expectedSignature = await hmac(await signingKey(), payload);
   return constantTimeEqual(expectedSignature, signature);
 }
 

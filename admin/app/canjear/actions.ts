@@ -76,16 +76,42 @@ type RpcResponse = {
 async function clientIpHash(): Promise<string> {
   const list = await headers();
   const forwarded = list.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = forwarded || list.get("x-real-ip")?.trim() || "desconocida";
+  const ip = list.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() || list.get("x-real-ip")?.trim() || forwarded || "desconocida";
   const secret = process.env.SESSION_SECRET;
   if (!secret) throw new Error("Falta la variable de entorno SESSION_SECRET");
   return createHash("sha256").update(`${secret}:${ip}`).digest("hex");
 }
 
-/// Sesion de turno vigente (cookie firmada) o null.
+/// Version del PIN con que se abre el turno (fecha en que se fijo el PIN
+/// del comercio o de la sucursal). null si el comercio no esta activo.
+async function pinVersion(merchantId: string, branchId: string | null | undefined): Promise<string | null> {
+  const db = supabaseAdmin();
+  const { data: merchant } = await db
+    .from("partner_merchants")
+    .select("status, redeem_pin_set_at")
+    .eq("id", merchantId)
+    .maybeSingle();
+  if (!merchant || merchant.status !== "active") return null;
+  if (branchId) {
+    const { data: branch } = await db
+      .from("merchant_branches")
+      .select("status, redeem_pin_set_at")
+      .eq("id", branchId)
+      .eq("merchant_id", merchantId)
+      .maybeSingle();
+    if (!branch || (branch.status && branch.status !== "active")) return null;
+    return `b:${branch.redeem_pin_set_at ?? "-"}`;
+  }
+  return `m:${merchant.redeem_pin_set_at ?? "-"}`;
+}
+
+/// Sesion de turno vigente (cookie firmada, comercio activo y mismo PIN) o null.
 async function currentSession() {
   const store = await cookies();
-  return readRedeemSessionToken(store.get(REDEEM_SESSION_COOKIE)?.value);
+  const session = readRedeemSessionToken(store.get(REDEEM_SESSION_COOKIE)?.value);
+  if (!session) return null;
+  const current = await pinVersion(session.merchant_id, session.branch_id);
+  return current !== null && current === session.pv ? session : null;
 }
 
 // Accion PUBLICA (sin sesion del panel): /canjear esta en PUBLIC_PATHS de
@@ -153,13 +179,16 @@ export async function redeemCode(input: {
     const placeName = [result.merchant ?? "", result.branch ?? ""].filter(Boolean).join(" · ");
     if (session) sessionInfo = { merchant: placeName };
     if (!session && result.merchant_id) {
-      const store = await cookies();
-      store.set(
-        REDEEM_SESSION_COOKIE,
-        createRedeemSessionToken(result.merchant_id, result.branch_id ?? null),
-        REDEEM_SESSION_COOKIE_OPTIONS
-      );
-      sessionInfo = { merchant: placeName };
+      const pv = await pinVersion(result.merchant_id, result.branch_id ?? null);
+      if (pv) {
+        const store = await cookies();
+        store.set(
+          REDEEM_SESSION_COOKIE,
+          createRedeemSessionToken(result.merchant_id, result.branch_id ?? null, pv),
+          REDEEM_SESSION_COOKIE_OPTIONS
+        );
+        sessionInfo = { merchant: placeName };
+      }
     }
 
     return {
@@ -230,10 +259,12 @@ export async function startShift(input: { ruc: string; pin: string; remember?: b
     const merchant =
       typeof result.merchant === "string" ? result.merchant : (result.merchant?.name ?? "");
     const ttl = input?.remember === true ? REDEEM_SESSION_REMEMBER_TTL_SECONDS : REDEEM_SESSION_TTL_SECONDS;
+    const pv = await pinVersion(result.merchant_id, result.branch_id ?? null);
+    if (!pv) return { ok: false, error: "Este comercio no está activo." };
     const store = await cookies();
     store.set(
       REDEEM_SESSION_COOKIE,
-      createRedeemSessionToken(result.merchant_id, result.branch_id ?? null, ttl),
+      createRedeemSessionToken(result.merchant_id, result.branch_id ?? null, pv, ttl),
       redeemSessionCookieOptions(ttl)
     );
     const place = [merchant || "tu comercio", result.branch ?? ""].filter(Boolean).join(" · ");

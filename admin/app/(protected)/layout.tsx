@@ -2,6 +2,9 @@ import { Inter } from "next/font/google";
 import Sidebar, { type NavGroup } from "@/components/Sidebar";
 import { logout } from "../login/actions";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { SESSION_COOKIE_NAME, isValidSessionToken } from "@/lib/auth";
 
 // Panel interno: siempre datos frescos de la base. Sin esto, Next
 // prerenderiza en el build las paginas sin searchParams (p. ej.
@@ -29,6 +32,12 @@ async function checkSupabase(): Promise<{ newApplications: number; error: string
 }
 
 export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
+  // Segunda barrera (ademas de proxy.ts): nada del panel se dibuja sin
+  // sesion valida, aunque una ruta se cuele por el filtro del proxy.
+  if (!(await isValidSessionToken((await cookies()).get(SESSION_COOKIE_NAME)?.value))) {
+    redirect("/login");
+  }
+
   const { newApplications, error: supabaseError } = await checkSupabase();
 
   const groups: NavGroup[] = [

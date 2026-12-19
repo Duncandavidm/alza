@@ -9,6 +9,7 @@ struct RootView: View {
     @ObservedObject private var extraIncome = ExtraIncomeAdvisor.shared
     /// Tapa de privacidad sin Face ID: se pone al ir al fondo, se quita al volver.
     @State private var privacyCover = false
+    @ObservedObject private var homeReadiness = HomeReadiness.shared
 
     /// Que pantalla toca mostrar. Todos los estados de "todavia no se
     /// sabe" caen en `.loading`, asi la misma BrandLoadingView se queda
@@ -158,8 +159,8 @@ struct RootView: View {
         ZStack {
             switch screen {
             case .loading:
-                BrandLoadingView()
-                    .transition(.opacity)
+                // La animación de carga va abajo, fuera del switch.
+                Color.clear
             case .auth:
                 AuthView()
                     .transition(.opacity)
@@ -176,14 +177,31 @@ struct RootView: View {
                 DashboardTabView()
                     // Pais/moneda nuevos: se redibuja todo con la moneda nueva.
                     .id(appState.country)
-                    // Hoy aparece completo, no por partes (HomeReadiness).
-                    .overlay { HomeLoadingCover() }
                     .transition(.opacity)
+                    // Si algo tarda, Hoy se muestra igual a los `maxWait` segundos.
+                    .task {
+                        try? await Task.sleep(nanoseconds: UInt64(HomeReadiness.maxWait * 1_000_000_000))
+                        homeReadiness.markReady()
+                    }
             case .loadFailed:
                 StartupErrorView()
                     .transition(.opacity)
             }
+
+            // Una sola animación de carga desde el arranque hasta que Hoy
+            // está completo (HomeReadiness). Antes eran dos (la de carga y
+            // otra encima de Hoy) que se cruzaban y la animación volvía a
+            // empezar: eso se veía como un parpadeo al abrir la app.
+            if showsBrandLoading {
+                BrandLoadingView()
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
         }
+    }
+
+    private var showsBrandLoading: Bool {
+        screen == .loading || (screen == .dashboard && !homeReadiness.isReady)
     }
 }
 

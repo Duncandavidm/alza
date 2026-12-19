@@ -21,20 +21,3 @@ final class HomeReadiness: ObservableObject {
         isReady = false
     }
 }
-
-/// La misma animación de carga encima del dashboard mientras Hoy termina
-/// de cargar (ver HomeReadiness).
-struct HomeLoadingCover: View {
-    @ObservedObject private var readiness = HomeReadiness.shared
-
-    var body: some View {
-        if !readiness.isReady {
-            BrandLoadingView()
-                .transition(.opacity)
-                .task {
-                    try? await Task.sleep(nanoseconds: UInt64(HomeReadiness.maxWait * 1_000_000_000))
-                    readiness.markReady()
-                }
-        }
-    }
-}
